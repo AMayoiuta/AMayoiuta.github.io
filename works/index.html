@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的写作合集 — blog、work、atmosphere">
+  <title>写作合集 · Lantern</title>
+  <link rel="stylesheet" href="../styles.css?v=5">
+  <style>
+    .intro{color:#eef1ff;line-height:1.9;margin-bottom:28px}
+    .star-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .star-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(142,196,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.25);text-decoration:none;color:#fff;transition:transform .3s,box-shadow .3s;overflow:hidden}
+    .star-card::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,rgba(51,170,238,.25),transparent),radial-gradient(1px 1px at 70% 20%,rgba(142,196,255,.3),transparent),radial-gradient(1.2px 1.2px at 40% 80%,rgba(68,85,221,.2),transparent);pointer-events:none;opacity:.5}
+    .star-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+    .star-card .tag{font-size:12px;color:#8ec4ff;background:rgba(51,170,238,.15);padding:4px 12px;border-radius:999px;width:fit-content;position:relative;z-index:1}
+    .star-card h3{font-size:20px;margin:0;position:relative;z-index:1;color:#fff}
+    .star-card .desc{font-size:14px;color:#eef1ff;line-height:1.7;position:relative;z-index:1}
+    .star-card .arrow{margin-top:auto;color:#8ec4ff;font-weight:600;font-size:14px;position:relative;z-index:1}
+    @media(max-width:920px){.star-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.star-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap">
+    <div class="page-header">
+      <h1>写作合集</h1>
+      <a class="back" href="../">← 返回主页</a>
+    </div>
+
+    <p class="intro">
+      我是如此饱含热泪地爱着这个支离破碎的世界。<br>
+      就让我用这遍布伤痕的双手，记录下仅此一次、灿烂燃烧的生命吧。
+    </p>
+
+    <div class="star-grid">
+      <a href="blog/" class="star-card">
+        <span class="tag">blog · 散事</span>
+        <h3>Blog</h3>
+        <span class="desc">所见、所闻、所感。</span>
+        <span class="arrow">进入 →</span>
+      </a>
+      <a href="work/" class="star-card">
+        <span class="tag">work · 笔记</span>
+        <h3>Work</h3>
+        <span class="desc">我所热爱的理论，终如繁星闪耀。</span>
+        <span class="arrow">进入 →</span>
+      </a>
+      <a href="atmosphere/" class="star-card">
+        <span class="tag">atmosphere · 群星漫记</span>
+        <h3>Atmosphere</h3>
+        <span class="desc">有本书，会纪念。</span>
+        <span class="arrow">进入 →</span>
+      </a>
+    </div>
+  </div>
+<script src="../script.js?v=5"></script>
+</body>
+</html>

@@ -1,78 +1,72 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>作品集 · tribbie Forever</title>
-    <link rel="stylesheet" href="../styles.css">
-    <style>
-      body{background:linear-gradient(180deg,#FCABC0 0%,#FEF4CA 100%)}
-      .page{width:min(1100px,92%);margin:28px auto 56px}
-      .back{display:inline-flex;padding:8px 12px;border:1px solid rgba(0,0,0,.06);border-radius:999px;text-decoration:none;background:#fff9}
-      .hero{margin:12px 0 18px;position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#1F2E77 14%,#6479B0 70%,#FDC2C4 100%);color:#fff;border:1px solid rgba(0,0,0,.2);box-shadow:0 10px 24px rgba(31,46,119,.25);padding:18px}
-      .hero h1{margin:0 0 6px;color:#fff}
-      .hero p{margin:8px 0 0;color:#EEF1FF;line-height:1.9}
-      .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
-      .card{position:relative;display:flex;flex-direction:column;border-radius:14px;background:#fff;border:1px solid rgba(0,0,0,.06);overflow:hidden;box-shadow:0 10px 20px rgba(31,46,119,.15)}
-      .thumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:linear-gradient(180deg,#FF8A80 0%,#FFB74D 50%,#FFD54F 100%)}
-      .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-      .content{padding:12px}
-      .content h3{margin:0 0 6px;color:#1F2E77}
-      .content p{margin:0 0 12px;color:#2a2d3a}
-      .content .row{display:flex;gap:8px}
-      .ext{position:absolute;right:10px;top:10px}
-      @media(max-width:920px){.grid{grid-template-columns:1fr 1fr}}
-      @media(max-width:640px){.grid{grid-template-columns:1fr}}
-    </style>
-  </head>
-  <body>
-    <div class="page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>作品集 · Lantern</title>
+  <link rel="stylesheet" href="../styles.css?v=5">
+  <style>
+    .hero{margin:12px 0 18px;position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0f1f3a 0%,#1a2a5a 45%,#2d4a8a 100%);color:#fff;border:1px solid rgba(142,196,255,.12);box-shadow:0 10px 24px rgba(0,0,0,.3);padding:18px}
+    .hero h1{margin:0 0 6px;color:#fff}
+    .hero p{margin:8px 0 0;color:#eef1ff;line-height:1.9}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+    .card{position:relative;display:flex;flex-direction:column;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(142,196,255,.12);overflow:hidden;box-shadow:0 10px 20px rgba(0,0,0,.2)}
+    .thumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:linear-gradient(180deg,#33AAEE 0%,#5588DD 50%,#8899EE 100%)}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .content{padding:12px}
+    .content h3{margin:0 0 6px;color:#fff}
+    .content p{margin:0 0 12px;color:#eef1ff}
+    .content .row{display:flex;gap:8px}
+    @media(max-width:920px){.grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap">
+    <div class="page-header">
+      <h1>作品集</h1>
       <a class="back" href="../">← 返回主页</a>
-
-      <section class="hero">
-        <h1>作品集</h1>
-        <p>收纳正在进行与已发布的作品、研究与沙盒。部分项目指向外部站点。</p>
-        <p>部分作品可能需要管理员密钥校验，请确保访问前获得过此密钥，密钥非长期有效。</p>
-        <p>愿此行，终抵群星。</p>
-      </section>
-
-      <section class="grid" aria-label="项目卡片">
-        <article class="card">
-          <div class="thumb"><img src="assets/thefourthmirror.png" alt="第四面镜 thefourthmirror"></div>
-          <div class="content">
-            <h3>第四面镜 thefourthmirror</h3>
-            <p>基于 Agent 的多平台多模态大学生心理健康助手。</p>
-            <div class="row">
-              <a class="btn primary" href="https://thefourthmirror.pages.dev" target="_blank">打开</a>
-              <a class="btn ghost" href="../lantern/">了解作者</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="thumb" style="background:linear-gradient(180deg,#81C784 0%,#64B5F6 50%,#9575CD 100%)">IMG_PORTFOLIO_COMPONENTS</div>
-          <div class="content">
-            <h3>迁移中</h3>
-            <p>内容迁移中，稍后更新。</p>
-            <div class="row">
-              <a class="btn ghost" href="../tribbie/">主题规范</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="thumb" style="background:linear-gradient(180deg,#FF8A80 0%,#F06292 50%,#E1BEE7 100%)">IMG_PORTFOLIO_ILLUSTRATION</div>
-          <div class="content">
-            <h3>开发中</h3>
-            <p>功能开发与打磨进行中。</p>
-            <div class="row">
-              <a class="btn ghost" href="../tribbie/">查看主题</a>
-            </div>
-          </div>
-        </article>
-      </section>
     </div>
-  </body>
-  </html>
 
+    <section class="hero">
+      <h1>作品集</h1>
+      <p>收纳正在进行与已发布的作品、研究与沙盒。部分项目指向外部站点。</p>
+      <p>部分作品可能需要管理员密钥校验，请确保访问前获得过此密钥，密钥非长期有效。</p>
+      <p>愿此行，终抵群星。</p>
+    </section>
 
+    <section class="grid" aria-label="项目卡片">
+      <article class="card">
+        <div class="thumb"><img src="assets/thefourthmirror.png" alt="第四面镜"></div>
+        <div class="content">
+          <h3>第四面镜</h3>
+          <p>基于 Agent 的多平台多模态大学生心理健康助手。</p>
+          <div class="row">
+            <a class="btn primary" href="https://thefourthmirror.pages.dev" target="_blank">打开</a>
+            <a class="btn ghost" href="../lantern/">了解作者</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb" style="background:linear-gradient(180deg,#4455dd 0%,#5566cc 50%,#6677bb 100%)">迁移中</div>
+        <div class="content">
+          <h3>迁移中</h3>
+          <p>内容迁移中，稍后更新。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb" style="background:linear-gradient(180deg,#66BBFF 0%,#99CCFF 50%,#CCE5FF 100%)">开发中</div>
+        <div class="content">
+          <h3>开发中</h3>
+          <p>功能开发与打磨进行中。</p>
+        </div>
+      </article>
+    </section>
+  </div>
+<script src="../script.js?v=5"></script>
+</body>
+</html>

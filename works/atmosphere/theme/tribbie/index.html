@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="关于缇宝 — Tribbie 的角色小记与收藏">
+  <title>缇里西庇俄丝 · 碎作千片的信使</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <style>
+    body.page {
+      background: linear-gradient(180deg, #1F2E77 0%, #FCC2C4 100%);
+    }
+
+    .story {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,204,102,.15);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      line-height: 1.9;
+      color: #fff;
+    }
+    .story:last-of-type {
+      margin-bottom: 28px;
+    }
+    .story h2 {
+      color: #fff8e7;
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+    .story p {
+      margin: 10px 0;
+      text-indent: 2em;
+    }
+    .story .dialogue {
+      color: #ffdb7c;
+      text-indent: 0;
+      margin: 8px 0;
+      padding-left: 1em;
+      border-left: 2px solid rgba(255,204,102,.25);
+    }
+    .story .dialogue.em {
+      color: #fff8e7;
+      border-left-color: rgba(255,248,231,.35);
+    }
+    .story .sign {
+      text-align: right;
+      color: #ffdb7c;
+      margin-top: 16px;
+      font-style: italic;
+      text-indent: 0;
+    }
+
+    .center-gold {
+      text-align: center;
+      color: #ffdb7c;
+      font-size: 17px;
+      letter-spacing: 3px;
+      margin: 16px 0 8px;
+      text-indent: 0;
+    }
+    .center-gold.fade {
+      color: rgba(255,219,124,.7);
+      font-size: 15px;
+      letter-spacing: 2px;
+    }
+
+    .divider {
+      text-align: center;
+      color: rgba(255,204,102,.3);
+      font-size: 20px;
+      letter-spacing: 10px;
+      margin: 4px 0 22px;
+    }
+
+    .waterfall {
+      position: relative;
+      padding: 4px 0;
+      margin-bottom: 10px;
+    }
+    .waterfall .grid-sizer,
+    .waterfall .item { width: calc(33.33% - 9.33px); }
+    .waterfall .item {
+      margin-bottom: 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,204,102,.12);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .waterfall .item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(200,100,50,.25);
+    }
+    .waterfall .item img {
+      width: 100%;
+      display: block;
+    }
+    .waterfall .item.w2 { width: calc(66.66% - 4.66px); }
+
+    .morse {
+      text-align: center;
+      color: rgba(160,100,50,.75);
+      font-size: 14px;
+      letter-spacing: 3px;
+      margin-top: 28px;
+      padding: 16px 0 8px;
+      border-top: 1px solid rgba(200,150,80,.25);
+      font-family: monospace;
+    }
+
+    @media (max-width: 920px) {
+      .waterfall .grid-sizer,
+      .waterfall .item { width: calc(50% - 7px); }
+      .waterfall .item.w2 { width: 100%; }
+    }
+    @media (max-width: 640px) {
+      .waterfall .grid-sizer,
+      .waterfall .item { width: 100%; }
+      .waterfall .item.w2 { width: 100%; }
+    }
+  </style>
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap">
+    <div class="page-header">
+      <h1>缇里西庇俄丝 · 碎作千片的信使</h1>
+      <a class="back" href="../">← 返回主题收藏</a>
+    </div>
+
+    <div class="story">
+      <h2>缇里西庇俄丝，碎作千片的信使</h2>
+      <p>自那三相神谕垂怜的圣地，信使分作千身，启程远行。</p>
+      <p>雅努萨波利斯的圣女，缇里西庇俄丝，窃夺「门径」火种的黄金裔，你要为众生奔走，令救世的讯息晓喻大地——找寻那流淌黄金神血的人子，冲破世间至暗，去往星月满天的明日。</p>
+      <p class="center-gold fade">"汝将碎作千片，凋零在他乡的土壤。"</p>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <div class="waterfall">
+      <div class="grid-sizer"></div>
+      <div class="item"><img src="../../../../assets/Three spring.png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/Three going.png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/wps.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/soul4.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/tribbie-hero.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/soul6.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Trianne doll.png" alt="" loading="lazy"></div>
+    </div>
+
+    <div class="story">
+      <p>"明天见"...是世上最伟大的预言。</p>
+      <p>因为人们相信它会实现。人们试着相信它会实现。</p>
+      <p>即便世界已经成了如今摇摇欲坠的样子，大家也仍然拼尽全力，想要走的更远，走向明天。</p>
+      <p>命运不是结果，而是过程。它不是生长在道路尽头的花朵......</p>
+      <p>而是跨过门扉后，人们朝着花海的方向，自己踏出的小径。</p>
+      <p>在长夜里不断思考，在思考中等待破晓，然后在破晓时迈出脚步...</p>
+      <p>停下的&#42;我们&#42;会留在身后的黑夜，但前进的&#42;我们&#42;不会感到恐惧。</p>
+      <p>因为缇里西庇俄丝正是这么一路走来，传颂着预言......</p>
+      <p>呼唤着朝阳...和它终将带来的明天。</p>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <div class="waterfall">
+      <div class="grid-sizer"></div>
+      <div class="item w2"><img src="../../../../assets/tribbie.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Three diff times.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Trinnon and Tribbie.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Three and Pam.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Tribbie pv.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/tribbie-to-tomorrow.png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/Tribios light.png" alt="" loading="lazy"></div>
+    </div>
+
+    <div class="story">
+      <p class="dialogue">"那里呀，是西风的尽头，黑潮的彼岸，受众神赐福护佑的、熠熠生辉的花海。"</p>
+      <p class="dialogue">"在玫瑰色的天际中，你会看到一片银白的浅滩。"</p>
+      <p class="dialogue">"那是旅途的终点，没有风雪、严寒、骤雨，没有人会受到悲伤的感染。"</p>
+      <p class="dialogue">"妈妈就在那里等你。"</p>
+      <p class="dialogue em">"我明白了——我会乘着月亮，扬起星星做的船帆去找妈妈！那我们约好了哦？"</p>
+      <p class="dialogue em">"嗯，约好了。只要向着明天出发，只要明天的太阳还会升起......我们的愿望，就会一同实现。"</p>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <div class="waterfall">
+      <div class="grid-sizer"></div>
+      <div class="item w2"><img src="../../../../assets/Tribios stare.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/may-time-a-flower.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/door.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Tribios dark.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/soul1.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/tribbie-stars.png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/Tribios flame.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/letter.png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/top-left-tribbies.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/soul3.png" alt="" loading="lazy"></div>
+    </div>
+
+    <div class="story">
+      <p>"我的双手不为挥舞枪矛而生，而双足生来便要为众生奔走。"</p>
+      <p>"就让这预言将我打碎——好让我为这濒毁的世界，开辟出万千道路！"</p>
+      <p>"愿我们...愿一切世人..."</p>
+      <p>"都能循着那踏出的万千道路...在鲜花芬芳的西风尽头重聚。"</p>
+      <p class="sign">"妈妈...明天见。"</p>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <div class="waterfall">
+      <div class="grid-sizer"></div>
+      <div class="item w2"><img src="../../../../assets/with-herself.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/soul5.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Trinnon-sending.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Trianne smile.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Tribbie cooking.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/congrats JP..png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/tribios-forward.png" alt="" loading="lazy"></div>
+    </div>
+
+    <div class="story">
+      <p>"逐火是不断失却的旅途，在那一切当中，生命也不足惜。"</p>
+      <p>"羔羊的热血不会白流，一如我与母亲。"</p>
+      <p>"泼洒的奠酒必得馈答，正如我握紧利刃的右手并非虚设的仪酬。"</p>
+      <p>"翻越雅努斯的万千门径，然后，&#42;我们&#42;必将再一次——"</p>
+      <p>"乘着西风，展翅远行。"</p>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <div class="waterfall">
+      <div class="grid-sizer"></div>
+      <div class="item"><img src="../../../../assets/congrats Kr..png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/see-you-tomorrow.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Tribbie-Happy.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/goldblood.png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/Trianne with Tribios.png" alt="" loading="lazy"></div>
+      
+    </div>
+
+    <div class="story">
+      <p>"没错，以命运三相之名：这就是我的答案，绝无悔改。"</p>
+      <p>"现在，无论众神满意与否......"</p>
+      <p>"我都将奔向人间的苦难，若我果真能冲破世间的至暗......"</p>
+      <p>"我们就在那鲜花芬芳的西风尽头重聚吧。"</p>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <div class="waterfall">
+      <div class="grid-sizer"></div>
+      <div class="item"><img src="../../../../assets/card-of-fate.png" alt="" loading="lazy"></div>
+      <div class="item w2"><img src="../../../../assets/Tribios fate.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/soul2.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/CHRYSOS Tribbie.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/Trianne-sleeping.png" alt="" loading="lazy"></div>
+      <div class="item"><img src="../../../../assets/bottom-right-tribbie.png" alt="" loading="lazy"></div>
+    </div>
+
+    <div class="story">
+      <p>"现在我们将继续旅程，直面自己的命数。"</p>
+      <p>"我们将越过众神的残骸，在凡人中流离。如此拨开翁法罗斯漆黑的迷雾。"</p>
+      <p>"而最后，所有人都即将抵达那片银白的浅滩，旅途的终点，崭新的世界和明天。"</p>
+      <p>"那里没有风雪、严寒、骤雨，没有人会受到悲伤的感染。"</p>
+      <p>"我们约好了，就在那鲜花芬芳的西风尽头重逢。"</p>
+    </div>
+
+    <div class="morse">... . . -.-- --- ..- - --- -- --- .-. .-. --- .-- .-.-.-</div>
+  </div>
+<script>window.starConfig={starColor:'#d4a050',meteorColor:'#c08530'}</script>
+<script src="https://cdn.jsdelivr.net/npm/masonry-layout@4/dist/masonry.pkgd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/imagesloaded@5/imagesloaded.pkgd.min.js"></script>
+<script>
+document.querySelectorAll('.waterfall').forEach(function(el) {
+  imagesLoaded(el, function() {
+    new Masonry(el, { itemSelector: '.item', columnWidth: '.grid-sizer', percentPosition: true, gutter: 14 });
+  });
+});
+</script>
+<script src="../../../../script.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Atmosphere — 你我共同写下的『。』">
+  <title>群星漫记 · Atmosphere</title>
+  <link rel="stylesheet" href="../../styles.css?v=5">
+  <style>
+    .intro{color:#eef1ff;line-height:1.9;margin-bottom:28px}
+    .star-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .star-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(142,196,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.25);text-decoration:none;color:#fff;transition:transform .3s,box-shadow .3s;overflow:hidden}
+    .star-card::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,rgba(51,170,238,.25),transparent),radial-gradient(1px 1px at 70% 20%,rgba(142,196,255,.3),transparent),radial-gradient(1.2px 1.2px at 40% 80%,rgba(68,85,221,.2),transparent);pointer-events:none;opacity:.5}
+    .star-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+    .star-card .icon{font-size:28px;position:relative;z-index:1}
+    .star-card h3{font-size:17px;margin:0;position:relative;z-index:1}
+    .star-card .desc{font-size:12px;color:#c0d0f0;line-height:1.6;position:relative;z-index:1}
+    .star-card .arrow{margin-top:auto;color:#8ec4ff;font-size:12px;font-weight:600;position:relative;z-index:1}
+    @media(max-width:920px){.star-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.star-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap">
+    <div class="page-header">
+      <h1>群星漫记 · Atmosphere</h1>
+      <a class="back" href="../">← 返回写作合集</a>
+    </div>
+
+    <p class="intro">
+      曾经再次赋予我希望的故事们。<br>
+      我曾无数次被现实击败，却又依靠着虚拟的世界不服输地站起。
+    </p>
+
+    <div class="star-grid">
+      <a href="music/" class="star-card">
+        <span class="icon">🎵</span>
+        <h3>音乐</h3>
+        <span class="desc">陪伴我度过无数夜晚的歌谣。</span>
+        <span class="arrow">进入 →</span>
+      </a>
+      <a href="anime/" class="star-card">
+        <span class="icon">📺</span>
+        <h3>动画</h3>
+        <span class="desc">让我再度拾起希望的故事。</span>
+        <span class="arrow">进入 →</span>
+      </a>
+      <a href="theme/" class="star-card">
+        <span class="icon">⭐</span>
+        <h3>群星漫记</h3>
+        <span class="desc">与我一同前行的伙伴们。</span>
+        <span class="arrow">进入 →</span>
+      </a>
+      </div>
+  </div>
+<script src="../../script.js?v=5"></script>
+</body>
+</html>

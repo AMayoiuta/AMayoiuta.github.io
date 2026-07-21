@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Work — 知识应当以更具体的形式被记载。">
+  <title>Work · 笔记</title>
+  <link rel="stylesheet" href="../../styles.css?v=5">
+  <style>
+    .intro{color:#eef1ff;line-height:1.9;margin-bottom:28px}
+    .star-map{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+    .star-node{position:relative;padding:18px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(142,196,255,.12);box-shadow:0 6px 14px rgba(0,0,0,.25);overflow:hidden}
+    .star-node::before{content:'';position:absolute;inset:0;background-image:radial-gradient(2px 2px at 30% 40%,rgba(51,170,238,.2),transparent),radial-gradient(1px 1px at 80% 30%,rgba(142,196,255,.25),transparent);pointer-events:none;opacity:.4}
+    .star-node h3{margin:0 0 8px;color:#fff;position:relative;z-index:1}
+    .star-node p{margin:0;color:#eef1ff;line-height:1.7;position:relative;z-index:1}
+    .star-node .status{margin-top:10px;color:#8ec4ff;font-size:13px;font-weight:600;position:relative;z-index:1}
+    .note{padding:24px;text-align:center;color:#c0d0f0;border:1px dashed rgba(142,196,255,.2);border-radius:14px;background:rgba(255,255,255,.06)}
+    @media(max-width:920px){.star-map{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.star-map{grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap">
+    <div class="page-header">
+      <h1>Work · 笔记</h1>
+      <a class="back" href="../">← 返回写作合集</a>
+    </div>
+
+    <p class="intro">
+      把数学与统计的零散笔记串成路径。<br>
+      每条路径都是一条星图 — 有起点，有远方，但不必一次走完。
+    </p>
+
+    <div class="star-map">
+      <div class="star-node">
+        <h3>实分析</h3>
+        <p>从ε-δ到Lebesgue积分，那是一场人类群星百年的血战。</p>
+        <span class="status">Coming Soon</span>
+      </div>
+      <div class="star-node">
+        <h3>概率论</h3>
+        <p>测度化的概率语言、极限定理。</p>
+        <span class="status">Coming Soon</span>
+      </div>
+      <div class="star-node">
+        <h3>随机过程</h3>
+        <p>过程随机，结果注定。</p>
+        <span class="status">Coming Soon</span>
+      </div>
+    </div>
+
+    <div class="note">
+      详细笔记稍后逐颗星点亮。
+    </div>
+  </div>
+<script src="../../script.js?v=5"></script>
+</body>
+</html>

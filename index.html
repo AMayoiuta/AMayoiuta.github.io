@@ -1,70 +1,52 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="dark light">
-    <meta name="description" content="Tribbie Forever — 缇宝主题的个人主页">
-    <title>Tribbie Forever · 缇宝主站</title>
-    <link rel="preload" as="image" href="assets/tribbie-hero.png">
-    <link rel="stylesheet" href="styles.css">
-  </head>
-  <body>
-    <header class="site-header">
-      <div class="container">
-        <div class="brand">
-          <span class="logo">★</span>
-          <span class="name">Tribbie Forever</span>
-        </div>
-        <nav class="nav"></nav>
-      </div>
-    </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的个人主页 — 愿明日，星月满天。">
+  <title>Lantern · 愿明日，星月满天。</title>
+  <link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body class="home">
+  <canvas id="starfield"></canvas>
 
-    <main>
-      <section class="hero">
-        <div class="backdrop" aria-hidden="true"></div>
-        <div class="container hero-inner">
-          <img class="decoration-top-left" src="assets/top-left-tribbies.png" alt="三只缇宝" />
-          <div class="hero-title">
-            <h1>Welcome to  Lantern’s theme!</h1>
-          </div>
-        </div>
-        <ul class="float-stars" aria-hidden="true">
-          <li></li><li></li><li></li><li></li><li></li>
-        </ul>
-      </section>
+  <header class="home-header">
+    <nav aria-label="主导航">
+      <a href="./">Lantern</a>
+      <a href="lantern/">关于</a>
+      <a href="works/">写作</a>
+      <a href="portfolio/">作品</a>
+      <a href="works/atmosphere/">群星漫记</a>
+    </nav>
+  </header>
 
-      <section id="sections" class="section container">
-        <div class="cards two-col">
-          <article class="card left-top">
+  <main class="home-main">
+    <h1 class="home-title">
+      <span class="line">愿明日，星月满天</span>
+      <span class="sub">Lantern 的个人主页</span>
+    </h1>
 
-            <h3>关于 Lantern</h3>
-            <p>Lantern的相关信息。</p>
-            <p><a class="btn white" href="lantern/">了解更多</a></p>
-          </article>
-          <article class="card right-tall">
+    <nav class="home-gates" aria-label="站点入口">
+      <a href="lantern/">
+        <span class="gate-label">关于</span>
+        <span class="gate-desc">作者的小小成就</span>
+      </a>
+      <a href="works/">
+        <span class="gate-label">写作</span>
+        <span class="gate-desc">blog · work · atmosphere</span>
+      </a>
+      <a href="portfolio/">
+        <span class="gate-label">作品</span>
+        <span class="gate-desc">一些过去用过的项目</span>
+      </a>
+    </nav>
+  </main>
 
-            <h3>Lantern 的作品集</h3>
-            <p>Lantern或成功或失败的产物们。<br>进入前请确认自己从正确的途径获得了Lantern的管理员秘钥。</p>
-            <p><a class="btn primary" href="portfolio/">前往作品集</a></p>
-          </article>
-          <article class="card left-bottom">
-            <h3>关于缇宝</h3>
-            <p>愿明日，星月满天。<br>"庄严的十二泰坦，支撑世界的支柱..."</p>
-            <p><a class="btn white" href="tribbie/">查看介绍</a></p>
-          </article>
-          <img class="tribbie-hero-icon" src="assets/tribbie-hero.png" alt="缇宝" />
-        </div>
-      </section>
+  <footer class="home-footer">
+    <p>© <span id="year"></span> Lantern · 群星漫游之地 </a></p>
+  </footer>
 
-      <div class="bottom-section">
-        <div class="notice-text">站内图片与角色元素属于其各自权利人，本站仅作爱好者非商业展示。若需替换或下架，请联系站长。</div>
-        <div class="copyright">© <span id="year"></span> tribbie Forever</div>
-        <img class="decoration-bottom-right" src="assets/bottom-right-tribbie.png" alt="缇宝" />
-    </div>
-    </main>
-
-    <script src="script.js" defer></script>
-  </body>
-  </html>
-
+  <script src="script.js"></script>
+</body>
+</html>
