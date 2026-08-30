@@ -28,11 +28,15 @@
           <li><a href="#sec-1">支持与间隔向量</a></li>
           <li><a href="#sec-2">对偶问题</a></li>
           <li><a href="#sec-3">核函数</a></li>
+          <li><a href="#sec-4">软间隔与正则化</a></li>
+          <li><a href="#sec-5">支持向量回归</a></li>
+          <li><a href="#sec-6">核方法</a></li>
+          <li><a href="#sec-7">习题.Chapter 6</a></li>
   </ol>
 </nav>
 <p>笔者表示，SVM的思想十分的精彩，其中提到核方法的时候也是恰到好处，甚至于让笔者产生了一窥泛函分析，尤其是希尔伯特再生空间部分的想法。无论如何，SVM是监督学习器部分十分精彩的一章节，此章大家一定要独立思考其中推导，重要性不言而喻。</p>
 <h2 id="sec-1">支持与间隔向量</h2>
-<p><img src="assets/img/Pasted%20image%2020260830153932.png" alt="Pasted image 20260830153932"><br>
+<p><img src="assets/img/ch6_%E5%AD%98%E5%9C%A8%E5%A4%9A%E4%B8%AA%E5%88%92%E5%88%86%E8%B6%85%E5%B9%B3%E9%9D%A2.png" alt="ch6_存在多个划分超平面"><br>
 如图6.1，对于给定的训练样本集 $z=\{(x_i,y_i)\}_{i=1}^m$，$y_i\in\{-1,+1\}$ ，若其线性可分，则学习器最直观的想法是在样本空间中寻找一个划分超平面，将这两部分完美的分开，但显然有多种方法可以用来确定这个超平面，如何选择呢？我们考虑“鲁棒性”（robust），直观来说则是对于奇怪样本的容忍度，应当选择位于两类样本正中间的划分超平面，如此一来，即使真实的样本稍微奇怪一点，这种划分超平面也能使得学习器划分出来的结果受到的影响最小，换言之，泛化性能更好。</p>
 <p>在样本空间中，划分超平面可通过如下线性方程来描述：</p>
 <p>$$w^{\mathrm{T}}x + b = 0,\tag{6.1}$$</p>
@@ -47,7 +51,7 @@ w^{\mathrm{T}}x_i+b\le -1, &amp; y_i=-1.
 \end{cases}
 \tag{6.3}
 $$</p>
-<p><img src="assets/img/Pasted%20image%2020260830161443.png" alt="Pasted image 20260830161443"><br>
+<p><img src="assets/img/ch6_%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E4%B8%8E%E9%97%B4%E9%9A%94.png" alt="ch6_支持向量与间隔"><br>
 如图 6.2 所示，距离超平面最近的这几个训练样本点使式 (6.3) 的等号成立，它们被称为“支持向量”(support vector)，两个异类支持向量到超平面的距离之和为</p>
 <p>$$\gamma=\frac{2}{\|w\|},\tag{6.4}$$</p>
 <p>它被称为“间隔”(margin)。</p>
@@ -127,7 +131,7 @@ $$</p>
 <p>对这部分的两个小注，其一是关于“违反KKT条件”，最优解必然是需要满足KKT条件的，若参数违反了KKT条件，必然说明它仍未达到驻点状态，因此仍然具有改进空间，违反KKT条件的程度越大，说明其改良空间越好，因此SMO会根据KKT条件和相对的变量进行一次序列最小优化，这样可以使得每次优化都取得较好的在对偶方向上的上升，又及对primal问题的下降。其二是为什么 $b$ 使用的是支持向量的平均值，因为这样更robust，SVM本身就因为只吃支持向量决策而十分的噪声敏感，因此一切改进都要考虑robust的能力。</p>
 <h2 id="sec-3">核函数</h2>
 <p>在前面的讨论中，我们假设训练样本是线性可分的，但是这显然没有那么简单，也许原始样本空间根本不存在一个能够正确划分两类样本的超平面，例如异或问题，见下图。</p>
-<p><img src="assets/img/Pasted%20image%2020260830172145.png" alt="Pasted image 20260830172145"><br>
+<p><img src="assets/img/ch6_%E5%BC%82%E6%88%96%E9%97%AE%E9%A2%98%E4%B8%8E%E9%9D%9E%E7%BA%BF%E6%80%A7%E6%98%A0%E5%B0%84.png" alt="ch6_异或问题与非线性映射"><br>
 对这样的问题，可将样本从原始空间映射到一个更高维的特征空间，使得样本在这个特征空间内线性可分。例如在图 6.3 中，若将原始的二维空间映射到一个合适的三维空间，就能找到一个合适的划分超平面。幸运的是，如果原始空间是有限维，即属性数有限，那么一定存在一个高维特征空间使样本可分。</p>
 <p>令 $\phi(x)$ 表示将 $x$ 映射后的特征向量，于是，在特征空间中划分超平面所对应的模型可表示为</p>
 <p>$$f(x)=w^{\mathrm{T}}\phi(x)+b,\tag{6.19}$$</p>
@@ -167,7 +171,298 @@ f(x)&amp;=w^{\mathrm{T}}\phi(x)+b\\
 &amp;=\sum_{i=1}^{m}\alpha_iy_i\kappa(x,x_i)+b.
 \end{aligned}
 \tag{6.24}
-$$</p><nav class="pager"><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html" title="Chapter 5 神经网络">← Chapter 5 神经网络</a><a class="pager-home" href="./">目录</a><a href="3.4.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.1 为什么">3.4.1 为什么 →</a></nav>
+$$</p>
+<p>此处的 $\kappa(\cdot,\cdot)$ 即为核函数，式6.24表示了模型的最优解可以通过训练样本的核函数展开，即支持向量展式，那么我们就紧接着要处理一个问题：何以见得我们使用了正确的核函数/如何选择正确的核函数呢？我们有下面的定理：</p>
+<blockquote>
+<p>定理 6.1（核函数）令 $\mathcal{X}$ 为输入空间，$\kappa(\cdot,\cdot)$ 是定义在 $\mathcal{X}\times\mathcal{X}$ 上的对称函数，则 $\kappa$ 是核函数当且仅当对于任意数据 $D=\{x_1,x_2,\dots,x_m\}$，“核矩阵”(kernel matrix) $\mathbf{K}$ 总是半正定的：</p>
+</blockquote>
+<p>$$
+\mathbf{K}=\begin{bmatrix}
+\kappa(x_1,x_1) &amp; \cdots &amp; \kappa(x_1,x_j) &amp; \cdots &amp; \kappa(x_1,x_m)\\[4pt]
+\vdots &amp; \ddots &amp; \vdots &amp; \ddots &amp; \vdots\\[4pt]
+\kappa(x_i,x_1) &amp; \cdots &amp; \kappa(x_i,x_j) &amp; \cdots &amp; \kappa(x_i,x_m)\\[4pt]
+\vdots &amp; \ddots &amp; \vdots &amp; \ddots &amp; \vdots\\[4pt]
+\kappa(x_m,x_1) &amp; \cdots &amp; \kappa(x_m,x_j) &amp; \cdots &amp; \kappa(x_m,x_m)
+\end{bmatrix}.
+$$</p>
+<p>定理 6.1 表明，只要一个对称函数所对应的核矩阵半正定，它就能作为核函数使用。事实上，对于一个半正定核矩阵，总能找到一个与之对应的映射 $\phi$。换言之，任何一个核函数都隐式地定义了一个称为“再生核希尔伯特空间”(Reproducing Kernel Hilbert Space，RKHS)的特征空间。</p>
+<p>通过前面的讨论可知，我们希望样本在特征空间内线性可分，因此特征空间的好坏对支持向量机的性能至关重要。需注意的是，在不知道特征映射的形式时，我们并不知道什么样的核函数是合适的，而核函数也仅是隐式地定义了这个特征空间。于是，“核函数选择”成为支持向量机的最大变数。若核函数选择不合适，则意味着将样本映射到了一个不合适的特征空间，很可能导致性能不佳。</p>
+<p>表 6.1 列出了几种常用的核函数。</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>表达式</th>
+<th>参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性核</td>
+<td>$\kappa(x_i,x_j)=x_i^{\mathrm{T}}x_j$</td>
+<td></td>
+</tr>
+<tr>
+<td>多项式核</td>
+<td>$\kappa(x_i,x_j)=(x_i^{\mathrm{T}}x_j)^d$</td>
+<td>$d\ge 1$ 为多项式的次数</td>
+</tr>
+<tr>
+<td>高斯核</td>
+<td>$\kappa(x_i,x_j)=\exp\!\big(-\frac{\|x_i-x_j\|^2}{2\sigma^2}\big)$</td>
+<td>$\sigma&gt;0$ 为高斯核的带宽(width)</td>
+</tr>
+<tr>
+<td>拉普拉斯核</td>
+<td>$\kappa(x_i,x_j)=\exp\!\big(-\frac{\|x_i-x_j\|}{\sigma}\big)$</td>
+<td>$\sigma&gt;0$</td>
+</tr>
+<tr>
+<td>Sigmoid核</td>
+<td>$\kappa(x_i,x_j)=\tanh(\beta x_i^{\mathrm{T}}x_j+\theta)$</td>
+<td>$\tanh$ 为双曲正切函数，$\beta&gt;0$，$\theta&lt;0$</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p>此外，还可通过函数组合得到，例如：</p>
+<ul>
+<li>若 $\kappa_1$ 和 $\kappa_2$ 为核函数，则对于任意正数 $\gamma_1,\gamma_2$，其线性组合</li>
+</ul>
+<p>$$\gamma_1\kappa_1+\gamma_2\kappa_2 \tag{6.25}$$</p>
+<p>也是核函数；</p>
+<ul>
+<li>若 $\kappa_1$ 和 $\kappa_2$ 为核函数，则核函数的直积</li>
+</ul>
+<p>$$\kappa_1\otimes\kappa_2(x,z)=\kappa_1(x,z)\kappa_2(x,z) \tag{6.26}$$</p>
+<p>也是核函数；</p>
+<ul>
+<li>若 $\kappa_1$ 为核函数，则对于任意函数 $g(x)$，</li>
+</ul>
+<p>$$\kappa(x,z)=g(x)\kappa_1(x,z)g(z) \tag{6.27}$$</p>
+<p>也是核函数。</p>
+<h2 id="sec-4">软间隔与正则化</h2>
+<p>好吧，看起来事情又恶化了，我们在之前的讨论中一直假设训练样本在样本空间或者特征空间内是线性可分的，也就是说存在一个超平面能够将两类样本完全划分开，但是很遗憾，在现实任务中往往很难找到合适的核函数使得训练样本在特征空间中线性可分，即使找到了某个核函数可以，我们也不知道是不是因为过拟合产生的虚假范围。</p>
+<p>缓解这个问题的一个方法是，稍微允许SVM在一些样本上出错，为此需要引入“软间隔”（soft margin）的概念，如下图。</p>
+<p><img src="assets/img/ch6_%E8%BD%AF%E9%97%B4%E9%9A%94%E7%A4%BA%E6%84%8F%E5%9B%BE.png" alt="ch6_软间隔示意图"><br>
+具体来说，前面介绍的支持向量机形式是要求所有样本均满足约束(6.3)，即所有样本都必须划分正确，这称为“硬间隔”(hard margin)，而软间隔则是允许某些样本不满足约束</p>
+<p>$$y_i(w^{\mathrm{T}}x_i+b)\ge 1. \tag{6.28}$$</p>
+<p>当然，在最大化间隔的同时，不满足约束的样本应尽可能少，于是这就产生了一个trade-off。那么，优化目标可写为</p>
+<p>$$\min_{w,b}\ \frac{1}{2}\|w\|^2+C\sum_{i=1}^{m}\ell_{0/1}\big(y_i(w^{\mathrm{T}}x_i+b)-1\big), \tag{6.29}$$</p>
+<p>其中 $C&gt;0$ 是一个常数，$\ell_{0/1}$ 是“0/1损失函数”</p>
+<p>$$\ell_{0/1}(z)=
+\begin{cases}
+1, &amp; \text{if } z&lt;0;\\[4pt]
+0, &amp; \text{otherwise}.
+\end{cases} \tag{6.30}$$</p>
+<p>显然，当 $C$ 为无穷大时，式(6.29)迫使所有样本均满足约束(6.28)，于是式(6.29)等价于(6.6)；当 $C$ 取有限值时，式(6.29)允许一些样本不满足约束。</p>
+<p>然而，$\ell_{0/1}$ 非凸、非连续，数学性质不太好，使得式(6.29)不易直接求解。于是，人们通常用其他一些函数来代替 $\ell_{0/1}$，称为“替代损失”(surrogate loss)。替代损失函数一般具有较好的数学性质，如它们通常是凸的连续函数且是 $\ell_{0/1}$ 的上界。图 6.5 给出了三种常用的替代损失函数：</p>
+<p><img src="assets/img/ch6_%E4%B8%89%E7%A7%8D%E5%B8%B8%E8%A7%81%E7%9A%84%E6%9B%BF%E4%BB%A3%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0.png" alt="ch6_三种常见的替代损失函数"></p>
+<p>$$\text{hinge 损失（折页损失）：}\ell_{hinge}(z)=\max(0,1-z); \tag{6.31}$$</p>
+<p>$$\text{指数损失(exponential loss)：}\ell_{exp}(z)=\exp(-z); \tag{6.32}$$</p>
+<p>$$\text{对率损失(logistic loss)：}\ell_{log}(z)=\log(1+\exp(-z)). \tag{6.33}$$</p>
+<p>若采用 hinge 损失，则式(6.29)变成</p>
+<p>$$\min_{w,b}\ \frac{1}{2}\|w\|^2+C\sum_{i=1}^{m}\max\!\big(0,1-y_i(w^{\mathrm{T}}x_i+b)\big). \tag{6.34}$$</p>
+<p>引入“松弛变量”(slack variables) $\xi_i\ge 0$，可将式(6.34)重写为</p>
+<p>$$
+\begin{aligned}
+\min_{w,b,\xi_i}\ &amp;\frac{1}{2}\|w\|^2+C\sum_{i=1}^{m}\xi_i \\
+\mathrm{s.t.}\quad &amp;y_i(w^{\mathrm{T}}x_i+b)\ge 1-\xi_i,\\
+&amp;\xi_i\ge 0,\quad i=1,2,\dots,m.
+\end{aligned}
+\tag{6.35}
+$$</p>
+<p>这就是常用的“软间隔支持向量机”。</p>
+<p>显然，式(6.35)中每个样本都有一个对应的松弛变量，用以表征该样本不满足约束(6.28)的程度。但是，与式(6.6)相似，这仍是一个二次规划问题。于是，类似式(6.8)，通过拉格朗日乘子法可得到式(6.35)的拉格朗日函数</p>
+<p>$$\begin{aligned}
+L(w,b,\alpha,\xi,\mu)=\frac{1}{2}\|w\|^2&amp;+C\sum_{i=1}^{m}\xi_i\\
+&amp;+\sum_{i=1}^{m}\alpha_i\big(1-\xi_i-y_i(w^{\mathrm{T}}x_i+b)\big)-\sum_{i=1}^{m}\mu_i\xi_i,
+\end{aligned} \tag{6.36}$$</p>
+<p>其中 $\alpha_i\ge 0$，$\mu_i\ge 0$ 是拉格朗日乘子。</p>
+<p>令 $L(w,b,\alpha,\xi,\mu)$ 对 $w,b,\xi_i$ 的偏导为零可得</p>
+<p>$$w=\sum_{i=1}^{m}\alpha_iy_ix_i, \tag{6.37}$$</p>
+<p>$$0=\sum_{i=1}^{m}\alpha_iy_i, \tag{6.38}$$</p>
+<p>$$C=\alpha_i+\mu_i. \tag{6.39}$$</p>
+<p>将式(6.37)–(6.39)代入式(6.36)即可得到式(6.35)的对偶问题</p>
+<p>$$
+\begin{aligned}
+\max_{\alpha}\ &amp;\sum_{i=1}^{m}\alpha_i-\frac{1}{2}\sum_{i=1}^{m}\sum_{j=1}^{m}\alpha_i\alpha_jy_iy_jx_i^{\mathrm{T}}x_j \\
+\mathrm{s.t.}\quad &amp;\sum_{i=1}^{m}\alpha_iy_i=0,\\
+&amp;0\le\alpha_i\le C,\quad i=1,2,\dots,m.
+\end{aligned}
+\tag{6.40}
+$$</p>
+<p>将式(6.40)与硬间隔下的对偶问题(6.11)对比可看出，两者唯一的差别就在于对偶变量的约束不同：前者是 $0\le\alpha_i\le C$，后者是 $0\le\alpha_i$，我们来简单解释一下这个 $C$ 的事情，在式6.39，即对 $\xi_i$ 求偏导得到的约束的前提下，结合我们说的trade-off，我们可以通俗的理解为，这个约束在告诉 $\alpha_i$ 不要给脸不要脸，如果它无端变得很大会使得表现更好（$y_i f(x_i)-1+\xi_i \ge 0$）的样本反过来惩罚SVM，如果过量，这是应该的，不过不应该是这样，而是通过损失函数的方式实现...这是后话了，一个实现见<span class="wikilink-missing">Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf</span>。总之，实际上式6.40和式6.11基本并无不同，可采用 6.2 节中同样的算法求解式(6.40)；在引入核函数后能得到与式(6.24)同样的支持向量展式。</p>
+<p>类似式(6.13)，对软间隔支持向量机，KKT 条件要求</p>
+<p>$$
+\begin{cases}
+\alpha_i\ge 0, &amp; \mu_i\ge 0,\\[4pt]
+y_i f(x_i)-1+\xi_i\ge 0, &amp; \\[4pt]
+\alpha_i\big(y_i f(x_i)-1+\xi_i\big)=0, &amp; \\[4pt]
+\xi_i\ge 0, &amp; \mu_i\xi_i=0.
+\end{cases}
+\tag{6.41}
+$$</p>
+<p>关于其对于支持向量的分析，仍然与6.2节我们所提及的十分类似，结论是软间隔SVM的最终模型也只与支持向量有关，hinge损失函数使得该模型维持了稀疏性。</p>
+<p>那么，能否对式(6.29)使用其他的替代损失函数呢？</p>
+<p>可以发现，如果使用对率损失函数 $\ell_{log}$ 来替代式(6.29)中的 0/1 损失函数，则几乎就得到了对率回归模型(3.27)。实际上，支持向量机与对率回归的优化目标相近，通常情形下它们的性能也相当。对率回归的优势主要在于其输出具有自然的概率意义，即在给出预测标记的同时也给出了概率，而支持向量机的输出不具有概率意义，欲得到概率输出需进行特殊处理；此外，对率回归能直接用于多分类任务，支持向量机为此则需进行推广。另一方面，从图 6.5 可看出，hinge 损失有一块"平坦"的零区域，这使得支持向量机的解具有稀疏性，而对率损失是光滑的单调递减函数，不能导出类似支持向量的概念，因此对率回归的解依赖于更多的训练样本，其预测开销更大。</p>
+<p>我们还可以把式(6.29)中的 0/1 损失函数换成别的替代损失函数以得到其他学习模型，这些模型的性质与所用的替代函数直接相关，但它们具有一个共性：优化目标中的第一项用来描述划分超平面的"间隔"大小，另一项 $\sum_{i=1}^{m}\ell(f(x_i),y_i)$ 用来表述训练集上的误差，可写为更一般的形式</p>
+<p>$$\min_{f}\ \Omega(f)+C\sum_{i=1}^{m}\ell(f(x_i),y_i), \tag{6.42}$$</p>
+<p>其中 $\Omega(f)$ 称为"结构风险"(structural risk)，用于描述模型 $f$ 的某些性质；第二项 $\sum_{i=1}^{m}\ell(f(x_i),y_i)$ 称为"经验风险"(empirical risk)，用于描述模型与训练数据的契合程度；$C$ 用于对二者进行折中。从经验风险最小化的角度来看，$\Omega(f)$ 表述了我们希望获得具有何种性质的模型（例如希望获得复杂度较小的模型），这为引入领域知识和用户意图提供了途径；另一方面，该信息有助于削减假设空间，从而降低了最小化训练误差的过拟合风险。从这个角度来说，式(6.42)称为"正则化"(regularization)问题，$\Omega(f)$ 称为正则化项，$C$ 则称为正则化常数。</p>
+<p>$\mathrm{L}_p$ 范数(norm)是常用的正则化项，其中 $\mathrm{L}_2$ 范数 $\|w\|_2$ 倾向于 $w$ 的分量取值尽量均衡，即非零分量个数尽量稠密，而 $\mathrm{L}_0$ 范数 $\|w\|_0$ 和 $\mathrm{L}_1$ 范数 $\|w\|_1$ 则倾向于 $w$ 的分量尽量稀疏，即非零分量个数尽量少。</p>
+<p>最后一部分文字冗长，通俗易懂，我就不做解释，直接拿过来了，还请读者不要过于恼火。</p>
+<h2 id="sec-5">支持向量回归</h2>
+<p>现在我们来考虑回归问题。给定训练样本 $D=\{(x_1,y_1),(x_2,y_2),\dots,(x_m,y_m)\}$，$y_i\in\mathbb{R}$，希望学得一个形如式(6.7)的回归模型，使得 $f(x)$ 与 $y$ 尽可能接近，$w$ 和 $b$ 是待确定的模型参数。</p>
+<p>对样本 $(x,y)$，传统回归模型通常直接基于模型输出 $f(x)$ 与真实输出 $y$ 之间的差别来计算损失，当且仅当 $f(x)$ 与 $y$ 完全相同时，损失才为零。显然对于只是在寻找超平面的SVM，这个任务有点儿太难了，因此，支持向量回归（Support Vector Regression，SVR）假设我们能容忍 $f(x)$ 与 $y$ 之间最多有 $\epsilon$ 的偏差，即仅当 $f(x)$ 与 $y$ 之间的差别绝对值大于 $\epsilon$ 时才计算损失。如图 6.6 所示，这相当于以 $f(x)$ 为中心，构建了一个宽度为 $2\epsilon$ 的间隔带，若训练样本落入此间隔带，则认为是被预测正确的。</p>
+<p><img src="assets/img/ch6_%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E5%9B%9E%E5%BD%92%E7%A4%BA%E6%84%8F%E5%9B%BE.png" alt="ch6_支持向量回归示意图"></p>
+<p>于是，SVR 问题可形式化为</p>
+<p>$$\min_{w,b}\ \frac{1}{2}\|w\|^2+C\sum_{i=1}^{m}\ell_{\epsilon}\big(f(x_i)-y_i\big), \tag{6.43}$$</p>
+<p>其中 $C$ 为正则化常数，$\ell_{\epsilon}$ 是图 6.7 所示的 $\epsilon$-不敏感损失($\epsilon$-insensitive loss)函数</p>
+<p>$$\ell_{\epsilon}(z)=
+\begin{cases}
+0, &amp; \text{if } |z|\le \epsilon;\\[4pt]
+|z|-\epsilon, &amp; \text{otherwise}.
+\end{cases} \tag{6.44}$$</p>
+<p><img src="assets/img/ch6_%CE%B5%E4%B8%8D%E6%95%8F%E6%84%9F%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0.png" alt="ch6_ε不敏感损失函数"></p>
+<p>引入松弛变量 $\xi_i$ 和 $\hat{\xi}_i$，可将式(6.43)重写为</p>
+<p>$$
+\begin{aligned}
+\min_{w,b,\xi_i,\hat{\xi}_i}\ &amp;\frac{1}{2}\|w\|^2+C\sum_{i=1}^{m}(\xi_i+\hat{\xi}_i) \\
+\mathrm{s.t.}\quad &amp;f(x_i)-y_i\le \epsilon+\xi_i,\\
+&amp;y_i-f(x_i)\le \epsilon+\hat{\xi}_i,\\
+&amp;\xi_i\ge 0,\ \hat{\xi}_i\ge 0,\ i=1,2,\dots,m.
+\end{aligned}
+\tag{6.45}
+$$</p>
+<p>类似式(6.36)，通过引入拉格朗日乘子 $\mu_i\ge 0$，$\hat{\mu}_i\ge 0$，$\alpha_i\ge 0$，$\hat{\alpha}_i\ge 0$，由拉格朗日乘子法可得到式(6.45)的拉格朗日函数</p>
+<p>$$
+\begin{aligned}
+&amp;L(w,b,\alpha,\hat{\alpha},\xi,\hat{\xi},\mu,\hat{\mu})\\
+=&amp;\frac{1}{2}\|w\|^2+C\sum_{i=1}^{m}(\xi_i+\hat{\xi}_i)-\sum_{i=1}^{m}\mu_i\xi_i-\sum_{i=1}^{m}\hat{\mu}_i\hat{\xi}_i\\
+&amp;+\sum_{i=1}^{m}\alpha_i\big(f(x_i)-y_i-\epsilon-\xi_i\big)+\sum_{i=1}^{m}\hat{\alpha}_i\big(y_i-f(x_i)-\epsilon-\hat{\xi}_i\big),
+\end{aligned} \tag{6.46}
+$$</p>
+<p>将式(6.7)代入，再令 $L(w,b,\alpha,\hat{\alpha},\xi,\hat{\xi},\mu,\hat{\mu})$ 对 $w,b,\xi_i$ 和 $\hat{\xi}_i$ 的偏导为零可得</p>
+<p>$$w=\sum_{i=1}^{m}(\hat{\alpha}_i-\alpha_i)x_i, \tag{6.47}$$</p>
+<p>$$0=\sum_{i=1}^{m}(\hat{\alpha}_i-\alpha_i), \tag{6.48}$$</p>
+<p>$$C=\alpha_i+\mu_i, \tag{6.49}$$</p>
+<p>$$C=\hat{\alpha}_i+\hat{\mu}_i. \tag{6.50}$$</p>
+<p>将式(6.47)–(6.50)代入式(6.46)，即可得到 SVR 的对偶问题</p>
+<p>$$
+\begin{aligned}
+\max_{\alpha,\hat{\alpha}}\ &amp;\sum_{i=1}^{m}y_i(\hat{\alpha}_i-\alpha_i)-\epsilon(\hat{\alpha}_i+\alpha_i)\\
+&amp;-\frac{1}{2}\sum_{i=1}^{m}\sum_{j=1}^{m}(\hat{\alpha}_i-\alpha_i)(\hat{\alpha}_j-\alpha_j)x_i^{\mathrm{T}}x_j \\
+\mathrm{s.t.}\quad &amp;\sum_{i=1}^{m}(\hat{\alpha}_i-\alpha_i)=0,\\
+&amp;0\le\alpha_i,\hat{\alpha}_i\le C.
+\end{aligned}
+\tag{6.51}
+$$</p>
+<p>上述过程中需满足 KKT 条件，即要求</p>
+<p>$$
+\begin{cases}
+\alpha_i\big(f(x_i)-y_i-\epsilon-\xi_i\big)=0,\\[4pt]
+\hat{\alpha}_i\big(y_i-f(x_i)-\epsilon-\hat{\xi}_i\big)=0,\\[4pt]
+\alpha_i\hat{\alpha}_i=0,\quad \xi_i\hat{\xi}_i=0,\\[4pt]
+(C-\alpha_i)\xi_i=0,\quad (C-\hat{\alpha}_i)\hat{\xi}_i=0.
+\end{cases}
+\tag{6.52}
+$$</p>
+<p>可以看出，当且仅当 $f(x_i)-y_i-\epsilon-\xi_i=0$ 时 $\alpha_i$ 能取非零值，当且仅当 $y_i-f(x_i)-\epsilon-\hat{\xi}_i=0$ 时 $\hat{\alpha}_i$ 能取非零值。换言之，仅当样本 $(x_i,y_i)$ 不落入 $\epsilon$-间隔带中，相应的 $\alpha_i$ 和 $\hat{\alpha}_i$ 才能取非零值。此外，约束 $f(x_i)-y_i-\epsilon-\xi_i=0$ 和 $y_i-f(x_i)-\epsilon-\hat{\xi}_i=0$ 不能同时成立，因此 $\alpha_i$ 和 $\hat{\alpha}_i$ 中至少有一个为零。</p>
+<p>将式(6.47)代入(6.7)，则 SVR 的解形如</p>
+<p>$$f(x)=\sum_{i=1}^{m}(\hat{\alpha}_i-\alpha_i)x_i^{\mathrm{T}}x+b. \tag{6.53}$$</p>
+<p>能使式(6.53)中的 $(\hat{\alpha}_i-\alpha_i)\ne 0$ 的样本即为 SVR 的支持向量，它们必落在 $\epsilon$-间隔带之外。显然，SVR 的支持向量仅是训练样本的一部分，即其解仍具有稀疏性。</p>
+<p>由 KKT 条件(6.52)可看出，对每个样本 $(x_i,y_i)$ 都有 $(C-\alpha_i)\xi_i=0$ 且 $\alpha_i(f(x_i)-y_i-\epsilon-\xi_i)=0$。于是，在得到 $\alpha_i$ 后，若 $0&lt;\alpha_i&lt;C$，则必有 $\xi_i=0$，进而有</p>
+<p>$$b=y_i+\epsilon-\sum_{i=1}^{m}(\hat{\alpha}_i-\alpha_i)x_i^{\mathrm{T}}x. \tag{6.54}$$</p>
+<p>因此，在求解式(6.51)得到 $\alpha_i$ 后，理论上来说，可任意选取满足 $0&lt;\alpha_i&lt;C$ 的样本通过式(6.54)求得 $b$。实践中常采用一种更鲁棒的办法：选取多个（或所有）满足条件 $0&lt;\alpha_i&lt;C$ 的样本求解 $b$ 后取平均值。</p>
+<p>若考虑特征映射形式(6.19)，则相应的，式(6.47)将形如</p>
+<p>$$w=\sum_{i=1}^{m}(\hat{\alpha}_i-\alpha_i)\phi(x_i). \tag{6.55}$$</p>
+<p>将式(6.55)代入(6.19)，则 SVR 可表示为</p>
+<p>$$f(x)=\sum_{i=1}^{m}(\hat{\alpha}_i-\alpha_i)\kappa(x,x_i)+b, \tag{6.56}$$</p>
+<p>其中 $\kappa(x_i,x_j)=\phi(x_i)^{\mathrm{T}}\phi(x_j)$ 为核函数。</p>
+<p>在这一小节的结末，我们来补上几个关键的推导点，SVR在推导的时候可能会难以理解的地方。</p>
+<p>Q：为什么有一组 $\alpha_i$ 和 $\hat{\alpha_i}$？（$\xi_i$ 等类似）<br>
+A：先从SVR想要得到的结果说起——SVR没有办法做到像简单的线性回归那样，用函数组合拟合数据，使得数据均匀分布在回归曲线附近，因此它使用的策略是对于这种理论上的回归曲线，引入一个 $\epsilon$-不敏感区，即按道理来说成功表示出的训练样本都应该处于这个距离回归曲线较近的大约区间之内，而在这外面的就是支持向量。而支持向量如何影响SVM呢？通过乘子计算，选择究竟是“正例”（在回归曲线不敏感界上方）还是“负例”（在回归曲线不敏感界下方）导致了这个问题，然后通过几何距离计算拖拽的距离，通过SMO等算法进行求解更新相应的乘子。一组 $\alpha_i$ 和 $\hat{\alpha_i}$ 就代表了一个样本点究竟是在不敏感界里面还是外面，在外面的话偏向于哪一侧。</p>
+<p>Q：式6.52（KKT条件）如何得来？<br>
+A：把 (6.46) 的四条约束和对应乘子列出来：</p>
+<table>
+<thead>
+<tr>
+<th>约束</th>
+<th>乘子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$f(x_i)-y_i-\epsilon-\xi_i\le 0$</td>
+<td>$\alpha_i\ge 0$</td>
+</tr>
+<tr>
+<td>$y_i-f(x_i)-\epsilon-\hat{\xi}_i\le 0$</td>
+<td>$\hat{\alpha}_i\ge 0$</td>
+</tr>
+<tr>
+<td>$\xi_i\ge 0$（即 $-\xi_i\le 0$）</td>
+<td>$\mu_i\ge 0$</td>
+</tr>
+<tr>
+<td>$\hat{\xi}_i\ge 0$</td>
+<td>$\hat{\mu}_i\ge 0$</td>
+</tr>
+</tbody>
+</table>
+<p>对前两条约束直接写互补松弛，就得到 (6.52) 的头两行：</p>
+<p>$$\alpha_i\big(f(x_i)-y_i-\epsilon-\xi_i\big)=0,\qquad \hat{\alpha}_i\big(y_i-f(x_i)-\epsilon-\hat{\xi}_i\big)=0.$$</p>
+<p>后两条约束的互补松弛本应是 $\mu_i\xi_i=0$ 与 $\hat{\mu}_i\hat{\xi}_i=0$。但偏导为零给了你 $C=\alpha_i+\mu_i$ 和 $C=\hat{\alpha}_i+\hat{\mu}_i$（即 (6.49)(6.50)），于是把 $\mu_i$ 消去：</p>
+<p>$$\mu_i=C-\alpha_i\quad\Rightarrow\quad (C-\alpha_i)\xi_i=0,$$</p>
+<p>$$\hat{\mu}_i=C-\hat{\alpha}_i\quad\Rightarrow\quad (C-\hat{\alpha}_i)\hat{\xi}_i=0,$$</p>
+<p>这就是 (6.52) 最后两行。</p>
+<p>剩下 $\alpha_i\hat{\alpha}_i=0$ 和 $\xi_i\hat{\xi}_i=0$ 不是独立的，而是"同一样本不能同时在带子上下两侧超限"的推论。理由：若 $\xi_i&gt;0$（上侧超了），由 $(C-\alpha_i)\xi_i=0$ 得 $\alpha_i=C$；同时上侧超意味着 $y_i-f(x_i)-\epsilon&lt;0$，第二条互补松弛里 $\hat{\alpha}_i(\text{负数})=0$ 强制 $\hat{\alpha}_i=0$，且 $\hat{\xi}_i=0$。于是 $\alpha_i\hat{\alpha}_i=0$、$\xi_i\hat{\xi}_i=0$ 同时成立。反过来 $\hat{\xi}_i&gt;0$ 时对称。</p>
+<p>Q：为什么SVR仍然有 $\frac12\|w\|^2$ 这一项？<br>
+A：这就要说这一项的意义了，这一项的含义是“平展性”（flatness），即确保最终得到的这个曲线不要出现剧烈起伏，一维里 $f(x)=w\cdot x+b$ 是一条直线，$|w|$ 就是斜率、是陡峭程度。$|w|$ 小，直线近乎水平，$x$ 挪一点点 $f$ 只变一点点，这就是“平”；$|w|$ 大，直线很陡，$x$ 微动 $f$ 就猛跳。所以最小化 $\tfrac12\|w\|^2$ 等价于逼着函数尽量平缓。平缓的函数对输入扰动不敏感，更不容易过拟合，泛化性能更稳定。其与 $C$ 形成了一组权衡，$C$ 太小，函数太平，连数据趋势都跟不上，即欠拟合；$C$ 太大，平展性被压住，函数开始为管外点剧烈弯腰去追，即过拟合。所以 $\tfrac12\|w\|^2$ 与损失项之间的拉扯，就是偏差—方差权衡在 SVM/SVR 里的具体体现。</p>
+<h2 id="sec-6">核方法</h2>
+<p>回顾式 (6.24) 和 (6.56) 可发现，给定训练样本 $\{(\boldsymbol{x}_1,y_1),(\boldsymbol{x}_2,y_2),\dots,(\boldsymbol{x}_m,y_m)\}$，若不考虑偏移项 $b$，则无论 SVM 还是 SVR，学得的模型总能表示成核函数 $\kappa(\boldsymbol{x},\boldsymbol{x}_i)$ 的线性组合。不仅如此，事实上我们有下面这个称为“表示定理”（representer theorem）的更一般的结论：</p>
+<p>定理 6.2（表示定理） 令 $\mathbb{H}$ 为核函数 $\kappa$ 对应的再生核希尔伯特空间，$\|h\|_{\mathbb{H}}$ 表示 $\mathbb{H}$ 空间中关于 $h$ 的范数，对于任意单调递增函数 $\Omega:[0,\infty]\mapsto\mathbb{R}$ 和任意非负损失函数 $\ell:\mathbb{R}^m\mapsto[0,\infty]$，优化问题</p>
+<p>$$\min_{h\in\mathbb{H}}\;F(h)=\Omega(\|h\|_{\mathbb{H}})+\ell\big(h(\boldsymbol{x}_1),h(\boldsymbol{x}_2),\dots,h(\boldsymbol{x}_m)\big) \tag{6.57}$$</p>
+<p>的解总可写为</p>
+<p>$$h^*(\boldsymbol{x})=\sum_{i=1}^m\alpha_i\kappa(\boldsymbol{x},\boldsymbol{x}_i). \tag{6.58}$$</p>
+<p>表示定理对损失函数没有限制，对正则化项 $\Omega$ 仅要求单调递增，甚至不要求 $\Omega$ 是凸函数，意味着对于一般的损失函数和正则化项，优化问题 (6.57) 的最优解 $h^*(\boldsymbol{x})$ 都可表示为核函数 $\kappa(\boldsymbol{x},\boldsymbol{x}_i)$ 的线性组合；这显示出核函数的巨大威力。</p>
+<p>人们发展出一系列基于核函数的学习方法，统称为“核方法”（kernel methods）。最常见的，是通过“核化”（即引入核函数）来将线性学习器拓展为非线性学习器。下面我们以线性判别分析为例来演示如何通过核化来对其进行非线性拓展，从而得到“核线性判别分析”（Kernelized Linear Discriminant Analysis，简称 KLDA）。</p>
+<p>我们先假设可通过某种映射 $\phi:\mathcal{X}\mapsto\mathbb{F}$ 将样本映射到一个特征空间 $\mathbb{F}$，然后在 $\mathbb{F}$ 中执行线性判别分析，以求得</p>
+<p>$$h(\boldsymbol{x})=\boldsymbol{w}^\mathrm{T}\phi(\boldsymbol{x}). \tag{6.59}$$</p>
+<p>类似于式 (3.35)，KLDA 的学习目标是</p>
+<p>$$\max J(\boldsymbol{w})=\frac{\boldsymbol{w}^\mathrm{T}S_b^\phi\boldsymbol{w}}{\boldsymbol{w}^\mathrm{T}S_w^\phi\boldsymbol{w}}. \tag{6.60}$$</p>
+<p>其中 $S_b^\phi$ 和 $S_w^\phi$ 分别为训练样本在特征空间 $\mathbb{F}$ 中的类间散度矩阵和类内散度矩阵。令 $X_i$ 表示第 $i\in\{0,1\}$ 类样本的集合，其样本数为 $m_i$；总样本数 $m=m_0+m_1$。第 $i$ 类样本在特征空间 $\mathbb{F}$ 中的均值为</p>
+<p>$$\boldsymbol{\mu}_i^\phi=\frac{1}{m_i}\sum_{\boldsymbol{x}\in X_i}\phi(\boldsymbol{x}). \tag{6.61}$$</p>
+<p>两个散度矩阵分别为</p>
+<p>$$
+S_b^\phi=(\boldsymbol{\mu}_1^\phi-\boldsymbol{\mu}_0^\phi)(\boldsymbol{\mu}_1^\phi-\boldsymbol{\mu}_0^\phi)^\mathrm{T}; \tag{6.62}$$</p>
+<p>$$S_w^\phi=\sum_{i=0}^1\sum_{\boldsymbol{x}\in X_i}\big(\phi(\boldsymbol{x})-\boldsymbol{\mu}_i^\phi\big)\big(\phi(\boldsymbol{x})-\boldsymbol{\mu}_i^\phi\big)^\mathrm{T}. \tag{6.63}
+$$</p>
+<p>通常我们难以知道映射 $\phi$ 的具体形式，因此使用核函数 $\kappa(\boldsymbol{x},\boldsymbol{x}_i)=\phi(\boldsymbol{x}_i)^\mathrm{T}\phi(\boldsymbol{x})$ 来隐式地表达这个映射和特征空间 $\mathbb{F}$。把 $J(\boldsymbol{w})$ 作为式 (6.57) 中的损失函数 $\ell$，再令 $\Omega\equiv 0$，由表示定理，函数 $h(\boldsymbol{x})$ 可写为</p>
+<p>$$h(\boldsymbol{x})=\sum_{i=1}^m\alpha_i\kappa(\boldsymbol{x},\boldsymbol{x}_i). \tag{6.64}$$</p>
+<p>于是由式 (6.59) 可得</p>
+<p>$$\boldsymbol{w}=\sum_{i=1}^m\alpha_i\phi(\boldsymbol{x}_i). \tag{6.65}$$</p>
+<p>令 $\boldsymbol{K}\in\mathbb{R}^{m\times m}$ 为核函数 $\kappa$ 所对应的核矩阵，$(\boldsymbol{K})_{ij}=\kappa(\boldsymbol{x}_i,\boldsymbol{x}_j)$。令 $\mathbf{1}_i\in\{1,0\}^{m\times 1}$ 为第 $i$ 类样本的指示向量，即 $\mathbf{1}_i$ 的第 $j$ 个分量为 $1$ 当且仅当 $\boldsymbol{x}_j\in X_i$，否则 $\mathbf{1}_i$ 的第 $j$ 个分量为 $0$。再令</p>
+<p>$$\hat{\boldsymbol{\mu}}_0=\frac{1}{m_0}\boldsymbol{K}\mathbf{1}_0, \tag{6.66}$$</p>
+<p>$$\hat{\boldsymbol{\mu}}_1=\frac{1}{m_1}\boldsymbol{K}\mathbf{1}_1, \tag{6.67}$$</p>
+<p>$$\boldsymbol{M}=(\hat{\boldsymbol{\mu}}_0-\hat{\boldsymbol{\mu}}_1)(\hat{\boldsymbol{\mu}}_0-\hat{\boldsymbol{\mu}}_1)^\mathrm{T}. \tag{6.68}
+$$</p>
+<p>$$\boldsymbol{N}=\boldsymbol{K}\boldsymbol{K}^\mathrm{T}-\sum_{i=0}^1 m_i\hat{\boldsymbol{\mu}}_i\hat{\boldsymbol{\mu}}_i^\mathrm{T}. \tag{6.69}$$</p>
+<p>于是，式 (6.60) 等价为</p>
+<p>$$\max J(\boldsymbol{\alpha})=\frac{\boldsymbol{\alpha}^\mathrm{T}\boldsymbol{M}\boldsymbol{\alpha}}{\boldsymbol{\alpha}^\mathrm{T}\boldsymbol{N}\boldsymbol{\alpha}}. \tag{6.70}$$</p>
+<p>显然，使用线性判别分析求解方法即可得到 $\boldsymbol{\alpha}$，进而可由式 (6.64) 得到投影函数 $h(\boldsymbol{x})$。</p>
+<p>本小节主要说明了在核方法下对LDA的拓展，推导只是更换了线性核为普遍的核函数，不需要额外的解释。</p>
+<h2 id="sec-7">习题.Chapter 6</h2>
+<p><span class="wikilink-missing">6.1</span> 试证明样本空间中任意点 $x$ 到超平面 $(w,b)$ 的距离为式(6.2)。</p>
+<p><span class="wikilink-missing">6.2</span> 试使用 LIBSVM，在西瓜数据集 $3.0\alpha$ 上分别用线性核和高斯核训练一个 SVM，并比较其支持向量的差别。</p>
+<p><span class="wikilink-missing">6.3</span> 选择两个 UCI 数据集，分别用线性核和高斯核训练一个 SVM，并与 BP 神经网络和 C4.5 决策树进行实验比较。</p>
+<p><span class="wikilink-missing">6.4</span> 试讨论线性判别分析与线性核支持向量机在何种条件下等价。</p>
+<p><span class="wikilink-missing">6.5</span> 试述高斯核 SVM 与 RBF 神经网络之间的联系。</p>
+<p><span class="wikilink-missing">6.6</span> 试析 SVM 对噪声敏感的原因。</p>
+<p><span class="wikilink-missing">6.7</span> 试给出式(6.52)的完整 KKT 条件。</p>
+<p><span class="wikilink-missing">6.8</span> 以西瓜数据集 $3.0\alpha$ 的“密度”为输入，“含糖率”为输出，试使用 LIBSVM 训练一个 SVR。</p>
+<p><span class="wikilink-missing">6.9</span> 试使用核技巧推广对率回归，产生“核对率回归”。</p>
+<p><span class="wikilink-missing">6.10</span>* 试设计一个能显著减少 SVM 中支持向量的数目而不显著降低泛化性能的方法。</p><nav class="pager"><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html" title="Chapter 5 神经网络">← Chapter 5 神经网络</a><a class="pager-home" href="./">目录</a><a href="3.4.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.1 为什么">3.4.1 为什么 →</a></nav>
     </article>
 
   </div>
