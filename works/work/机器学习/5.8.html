@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.8">
+  <title>5.8 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.8</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>从网上下载或自己编程实现 SOM 网络，并观察其在西瓜数据集 3.0$\alpha$ 上产生的结果。</p>
+<hr>
+<p>做法</p>
+<p>自组织映射（SOM / Kohonen 网络）由一组按二维栅格排列的神经元组成，每个神经元 $j$ 持有一个与输入同维的权向量 $\boldsymbol{w}_j$。训练是无监督的，只用输入 $\boldsymbol{x}$，不依赖任何类别标记。每一步先竞争、再合作式更新：</p>
+<p>$$\boldsymbol{w}_j \leftarrow \boldsymbol{w}_j + \eta(t)\,h_{j,j^*}(t)\,(\boldsymbol{x}-\boldsymbol{w}_j)$$</p>
+<p>其中 $j^*=\arg\min_j\|\boldsymbol{w}_j-\boldsymbol{x}\|$ 是最佳匹配单元（BMU），$h_{j,j^*}(t)$ 是以 BMU 为中心、沿栅格距离衰减的高斯邻域核</p>
+<p>$$h_{j,j^*}(t)=\exp\!\left(-\frac{\|\boldsymbol{r}_j-\boldsymbol{r}_{j^*}\|^2}{2\sigma(t)^2}\right),$$</p>
+<p>$\eta(t)$ 为学习率、$\sigma(t)$ 为邻域半径，二者都随迭代指数衰减。靠这条规则，输入空间中相近的样本会激活栅格上相近的神经元，于是栅格自发排成输入空间的拓扑序。</p>
+<p>实验设置</p>
+<p>数据取 <code>code/data/西瓜数据集3.0α.csv</code>，只用两个连续属性 密度、含糖率。栅格取 $10\times10$，迭代 3000 次，初始权向量按数据取值范围线性铺在栅格上，邻域与学习率均指数衰减，随机种子固定为 42 以保证可复现。代码见 <a class="wikilink code-link" href="code/SOMWatermelon.html"><code>code/SOMWatermelon.py</code></a>。</p>
+<p>观察结果</p>
+<p>量化误差（每个样本到其 BMU 的平均距离）为 0.0306，数值很小，说明映射把数据贴合得很紧，每个样本都落在离自己很近的神经元上。</p>
+<p>把 17 个样本各自映射到的 BMU 坐标列出：</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>密度</th>
+<th>含糖率</th>
+<th>好瓜</th>
+<th>BMU(行,列)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.697</td>
+<td>0.460</td>
+<td>是</td>
+<td>(0,9)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.774</td>
+<td>0.376</td>
+<td>是</td>
+<td>(0,9)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.634</td>
+<td>0.264</td>
+<td>是</td>
+<td>(3,7)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.608</td>
+<td>0.318</td>
+<td>是</td>
+<td>(1,6)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.556</td>
+<td>0.215</td>
+<td>是</td>
+<td>(4,5)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.403</td>
+<td>0.237</td>
+<td>是</td>
+<td>(2,1)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.481</td>
+<td>0.149</td>
+<td>是</td>
+<td>(6,3)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.437</td>
+<td>0.211</td>
+<td>是</td>
+<td>(4,2)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0.666</td>
+<td>0.091</td>
+<td>否</td>
+<td>(9,8)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.243</td>
+<td>0.267</td>
+<td>否</td>
+<td>(0,0)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>0.245</td>
+<td>0.057</td>
+<td>否</td>
+<td>(9,0)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>0.343</td>
+<td>0.099</td>
+<td>否</td>
+<td>(7,1)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>0.639</td>
+<td>0.161</td>
+<td>否</td>
+<td>(6,7)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>0.657</td>
+<td>0.198</td>
+<td>否</td>
+<td>(5,9)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>0.360</td>
+<td>0.370</td>
+<td>否</td>
+<td>(0,2)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>0.593</td>
+<td>0.042</td>
+<td>否</td>
+<td>(9,5)</td>
+</tr>
+<tr>
+<td>17</td>
+<td>0.719</td>
+<td>0.103</td>
+<td>否</td>
+<td>(9,9)</td>
+</tr>
+</tbody>
+</table>
+<p>拓扑保序能直接从表里看出来：输入空间中接近的样本，映射后也落在相邻甚至同一个神经元上。例如 好瓜6 $(0.403,0.237)$ 落到 $(2,1)$、坏瓜15 $(0.360,0.370)$ 落到 $(0,2)$，两者在输入空间本就邻近，栅格上也只差一格；好瓜7 $(0.481,0.149)\to(6,3)$ 与 好瓜8 $(0.437,0.211)\to(4,2)$ 同样相邻。</p>
+<p>把 好瓜/坏瓜 的标记叠到栅格上（见下方命中图），能看到一个清楚的现象：两类并没有被干净地劈成两半。行方向上 好瓜 的 BMU 集中在 0–6（均值 2.5），坏瓜 偏到 0–9（均值 6.0），有一定分离倾向；但列方向上两类完全铺开、均值几乎相等（好瓜 5.25，坏瓜 4.56），而且存在多处相邻甚至同神经元的混合，比如 好瓜1、好瓜2 同落 $(0,9)$，而其附近的 $(3,7),(6,7),(5,9)$ 又是 坏瓜13、坏瓜14。也就是说，密度与含糖率这两维本身并不能把 好瓜 和 坏瓜 分开，SOM 忠实地把这个重叠结构画了出来，这正和西瓜书用这个数据集说明"单靠连续属性需要更复杂的模型"的用意一致。</p>
+<p>下面三张图分别是原型图（神经元权向量在 密度–含糖率 平面的排布，叠样本）、U-Matrix（亮带即簇间边界）、命中图（样本按其 BMU 落到的栅格位置）。</p>
+<p><img src="assets/img/5.8_SOM%E5%8E%9F%E5%9E%8B%E5%9B%BE.png" alt="5.8_SOM原型图"></p>
+<p><img src="assets/img/5.8_SOM_U%E7%9F%A9%E9%98%B5.png" alt="5.8_SOM_U矩阵"></p>
+<p><img src="assets/img/5.8_SOM%E5%91%BD%E4%B8%AD%E5%9B%BE.png" alt="5.8_SOM命中图"></p>
+<hr>
+<p>SOM 究竟是什么</p>
+<p>自组织映射由 Teuvo Kohonen 在 1980 年代提出，它想解决的是这样一个尴尬：真实样本往往是高维的、且没有类别标记，人却只能看二维平面。SOM 把高维输入空间里的样本压进一张二维（或更低维）的神经元栅格，同时尽量保住原来的邻域关系——输入里相近的点，在栅格里也落在相近的位置。它因此身兼两职：一方面是个带拓扑秩序的向量量化器，每个神经元负责输入空间里的一块区域，它的权向量就是那块区域的代表样本；另一方面又是一台保序的降维投影机，让原本看不清结构的高维数据摊成一张能在屏幕上画出来的地图，供人去探索。</p>
+<p>训练过程</p>
+<p>训练只用输入样本，完全无监督，不碰任何标签。每一步取一个样本 $\boldsymbol{x}$，先在全体神经元里找权向量离它最近的那个，即最佳匹配单元 $j^*$</p>
+<p>$$j^*=\arg\min_j\|\boldsymbol{w}_j-\boldsymbol{x}\|,$$</p>
+<p>这一步叫竞争，比的是神经元权向量和样本在输入空间的欧氏距离。接下来不是只动这一个神经元，而是以 $j^*$ 为中心在栅格上画一个随距离衰减的邻域（合作），范围内的神经元都朝 $\boldsymbol{x}$ 挪一点（适应）。更新公式就是前面写过的</p>
+<p>$$\boldsymbol{w}_j \leftarrow \boldsymbol{w}_j + \eta(t)\,h_{j,j^*}(t)\,(\boldsymbol{x}-\boldsymbol{w}_j),$$</p>
+<p>关键在于合作环节用的距离不是输入空间的距离，而是神经元在栅格上的坐标距离 $\|\boldsymbol{r}_j-\boldsymbol{r}_{j^*}\|$。也就是说，栅格里挨着的神经元，哪怕它们的权向量暂时还离得远，也会被一起拉动；正是这种栅格上的邻里关系把空间秩序刻进了网络，让神经元自发排成输入空间的拓扑地图。学习率 $\eta(t)$ 和邻域半径 $\sigma(t)$ 都随迭代指数衰减，开头大范围地把整体结构铺开，后面只做局部微调。</p>
+<p>和 k-means、RBF 的区别</p>
+<p>k-means 也做向量量化，但簇中心是离散的一堆点，互相之间没有任何顺序或邻域，画不出一张有结构的地图；SOM 的中心（神经元）按栅格排布，相邻神经元之间存在梯度式的过渡，这正是它能保序、能可视化的来源。RBF 网络的隐节点也带一个中心，但 RBF 是有监督地拿这些中心去拟合函数的；SOM 则完全不用标签，目的不是拟合映射而是把数据结构投影出来。</p>
+<p>它解决的到底是什么问题</p>
+<p>容易误解的一点是把 SOM 当分类器，其实它本身不输出类别、不学判别边界。在西瓜数据集上把好瓜坏瓜的标记叠上去只是为了便于观察，并不意味着它在做分类。它的真实用处是：当数据维度高、又没有现成标签时，先让 SOM 把样本铺成一张地图，人再在地图上寻找聚类、边界和异常点。所以它回答的是"数据长什么样、有哪些结构"这类探索性问题，而不是"这条新样本该归哪一类"的预测问题——降维可视化、向量量化、结构探索，三者合起来才是 SOM 想做的事。</p><nav class="pager"><a href="5.7.html" title="5.7">← 5.7</a><a class="pager-home" href="./">目录</a><a href="5.9.html" title="5.9">5.9 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

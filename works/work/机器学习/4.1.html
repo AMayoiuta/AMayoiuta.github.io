@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.1">
+  <title>4.1 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.1</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试证明对于不含冲突数据(即特征向量完全相同但标记不同)的训练集，必存在与训练集一致(即训练误差为 0)的决策树。</p>
+<hr>
+<p>已知：训练集 $D=\{(\boldsymbol{x}_1,y_1),\dots,(\boldsymbol{x}_m,y_m)\}$ 不含冲突数据，即若 $\boldsymbol{x}_i=\boldsymbol{x}_j$ 则 $y_i=y_j$。</p>
+<p>构造：对 $D$ 中每个不同的特征向量，构造一条从根到叶的路径。设特征向量 $\boldsymbol{x}=(a_1,a_2,\dots,a_d)$ 有 $d$ 个属性，构造深度为 $d$ 的决策树：</p>
+<ul>
+<li>第 $k$ 层内部节点在第 $k$ 个属性上划分</li>
+<li>根据样本 $\boldsymbol{x}$ 的第 $k$ 个属性值 $a_k$ 选择分支</li>
+<li>经过 $d$ 层后，样本到达叶节点，叶节点标记为 $y$</li>
+</ul>
+<p>验证一致性：</p>
+<ol>
+<li>每个样本 $\boldsymbol{x}_i$ 沿着自己的属性值走 $d$ 层，到达唯一叶节点，该叶节点标记为 $y_i$，训练误差为 0。</li>
+<li>若两个样本 $\boldsymbol{x}_i=\boldsymbol{x}_j$（特征完全相同），它们沿相同路径到达同一叶节点。由于不含冲突数据，$y_i=y_j$，叶节点标记一致，不矛盾。</li>
+<li>若 $\boldsymbol{x}_i\neq\boldsymbol{x}_j$，它们至少在某一个属性 $a_k$ 上取值不同，在第 $k$ 层分到不同分支，到达不同叶节点。</li>
+</ol>
+<p>因此该决策树在训练集上误差为 0。</p><nav class="pager"><a href="3.10.html" title="3.10">← 3.10</a><a class="pager-home" href="./">目录</a><a href="4.2.html" title="4.2">4.2 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

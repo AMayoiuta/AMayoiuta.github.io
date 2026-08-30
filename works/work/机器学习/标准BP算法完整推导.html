@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 标准BP算法完整推导">
+  <title>标准BP算法完整推导 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>标准BP算法完整推导</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>BP算法：给定训练集 $D=\left\{\left(\boldsymbol{x}_{1}, \boldsymbol{y}_{1}\right),\left(\boldsymbol{x}_{2}, \boldsymbol{y}_{2}\right), \ldots,\left(\boldsymbol{x}_{m}, \boldsymbol{y}_{m}\right)\right\}$，$\boldsymbol{x}_{i} \in \mathbb{R}^{d}$，$\boldsymbol{y}_{i} \in \mathbb{R}^{l}$，即输入示例由 $d$ 个属性描述，输出 $l$ 维实值向量。为便于讨论，图 5.7 给出了一个拥有 $d$ 个输入神经元、$l$ 个输出神经元、$q$ 个隐层神经元的多层前馈网络结构，其中输出层第 $j$ 个神经元的阈值用 $\theta_{j}$ 表示，隐层第 $h$ 个神经元的阈值用 $\gamma_{h}$ 表示。输入层第 $i$ 个神经元与隐层第 $h$ 个神经元之间的连接权为 $v_{i h}$，隐层第 $h$ 个神经元与输出层第 $j$ 个神经元之间的连接权为 $w_{h j}$。记隐层第 $h$ 个神经元接收到的输入为 $\alpha_{h}=\sum_{i=1}^{d} v_{i h} x_{i}$，输出层第 $j$ 个神经元接收到的输入为 $\beta_{j}=\sum_{h=1}^{q} w_{h j} b_{h}$，其中 $b_{h}$ 为隐层第 $h$ 个神经元的输出。假设隐层和输出层神经元都使用图 5.2(b) 中的 Sigmoid 函数。</p>
+<p><img src="assets/img/ch5_BP%E7%BD%91%E7%BB%9C%E5%8F%98%E9%87%8F%E7%AC%A6%E5%8F%B7.png" alt="ch5_BP网络变量符号"></p>
+<hr>
+<p>对训练例 $\left(\boldsymbol{x}_{k}, \boldsymbol{y}_{k}\right)$，假定神经网络的输出为 $\hat{\boldsymbol{y}}_{k}=\left(\hat{y}_{1}^{k}, \hat{y}_{2}^{k}, \ldots, \hat{y}_{l}^{k}\right)$，即</p>
+<p>$$\hat{y}_{j}^{k}=f\left(\beta_{j}-\theta_{j}\right), \tag{5.3}$$</p>
+<p>则网络在 $\left(\boldsymbol{x}_{k}, \boldsymbol{y}_{k}\right)$ 上的均方误差为</p>
+<p>$$E_{k}=\frac{1}{2} \sum_{j=1}^{l}\left(\hat{y}_{j}^{k}-y_{j}^{k}\right)^{2}. \tag{5.4}$$</p>
+<p>对式(5.4)的误差 $E_{k}$，给定学习率 $\eta$，有</p>
+<p>$$\Delta w_{h j}=-\eta \frac{\partial E_{k}}{\partial w_{h j}}. \tag{5.6}$$</p>
+<p>即对于每一个迭代过程中给出的神经网络输出值 $y_i$ ，我们采用：<br>
+1. 计算出预测值与真实值的MSE<br>
+2. 根据MSE对第 $h$ 个神经元输出给第 $j$ 个神经元的连接权重 $w_{hj}$ 求偏导，得到梯度下降方向<br>
+3. 乘以学习率，在负梯度方向确定一个更优的连接权重<br>
+继而就可以确认一个可能更优的权重 $w_{hj}$.</p>
+<p>当然，要使用链式的求导方法。注意到 $w_{h j}$ 先影响到第 $j$ 个输出层神经元的输入值 $\beta_{j}$，再影响到其输出值 $\hat{y}_{j}^{k}$，然后影响到 $E_{k}$，有</p>
+<p>$$\frac{\partial E_{k}}{\partial w_{h j}}=\frac{\partial E_{k}}{\partial \hat{y}_{j}^{k}} \cdot \frac{\partial \hat{y}_{j}^{k}}{\partial \beta_{j}} \cdot \frac{\partial \beta_{j}}{\partial w_{h j}}. \tag{5.7}$$</p>
+<p>根据 $\beta_{j}$ 的定义，显然有</p>
+<p>$$\frac{\partial \beta_{j}}{\partial w_{h j}}=b_{h}. \tag{5.8}$$</p>
+<p>而我们知道Sigmoid函数有一个很好的性质，我们已经证明过它：</p>
+<p>$$f^{\prime}(x)=f(x)(1-f(x)), \tag{5.9}$$</p>
+<p>于是根据式(5.4)和(5.3)，有</p>
+<p>$$\begin{aligned} g_{j} &amp;=-\frac{\partial E_{k}}{\partial \hat{y}_{j}^{k}} \cdot \frac{\partial \hat{y}_{j}^{k}}{\partial \beta_{j}} \\ &amp;=-\left(\hat{y}_{j}^{k}-y_{j}^{k}\right) f^{\prime}\left(\beta_{j}-\theta_{j}\right) \\ &amp;=\hat{y}_{j}^{k}\left(1-\hat{y}_{j}^{k}\right)\left(y_{j}^{k}-\hat{y}_{j}^{k}\right). \end{aligned} \tag{5.10}$$</p>
+<p>将式(5.10)和(5.8)代入式(5.7)，再代入式(5.6)，就得到了 BP 算法中关于 $w_{h j}$ 的更新公式</p>
+<p>$$\Delta w_{h j}=\eta g_{j} b_{h}. \tag{5.11}$$</p>
+<p>类似可得</p>
+<p>$$\begin{aligned}
+\Delta \theta_{j}&amp;=-\eta \frac{\partial E_{k}}{\partial \theta_j}\\
+&amp;=-\eta \frac{\partial E_{k}}{\partial \hat{y}_{j}^{k}} \cdot \frac{\partial \hat{y}_{j}^{k}}{\partial \theta{j}} \\
+&amp;=\eta \cdot \left(y_{j}^{k}-\hat{y}_{j}^{k}\right) \cdot f^{\prime}\left(\beta_{j}-\theta_{j}\right)\\
+&amp;=-\eta g_{j}
+\end{aligned}
+\tag{5.12}
+$$</p>
+<p>而 $v_{ih}$ 这条权重离误差比 $w_{hj}$ 远一层，它先决定隐层第 $h$ 个神经元收到的输入 $\alpha_h = \sum_i v_{ih}x_i$，再决定该神经元的输出 $b_h = f(\alpha_h-\gamma_h)$，而 $b_h$ 又作为加数进入每一个输出神经元的输入 $\beta_j = \sum_h w_{hj}b_h$，最后才到达误差 $E_k$。所以链式法则必须从 $v_{ih}$ 一路绕回到输出层：</p>
+<p>$$\frac{\partial E_k}{\partial v_{ih}} = \frac{\partial E_k}{\partial \alpha_h}\cdot\frac{\partial \alpha_h}{\partial v_{ih}}.$$</p>
+<p>右边第二项直接来自 $\alpha_h$ 的定义，$\dfrac{\partial \alpha_h}{\partial v_{ih}} = x_i$，于是</p>
+<p>$$\frac{\partial E_k}{\partial v_{ih}} = \frac{\partial E_k}{\partial \alpha_h}\cdot x_i.$$</p>
+<p>剩下的就是把这个 $\dfrac{\partial E_k}{\partial \alpha_h}$ 用已经算出的量表示。它要先经过 $b_h$ 再分散到各个 $\beta_j$，所以</p>
+<p>$$\frac{\partial E_k}{\partial \alpha_h}
+= \sum_{j=1}^{l}\frac{\partial E_k}{\partial \beta_j}\cdot\frac{\partial \beta_j}{\partial b_h}\cdot\frac{\partial b_h}{\partial \alpha_h}.$$</p>
+<p>三项分别处理。第一项由上面引用的结论给出 $\dfrac{\partial E_k}{\partial \beta_j} = -g_j$。第二项来自 $\beta_j = \sum_h w_{hj}b_h$，对 $b_h$ 求偏导只留下 $w_{hj}$，即 $\dfrac{\partial \beta_j}{\partial b_h} = w_{hj}$。第三项用 sigmoid 的导数性质 $f'(x)=f(x)(1-f(x))$：</p>
+<p>$$\frac{\partial b_h}{\partial \alpha_h}
+= f'(\alpha_h-\gamma_h)
+= b_h\bigl(1-b_h\bigr).$$</p>
+<p>三项代回，把求和号里的 $w_{hj}$ 和 $g_j$ 提出来，得到</p>
+<p>$$\frac{\partial E_k}{\partial \alpha_h}
+= -\,b_h\bigl(1-b_h\bigr)\sum_{j=1}^{l} w_{hj}g_j.$$</p>
+<p>在这里把求和部分连同前面的系数命名为 $e_h$，即</p>
+<p>$$e_h = b_h\bigl(1-b_h\bigr)\sum_{j=1}^{l} w_{hj}g_j,$$</p>
+<p>于是 $\dfrac{\partial E_k}{\partial \alpha_h} = -e_h$。代回 $\dfrac{\partial E_k}{\partial v_{ih}}$：</p>
+<p>$$\frac{\partial E_k}{\partial v_{ih}} = -e_h\,x_i.$$</p>
+<p>最后用梯度下降的更新规则 $\Delta v_{ih} = -\eta\,\dfrac{\partial E_k}{\partial v_{ih}}$，即得式(5.13)：</p>
+<p>$$\Delta v_{ih} = \eta\,e_h\,x_i \tag{5.13}$$</p>
+<p>阈值 $\gamma_h$ 的更新是同一回事，$\alpha_h = \sum_i v_{ih}x_i - \gamma_h$ 使得 $\dfrac{\partial \alpha_h}{\partial \gamma_h} = -1$，于是</p>
+<p>$$\frac{\partial E_k}{\partial \gamma_h} = \frac{\partial E_k}{\partial \alpha_h}\cdot(-1) = e_h,$$</p>
+<p>$$\Delta \gamma_{h}=-\eta e_{h}, \tag{5.14}$$</p>
+<p>至此，我们得到了在一个循环中针对于最小化MSE（对于某一个样本，单次迭代得到的MSE）进行参数优化的学习算法——BP算法的完整推导。其中，学习率 $\eta \in(0,1)$ 控制着算法每一轮迭代中的更新步长，若太大则容易振荡，太小则收敛速度又会过慢。有时为了做精细调节，可令式(5.11)与(5.12)使用 $\eta_{1}$，式(5.13)与(5.14)使用 $\eta_{2}$，两者未必相等。</p>
+<p>下图为BP算法的工作流程，对每个训练样例，BP算法执行：<br>
+- 将输入示例提供给输入层，逐层前传，直到输出层产生结果<br>
+- 计算输出层误差，逆向传播至隐藏层，根据隐藏层误差对连接权重和阈值调整<br>
+该迭代过程循环进行，指导达到停止条件。</p>
+<p><img src="assets/img/ch5_%E8%AF%AF%E5%B7%AE%E9%80%86%E4%BC%A0%E6%92%AD%E7%AE%97%E6%B3%95.png" alt="ch5_误差逆传播算法"></p><nav class="pager"><a href="5.5.6-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="5.5.6 为什么">← 5.5.6 为什么</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.html" title="证明过程 3.4">证明过程 3.4 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

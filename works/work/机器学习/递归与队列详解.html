@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 递归与队列详解">
+  <title>递归与队列详解 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>递归与队列详解</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">递归生成在做什么</a></li>
+          <li><a href="#sec-2">问题出在谁身上</a></li>
+          <li><a href="#sec-3">解法：把递归改成循环</a></li>
+          <li><a href="#sec-4">计算开销</a></li>
+  </ol>
+</nav>
+<h1>递归生成决策树的栈溢出与迭代改写（习题 4.7）</h1>
+<p>习题 4.7 说的是：图 4.2 的决策树生成是个递归算法，数据一巨量、层数一深，递归容易"栈溢出"，要改用队列数据结构、用参数 MaxDepth 控制最大深度，写出等价的非递归版本。要写这个版本，得先把递归在做什么、栈溢出到底是怎么发生的想明白。下面按这条线往下走。</p>
+<hr>
+<h2 id="sec-1">递归生成在做什么</h2>
+<p>决策树的递归生成，说穿了是一个"选属性、分样本、往深走"的过程。在根节点，先按划分准则挑一个属性，把样本分成几堆，然后对每一堆递归地重复同样的事。递归所以能"把一支走到底、再回来走另一支"，靠的是调用栈替它记着进度。每往深走一层，系统就把"我在哪个节点、分到了哪个属性、还有哪些分支没建"压成一帧存进调用栈；等这一支建完，把帧弹掉，回到上一层接着建下一个分支。调用栈是后进先出的，先压进去的根节点反而最后弹出，恰好对应"先钻到底、再逐层回来"的深度优先顺序。</p>
+<p>用西瓜数据集 3.0 的树走一遍。根节点是"纹理"，17 个样本按纹理分成清晰、稍糊、模糊三堆。先钻"清晰"这堆，系统压一帧记着"纹理节点，还剩稍糊、模糊没建"；清晰再按密度分，压一帧记着"密度节点，还剩 &gt;0.382 没建"；钻到 ≤0.382 这堆，标签全是"否"，直接建出叶子，这一帧弹出。回到密度节点建 &gt;0.382，建完弹出，回到纹理节点建稍糊、模糊，依次类推。整个过程中，栈的深度始终等于当前走到树的第几层，树最深几层，栈里最多压几帧。</p>
+<hr>
+<h2 id="sec-2">问题出在谁身上</h2>
+<p>树深一层，调用栈就多一帧。调用栈是系统给每个线程划的一块固定内存，通常只有几 MB，装不下多少帧。数据一大、树的深度也跟着大（比如连续属性一路把样本切成长链），栈里的帧数压过调用栈容量，就溢出了，Python 里报 RecursionError。</p>
+<p>值得把"问题出在谁身上"一层层剥开。表面上，报错的是栈，调用栈满了。但栈只是个存储位置，真正让栈变深的是深度优先的走法：DFS 总是一头扎进最深的分支，所以它的"待办"深度和树的深度绑在一起。再往深处想，深度优先本身也不是元凶，因为完全能写一个迭代版的 DFS，用显式栈把待办节点存在堆里，顺序不变，也不爆。真正的问题在递归：递归把"待办状态"压在系统调用栈这块有限的内存上，树的深度有多大，调用栈就得有多深。剥到底，栈是表象，深度优先是中间层，递归才是根子。</p>
+<hr>
+<h2 id="sec-3">解法：把递归改成循环</h2>
+<p>递归的毛病在于把状态压在系统调用栈上，解法就是自己接管这些状态，用一个放在堆里的数据结构存"还没建完的节点"，用循环代替递归。选栈还是选队列，只决定建树的顺序，不影响会不会爆。</p>
+<p>迭代 DFS 用栈。维护一个显式栈装待处理节点，每个待办项存样本子集、剩余属性集、当前深度。循环里从栈顶取一个节点，满足叶子条件就标成叶；否则选属性、切分，把孩子压回栈顶。处理顺序和递归一模一样，先深后广。</p>
+<p>迭代 BFS 用队列。把栈换成队列，先进先出，就变成逐层建树：从队头取节点处理，孩子放进队尾。队列天然按层组织，配合 MaxDepth 很顺手，出队时看节点深度，到了 MaxDepth 就不再切分、直接标叶，树深被卡死在 MaxDepth。这正是习题点名"队列 + MaxDepth"的原因。</p>
+<p>队列版伪代码：</p>
+<pre><code>Q = 空队列
+Q 入队 (根节点: 样本 D, 属性集 A, 深度 0)
+while Q 非空:
+    node = Q 出队
+    if node.depth == MaxDepth 或 D 全同类 或 A 为空:
+        node 标为叶（类别 = D 多数类）
+        continue
+    按准则从 A 中选最优属性 a*
+    按 a* 把 D 切成 {Dᵥ}
+    node 标为内部节点，挂上孩子
+    for 每个 Dᵥ:
+        Q 入队 (孩子: Dᵥ, A\{a*}, depth+1)
+返回根节点
+</code></pre>
+<p>栈版只改一处：出队取队头改成从栈顶取，孩子入队尾改成压栈顶，其余完全一样。两种版本和递归版做的是同一批切分决策，生成同一棵树，只是展开的顺序不同。</p>
+<hr>
+<h2 id="sec-4">计算开销</h2>
+<p>时间上三者同阶。递归、迭代 DFS、迭代 BFS 每个节点都要做同样的"选属性、算增益、切分"，总时间量级一样，都是节点数乘以单节点的划分开销。迭代只是把函数调用换成循环加进出栈，多的是常数级的操作，可以忽略。</p>
+<p>空间上差别才值得算。递归版的空间是调用栈深度，等于树的深度，深树直接爆；迭代版把状态放堆里，堆能申请很大，不会爆。但栈和队列的峰值占用方向不同：DFS 的空间和深度同阶，栈里最多同时挂 $O(\text{深度})$ 个待办；BFS 的空间和宽度同阶，队列里最多同时装 $O(\text{层宽})$ 个待办。一棵深度十万、每层只有一个孩子的链状树，DFS 栈要装十万项，BFS 队列反而只有几项；反过来，一棵根节点就有十万个孩子的宽树，BFS 队列要装十万项，DFS 栈却很小。所以选栈还是选队列，除了决定建树顺序，还决定了内存峰值跟着深度走还是跟着宽度走。</p>
+<p>这也是 MaxDepth 场景下队列更自然的原因之一：把深度限制在 MaxDepth，BFS 的队列规模就被限制在前 MaxDepth 层里的最大层宽，而宽度通常远小于总样本数。习题 4.8 把 MaxDepth 换成 MaxNode、再对比两种方式哪个更不容易超内存，问的正是这个方向——用深度去卡还是用宽度去卡，哪个更划算。</p><nav class="pager"><a href="%E5%AF%B9%E6%95%B0%E5%87%A0%E7%8E%87%E8%AF%A6%E8%A7%A3.html" title="对数几率详解">← 对数几率详解</a><a class="pager-home" href="./">目录</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

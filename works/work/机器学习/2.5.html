@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 2.5">
+  <title>2.5 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>2.5</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试证明式(2.22)。</p>
+<p>进行学习器的比较时，与P-R图相似，包住则可断言代表更优，在交叉情况下如果要进行比较，则较为合理的判据是比较ROC曲线下的面积（Area Under ROC Curve, AUC）。其可估算为</p>
+<p>$$\mathrm{AUC}=\frac{1}{2}\sum^{m-1}_{i=1}(x_{i+1}-x_i)\cdot(y_i+y_{i+1})$$</p>
+<p>形式化地看，AUC 考虑的是样本预测的排序质量，因此它与排序误差有紧密联系。给定 $m^{+}$ 个正例和 $m^{-}$ 个反例，令 $D^{+}$ 和 $D^{-}$ 分别表示正、反例集合，则排序损失定义为</p>
+<p>$$\ell_{rank}=\frac{1}{m^{+} m^{-}} \sum_{x^{+} \in D^{+}} \sum_{x^{-} \in D^{-}}\left(\mathbb{I}\left(f\left(x^{+}\right)&lt;f\left(x^{-}\right)\right)+\frac{1}{2} \mathbb{I}\left(f\left(x^{+}\right)=f\left(x^{-}\right)\right)\right)$$</p>
+<p>即考虑每一对正、反例，若正例的预测值小于反例，则记一个“罚分”，若相等，则记 0.5 个“罚分”。容易看出，$\ell_{rank}$ 对应的是 ROC 曲线之上的面积：若一个正例在 ROC 曲线上对应标记点的坐标为 $(x, y)$，则 $x$ 恰是排序在其之前的反例所占的比例，即假正例率。因此有</p>
+<p>$$\mathrm{AUC}=1-\ell_{rank}\tag{2.22}$$</p>
+<hr>
+<p>基于定义，我们可以重新定义AUC的求和体系。</p>
+<p>我们从新样本的归属出发，设前一个标记点坐标为 $(x,y)$，当前若为真正例，则对应标记点的坐标为 $\left(x, y+\frac{1}{m^{+}}\right)$；当前若为假正例，则对应标记点的坐标为 $\left(x+\frac{1}{m^{-}}, y\right)$。那么给定 $m^{+}$ 个正例和 $m^{-}$ 个反例，令 $D^{+}$ 和 $D^{-}$ 分别表示正、反例集合，不难得知，只有在假正例增加的时候，AUC在这一个样例才有值，这样我们就可以得到：</p>
+<p>$$\begin{aligned}
+\mathrm{AUC}&amp;=\frac{1}{2}\sum^{m-1}_{i=1}(x_{i+1}-x_i)\cdot(y_i+y_{i+1}) \\
+&amp;=\sum_{x^- \in D^-}y\cdot\frac{1}{m^-} \\
+\end{aligned}$$</p>
+<p>$\frac{1}{2}$ 为什么消失了呢？原本计算的时候，AUC使用类似三角形的面积计算，在类似于图2.4(b)的有限样本中，不存在三角形，均为矩形近似，也就是说，我们每次计算的都是一个小长条，而高 $\frac{1}{2}(y_i+y_{i+1})$ 因此随着求和集合的改变，重写为在点 $x^-$ 处的实际高度 $y$。</p>
+<p>接下来我们讨论 $y$，对于每个假正例 $x^-$，其对应的 $y$，即此时对应的真正例率，代表着在$x^-$ 的预测值之前（被判定为正例的样例序），有多少个实际上是正例的样例 $x^+$ 被判定为正例，也就是有多少个实际上是正例的样例，它的预测值（预测为正例的置信度）大于这个实际上是负例预测成正例的预测值，因此我们也可以将 $y$ 写作：</p>
+<p>$$y=\sum_{x^+\in D^+}\frac{\mathbb{I}(f(x^+)&gt;f(x^-))+\frac{1}{2}\mathbb{I}(f(x^+)=f(x^-))}{m^+}$$</p>
+<p>后面的 $\frac{1}{2}\mathbb{I}(f(x^+)=f(x^-))$ 是因为当预测值相等时，平等认为其属于两类点（横向增长与纵向增长），因此取 $\frac{1}{2}$ 作为增长值。</p>
+<p>这里不太好理解的一点是，ROC图像是如何绘制的呢？我们给出一种表达，学习器 $f$ 预测样例为正例的概率，不妨是逻辑斯蒂回归。预测结束后，将阈值调到最高，此时全都是负例，而后我们从预测值最高，即最可能是正例的一段开始阶梯下调阈值，每次一个样例，若其实际为正例，则对应此时真正例率提高了 $\frac{1}{m^+}$，而若其实际为负例，则此时假正例率提高了 $\frac{1}{m^-}$，循环以往，直到所有样例都被认为是正例。</p>
+<p>把 $y$ 的表述写进AUC的变形表达式，简单整理得到</p>
+<p>$$\mathrm{AUC}=\frac{1}{m^+m^-}\sum_{x^- \in D^-}\sum_{x^+\in D^+}\left(\mathbb{I}(f(x^+)&gt;f(x^-))+\frac{1}{2}\mathbb{I}(f(x^+)=f(x^-))\right)$$</p>
+<p>再来看排序损失$\ell_{rank}$：</p>
+<p>$$\ell_{rank}=\frac{1}{m^{+} m^{-}} \sum_{x^{+} \in D^{+}} \sum_{x^{-} \in D^{-}}\left(\mathbb{I}\left(f\left(x^{+}\right)&lt;f\left(x^{-}\right)\right)+\frac{1}{2} \mathbb{I}\left(f\left(x^{+}\right)=f\left(x^{-}\right)\right)\right)$$</p>
+<p>二者相加，前面的系数 $\frac{1}{m^+m^-}$ 指的是从正例和负例中两两配对可能产生的所有组合的数量，而后面的三个示性函数分别代表了对于任意一对组合，它们在学习器的预测中可能产生的全部结果，或者说“三种情况互斥且穷尽”，因此其和正是1.</p><nav class="pager"><a href="2.4.html" title="2.4">← 2.4</a><a class="pager-home" href="./">目录</a><a href="2.6.html" title="2.6">2.6 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html">Chapter 2 模型评估与选择</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

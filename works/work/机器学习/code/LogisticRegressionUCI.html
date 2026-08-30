@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — LogisticRegressionUCI 源码">
+  <title>LogisticRegressionUCI · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>LogisticRegressionUCI</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/LogisticRegressionUCI.py · 240 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">LogisticRegressionUCI.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="linenos">  2</span><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="linenos">  3</span>
+<span class="linenos">  4</span>
+<span class="linenos">  5</span><span class="c1"># ==================== 对率回归（二分类，牛顿法）====================</span>
+<span class="linenos">  6</span>
+<span class="linenos">  7</span><span class="k">class</span> <span class="nc">LogisticRegression</span><span class="p">:</span>
+<span class="linenos">  8</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;二分类对率回归，采用牛顿法求解&quot;&quot;&quot;</span>
+<span class="linenos">  9</span>
+<span class="linenos"> 10</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="linenos"> 11</span>        <span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span> <span class="o">=</span> <span class="n">max_iter</span>  <span class="c1"># max_iter: 最大迭代次数</span>
+<span class="linenos"> 12</span>        <span class="bp">self</span><span class="o">.</span><span class="n">tol</span> <span class="o">=</span> <span class="n">tol</span>            <span class="c1"># tol: 收敛阈值，参数更新量范数小于此值则停止</span>
+<span class="linenos"> 13</span>        <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span> <span class="o">=</span> <span class="n">verbose</span>    <span class="c1"># verbose: 是否打印收敛信息</span>
+<span class="linenos"> 14</span>        <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">=</span> <span class="kc">None</span>          <span class="c1"># beta: 参数向量 [w; b]，维度 (d+1,)</span>
+<span class="linenos"> 15</span>
+<span class="linenos"> 16</span>    <span class="k">def</span> <span class="nf">_sigmoid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">z</span><span class="p">):</span>
+<span class="linenos"> 17</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;sigmoid 函数，将线性组合 z 映射到 (0,1) 概率&quot;&quot;&quot;</span>
+<span class="linenos"> 18</span>        <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="o">-</span><span class="mi">500</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>     <span class="c1"># z: 裁剪避免 exp 溢出</span>
+<span class="linenos"> 19</span>        <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">))</span>  <span class="c1"># 返回 1/(1+e^{-z})</span>
+<span class="linenos"> 20</span>
+<span class="linenos"> 21</span>    <span class="k">def</span> <span class="nf">_compute_gradient_hessian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X_hat</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">beta</span><span class="p">):</span>
+<span class="linenos"> 22</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;计算对数似然的梯度与海森矩阵&quot;&quot;&quot;</span>
+<span class="linenos"> 23</span>        <span class="n">m</span> <span class="o">=</span> <span class="n">X_hat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                 <span class="c1"># m: 样本数</span>
+<span class="linenos"> 24</span>        <span class="n">z</span> <span class="o">=</span> <span class="n">X_hat</span> <span class="o">@</span> <span class="n">beta</span>                   <span class="c1"># z: 线性组合 β·x</span>
+<span class="linenos"> 25</span>        <span class="n">p1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>              <span class="c1"># p1: 正类预测概率 sigmoid(β·x)</span>
+<span class="linenos"> 26</span>        <span class="n">grad</span> <span class="o">=</span> <span class="o">-</span><span class="n">X_hat</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="n">p1</span><span class="p">)</span>         <span class="c1"># grad: 梯度向量 -X^T(y - p)</span>
+<span class="linenos"> 27</span>        <span class="n">W</span> <span class="o">=</span> <span class="n">p1</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p1</span><span class="p">)</span>                  <span class="c1"># W: 对角权重 p(1-p)</span>
+<span class="linenos"> 28</span>        <span class="n">W_sqrt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>                <span class="c1"># W_sqrt: 权重平方根，用于构造海森矩阵</span>
+<span class="linenos"> 29</span>        <span class="n">X_weighted</span> <span class="o">=</span> <span class="n">X_hat</span> <span class="o">*</span> <span class="n">W_sqrt</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>  <span class="c1"># X_weighted: 加权特征矩阵 X·√W</span>
+<span class="linenos"> 30</span>        <span class="n">H</span> <span class="o">=</span> <span class="n">X_weighted</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">X_weighted</span>      <span class="c1"># H: 海森矩阵 X^T·W·X</span>
+<span class="linenos"> 31</span>        <span class="k">return</span> <span class="n">grad</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">p1</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span>    <span class="k">def</span> <span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos"> 34</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;牛顿法拟合对率回归&quot;&quot;&quot;</span>
+<span class="linenos"> 35</span>        <span class="n">m</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span>                     <span class="c1"># m: 样本数, d: 特征数</span>
+<span class="linenos"> 36</span>        <span class="n">X_hat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">X</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">m</span><span class="p">,</span> <span class="mi">1</span><span class="p">))])</span>  <span class="c1"># X_hat: 增广特征矩阵 [X, 1]</span>
+<span class="linenos"> 37</span>        <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>        <span class="c1"># 初始化参数向量为 0</span>
+<span class="linenos"> 38</span>
+<span class="linenos"> 39</span>        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span><span class="p">):</span>
+<span class="linenos"> 40</span>            <span class="n">grad</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">p1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_gradient_hessian</span><span class="p">(</span><span class="n">X_hat</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">beta</span><span class="p">)</span>
+<span class="linenos"> 41</span>            <span class="k">try</span><span class="p">:</span>
+<span class="linenos"> 42</span>                <span class="n">delta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">grad</span><span class="p">)</span>  <span class="c1"># delta: 牛顿步 H^{-1}·grad</span>
+<span class="linenos"> 43</span>            <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
+<span class="linenos"> 44</span>                <span class="n">H_reg</span> <span class="o">=</span> <span class="n">H</span> <span class="o">+</span> <span class="mf">1e-4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># H_reg: 加正则项的海森矩阵，防止奇异</span>
+<span class="linenos"> 45</span>                <span class="n">delta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">H_reg</span><span class="p">,</span> <span class="n">grad</span><span class="p">)</span>
+<span class="linenos"> 46</span>
+<span class="linenos"> 47</span>            <span class="n">beta_new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">-</span> <span class="n">delta</span>   <span class="c1"># beta_new: 更新后的参数 β - H^{-1}·grad</span>
+<span class="linenos"> 48</span>            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">tol</span><span class="p">:</span>  <span class="c1"># 收敛判断</span>
+<span class="linenos"> 49</span>                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
+<span class="linenos"> 50</span>                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  收敛于第 </span><span class="si">{</span><span class="n">t</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2"> 轮&quot;</span><span class="p">)</span>
+<span class="linenos"> 51</span>                <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">=</span> <span class="n">beta_new</span>
+<span class="linenos"> 52</span>                <span class="k">return</span> <span class="bp">self</span>
+<span class="linenos"> 53</span>            <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">=</span> <span class="n">beta_new</span>
+<span class="linenos"> 54</span>
+<span class="linenos"> 55</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
+<span class="linenos"> 56</span>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  未收敛，已达最大迭代次数 </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos"> 57</span>        <span class="k">return</span> <span class="bp">self</span>
+<span class="linenos"> 58</span>
+<span class="linenos"> 59</span>    <span class="k">def</span> <span class="nf">predict_proba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+<span class="linenos"> 60</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;返回正类概率 p(y=1|x)&quot;&quot;&quot;</span>
+<span class="linenos"> 61</span>        <span class="n">m</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                     <span class="c1"># m: 样本数</span>
+<span class="linenos"> 62</span>        <span class="n">X_hat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">X</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">m</span><span class="p">,</span> <span class="mi">1</span><span class="p">))])</span>  <span class="c1"># X_hat: 增广特征矩阵</span>
+<span class="linenos"> 63</span>        <span class="n">z</span> <span class="o">=</span> <span class="n">X_hat</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">beta</span>              <span class="c1"># z: 线性组合 β·x</span>
+<span class="linenos"> 64</span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>            <span class="c1"># 返回 sigmoid(z)</span>
+<span class="linenos"> 65</span>
+<span class="linenos"> 66</span>    <span class="k">def</span> <span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+<span class="linenos"> 67</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;返回预测标签（0 或 1）&quot;&quot;&quot;</span>
+<span class="linenos"> 68</span>        <span class="n">proba</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>      <span class="c1"># proba: 正类概率</span>
+<span class="linenos"> 69</span>        <span class="k">return</span> <span class="p">(</span><span class="n">proba</span> <span class="o">&gt;=</span> <span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>  <span class="c1"># 以 threshold 为阈值判定</span>
+<span class="linenos"> 70</span>
+<span class="linenos"> 71</span>
+<span class="linenos"> 72</span><span class="c1"># ==================== 一对其余多分类策略 ====================</span>
+<span class="linenos"> 73</span>
+<span class="linenos"> 74</span><span class="k">class</span> <span class="nc">OneVsRestClassifier</span><span class="p">:</span>
+<span class="linenos"> 75</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;一对其余（One-vs-Rest）多分类策略，训练 K 个二分类对率回归&quot;&quot;&quot;</span>
+<span class="linenos"> 76</span>
+<span class="linenos"> 77</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base_model_class</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="linenos"> 78</span>        <span class="bp">self</span><span class="o">.</span><span class="n">base_model_class</span> <span class="o">=</span> <span class="n">base_model_class</span>  <span class="c1"># base_model_class: 基学习器类</span>
+<span class="linenos"> 79</span>        <span class="bp">self</span><span class="o">.</span><span class="n">kwargs</span> <span class="o">=</span> <span class="n">kwargs</span>              <span class="c1"># kwargs: 传给基学习器的超参数</span>
+<span class="linenos"> 80</span>        <span class="bp">self</span><span class="o">.</span><span class="n">models</span> <span class="o">=</span> <span class="p">[]</span>                  <span class="c1"># models: 存放 K 个二分类器</span>
+<span class="linenos"> 81</span>        <span class="bp">self</span><span class="o">.</span><span class="n">classes</span> <span class="o">=</span> <span class="kc">None</span>               <span class="c1"># classes: 类别列表</span>
+<span class="linenos"> 82</span>
+<span class="linenos"> 83</span>    <span class="k">def</span> <span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos"> 84</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;对每个类别训练一个二分类器&quot;&quot;&quot;</span>
+<span class="linenos"> 85</span>        <span class="bp">self</span><span class="o">.</span><span class="n">classes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>       <span class="c1"># classes: 所有类别</span>
+<span class="linenos"> 86</span>        <span class="bp">self</span><span class="o">.</span><span class="n">models</span> <span class="o">=</span> <span class="p">[]</span>                  <span class="c1"># 清空模型列表</span>
+<span class="linenos"> 87</span>        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes</span><span class="p">:</span>
+<span class="linenos"> 88</span>            <span class="n">y_binary</span> <span class="o">=</span> <span class="p">(</span><span class="n">y</span> <span class="o">==</span> <span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>  <span class="c1"># y_binary: 类 c 为 1，其余类为 0</span>
+<span class="linenos"> 89</span>            <span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">base_model_class</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">kwargs</span><span class="p">)</span>  <span class="c1"># 实例化基学习器</span>
+<span class="linenos"> 90</span>            <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y_binary</span><span class="p">)</span>        <span class="c1"># 在二值标签上训练</span>
+<span class="linenos"> 91</span>            <span class="bp">self</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>     <span class="c1"># 保存该分类器</span>
+<span class="linenos"> 92</span>        <span class="k">return</span> <span class="bp">self</span>
+<span class="linenos"> 93</span>
+<span class="linenos"> 94</span>    <span class="k">def</span> <span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+<span class="linenos"> 95</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;选择各分类器输出概率最大的类别&quot;&quot;&quot;</span>
+<span class="linenos"> 96</span>        <span class="n">proba_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">m</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">models</span><span class="p">])</span>
+<span class="linenos"> 97</span>        <span class="c1"># proba_matrix: (m, K) 矩阵，每列是对应分类器的正类概率</span>
+<span class="linenos"> 98</span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">proba_matrix</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>  <span class="c1"># 取概率最大的类别</span>
+<span class="linenos"> 99</span>
+<span class="linenos">100</span>
+<span class="linenos">101</span><span class="c1"># ==================== 数据标准化 ====================</span>
+<span class="linenos">102</span>
+<span class="linenos">103</span><span class="k">def</span> <span class="nf">standardize</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">):</span>
+<span class="linenos">104</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;z-score 标准化，用训练集的均值和标准差处理训练集与测试集&quot;&quot;&quot;</span>
+<span class="linenos">105</span>    <span class="n">mu</span> <span class="o">=</span> <span class="n">X_train</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>             <span class="c1"># mu: 训练集各特征均值</span>
+<span class="linenos">106</span>    <span class="n">sigma</span> <span class="o">=</span> <span class="n">X_train</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>           <span class="c1"># sigma: 训练集各特征标准差</span>
+<span class="linenos">107</span>    <span class="n">sigma</span><span class="p">[</span><span class="n">sigma</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>                 <span class="c1"># 避免除零</span>
+<span class="linenos">108</span>    <span class="n">X_train_std</span> <span class="o">=</span> <span class="p">(</span><span class="n">X_train</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span>  <span class="c1"># X_train_std: 标准化后的训练集</span>
+<span class="linenos">109</span>    <span class="n">X_test_std</span> <span class="o">=</span> <span class="p">(</span><span class="n">X_test</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span>    <span class="c1"># X_test_std: 用相同参数标准化测试集</span>
+<span class="linenos">110</span>    <span class="k">return</span> <span class="n">X_train_std</span><span class="p">,</span> <span class="n">X_test_std</span>
+<span class="linenos">111</span>
+<span class="linenos">112</span>
+<span class="linenos">113</span><span class="c1"># ==================== 交叉验证 ====================</span>
+<span class="linenos">114</span>
+<span class="linenos">115</span><span class="k">def</span> <span class="nf">k_fold_cv</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">):</span>
+<span class="linenos">116</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;k 折交叉验证，返回平均错误率和标准差&quot;&quot;&quot;</span>
+<span class="linenos">117</span>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>                            <span class="c1"># n: 样本总数</span>
+<span class="linenos">118</span>    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">RandomState</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>     <span class="c1"># rng: 随机数生成器</span>
+<span class="linenos">119</span>    <span class="n">indices</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>          <span class="c1"># indices: 打乱后的样本索引</span>
+<span class="linenos">120</span>
+<span class="linenos">121</span>    <span class="n">fold_sizes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">n</span> <span class="o">//</span> <span class="n">k</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>  <span class="c1"># fold_sizes: 各折基本大小</span>
+<span class="linenos">122</span>    <span class="n">fold_sizes</span><span class="p">[:</span><span class="n">n</span> <span class="o">%</span> <span class="n">k</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>               <span class="c1"># 余数分配到前几折</span>
+<span class="linenos">123</span>
+<span class="linenos">124</span>    <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>                           <span class="c1"># errors: 记录每折的错误率</span>
+<span class="linenos">125</span>    <span class="n">current</span> <span class="o">=</span> <span class="mi">0</span>                           <span class="c1"># current: 当前折的起始索引</span>
+<span class="linenos">126</span>    <span class="k">for</span> <span class="n">fold_size</span> <span class="ow">in</span> <span class="n">fold_sizes</span><span class="p">:</span>
+<span class="linenos">127</span>        <span class="n">test_idx</span> <span class="o">=</span> <span class="n">indices</span><span class="p">[</span><span class="n">current</span><span class="p">:</span><span class="n">current</span> <span class="o">+</span> <span class="n">fold_size</span><span class="p">]</span>           <span class="c1"># test_idx: 测试集索引</span>
+<span class="linenos">128</span>        <span class="n">train_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">indices</span><span class="p">[:</span><span class="n">current</span><span class="p">],</span> <span class="n">indices</span><span class="p">[</span><span class="n">current</span> <span class="o">+</span> <span class="n">fold_size</span><span class="p">:]])</span>  <span class="c1"># train_idx: 训练集索引</span>
+<span class="linenos">129</span>
+<span class="linenos">130</span>        <span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">train_idx</span><span class="p">],</span> <span class="n">X</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
+<span class="linenos">131</span>        <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">train_idx</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
+<span class="linenos">132</span>
+<span class="linenos">133</span>        <span class="n">X_train_std</span><span class="p">,</span> <span class="n">X_test_std</span> <span class="o">=</span> <span class="n">standardize</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">)</span>    <span class="c1"># 在每折内独立标准化</span>
+<span class="linenos">134</span>
+<span class="linenos">135</span>        <span class="n">model</span> <span class="o">=</span> <span class="n">OneVsRestClassifier</span><span class="p">(</span><span class="n">LogisticRegression</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="linenos">136</span>        <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train_std</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="linenos">137</span>        <span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test_std</span><span class="p">)</span>
+<span class="linenos">138</span>
+<span class="linenos">139</span>        <span class="n">error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">pred</span> <span class="o">!=</span> <span class="n">y_test</span><span class="p">)</span>  <span class="c1"># error: 该折错误率</span>
+<span class="linenos">140</span>        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<span class="linenos">141</span>
+<span class="linenos">142</span>        <span class="n">current</span> <span class="o">+=</span> <span class="n">fold_size</span>
+<span class="linenos">143</span>
+<span class="linenos">144</span>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">errors</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span>  <span class="c1"># 返回平均错误率和标准差</span>
+<span class="linenos">145</span>
+<span class="linenos">146</span>
+<span class="linenos">147</span><span class="k">def</span> <span class="nf">loo_cv</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos">148</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;留一法交叉验证，返回错误率&quot;&quot;&quot;</span>
+<span class="linenos">149</span>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>                            <span class="c1"># n: 样本总数</span>
+<span class="linenos">150</span>    <span class="n">errors</span> <span class="o">=</span> <span class="mi">0</span>                            <span class="c1"># errors: 累计错误数</span>
+<span class="linenos">151</span>
+<span class="linenos">152</span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">153</span>        <span class="n">test_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">i</span><span class="p">])</span>          <span class="c1"># test_idx: 测试集仅含第 i 个样本</span>
+<span class="linenos">154</span>        <span class="n">train_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">i</span><span class="p">)</span>  <span class="c1"># train_idx: 训练集为其余 n-1 个样本</span>
+<span class="linenos">155</span>
+<span class="linenos">156</span>        <span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">train_idx</span><span class="p">],</span> <span class="n">X</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
+<span class="linenos">157</span>        <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">train_idx</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]</span>
+<span class="linenos">158</span>
+<span class="linenos">159</span>        <span class="n">X_train_std</span><span class="p">,</span> <span class="n">X_test_std</span> <span class="o">=</span> <span class="n">standardize</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">)</span>
+<span class="linenos">160</span>
+<span class="linenos">161</span>        <span class="n">model</span> <span class="o">=</span> <span class="n">OneVsRestClassifier</span><span class="p">(</span><span class="n">LogisticRegression</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="linenos">162</span>        <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train_std</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="linenos">163</span>        <span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test_std</span><span class="p">)</span>
+<span class="linenos">164</span>
+<span class="linenos">165</span>        <span class="n">errors</span> <span class="o">+=</span> <span class="nb">int</span><span class="p">(</span><span class="n">pred</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">y_test</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># 判断该样本是否预测错误</span>
+<span class="linenos">166</span>
+<span class="linenos">167</span>    <span class="k">return</span> <span class="n">errors</span> <span class="o">/</span> <span class="n">n</span>                     <span class="c1"># 返回错误率</span>
+<span class="linenos">168</span>
+<span class="linenos">169</span>
+<span class="linenos">170</span><span class="c1"># ==================== 数据加载 ====================</span>
+<span class="linenos">171</span>
+<span class="linenos">172</span><span class="k">def</span> <span class="nf">load_iris</span><span class="p">(</span><span class="n">data_dir</span><span class="p">):</span>
+<span class="linenos">173</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;加载 Iris 数据集（4 特征，3 类，150 样本）&quot;&quot;&quot;</span>
+<span class="linenos">174</span>    <span class="n">filepath</span> <span class="o">=</span> <span class="n">data_dir</span> <span class="o">+</span> <span class="sa">r</span><span class="s1">&#39;\iris\iris.data&#39;</span>
+<span class="linenos">175</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="linenos">176</span>                     <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;花萼长&#39;</span><span class="p">,</span> <span class="s1">&#39;花萼宽&#39;</span><span class="p">,</span> <span class="s1">&#39;花瓣长&#39;</span><span class="p">,</span> <span class="s1">&#39;花瓣宽&#39;</span><span class="p">,</span> <span class="s1">&#39;类别&#39;</span><span class="p">])</span>
+<span class="linenos">177</span>    <span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>             <span class="c1"># X: 4 个数值特征</span>
+<span class="linenos">178</span>    <span class="n">y_str</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;类别&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>              <span class="c1"># y_str: 类名字符串</span>
+<span class="linenos">179</span>    <span class="n">classes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y_str</span><span class="p">)</span>            <span class="c1"># classes: [&#39;Iris-setosa&#39;, &#39;Iris-versicolor&#39;, &#39;Iris-virginica&#39;]</span>
+<span class="linenos">180</span>    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">classes</span> <span class="o">==</span> <span class="n">s</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">y_str</span><span class="p">])</span>  <span class="c1"># y: 类别编码 0/1/2</span>
+<span class="linenos">181</span>    <span class="k">return</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="s1">&#39;Iris&#39;</span>
+<span class="linenos">182</span>
+<span class="linenos">183</span>
+<span class="linenos">184</span><span class="k">def</span> <span class="nf">load_wine</span><span class="p">(</span><span class="n">data_dir</span><span class="p">):</span>
+<span class="linenos">185</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;加载 Wine 数据集（13 特征，3 类，178 样本）&quot;&quot;&quot;</span>
+<span class="linenos">186</span>    <span class="n">filepath</span> <span class="o">=</span> <span class="n">data_dir</span> <span class="o">+</span> <span class="sa">r</span><span class="s1">&#39;\wine\wine.data&#39;</span>
+<span class="linenos">187</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="linenos">188</span>    <span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="mi">1</span>          <span class="c1"># y: 类别编码 0/1/2（原始标签为 1/2/3）</span>
+<span class="linenos">189</span>    <span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">values</span>             <span class="c1"># X: 13 个化学成分特征</span>
+<span class="linenos">190</span>    <span class="k">return</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="s1">&#39;Wine&#39;</span>
+<span class="linenos">191</span>
+<span class="linenos">192</span>
+<span class="linenos">193</span><span class="c1"># ==================== 主程序：比较 10 折 CV 与 LOO ====================</span>
+<span class="linenos">194</span>
+<span class="linenos">195</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">196</span>    <span class="n">data_dir</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">&#39;D:\新建文件夹\Obsidian\study\机器学习学习笔记\code\data&#39;</span>
+<span class="linenos">197</span>
+<span class="linenos">198</span>    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>                          <span class="c1"># results: 汇总结果</span>
+<span class="linenos">199</span>
+<span class="linenos">200</span>    <span class="k">for</span> <span class="n">loader</span> <span class="ow">in</span> <span class="p">[</span><span class="n">load_iris</span><span class="p">,</span> <span class="n">load_wine</span><span class="p">]:</span>
+<span class="linenos">201</span>        <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">loader</span><span class="p">(</span><span class="n">data_dir</span><span class="p">)</span>
+<span class="linenos">202</span>
+<span class="linenos">203</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">204</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">205</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;数据集: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">206</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">207</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;样本数: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="si">}</span><span class="s2">, 特征数: </span><span class="si">{</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">, 类别数: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">))</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">208</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;各类样本数: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">209</span>
+<span class="linenos">210</span>        <span class="c1"># 10 折交叉验证</span>
+<span class="linenos">211</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">212</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;10 折交叉验证&quot;</span><span class="p">)</span>
+<span class="linenos">213</span>        <span class="n">cv10_mean</span><span class="p">,</span> <span class="n">cv10_std</span> <span class="o">=</span> <span class="n">k_fold_cv</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="linenos">214</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;平均错误率: </span><span class="si">{</span><span class="n">cv10_mean</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">215</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;标准差: </span><span class="si">{</span><span class="n">cv10_std</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">216</span>
+<span class="linenos">217</span>        <span class="c1"># 留一法</span>
+<span class="linenos">218</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">219</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;留一法&quot;</span><span class="p">)</span>
+<span class="linenos">220</span>        <span class="n">loo_error</span> <span class="o">=</span> <span class="n">loo_cv</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="linenos">221</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;错误率: </span><span class="si">{</span><span class="n">loo_error</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">222</span>
+<span class="linenos">223</span>        <span class="c1"># 比较</span>
+<span class="linenos">224</span>        <span class="n">diff</span> <span class="o">=</span> <span class="n">cv10_mean</span> <span class="o">-</span> <span class="n">loo_error</span>
+<span class="linenos">225</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">226</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;比较&quot;</span><span class="p">)</span>
+<span class="linenos">227</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;10折CV错误率 - LOO错误率 = </span><span class="si">{</span><span class="n">diff</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">228</span>
+<span class="linenos">229</span>        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">)),</span>
+<span class="linenos">230</span>                        <span class="n">cv10_mean</span><span class="p">,</span> <span class="n">cv10_std</span><span class="p">,</span> <span class="n">loo_error</span><span class="p">))</span>
+<span class="linenos">231</span>
+<span class="linenos">232</span>    <span class="c1"># 汇总表格（markdown 表格样式）</span>
+<span class="linenos">233</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">234</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">235</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;汇总&quot;</span><span class="p">)</span>
+<span class="linenos">236</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">237</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 数据集 | 样本数 | 特征数 | 类别数 | 10折CV(%) | LOO(%) | 差值(%) |&quot;</span><span class="p">)</span>
+<span class="linenos">238</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- | --- | --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">239</span>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">cv_m</span><span class="p">,</span> <span class="n">cv_s</span><span class="p">,</span> <span class="n">loo</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+<span class="linenos">240</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">cv_m</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">±</span><span class="si">{</span><span class="n">cv_s</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">loo</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="p">(</span><span class="n">cv_m</span><span class="o">-</span><span class="n">loo</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

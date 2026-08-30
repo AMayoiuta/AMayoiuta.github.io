@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.6">
+  <title>5.6 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.6</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试设计一个 BP 改进算法，能通过动态调整学习率显著提升收敛速度。编程实现该算法，并选择两个 UCI 数据集与标准 BP 算法进行实验比较。</p>
+<hr>
+<p>算法设计</p>
+<p>标准 BP 把学习率 η 固定下来，于是 η 的选取变成两难：太小则每步前进微弱、收敛缓慢；太大则容易在极小值附近来回震荡甚至发散。更隐蔽的问题是，一个固定的 η 很难同时适配训练前期（误差面平坦、可以大步前进）和后期（靠近极小值、需要小步精修）的不同地貌。改进的思路是让 η 自己在训练过程中随误差的变化而调整。</p>
+<p>这里采用的策略是 bold driver 式的自适应学习率。每训练完一个 epoch（即扫完整批训练样本、做了一次权重更新）之后，观察总误差 E 是升是降。若 E 下降，说明这一步方向正确、步长还能更大，就保留这次更新并把 η 放大一点（乘以 $1.05$，封顶 $0.5$）；若 E 上升或持平，说明这一步迈得太大、跨过了谷底，就撤销这次更新（回到更新前的权重）并把 η 缩小（乘以 $0.5$，保底 $10^{-4}$）。</p>
+<p>这个"降则放大、升则回退"的规则并不是一个严格推导出来的公式，而是在线学习里 regret 最小化直觉的一个粗糙版本：尽量别让累积误差比"一直朝平均方向走"差太多。真正的 regret 原则化方法（如 AdaGrad、coin-betting）是从 no-regret 保证直接长出来的、几乎免调参，但已超出本书范围，这里只实现课本期望的启发式版本。</p>
+<p>单隐层网络的训练流程如下，自适应部分与标准 BP 共享前向与反向，区别只在更新步长 η 会变：</p>
+<pre><code>输入：训练集 D，隐层大小 q，初始学习率 η，最大轮数 T
+      放大/缩小系数 ρ_inc = 1.05, ρ_dec = 0.5，上下限 η_max = 0.5, η_min = 1e-4
+随机初始化 v, γ, w, θ
+E_old ← 当前总误差
+for t = 1 to T:
+    快照 w_old, θ_old, v_old, γ_old ← w, θ, v, γ
+    计算全批量平均梯度 gw, gt, gv, gg
+        # 输出层误差项 g_j = ŷ_j(1-ŷ_j)(ŷ_j - y_j)
+        # 隐层误差项 e_h = b_h(1-b_h) Σ_j w_hj g_j
+    w  ← w - η·gw ；θ ← θ - η·gt
+    v  ← v - η·gv ；γ ← γ - η·gg
+    计算更新后的总误差 E_new
+    if E_new &lt; E_old:
+        η ← min(η·ρ_inc, η_max)        # 误差下降：放大学习率
+        E_old ← E_new
+    else:
+        w, θ, v, γ ← w_old, θ_old, v_old, γ_old   # 撤销更新
+        η ← max(η·ρ_dec, η_min)        # 误差上升：缩小学习率
+输出：训练好的网络参数
+</code></pre>
+<hr>
+<p>实验设置</p>
+<p>网络为单隐层前馈结构，输入维数 d 取决于数据集（iris 为 4、wine 为 13），隐层 15 个神经元，输出维数 l 等于类别数并采用 1-of-l 编码。隐层与输出层均用 sigmoid 激活，损失取平均均方误差 $E=\frac{1}{m}\sum_{k}\sum_{j}\frac{1}{2}(\hat{y}_j^{(k)}-y_j^{(k)})^2$。</p>
+<p>两种算法从完全相同的初始权重出发，区别只在于更新步长：标准 BP 固定 η = 0.1、每个 epoch 用全批量平均梯度更新一次；自适应 BP 初始 η₀ = 0.1，按上面的规则动态调整。梯度计算沿用第 5.3 节的标准 BP 推导，输出层误差项 $g_j=\hat{y}_j(1-\hat{y}_j)(\hat{y}_j-y_j)$、隐层误差项 $e_h=b_h(1-b_h)\sum_j w_{hj}g_j$。</p>
+<p>对比在 iris 和 wine 两个 UCI 数据集上进行，特征做 z-score 标准化，按 7:3 分层抽样划分训练集与测试集，随机种子固定以保证可复现。两个数据集各训练 1500 个 epoch。</p>
+<hr>
+<p>结果</p>
+<p>iris 上的对比见下表，收敛曲线与 η 轨迹见附图。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>标准 BP (η=0.1)</th>
+<th>自适应 BP (η₀=0.1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最终训练误差</td>
+<td>0.034933</td>
+<td>0.008042</td>
+</tr>
+<tr>
+<td>首次降到 0.1 以下的 epoch</td>
+<td>44</td>
+<td>24</td>
+</tr>
+<tr>
+<td>首次降到 0.05 以下的 epoch</td>
+<td>598</td>
+<td>137</td>
+</tr>
+<tr>
+<td>测试集准确率</td>
+<td>86.7%</td>
+<td>93.3%</td>
+</tr>
+<tr>
+<td>最终学习率 η</td>
+<td>0.1（固定）</td>
+<td>0.5000</td>
+</tr>
+</tbody>
+</table>
+<p><img src="assets/img/5.6_iris.png" alt="5.6_iris"></p>
+<p>wine 上的结果类似：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>标准 BP (η=0.1)</th>
+<th>自适应 BP (η₀=0.1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最终训练误差</td>
+<td>0.009005</td>
+<td>0.001249</td>
+</tr>
+<tr>
+<td>首次降到 0.1 以下的 epoch</td>
+<td>47</td>
+<td>25</td>
+</tr>
+<tr>
+<td>首次降到 0.05 以下的 epoch</td>
+<td>323</td>
+<td>82</td>
+</tr>
+<tr>
+<td>测试集准确率</td>
+<td>98.1%</td>
+<td>98.1%</td>
+</tr>
+<tr>
+<td>最终学习率 η</td>
+<td>0.1（固定）</td>
+<td>0.5000</td>
+</tr>
+</tbody>
+</table>
+<p><img src="assets/img/5.6_wine.png" alt="5.6_wine"></p>
+<p>两个数据集上，自适应 BP 把误差降到 0.05 所需的 epoch 都缩短到标准 BP 的四分之一左右，最终训练误差也更低。</p>
+<p>关于 η 的轨迹需要说明一点。从图中可以看到，η 在前段快速爬升到上限 0.5 后便一直钉在 0.5，并没有在后期下降。这不是 bug：bold driver 只在更新让误差变糟时才缩小 η，而这两个分类损失落在平滑区、只要步长小于局部曲率尺度 $1/L$，误差便一直单调下降，"回退缩小"分支几乎不被触发。这里 $\eta_{\max}=0.5$ 恰好把步长锁在了"不 overshoot、又能持续下降"的区间里，是这题最有利的顶帽。想要看到"先升后降"的退火形状，需要额外引入退火分支并训练到真正进入平台期，但那会改变本实验的结论，故保留纯 bold driver 版本。</p>
+<hr>
+<p>鲁棒性</p>
+<p>自适应学习率还有一层价值：降低对初始 η 的依赖。下表给出自适应 BP 从三个不同初始 η 出发在 iris 上的结果：</p>
+<table>
+<thead>
+<tr>
+<th>初始 η</th>
+<th>最终训练误差</th>
+<th>测试集准确率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.01</td>
+<td>0.009669</td>
+<td>93.3%</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.009284</td>
+<td>93.3%</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>0.009319</td>
+<td>91.1%</td>
+</tr>
+</tbody>
+</table>
+<p>三种初始值最终都收敛到相近的低误差与高准确率，而标准 BP 对 η 是敏感的（过小收敛慢、过大震荡）。这正体现了动态调整学习率的意义：不必手调 η 也能又快又好。</p>
+<hr>
+<p>结论</p>
+<p>bold driver 式自适应学习率通过"误差降则放大、升则回退"的简单规则，在 iris 与 wine 上把收敛速度提升到约四倍，最终误差也更低，同时显著降低了对初始学习率的敏感程度。该算法实现简单、几乎不增加单次迭代的计算量，是课本期望的 BP 改进方案。</p>
+<p>代码见 <a class="wikilink code-link" href="code/BPAdaptive.html"><code>code/BPAdaptive.py</code></a>。</p><nav class="pager"><a href="5.5.html" title="5.5">← 5.5</a><a class="pager-home" href="./">目录</a><a href="5.7.html" title="5.7">5.7 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

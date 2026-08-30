@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.4">
+  <title>4.4 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.4</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试编程实现基于基尼指数进行划分选择的决策树算法，为表 4.2 中数据生成预剪枝、后剪枝决策树，并与未剪枝决策树进行比较。</p>
+<hr>
+<p>训练集:<br>
+ 编号 色泽 根蒂 敲声 纹理 脐部 触感 好瓜<br>
+  1 青绿 蜷缩 浊响 清晰 凹陷 硬滑  是<br>
+  2 乌黑 蜷缩 沉闷 清晰 凹陷 硬滑  是<br>
+  3 乌黑 蜷缩 浊响 清晰 凹陷 硬滑  是<br>
+  6 青绿 稍蜷 浊响 清晰 稍凹 软粘  是<br>
+  7 乌黑 稍蜷 浊响 稍糊 稍凹 软粘  是<br>
+ 10 青绿 硬挺 清脆 清晰 平坦 软粘  否<br>
+ 14 浅白 稍蜷 沉闷 稍糊 凹陷 硬滑  否<br>
+ 15 乌黑 稍蜷 浊响 清晰 稍凹 软粘  否<br>
+ 16 浅白 蜷缩 浊响 模糊 平坦 硬滑  否<br>
+ 17 青绿 蜷缩 沉闷 稍糊 稍凹 硬滑  否</p>
+<p>训练集: 10 个样本, 好瓜: 5, 坏瓜: 5<br>
+验证集: 7 个样本, 好瓜: 3, 坏瓜: 4</p>
+<hr>
+<ol>
+<li>不剪枝决策树<br>
+根节点: 划分属性=色泽 (10个样本)<br>
+    青绿 -&gt; 划分属性=敲声 (4个样本)<br>
+        浊响 -&gt; [是] (2个样本)<br>
+        清脆 -&gt; [否] (1个样本)<br>
+        沉闷 -&gt; [否] (1个样本)<br>
+    乌黑 -&gt; 划分属性=根蒂 (4个样本)<br>
+        蜷缩 -&gt; [是] (2个样本)<br>
+        稍蜷 -&gt; 划分属性=纹理 (2个样本)<br>
+            稍糊 -&gt; [是] (1个样本)<br>
+            清晰 -&gt; [否] (1个样本)<br>
+    浅白 -&gt; [否] (2个样本)</li>
+</ol>
+<p>训练集准确率: 100.0%<br>
+验证集准确率: 28.6%</p>
+<hr>
+<ol start="2">
+<li>预剪枝决策树<br>
+ -&gt; [是] (10个样本)</li>
+</ol>
+<p>训练集准确率: 50.0%<br>
+验证集准确率: 42.9%</p>
+<hr>
+<ol start="3">
+<li>后剪枝决策树<br>
+根节点: 划分属性=色泽 (10个样本)<br>
+    青绿 -&gt; [是] (4个样本)<br>
+    乌黑 -&gt; [是] (4个样本)<br>
+    浅白 -&gt; [否] (2个样本)</li>
+</ol>
+<p>训练集准确率: 70.0%<br>
+验证集准确率: 57.1%</p>
+<hr>
+<ol start="4">
+<li>三种决策树比较<br>
+方法           训练集准确率           验证集准确率          </li>
+</ol>
+<hr>
+<p>不剪枝          100.0            28.6          <br>
+预剪枝          50.0             42.9          <br>
+后剪枝          70.0             57.1  </p>
+<hr>
+<p>验证集逐样本预测对比<br>
+编号     真实     不剪枝      预剪枝      后剪枝     </p>
+<hr>
+<p>4      是      否        是        是     <br>
+5      是      否        是        否     <br>
+8      是      否        是        是     <br>
+9      否      是        是        是     <br>
+11     否      否        是        否     <br>
+12     否      否        是        否     <br>
+13     否      是        是        是       </p><nav class="pager"><a href="4.3.html" title="4.3">← 4.3</a><a class="pager-home" href="./">目录</a><a href="4.5.html" title="4.5">4.5 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

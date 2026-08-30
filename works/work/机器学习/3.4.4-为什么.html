@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 3.4.4 为什么">
+  <title>3.4.4 为什么 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>3.4.4 为什么</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>广义特征值问题：</p>
+<p>$$\mathbf{S}_b \boldsymbol{w} = \lambda \mathbf{S}_w \boldsymbol{w}$$</p>
+<p>把这个等式两边同时左乘 $\boldsymbol{w}^\mathrm{T}$ ：</p>
+<p>$$\boldsymbol{w}^\mathrm{T}\mathbf{S}_b \boldsymbol{w} = \lambda \boldsymbol{w}^\mathrm{T}\mathbf{S}_w \boldsymbol{w}$$</p>
+<p>移项：</p>
+<p>$$\lambda = \frac{\boldsymbol{w}^\mathrm{T}\mathbf{S}_b \boldsymbol{w}}{\boldsymbol{w}^\mathrm{T}\mathbf{S}_w \boldsymbol{w}}$$</p>
+<p>这就意味着 $\lambda$ 在这里有着两层含义：用来衡量一个方向到底能把类间距离拉的多大，同时能把类内距离拉的多小，同时在几何上，它是特征值，代表着这一拉伸的系数。</p>
+<p>这一双重含义使得 $\lambda$ 的大小即代表着其置信度。</p>
+<p>同时，在基于角度的问题的基本原理中，我们知道，$k$ 个点最多可以确认一个 $k-1$ 维的空间，因此多分类的高维度问题就被降维成了“选择 $N-1$ 个最优的主成分”的问题，选择 $N-1$ 个较有自信的方向，其特征向量矩阵为 $W$，即在重新组合后形成的低维特征空间。</p>
+<hr>
+<p>为什么是迹？</p>
+<p>从二维协方差开始推导：<br>
+- 协方差矩阵 $\mathbf{S}$ ：$\begin{pmatrix} \sigma_x^2 &amp; \sigma_{xy} \\ \sigma_{xy} &amp; \sigma_y^2 \end{pmatrix}$ <br>
+- 对角线上是 $x$ 方向的方差 $\sigma_x^2$  和  $y$ 方向的方差 $\sigma_y^2$。</p>
+<p>迹就是对角线之和：$\text{tr}(\mathbf{S}) = \sigma_x^2 + \sigma_y^2$。</p>
+<p>在原始坐标系下，迹 = 各个坐标轴方向方差的总和 = 数据整体分散程度的度量。</p>
+<p>原始数据 $\boldsymbol{x}$ 投影后变成：</p>
+<p>$$\boldsymbol{y} = \mathbf{W}^\mathrm{T} \boldsymbol{x}$$</p>
+<p>投影后的新数据的协方差矩阵就变成了：</p>
+<p>$$\mathbf{S}= \mathbf{W}^\mathrm{T} \mathbf{S} \mathbf{W}$$</p>
+<p>也就是说，对于新的投影后的协方差矩阵，迹仍然代表着数据的离散程度，只不过它经过了线性映射，使得坐标系变更了，但实际上迹仍然代表着方差，也就是说</p>
+<p>$$\max_{\mathbf{W}} \frac{\operatorname{tr}\left(\mathbf{W}^{\mathrm{T}} \mathbf{S}_{b} \mathbf{W}\right)}{\operatorname{tr}\left(\mathbf{W}^{\mathrm{T}} \mathbf{S}_{w} \mathbf{W}\right)}, \tag{3.44}$$</p>
+<p>等价于对广义瑞利商</p>
+<p>$$J=\frac{\boldsymbol{w}^{\mathrm{T}} \mathbf{S}_{b} \boldsymbol{w}}{\boldsymbol{w}^{\mathrm{T}} \mathbf{S}_{w} \boldsymbol{w}}. \tag{3.35}$$</p>
+<p>进行优化。</p>
+<p>它们在信息意义上是等价的，同时迹的计算难度更低，因此是常用的实现。</p><nav class="pager"><a href="3.4.3-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.3 为什么">← 3.4.3 为什么</a><a class="pager-home" href="./">目录</a><a href="4.2.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="4.2.1 为什么">4.2.1 为什么 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

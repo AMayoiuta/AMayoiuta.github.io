@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.2">
+  <title>5.2 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.2</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试述使用图 5.2(b) 激活函数的神经元与对率回归的联系。</p>
+<hr>
+<p>图 5.2(b) 给出的激活函数就是 sigmoid $\sigma(z)=1/(1+e^{-z})$。一个采用该激活的神经元完成的计算是 $y=\sigma(\boldsymbol{w}^{\mathrm{T}}\boldsymbol{x}+b)$，而对率回归里类别 1 的后验概率被写成 $P(y=1\mid\boldsymbol{x})=\sigma(\boldsymbol{w}^{\mathrm{T}}\boldsymbol{x}+b)$。两式并排看，差别只在写法：神经元的输出和类后验概率是同一个数学对象，参数 $\boldsymbol{w}$ 与 $b$ 也完全相同。所以采用 sigmoid 激活的单神经元，在结构上就是单个对率回归模型——神经网络把它当作一层里的一个计算单元，对率回归把它当作统计意义上的二分类器，两者训练时都靠最大化对数似然（等价于最小化交叉熵），参数更新规则也一致。</p>
+<p>那么为什么偏偏是 sigmoid，而不是别的激活。激活函数并不是只有这一种，ReLU、GELU 同样能作为激活，它们承担的是不同的职责。sigmoid 的特别之处不在于"被发明出来替代别的函数"，而在于它的输出落在 $(0,1)$ 区间，天然可以解读为一个概率，这正好贴合二分类"给一个 $P(y=1\mid\boldsymbol{x})$" 的需求。ReLU 输出无上界、GELU 也不具备概率语义，它们更适合放在隐藏层做非线性变换，而非直接给出类别概率。换句话说，sigmoid 是因二分类的概率化输出要求而采用的，并不是激活函数里的唯一选择。</p>
+<p>把视野放到多分类，输出层直接给出概率时，sigmoid 的位置由 softmax 接替。softmax 把 $K$ 个线性得分 $z_1,\dots,z_K$ 映射成一组和为 1 的概率 $P(y=k\mid\boldsymbol{x})=\exp(z_k)/\sum_j\exp(z_j)$，它正是二分类 sigmoid 在多类上的推广（两类时 softmax 退化为 sigmoid）。和二分类一样，若输出层直接给出概率，也可以反过来解：由 $P(y=k\mid\boldsymbol{x})$ 取对数、以某一类为参照作差，就得到 $\log\frac{P(y=k\mid\boldsymbol{x})}{P(y=\text{ref}\mid\boldsymbol{x})}=z_k-z_{\text{ref}}$，即多类下的对数几率，参数仍由线性组合给出。这条"由概率反解对数几率"的线索，无论二分类还是多分类都成立。</p><nav class="pager"><a href="5.1.html" title="5.1">← 5.1</a><a class="pager-home" href="./">目录</a><a href="5.3.html" title="5.3">5.3 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — eg.预剪枝">
+  <title>eg.预剪枝 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.预剪枝</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p><img src="assets/img/eg_%E9%A2%84%E5%89%AA%E6%9E%9D_%E6%9C%AA%E5%89%AA%E6%9E%9D%E5%86%B3%E7%AD%96%E6%A0%91.png" alt="eg_预剪枝_未剪枝决策树"></p>
+<p>在划分之前，所有样例集中在根结点。若不进行划分，则根据算法 4.2 第 6 行，该结点将被标记为叶结点，其类别标记为训练样例数最多的类别，假设我们</p>
+<p>将这个叶结点标记为"好瓜"。用表 4.2 的验证集对这个单结点决策树进行评估，则编号为 $\{4,5,8\}$ 的样例被分类正确，另外 4 个样例分类错误，于是，验证集精度为 $\frac{3}{7} \times 100\%=42.9\%$。</p>
+<p>在用属性"脐部"划分之后，图 4.6 中的结点 ②、③、④ 分别包含编号为 $\{1,2,3,14\}$、$\{6,7,15,17\}$、$\{10,16\}$ 的训练样例，因此这 3 个结点分别被标记为叶结点"好瓜"、"好瓜"、"坏瓜"。此时，验证集中编号为 $\{4,5,8,11,12\}$ 的样例被分类正确，验证集精度为 $\frac{5}{7} \times 100\%=71.4\%&gt;42.9\%$，于是，用"脐部"进行划分得以确定。</p>
+<p>然后，决策树算法应该对结点 ② 进行划分，基于信息增益准则将挑选出划分属性"色泽"。然而，在使用"色泽"划分后，编号为 $\{5\}$ 的验证集样本分类结果会由正确转为错误，使得验证集精度下降为 $57.1\%$。于是，预剪枝策略将禁止结点 ② 被划分。</p>
+<p>对结点 ③，最优划分属性为"根蒂"，划分后验证集精度仍为 $71.4\%$。这个划分不能提升验证集精度，于是，预剪枝策略禁止结点 ③ 被划分。</p>
+<p>对结点 ④，其所含训练样例已属于同一类，不再进行划分。</p>
+<p>于是，基于预剪枝策略从表 4.2 数据所生成的决策树如图 4.6 所示，其验证集精度为 $71.4\%$。这是一棵仅有一层划分的决策树，亦称"决策树桩"(decision stump)。</p>
+<p><img src="assets/img/eg_%E9%A2%84%E5%89%AA%E6%9E%9D_%E9%A2%84%E5%89%AA%E6%9E%9D%E5%86%B3%E7%AD%96%E6%A0%91.png" alt="eg_预剪枝_预剪枝决策树"></p><nav class="pager"><a href="eg.%E5%90%8E%E5%89%AA%E6%9E%9D.html" title="eg.后剪枝">← eg.后剪枝</a><a class="pager-home" href="./">目录</a><a href="2.1.html" title="2.1">2.1 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.7">
+  <title>4.7 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.7</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>图 4.2 是一个递归算法，若面临巨量数据，则决策树的层数会很深，使用递归方法易导致"栈"溢出。试使用"队列"数据结构，以参数 MaxDepth 控制树的最大深度，写出与图 4.2 等价、但不使用递归的决策树生成算法。</p>
+<hr>
+<p>递归版把"还没建完的节点"压在系统调用栈上，树一深就栈溢出。改为迭代版，就是自己用一个队列装这些待处理节点，按广度优先逐层建树，MaxDepth 用来卡深度。</p>
+<pre><code>输入：训练集 D，属性集 A，最大深度 MaxDepth
+输出：决策树根节点 root
+
+Q ← 空队列
+root ← 新节点
+Q 入队 (root, D, A, 0)            # (节点, 样本集, 属性集, 深度)
+
+while Q 非空:
+    (node, D_node, A_node, depth) ← Q 出队
+    if depth = MaxDepth 或 D_node 中样本全同类 或 A_node 为空:
+        node 标为叶节点，类别 ← D_node 的多数类
+        continue
+    a* ← 在 A_node 中按划分准则选最优属性
+    node 标为内部节点，划分属性 ← a*
+    按 a* 把 D_node 划分成若干子集 {D_v}
+    for 每个子集 D_v:
+        child ← 新节点
+        child 挂到 node 的分支 D_v 下
+        Q 入队 (child, D_v, A_node \ {a*}, depth + 1)
+
+return root
+</code></pre>
+<p>出队时若节点深度已达 MaxDepth，或者样本已全同类、属性已用完，就把它标成叶节点，类别取多数类，不再切分。否则按划分准则从剩余属性里选最优的 a<em>，把样本切成若干子集，每个子集连同去掉 a</em> 后的属性集、深度加一，一起入队。</p>
+<p>队列先进先出，同一层的节点会先于下一层被处理，所以是广度优先；每一层节点的深度相同，MaxDepth 判断放在出队时，正好把树深卡死在 MaxDepth。迭代版的状态都存在堆里的队列中，不占用系统调用栈，深树不会再爆栈。和递归版相比，每个节点做的划分决策完全一样，生成的树也一样，只是构建顺序从深度优先换成了广度优先。</p><nav class="pager"><a href="4.6.html" title="4.6">← 4.6</a><a class="pager-home" href="./">目录</a><a href="4.8.html" title="4.8">4.8 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

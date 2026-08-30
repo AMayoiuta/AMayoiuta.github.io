@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.2">
+  <title>4.2 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.2</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试析使用"最小训练误差"作为决策树划分选择准则的缺陷。</p>
+<hr>
+<p>槽点太多了不知道从哪里说起...</p>
+<ol>
+<li>
+<p>过拟合：最小训练误差会驱动决策树不断划分，直到每个叶节点只有一个样本。训练误差降到 0，但把噪声也记死了，泛化性能极差。这就是为什么需要剪枝——而最小训练误差准则本身就是反剪枝的。</p>
+</li>
+<li>
+<p>无法有效选择划分属性：信息增益、增益率、基尼指数这些准则比较的是"划分后纯度提升了多少"，能区分哪个属性更好。但训练误差只有 0 和非 0 两档，大量属性划分后训练误差都是 0，无法区分优劣。</p>
+</li>
+<li>
+<p>对噪声敏感：为了把训练误差压到 0，会把噪声样本也单独划成叶节点，相当于专门 针对于错误标注进行训练，会导致山崩一般的过拟合。</p>
+</li>
+<li>
+<p>退化为穷举：实际执行就是穷举所有可能的划分组合，计算量、存储成本、时间开销，我们还是别提了。。。</p>
+</li>
+</ol><nav class="pager"><a href="4.1.html" title="4.1">← 4.1</a><a class="pager-home" href="./">目录</a><a href="4.3.html" title="4.3">4.3 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

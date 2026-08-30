@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — Chapter 1 绪论">
+  <title>Chapter 1 绪论 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>Chapter 1 绪论</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>看来周志华老师很喜欢西瓜。</p>
+<p>正如其名，机器学习致力于研究如何通过计算的手段，利用经验来改善系统自身的性能。其目标是从有限的样本中学习到数据集的特征，遂而拥有泛化能力，能够适用于新的样本，解决新的问题。</p>
+<h3>归纳偏好与免费的午餐</h3>
+<p>任何一个有效的机器学习算法必有其归纳偏好，否则它将被假设空间中看似在训练集上“等效”的算法所迷惑，而无法产生确定的假设结果，经典的归纳偏好如<span class="wikilink-missing">奥卡姆剃刀</span>。</p>
+<p>经过简单的证明，我们可以得到结论：对于二分类问题，在原始分布均匀的情况下，无论学习算法多聪明，其期望误差是一样的，与算法无关。即No-Free-Lunch，NFL定理。但是实际上很少成立均匀的原始分布，这是相当理想的情况，这让我们意识到，脱离具体的问题，空泛地讨论“什么学习算法更好”这个问题，是毫无意义的。学习算法自身的归纳偏好与问题是否相配，往往会起到决定性的作用。</p>
+<hr><nav class="pager"><a class="pager-home" href="./">目录</a><a href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html" title="Chapter 2 模型评估与选择">Chapter 2 模型评估与选择 →</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

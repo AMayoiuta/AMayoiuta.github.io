@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 3.8">
+  <title>3.8 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>3.8</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>ECOC 编码能起到理想纠错作用的重要条件是：在每一位编码上出错的概率相当且独立。试析多分类任务经 ECOC 编码后产生的二类分类器满足该条件的可能性及由此产生的影响。</p>
+<hr>
+<p>ECOC 的纠错能力基于一个前提：$L$ 个二分类器的错误行为类似独立同分布的随机变量，每位以相近的概率 $p$ 独立出错。在此前提下，$L$ 位中出错个数服从二项分布 $B(L,p)$，错误均匀散布，只要出错数不超过 $\lfloor(d-1)/2\rfloor$ 就能纠正。但是这只是一个基于理论的预测值，它需要建立在各类出错概率相当且错误不相关的前提之上，事实上这是相当困难的。</p>
+<h3>出错概率相当难以满足</h3>
+<p>每个二分类器面对的正反类组合不同，任务难度不同。不同类别在特征空间中的分布各异，某些类别对容易区分，某些类别对难以区分，前者就像是分别0和1这么简单，后者则是分辨孙悟空和六耳猕猴。因此各分类器的错误率往往存在显著差异，不相当。</p>
+<h3>满足"独立性"的可能性似乎更难</h3>
+<p>所有分类器共享同一批训练数据和同一个测试样本。若测试样本本身位于决策边界附近、特征模糊（例如在西瓜堆里面，所有因素都相近，你只是要分出来甜度区别0.1的西瓜），则它在多个分类器上倾向于同时出错，形成错误相关性。此外，训练数据中的噪声样本也会被多个分类器同时学错。这些因素均打破了独立性假设，错误是相关的，独立性更难，由此可见ECOC的纠错能力也会“见人下菜碟”，因问题而变。</p>
+<h3>由此产生的影响</h3>
+<p>理论纠错能力 $\lfloor(d-1)/2\rfloor$ 是在错误均匀独立分布的前提下推出的。实际中错误概率不等导致错误集中在某些位上，错误相关性导致错误扎堆出现，局部出错位数可能超过 $\lfloor(d-1)/2\rfloor$，使 ECOC 无法纠正，实际纠错效果低于理论预期。</p>
+<p>同时，若与某一类别相关的几个分类器恰好都是高错误率的，则该类别的码字频繁出错，即使码距足够大也可能被误判，造成分类性能在类别间不均衡。</p>
+<p>因此我们知道，多分类任务经 ECOC 编码后产生的二分类器，由于各分类器正反类组合不同导致任务难度不同、共享训练数据与测试样本导致错误相关，难以满足"出错概率相当且独立"的条件。这使得 ECOC 的实际纠错能力低于理论值，错误倾向于集中在某些位和某些类别上。因此在设计 ECOC 编码时，除追求较大的码间距离外，还应考虑各分类器任务难度的均衡性，以尽量接近理想纠错条件。</p><nav class="pager"><a href="3.7.html" title="3.7">← 3.7</a><a class="pager-home" href="./">目录</a><a href="3.9.html" title="3.9">3.9 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

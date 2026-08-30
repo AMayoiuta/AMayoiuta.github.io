@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 3.4.2 为什么">
+  <title>3.4.2 为什么 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>3.4.2 为什么</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>由式(3.34)：</p>
+<p>$$\mathbf{S}_b = (\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1)(\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1)^\mathrm{T}$$</p>
+<p>对任意向量 $\boldsymbol{w}$ 做矩阵乘法：</p>
+<p>$$\mathbf{S}_b \boldsymbol{w} = (\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1)(\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1)^\mathrm{T} \boldsymbol{w}$$</p>
+<p>注意 $(\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1)^\mathrm{T} \boldsymbol{w}$ 是一个标量（内积），记为 $c = (\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1)^\mathrm{T} \boldsymbol{w}$。于是：</p>
+<p>$$\mathbf{S}_b \boldsymbol{w} = c \cdot (\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1)$$</p>
+<p>这说明 $\mathbf{S}_b \boldsymbol{w}$ 无论 $\boldsymbol{w}$ 是什么，它始终落在向量 $\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1$ 张成的一维子空间里。方向要么与 $\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1$ 相同（$c&gt;0$），要么相反（$c&lt;0$），要么为零（$c=0$）。</p>
+<p>直观意义上，类间散度矩阵与一维直线向量的乘积，正是均值向量的差指向的<strong>方向</strong>（$\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1$）与直线方向投影<strong>长度</strong>的乘积。</p><nav class="pager"><a href="3.4.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.1 为什么">← 3.4.1 为什么</a><a class="pager-home" href="./">目录</a><a href="3.4.3-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.3 为什么">3.4.3 为什么 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

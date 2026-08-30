@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 证明过程 6.1 SVM基本型与经典最大间隔定义的等价">
+  <title>证明过程 6.1 SVM基本型与经典最大间隔定义的等价 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 6.1 SVM基本型与经典最大间隔定义的等价</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号</a></li>
+          <li><a href="#sec-2">两种原始写法</a></li>
+          <li><a href="#sec-3">共同出发点：可分性只要求符号正确</a></li>
+          <li><a href="#sec-4">视角：超平面是等价类，两种写法选了不同规范</a></li>
+          <li><a href="#sec-5">“1” 从哪来</a></li>
+          <li><a href="#sec-6">显式互转公式</a></li>
+          <li><a href="#sec-7">从经典到基本型</a></li>
+          <li><a href="#sec-8">等距由谁保证</a></li>
+  </ol>
+</nav>
+<p>对应西瓜书式 (6.6)</p>
+<p>$$
+\min_{w,b}\ \frac12\|w\|^2\quad\text{s.t.}\quad y_i(w^{\mathrm T}x_i+b)\ge 1
+\tag{6.6}
+$$</p>
+<p>与论文中的经典最大间隔定义</p>
+<p>$$
+\max_{\|w\|=1,b}\big[t_{\mathrm I}(w,b)+t_{\mathrm{II}}(w,b)\big]
+\tag{C}
+$$</p>
+<p>的等价关系。</p>
+<h2 id="sec-1">记号</h2>
+<p>训练集 $z=\{(x_i,y_i)\}_{i=1}^m$，$y_i\in\{-1,+1\}$，两类线性可分。正类指标集 $\mathrm I=\{i\mid y_i=+1\}$，负类指标集 $\mathrm{II}=\{i\mid y_i=-1\}$。超平面记为 $\mathcal H:\ w^{\mathrm T}x+b=0$。</p>
+<h2 id="sec-2">两种原始写法</h2>
+<p>经典定义要求 $\|w\|=1$，并定义各类到超平面的距离</p>
+<p>$$
+t_{\mathrm I}(w,b)=\min_{i\in\mathrm I} y_i(w^{\mathrm T}x_i+b),\qquad
+t_{\mathrm{II}}(w,b)=\min_{i\in\mathrm{II}} y_i(w^{\mathrm T}x_i+b).
+$$</p>
+<p>因为 $\|w\|=1$，$y_i(w^{\mathrm T}x_i+b)$ 就是点 $x_i$ 到 $\mathcal H$ 的带符号几何距离，所以 $t_{\mathrm I}$、$t_{\mathrm{II}}$ 分别是最近正、负样本到超平面的距离，目标 (C) 是最大化这两个距离之和。</p>
+<p>西瓜书 (6.6) 不要求 $\|w\|=1$，改为约束所有样本的函数间隔不低于 1，目标是最小化 $\|w\|^2$。</p>
+<h2 id="sec-3">共同出发点：可分性只要求符号正确</h2>
+<p>两种形式都建立在同一条事实上：线性可分意味着存在某组 $(w,b)$ 使</p>
+<p>$$
+y_i(w^{\mathrm T}x_i+b)&gt;0,\qquad i=1,\dots,m.
+$$</p>
+<p>也就是说，超平面把两类分开，只要求预测符号正确，对 $y_i(w^{\mathrm T}x_i+b)$ 的具体数值没有任何固有下界。无论是经典定义里的“分对”，还是 (6.6) 里的“$\ge 1$”，都没有给数据本身强加新条件——后者只是我们人为加的尺度约定（见下文）。</p>
+<h2 id="sec-4">视角：超平面是等价类，两种写法选了不同规范</h2>
+<p>$(w,b)$ 与 $(kw,kb)$（$k&gt;0$）表示同一条几何超平面，因此“所有超平面”其实是等价类 $\{(kw,kb):k&gt;0\}$。任何只关心几何间隔的优化，都在这个等价类空间上做。</p>
+<p>两种写法各自选了一个代表元规范（gauge）来固定 $(w,b)$ 的尺度自由度：</p>
+<ul>
+<li>经典规范把代表元钉成 $\|w\|=1$；</li>
+<li>西瓜书规范把代表元钉成“最小函数间隔等于 1”，即 $y_i(w^{\mathrm T}x_i+b)\ge 1$。</li>
+</ul>
+<p>它们优化的是同一个尺度无关量——几何间隔。目标函数之所以长得不同（$\max(t_{\mathrm I}+t_{\mathrm{II}})$ 与 $\min\|w\|^2$），只是因为站在不同规范上陈述同一件事。因此两题不是“恰好解集合相同”，而是同一优化问题在两种规范下的重参数化。</p>
+<h2 id="sec-5">“1” 从哪来</h2>
+<p>(6.6) 的右侧常数 1 是函数间隔的下界，不是几何间隔，也不是对数据置信度的要求。因为 $(w,b)$ 可整体缩放，任何一个可分超平面都能被缩放到“最近点函数间隔恰好为 1”的形式，而它的几何间隔 $2/\|w\|$ 完全不变。因此 1 只用来消除尺度歧义，换成任意 $c&gt;0$ 都行，得到的最优超平面相同，只是 $(w,b)$ 整体缩放 $c$ 倍。</p>
+<h2 id="sec-6">显式互转公式</h2>
+<p>设 (6.6) 的最优解为 $(w^*,b^*)$，记它的几何间隔（每类到决策面的距离）为 $\rho$，则 $\|w^*\|=1/\rho$。</p>
+<p>构造</p>
+<p>$$
+(w_c,b_c)=\Big(\frac{w^*}{\|w^*\|},\frac{b^*}{\|w^*\|}\Big)=(\rho w^*,\rho b^*).
+\tag{1}
+$$</p>
+<p>则 $\|w_c\|=1$，且</p>
+<p>$$
+y_i(w_c^{\mathrm T}x_i+b_c)=\frac{1}{\|w^*\|}y_i(w^{*\mathrm T}x_i+b^*)\ge\frac{1}{\|w^*\|}=\rho,
+$$</p>
+<p>正、负类支撑面落在几何距离 $\rho$ 处，这正是经典规范下（取中点）最大化间隔的最优代表元。</p>
+<p>反过来，若经典最优为 $(w_c,b_c)$（$\|w_c\|=1$，几何间隔 $\rho$），令</p>
+<p>$$
+(w^*,b^*)=\Big(\frac{w_c}{\rho},\frac{b_c}{\rho}\Big)
+\tag{2}
+$$</p>
+<p>则 $\|w^*\|=1/\rho$，且 $y_i(w^{*\mathrm T}x_i+b^*)\ge 1$，即 (6.6) 的最优解。</p>
+<p>式 (1)(2) 就是两题之间的构造性互转，比“解集合等价”更强：它给出把一组最优参数直接变成另一组的公式。</p>
+<h2 id="sec-7">从经典到基本型</h2>
+<p>设单位向量 $w_c$ 已最大化下面将要写出的间隔。对固定方向 $w$，记</p>
+<p>$$
+A(w)=\min_{i\in\mathrm I} w^{\mathrm T}x_i,\qquad B(w)=\max_{i\in\mathrm{II}} w^{\mathrm T}x_i,
+$$</p>
+<p>则 $t_{\mathrm I}(w,b)=A(w)+b$，$t_{\mathrm{II}}(w,b)=-B(w)-b$，相加得</p>
+<p>$$
+t_{\mathrm I}+t_{\mathrm{II}}=A(w)-B(w),
+\tag{3}
+$$</p>
+<p>$b$ 被消掉。这说明给定法向方向 $w$ 后，沿 $w$ 方向两类最近样本之间的总间隔 $\gamma(w)=A(w)-B(w)$ 与平移无关。于是 (C) 等价于</p>
+<p>$$
+\max_{\|w\|=1}\big[A(w)-B(w)\big].
+\tag{4}
+$$</p>
+<p>取最大化 (4) 的单位向量 $w_c$，记最优总间隔 $\gamma^*=A(w_c)-B(w_c)&gt;0$，并令</p>
+<p>$$
+b_c=-\frac{A(w_c)+B(w_c)}{2},
+$$</p>
+<p>决策面正好位于两支撑面中间，于是 $t_{\mathrm I}=t_{\mathrm{II}}=\gamma^*/2=\rho$ 是每类几何间隔。把间隔缩放为 1，令</p>
+<p>$$
+(w^*,b^*)=\Big(\frac{1}{\rho}w_c,\frac{1}{\rho}b_c\Big)=\Big(\frac{2}{\gamma^*}w_c,\frac{2}{\gamma^*}b_c\Big).
+\tag{5}
+$$</p>
+<p>则 $\|w^*\|=1/\rho$，且对任意正样本 $w^{*\mathrm T}x_i+b^*\ge 1$（负样本同理），即 $(w^*,b^*)$ 满足 (6.6) 的约束。此时</p>
+<p>$$
+\frac12\|w^*\|^2=\frac{1}{2\rho^2}=\frac{2}{(\gamma^*)^2},
+$$</p>
+<p>所以最小化 $\frac12\|w\|^2$ 等价于最大化 $\gamma^*$，也就是最大化 $t_{\mathrm I}+t_{\mathrm{II}}$。注意 $\gamma^*$ 是两支撑面之间的总间隔（等于 $2\rho$），而 (6.6) 的 $\|w^*\|=1/\rho$ 对应每类几何间隔 $\rho$，二者只差因子 2，来自“总间隔”与“每类间隔”的口径不同。</p>
+<h2 id="sec-8">等距由谁保证</h2>
+<p>在 (6.6) 里，同一条约束 $y_i(w^{\mathrm T}x_i+b)\ge 1$ 同时管两类：正支撑面在函数值 $+1$，负支撑面在 $-1$，决策边界在 $0$。两侧到边界的函数间隔都是 1，几何距离都是 $1/\|w\|$，因此等距由“同一常数用于两侧”自动保证（构造所得）。</p>
+<p>在经典形式里，若目标取 $\max\min_i y_i(w^{\mathrm T}x_i+b)$（最大化最小间隔），等距由最优性保证：若某侧更近，整体间隔受限于它，把决策面朝远侧挪可同时增大两侧最小距离，直到相等才到最优。若目标取 $\max(t_{\mathrm I}+t_{\mathrm{II}})$，等距是放中点的约定。无论哪种，等距都在最优解上成立。</p>
+<hr>
+<p><img src="assets/img/6.1_SVM_%E7%AD%89%E4%BB%B7%E6%80%A7%E7%A4%BA%E6%84%8F%E5%9B%BE.svg" alt="6.1_SVM_等价性示意图"></p>
+<p><img src="assets/img/6.1_SVM_classic_margin.svg" alt="6.1_SVM_classic_margin"></p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.4-RBF.html" title="证明过程 5.4 RBF">← 证明过程 5.4 RBF</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-SVM-Lagrangian.html" title="证明过程 SVM Lagrangian">证明过程 SVM Lagrangian →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

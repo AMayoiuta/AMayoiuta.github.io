@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.7">
+  <title>5.7 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.7</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>根据式(5.18)和(5.19)，试构造一个能解决异或问题的单层 RBF 神经网络。</p>
+<p>假定输入为 $d$ 维向量 $\boldsymbol{x}$，输出为实值，则RBF网络可以表示为</p>
+<p>$$\phi(\boldsymbol{x})=\sum^q_{i=1}w_i\rho(\boldsymbol{x},c_i)\tag{5.18}$$</p>
+<p>$q$ 为隐藏层神经元个数，$c_i$ 和 $w_i$ 分别是第 i 个隐藏层神经元所对应的中心和权重，$\rho(\boldsymbol{x},c_i)$ 是径向基函数，这是某种沿径向对称的标量函数，通常定义为样本 $\boldsymbol{x}$ 到数据中心 $c_i$ 之间欧氏距离的单调函数，常用的高斯径向基函数形如</p>
+<p>$$\rho(\boldsymbol{x},c_i)=e^{-\beta_i\|\boldsymbol{x}-c_i\|^2}\tag{5.19}$$</p>
+<hr>
+<p>这道题是让你给 (5.18)(5.19) 里的符号填具体数字：选几个中心 $c_i$、配什么权重 $w_i$、$\beta_i$ 取多大，使这个网络在异或的四个输入点上输出正好等于真值表。它不是要证明什么，是构造一个能跑 XOR 的实例，用来说明 RBF 能干掉线性感知机干不了的事。</p>
+<p>异或的真值表是</p>
+<table>
+<thead>
+<tr>
+<th>输入 $\boldsymbol{x}$</th>
+<th>目标 $y$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(0,0)$</td>
+<td>$0$</td>
+</tr>
+<tr>
+<td>$(1,0)$</td>
+<td>$1$</td>
+</tr>
+<tr>
+<td>$(0,1)$</td>
+<td>$1$</td>
+</tr>
+<tr>
+<td>$(1,1)$</td>
+<td>$0$</td>
+</tr>
+</tbody>
+</table>
+<p>最省的一种构造是只放两个中心，就摆在两个"输出为 1"的输入点上，权重都取 1：</p>
+<p>$$c_1=(1,0),\quad c_2=(0,1),\quad w_1=w_2=1,$$</p>
+<p>$\beta$ 取大一点（这里取 $\beta=5$）保证鼓包足够局部。于是网络输出就是</p>
+<p>$$\phi(\boldsymbol{x})=\rho(\boldsymbol{x},(1,0))+\rho(\boldsymbol{x},(0,1)).$$</p>
+<p>把四个点逐个代进去（$\rho(\boldsymbol{x},c)=e^{-\beta\|\boldsymbol{x}-c\|^2}$），得到</p>
+<table>
+<thead>
+<tr>
+<th>输入 $\boldsymbol{x}$</th>
+<th>$\phi(\boldsymbol{x})$ 数值</th>
+<th>按阈值 $0.5$ 判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(0,0)$</td>
+<td>$2e^{-5}\approx 0.013$</td>
+<td>$0$</td>
+</tr>
+<tr>
+<td>$(1,0)$</td>
+<td>$1+e^{-10}\approx 1.000$</td>
+<td>$1$</td>
+</tr>
+<tr>
+<td>$(0,1)$</td>
+<td>$e^{-10}+1\approx 1.000$</td>
+<td>$1$</td>
+</tr>
+<tr>
+<td>$(1,1)$</td>
+<td>$2e^{-5}\approx 0.013$</td>
+<td>$0$</td>
+</tr>
+</tbody>
+</table>
+<p>四个点全对上异或真值表。若把四个中心都摆上去、权重取成目标值 $(0,1,1,0)$ 也是同样的效果，只是 $(0,0)$ 和 $(1,1)$ 对应的权重为 0，等于没用，删掉它们就回到上面的极简版。这个例子其实就是 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.4-RBF.html">证明过程 5.4 RBF</a> 里那个"中心摆在数据点上、权重取目标值"的插值构造的最小玩具版。</p>
+<p>为什么线性感知机做不到、RBF 却可以，关键在"鼓包"的局部性。线性模型是 $\boldsymbol{a}^T\boldsymbol{x}+b$，XOR 四个点里两个 1 在对角、两个 0 在另一对角，没有任何一条直线能把它们分开。RBF 不试图在原始空间画直线，而是把每个输入点映射成一组"离各个中心多近"的响应；在响应空间里每个点被自己的鼓包单独标出，XOR 这种棋盘格模式就变成了线性可分的，输出层那步线性加权只是顺手收个尾。</p>
+<p>把网络输出拆开看会更清楚。下面左图是一个以 $(1,0)$ 为中心的鼓包，离它越近越亮、远处全黑；中图是另一个以 $(0,1)$ 为中心的鼓包；右图把两者相加，正是网络的完整输出 $\phi(\boldsymbol{x})=w_1\rho(\boldsymbol{x},c_1)+w_2\rho(\boldsymbol{x},c_2)$，在 $(1,0)$ 和 $(0,1)$ 处各有一座山，而 $(0,0)$、$(1,1)$ 两座山谷离两个中心都远，几乎是黑的。黑色虚线是 $\phi=0.5$ 的等高线，也就是决策边界，把两个山头各自圈出一小块"判为 1"的区域。</p>
+<p><img src="assets/img/5.7_RBF_XOR%E5%88%86%E8%A7%A3.png" alt="5.7_RBF_XOR分解"></p>
+<p>把 RBF 和另外两种模型放在同一个 XOR 问题上对照，能看出它们"怎么切空间"的分野。</p>
+<p><img src="assets/img/5.7_%E4%B8%89%E6%A8%A1%E5%9E%8B%E5%AF%B9%E6%AF%94.png" alt="5.7_三模型对比"></p>
+<p>左图 RBF 的边界是圆的，因为 $\rho$ 只依赖 $\|\boldsymbol{x}-c\|$，沿任意方向等距衰减，等值线天然是圆，所以一座山是局部圆形鼓包。中图 MLP 的边界是一条平滑弯折的曲线，没有直角、没有硬折，这是若干 sigmoid 脊并行叠加出来的全局平滑函数——单个 sigmoid 单元 $\sigma(\boldsymbol{v}^T\boldsymbol{x}+b)$ 是在一个超平面法向慢慢过渡、沿超平面方向无限延伸的软台阶（半空间），把若干个这样的台阶加权求和，得到的是一条全局延伸的脊，而不是围起来的区域，所以 MLP 默认不闭合、会把边界外推到数据凸包之外。右图决策树的边界全是横平竖直的线段，把正方形切成四个轴对齐的小矩形，深度 2 就够解 XOR，每刀只切一个坐标，是最单纯的轴对齐分区。</p>
+<p>一句话收尾：RBF 是基于 2 范数的"圆"（等值线圆形、局部鼓包），MLP 因 sigmoid 不闭合而围成"脊"（半空间软台阶并行加权、全局平滑且默认外推），决策树桩最单纯（轴对齐一刀）。三者本质上都体现"划分"的思想，差别只在划分的形状（圆形局部 / 平滑全局 / 轴对齐矩形）与组合方式（鼓包加权和 / 脊加权和 / 嵌套 if-then）。RBF 离所有中心都远时输出趋于 0，是相似度驱动、不外推的局部模型；MLP 即便在远离数据处仍按那条全局曲线给值，更信任脊边界。</p>
+<p>代码见 <a class="wikilink code-link" href="code/RBF_XOR_demo.html"><code>code/RBF_XOR_demo.py</code></a>（分解图与基础热力图）与 <a class="wikilink code-link" href="code/ModelCompare_XOR.html"><code>code/ModelCompare_XOR.py</code></a>（三模型对比图）。</p><nav class="pager"><a href="5.6.html" title="5.6">← 5.6</a><a class="pager-home" href="./">目录</a><a href="5.8.html" title="5.8">5.8 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

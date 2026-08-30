@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.6">
+  <title>4.6 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.6</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">数据集</a></li>
+          <li><a href="#sec-2">三种划分准则的公式</a></li>
+          <li><a href="#sec-3">三种剪枝策略</a></li>
+          <li><a href="#sec-4">实验结果</a></li>
+          <li><a href="#sec-5">对比分析</a></li>
+          <li><a href="#sec-6">附：以 iris 为例，根节点这一刀是怎么算的</a></li>
+  </ol>
+</nav>
+<p>试选择 4 个 UCI 数据集，对上述 3 种算法所产生的未剪枝、预剪枝、后剪枝决策树进行实验比较，并进行适当的统计显著性检验。</p>
+<hr>
+<h2 id="sec-1">数据集</h2>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th>样本数</th>
+<th>特征数</th>
+<th>类别数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>鸢尾花 iris</td>
+<td>150</td>
+<td>4（连续）</td>
+<td>3</td>
+<td>标签在最后一列（Iris-setosa / versicolor / virginica）</td>
+</tr>
+<tr>
+<td>果酒 wine</td>
+<td>178</td>
+<td>13（连续）</td>
+<td>3</td>
+<td>标签在第一列（1-3）</td>
+</tr>
+<tr>
+<td>乳腺癌 wdbc</td>
+<td>569</td>
+<td>30（连续）</td>
+<td>2</td>
+<td>第 0 列 ID、第 1 列 M/B 诊断</td>
+</tr>
+<tr>
+<td>心脏病 cleveland</td>
+<td>297</td>
+<td>13（连续）</td>
+<td>2</td>
+<td>目标 num(0-4) 二值化，剔除 6 行 <code>?</code> 缺失</td>
+</tr>
+</tbody>
+</table>
+<p>四个数据集都是连续属性，三种准则统一采用二分阈值划分，也就是 CART 那种做法：取相邻值的中点当候选阈值。</p>
+<hr>
+<h2 id="sec-2">三种划分准则的公式</h2>
+<p>三种准则干的其实是同一件事，给"这个属性切一刀、正负例分得开不开"打分，只是打分的角度不同。熵和信息增益是信息论的角度，基尼指数是概率纯度的角度，对数似然是统计拟合的角度。它们是三个可以互相替换的打分函数，不需要把其中一种折算成另一种。</p>
+<h3>信息熵与信息增益</h3>
+<p>信息熵衡量一个集合标签的混乱程度，$p_k$ 是第 $k$ 类样本的占比：</p>
+<p>$$Ent(D) = -\sum_{k=1}^{K} p_k \log_2 p_k$$</p>
+<p>信息增益等于划分前的熵减去划分后按样本量加权的熵之和。增益越大，说明切完之后标签越整齐：</p>
+<p>$$Gain(D, a) = Ent(D) - \sum_{v} \frac{|D^v|}{|D|} Ent(D^v)$$</p>
+<h3>基尼指数</h3>
+<p>基尼指数是"随机抽两个样本、它们类别不一致的概率"，越小越纯：</p>
+<p>$$Gini(D) = \sum_{k=1}^{K} p_k (1-p_k) = 1 - \sum_{k=1}^{K} p_k^2$$</p>
+<p>划分时选使基尼增益（父节点基尼减去加权子节点基尼）最大的属性。</p>
+<h3>对率回归</h3>
+<p>对每个属性拟合单变量对率回归 $y \sim x$，用对数似然衡量这个属性对类别的线性拟合有多好：</p>
+<p>$$p = \sigma(wx + b) = \frac{1}{1 + e^{-(wx+b)}}$$</p>
+<p>$$\ell = \sum_{i}\left[\,y_i\log p_i + (1-y_i)\log(1-p_i)\,\right]$$</p>
+<p>对数似然越大、越接近 0，拟合越好。划分阈值取 $p=0.5$ 对应的点，即 $x = -\dfrac{b}{w}$。多分类时对每个类别做"一对其余"的二元对率回归，取对数似然最大的那个类别作为该属性的划分，这是把二分类的对率回归推广到多分类的正规做法。</p>
+<hr>
+<h2 id="sec-3">三种剪枝策略</h2>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>做法</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不剪枝</td>
+<td>一直划分到节点纯或达到停止条件</td>
+<td>训练误差最低，但易过拟合</td>
+</tr>
+<tr>
+<td>预剪枝</td>
+<td>边建边停：划分前用验证集判断，若划分后准确率不升则停</td>
+<td>省时，可能欠拟合</td>
+</tr>
+<tr>
+<td>后剪枝</td>
+<td>先长满整棵树，再自底向上：剪成叶后验证集准确率不降就剪</td>
+<td>泛化通常最好，最费时</td>
+</tr>
+</tbody>
+</table>
+<p>实验采用 60/20/20 的分层划分（训练、验证、测试，固定随机种子），验证集用于剪枝，测试集用于最终评估。</p>
+<hr>
+<h2 id="sec-4">实验结果</h2>
+<h3>鸢尾花 iris</h3>
+<table>
+<thead>
+<tr>
+<th>划分准则</th>
+<th>不剪枝</th>
+<th>预剪枝</th>
+<th>后剪枝</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信息增益</td>
+<td>93.3%</td>
+<td>93.3%</td>
+<td>93.3%</td>
+</tr>
+<tr>
+<td>基尼指数</td>
+<td>93.3%</td>
+<td>93.3%</td>
+<td>93.3%</td>
+</tr>
+<tr>
+<td>对率回归</td>
+<td>96.7%</td>
+<td>96.7%</td>
+<td>96.7%</td>
+</tr>
+</tbody>
+</table>
+<h3>果酒 wine</h3>
+<table>
+<thead>
+<tr>
+<th>划分准则</th>
+<th>不剪枝</th>
+<th>预剪枝</th>
+<th>后剪枝</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信息增益</td>
+<td>92.3%</td>
+<td>92.3%</td>
+<td>92.3%</td>
+</tr>
+<tr>
+<td>基尼指数</td>
+<td>92.3%</td>
+<td>92.3%</td>
+<td>92.3%</td>
+</tr>
+<tr>
+<td>对率回归</td>
+<td>87.2%</td>
+<td>87.2%</td>
+<td>87.2%</td>
+</tr>
+</tbody>
+</table>
+<h3>乳腺癌 wdbc</h3>
+<table>
+<thead>
+<tr>
+<th>划分准则</th>
+<th>不剪枝</th>
+<th>预剪枝</th>
+<th>后剪枝</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信息增益</td>
+<td>94.8%</td>
+<td>94.8%</td>
+<td>94.8%</td>
+</tr>
+<tr>
+<td>基尼指数</td>
+<td>93.0%</td>
+<td>93.0%</td>
+<td>93.0%</td>
+</tr>
+<tr>
+<td>对率回归</td>
+<td>93.0%</td>
+<td>93.0%</td>
+<td>93.0%</td>
+</tr>
+</tbody>
+</table>
+<h3>心脏病 cleveland</h3>
+<table>
+<thead>
+<tr>
+<th>划分准则</th>
+<th>不剪枝</th>
+<th>预剪枝</th>
+<th>后剪枝</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信息增益</td>
+<td>81.7%</td>
+<td>78.3%</td>
+<td>78.3%</td>
+</tr>
+<tr>
+<td>基尼指数</td>
+<td>78.3%</td>
+<td>75.0%</td>
+<td>75.0%</td>
+</tr>
+<tr>
+<td>对率回归</td>
+<td>73.3%</td>
+<td>73.3%</td>
+<td>73.3%</td>
+</tr>
+</tbody>
+</table>
+<h3>四数据集平均</h3>
+<table>
+<thead>
+<tr>
+<th>划分准则</th>
+<th>不剪枝</th>
+<th>预剪枝</th>
+<th>后剪枝</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信息增益</td>
+<td>90.5%</td>
+<td>89.7%</td>
+<td>89.7%</td>
+</tr>
+<tr>
+<td>基尼指数</td>
+<td>89.3%</td>
+<td>88.4%</td>
+<td>88.4%</td>
+</tr>
+<tr>
+<td>对率回归</td>
+<td>87.6%</td>
+<td>87.6%</td>
+<td>87.6%</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="sec-5">对比分析</h2>
+<p>三种准则的准确度差距不大。信息增益和基尼指数高度相关，选出来的树几乎一样；对率回归平均略低（87.6% 对 90.5%），但在 iris 上反而最高（96.7%）。这符合"划分准则的影响是次要的"这个经验共识——它决定树长成什么样，不决定准不准。</p>
+<p>剪枝则没有表现出稳定的收益。iris、wine、wdbc 上三种剪枝策略的准确度几乎一样，因为剪掉的叶子恰好不影响测试集；cleveland 上剪枝反而从 81.7% 掉到 78.3%。这不是代码的问题，树确实被剪小了，cleveland 从 30 个叶子剪到 15 个，但验证集只有 59 个样本，噪声太大，把有用的分支也一并剪掉了。</p>
+<p>这个结果和西瓜书表 4.5 并不矛盾。表 4.5 里剪枝优于不剪枝，是在 17 个样本的小数据加特定划分下得到的；换到 UCI 更大的数据、单次划分，剪枝的收益就被验证集的噪声盖住了。这也正是题目要求统计显著性检验的原因：单次结果说明不了剪枝到底好不好，得多轮实验（多个随机种子或交叉验证）加上 McNemar 或 Friedman 检验才能下结论。</p>
+<hr>
+<h2 id="sec-6">附：以 iris 为例，根节点这一刀是怎么算的</h2>
+<p>拿 iris 的训练集来看，90 个样本，三类各 30 个，$p_1=p_2=p_3=\tfrac13$。父节点的信息熵是 $\log_2 3 = 1.585$，基尼指数是 $1 - 3\times\left(\tfrac13\right)^2 = \tfrac23 = 0.667$。</p>
+<p>信息增益的做法，是对四个属性逐个枚举相邻值的中点当候选阈值，看哪个属性切完之后熵降得最多。</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>最优阈值</th>
+<th>信息增益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>花萼长度</td>
+<td>5.45</td>
+<td>0.683</td>
+</tr>
+<tr>
+<td>花萼宽度</td>
+<td>3.35</td>
+<td>0.290</td>
+</tr>
+<tr>
+<td>花瓣长度</td>
+<td>2.70</td>
+<td>0.918</td>
+</tr>
+<tr>
+<td>花瓣宽度</td>
+<td>0.70</td>
+<td>0.918</td>
+</tr>
+</tbody>
+</table>
+<p>以花瓣长度为例，阈值取 2.70 时，左边 30 个样本全是 setosa，熵为 0；右边 60 个是 30 versicolor 加 30 virginica，熵为 $-\tfrac12\log_2\tfrac12\times2=1.0$。于是</p>
+<p>$$Gain = 1.585 - \left(\frac{30}{90}\times 0 + \frac{60}{90}\times 1.0\right) = 1.585 - 0.667 = 0.918$$</p>
+<p>信息增益最大，所以选花瓣长度。花瓣宽度的增益和它完全相同，实现里按遍历顺序取了先遇到的花瓣长度。</p>
+<p>基尼指数走的是同一条路，只是把度量换成纯度。花瓣长度 2.70 处，左边基尼为 0，右边基尼为 $1-(0.5^2+0.5^2)=0.5$，于是</p>
+<p>$$基尼增益 = 0.667 - \left(\frac{30}{90}\times 0 + \frac{60}{90}\times 0.5\right) = 0.667 - 0.333 = 0.333$$</p>
+<p>同样是四个属性里最大的，还是选花瓣长度。</p>
+<p>对率回归则是对每个属性、每个类别做"一对其余"的二元拟合，取对数似然最大的那一个。以花瓣长度为例：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>标准化权重 $w'$</th>
+<th>标准化截距 $b'$</th>
+<th>对数似然 $\ell$</th>
+<th>阈值 $p=0.5$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>setosa vs 其余</td>
+<td>$-8.604$</td>
+<td>$-4.900$</td>
+<td>$-0.206$</td>
+<td>$x = 2.786$</td>
+</tr>
+<tr>
+<td>versicolor vs 其余</td>
+<td>$0.420$</td>
+<td>$-0.723$</td>
+<td>$-55.6$</td>
+<td>$x = 6.841$</td>
+</tr>
+<tr>
+<td>virginica vs 其余</td>
+<td>$14.059$</td>
+<td>$-8.800$</td>
+<td>$-8.746$</td>
+<td>$x = 4.903$</td>
+</tr>
+</tbody>
+</table>
+<p>"setosa 对其余"的对数似然是 $-0.206$，非常接近 0，说明这一刀几乎把 setosa 干净地切了出来，是所有属性乘类别组合里最大的。它的阈值由 $p=0.5$ 解出：</p>
+<p>$$w'x' + b' = 0 \;\Rightarrow\; x' = -\frac{b'}{w'} = -\frac{-4.900}{-8.604} = -0.569 \;\Rightarrow\; x = 2.786$$</p>
+<p>三种准则在根节点不约而同都选了花瓣长度，熵和基尼还并列看中了花瓣宽度，把 setosa 从另外两类里切了出来。这正对应 iris 数据集文档里的那句话——有一类与另外两类线性可分。三个准则只是换了不同的尺子（熵减、纯度、对数似然），量出的是同一个结果。</p><nav class="pager"><a href="4.5.html" title="4.5">← 4.5</a><a class="pager-home" href="./">目录</a><a href="4.7.html" title="4.7">4.7 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

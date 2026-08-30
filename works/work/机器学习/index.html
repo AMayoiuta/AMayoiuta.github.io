@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记目录 — 基于周志华《机器学习》（西瓜书）">
+  <title>机器学习笔记 · Lantern</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>机器学习笔记</h1>
+      <div class="header-links">
+        <a class="back" href="../../">← 返回 Work</a>
+        <a class="back" href="../../../">主页</a>
+      </div>
+    </div>
+    <p class="intro">基于周志华《机器学习》（西瓜书）的自学笔记，正文、推导、例题与习题解答互相关联。</p>
+    <section class="toc-section">
+      <h2>章节正文</h2>
+      <div class="toc-grid">
+        <a class="toc-card" href="Chapter-1-%E7%BB%AA%E8%AE%BA.html">
+          <span class="tag">正文</span>
+          <h3>Chapter 1 绪论</h3>
+
+        </a>
+        <a class="toc-card" href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html">
+          <span class="tag">正文</span>
+          <h3>Chapter 2 模型评估与选择</h3>
+
+        </a>
+        <a class="toc-card" href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">
+          <span class="tag">正文</span>
+          <h3>Chapter 3 线性模型</h3>
+
+        </a>
+        <a class="toc-card" href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">
+          <span class="tag">正文</span>
+          <h3>Chapter 4 决策树</h3>
+
+        </a>
+        <a class="toc-card" href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">
+          <span class="tag">正文</span>
+          <h3>Chapter 5 神经网络</h3>
+
+        </a>
+        <a class="toc-card" href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">
+          <span class="tag">正文</span>
+          <h3>Chapter 6 支持向量机</h3>
+
+        </a>
+      </div>
+    </section>
+    <section class="toc-section">
+      <h2>证明与推导</h2>
+      <div class="toc-grid">
+        <a class="toc-card" href="3.4.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html">
+          <span class="tag">推导</span>
+          <h3>3.4.1 为什么</h3>
+
+        </a>
+        <a class="toc-card" href="3.4.2-%E4%B8%BA%E4%BB%80%E4%B9%88.html">
+          <span class="tag">推导</span>
+          <h3>3.4.2 为什么</h3>
+
+        </a>
+        <a class="toc-card" href="3.4.3-%E4%B8%BA%E4%BB%80%E4%B9%88.html">
+          <span class="tag">推导</span>
+          <h3>3.4.3 为什么</h3>
+
+        </a>
+        <a class="toc-card" href="3.4.4-%E4%B8%BA%E4%BB%80%E4%B9%88.html">
+          <span class="tag">推导</span>
+          <h3>3.4.4 为什么</h3>
+
+        </a>
+        <a class="toc-card" href="4.2.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html">
+          <span class="tag">推导</span>
+          <h3>4.2.1 为什么</h3>
+
+        </a>
+        <a class="toc-card" href="5.5.6-%E4%B8%BA%E4%BB%80%E4%B9%88.html">
+          <span class="tag">推导</span>
+          <h3>5.5.6 为什么</h3>
+
+        </a>
+        <a class="toc-card" href="%E6%A0%87%E5%87%86BP%E7%AE%97%E6%B3%95%E5%AE%8C%E6%95%B4%E6%8E%A8%E5%AF%BC.html">
+          <span class="tag">推导</span>
+          <h3>标准BP算法完整推导</h3>
+
+        </a>
+        <a class="toc-card" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.html">
+          <span class="tag">推导</span>
+          <h3>证明过程 3.4</h3>
+
+        </a>
+        <a class="toc-card" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.3.html">
+          <span class="tag">推导</span>
+          <h3>证明过程 5.3</h3>
+
+        </a>
+        <a class="toc-card" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.4-RBF.html">
+          <span class="tag">推导</span>
+          <h3>证明过程 5.4 RBF</h3>
+
+        </a>
+        <a class="toc-card" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-6.1-SVM%E5%9F%BA%E6%9C%AC%E5%9E%8B%E4%B8%8E%E7%BB%8F%E5%85%B8%E6%9C%80%E5%A4%A7%E9%97%B4%E9%9A%94%E5%AE%9A%E4%B9%89%E7%9A%84%E7%AD%89%E4%BB%B7.html">
+          <span class="tag">推导</span>
+          <h3>证明过程 6.1 SVM基本型与经典最大间隔定义的等价</h3>
+
+        </a>
+        <a class="toc-card" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-SVM-Lagrangian.html">
+          <span class="tag">推导</span>
+          <h3>证明过程 SVM Lagrangian</h3>
+
+        </a>
+      </div>
+    </section>
+    <section class="toc-section">
+      <h2>数值例题</h2>
+      <div class="toc-grid">
+        <a class="toc-card" href="eg.3.4.1.html">
+          <span class="tag">例题</span>
+          <h3>eg.3.4.1</h3>
+
+        </a>
+        <a class="toc-card" href="eg.4.2.1.html">
+          <span class="tag">例题</span>
+          <h3>eg.4.2.1</h3>
+
+        </a>
+        <a class="toc-card" href="eg.%E5%90%8E%E5%89%AA%E6%9E%9D.html">
+          <span class="tag">例题</span>
+          <h3>eg.后剪枝</h3>
+
+        </a>
+        <a class="toc-card" href="eg.%E9%A2%84%E5%89%AA%E6%9E%9D.html">
+          <span class="tag">例题</span>
+          <h3>eg.预剪枝</h3>
+
+        </a>
+      </div>
+    </section>
+    <section class="toc-section">
+      <h2>代码实现</h2>
+      <div class="toc-grid">
+        <a class="toc-card" href="code/BPAdaptive.html">
+          <span class="tag">代码</span>
+          <h3>BPAdaptive</h3>
+<span class="desc">Logistic 函数 σ(z) = 1 / (1 + e^{-z})。</span>
+        </a>
+        <a class="toc-card" href="code/BPWatermelon.html">
+          <span class="tag">代码</span>
+          <h3>BPWatermelon</h3>
+<span class="desc">import os</span>
+        </a>
+        <a class="toc-card" href="code/CNN_MNIST.html">
+          <span class="tag">代码</span>
+          <h3>CNN_MNIST</h3>
+<span class="desc">加载 MNIST 并做预处理。</span>
+        </a>
+        <a class="toc-card" href="code/DecisionTreeEntropy.html">
+          <span class="tag">代码</span>
+          <h3>DecisionTreeEntropy</h3>
+<span class="desc">决策树节点</span>
+        </a>
+        <a class="toc-card" href="code/DecisionTreeGini.html">
+          <span class="tag">代码</span>
+          <h3>DecisionTreeGini</h3>
+<span class="desc">决策树节点</span>
+        </a>
+        <a class="toc-card" href="code/DecisionTreeLogReg.html">
+          <span class="tag">代码</span>
+          <h3>DecisionTreeLogReg</h3>
+<span class="desc">决策树节点</span>
+        </a>
+        <a class="toc-card" href="code/DecisionTreeUCI.html">
+          <span class="tag">代码</span>
+          <h3>DecisionTreeUCI</h3>
+<span class="desc">习题 4.6：在 4 个 UCI 数据集上，比较 3 种划分准则 × 3 种剪枝策略的决策树。</span>
+        </a>
+        <a class="toc-card" href="code/LDAMelon.html">
+          <span class="tag">代码</span>
+          <h3>LDAMelon</h3>
+<span class="desc">线性判别分析，通过最大化类间散度/类内散度求解投影方向</span>
+        </a>
+        <a class="toc-card" href="code/LogisticRegressionMelon.html">
+          <span class="tag">代码</span>
+          <h3>LogisticRegressionMelon</h3>
+
+        </a>
+        <a class="toc-card" href="code/LogisticRegressionUCI.html">
+          <span class="tag">代码</span>
+          <h3>LogisticRegressionUCI</h3>
+<span class="desc">二分类对率回归，采用牛顿法求解</span>
+        </a>
+        <a class="toc-card" href="code/ModelCompare_XOR.html">
+          <span class="tag">代码</span>
+          <h3>ModelCompare_XOR</h3>
+<span class="desc">把 RBF、MLP、决策树三种模型在异或(XOR)问题上的划分画成对照图。</span>
+        </a>
+        <a class="toc-card" href="code/MultivariateDecisionTree.html">
+          <span class="tag">代码</span>
+          <h3>MultivariateDecisionTree</h3>
+<span class="desc">习题 4.10：多变量决策树在西瓜数据集 3.0 上的实现。</span>
+        </a>
+        <a class="toc-card" href="code/RBF_XOR_decompose.html">
+          <span class="tag">代码</span>
+          <h3>RBF_XOR_decompose</h3>
+<span class="desc">把 RBF 网络在异或问题上的输出拆成单个鼓包 + 求和，直观展示</span>
+        </a>
+        <a class="toc-card" href="code/RBF_XOR_demo.html">
+          <span class="tag">代码</span>
+          <h3>RBF_XOR_demo</h3>
+<span class="desc">可视化：单层 RBF 网络如何解决异或（XOR）问题。</span>
+        </a>
+        <a class="toc-card" href="code/SOMWatermelon.html">
+          <span class="tag">代码</span>
+          <h3>SOMWatermelon</h3>
+<span class="desc">import csv</span>
+        </a>
+      </div>
+    </section>
+    <section class="toc-section">
+      <h2>习题解答 · Chapter 2</h2>
+      <div class="toc-grid">
+        <a class="toc-card" href="2.1.html">
+          <span class="tag">第2题</span>
+          <h3>2.1</h3>
+<span class="desc">数据集包含 1000 个样本，其中 500 个正例、500 个反例，将其划分…</span>
+        </a>
+        <a class="toc-card" href="2.2.html">
+          <span class="tag">第2题</span>
+          <h3>2.2</h3>
+<span class="desc">数据集包含 100 个样本，其中正、反例各一半，假定学习算法所产生的模型是将…</span>
+        </a>
+        <a class="toc-card" href="2.3.html">
+          <span class="tag">第2题</span>
+          <h3>2.3</h3>
+<span class="desc">若学习器 A 的 F1 值比学习器 B 高，试析 A 的 BEP 值是否也比…</span>
+        </a>
+        <a class="toc-card" href="2.4.html">
+          <span class="tag">第2题</span>
+          <h3>2.4</h3>
+<span class="desc">试述真正例率(TPR)、假正例率(FPR)与查准率(P)、查全率(R)之间的…</span>
+        </a>
+        <a class="toc-card" href="2.5.html">
+          <span class="tag">第2题</span>
+          <h3>2.5</h3>
+<span class="desc">试证明式(2.22)。</span>
+        </a>
+        <a class="toc-card" href="2.6.html">
+          <span class="tag">第2题</span>
+          <h3>2.6</h3>
+<span class="desc">试述错误率与 ROC 曲线的联系。</span>
+        </a>
+        <a class="toc-card" href="2.7.html">
+          <span class="tag">第2题</span>
+          <h3>2.7</h3>
+<span class="desc">试证明任意一条 ROC 曲线都有一条代价曲线与之对应，反之亦然。</span>
+        </a>
+        <a class="toc-card" href="2.8.html">
+          <span class="tag">第2题</span>
+          <h3>2.8</h3>
+<span class="desc">Min-max 规范化和 z-score 规范化是两种常用的规范化方法。令 …</span>
+        </a>
+        <a class="toc-card" href="2.9.html">
+          <span class="tag">第2题</span>
+          <h3>2.9</h3>
+<span class="desc">试述 公式 检验过程。</span>
+        </a>
+        <a class="toc-card" href="2.10.html">
+          <span class="tag">第2题</span>
+          <h3>2.10</h3>
+<span class="desc">试述在 Friedman 检验中使用式(2.34)与(2.35)的区别。</span>
+        </a>
+      </div>
+    </section>
+    <section class="toc-section">
+      <h2>习题解答 · Chapter 3</h2>
+      <div class="toc-grid">
+        <a class="toc-card" href="3.1.html">
+          <span class="tag">第3题</span>
+          <h3>3.1</h3>
+<span class="desc">试析在什么情形下式(3.2)中不必考虑偏置项 公式。</span>
+        </a>
+        <a class="toc-card" href="3.2.html">
+          <span class="tag">第3题</span>
+          <h3>3.2</h3>
+<span class="desc">试证明，对于参数 公式，对率回归的目标函数(3.18)是非凸的，但其对数似然…</span>
+        </a>
+        <a class="toc-card" href="3.3.html">
+          <span class="tag">第3题</span>
+          <h3>3.3</h3>
+<span class="desc">编程实现对率回归，并给出西瓜数据集 3.0公式 上的结果。</span>
+        </a>
+        <a class="toc-card" href="3.4.html">
+          <span class="tag">第3题</span>
+          <h3>3.4</h3>
+<span class="desc">选择两个 UCI 数据集，比较 10 折交叉验证法和留一法所估计出的对率回归…</span>
+        </a>
+        <a class="toc-card" href="3.5.html">
+          <span class="tag">第3题</span>
+          <h3>3.5</h3>
+<span class="desc">编程实现线性判别分析，并给出西瓜数据集 3.0公式 上的结果。</span>
+        </a>
+        <a class="toc-card" href="3.6.html">
+          <span class="tag">第3题</span>
+          <h3>3.6</h3>
+<span class="desc">线性判别分析仅在线性可分数据上能获得理想结果，试设计一个改进方法，使其能较好…</span>
+        </a>
+        <a class="toc-card" href="3.7.html">
+          <span class="tag">第3题</span>
+          <h3>3.7</h3>
+<span class="desc">令码长为 9，类别数为 4，试给出海明距离意义下理论最优的 ECOC 二元码…</span>
+        </a>
+        <a class="toc-card" href="3.8.html">
+          <span class="tag">第3题</span>
+          <h3>3.8</h3>
+<span class="desc">ECOC 编码能起到理想纠错作用的重要条件是：在每一位编码上出错的概率相当且…</span>
+        </a>
+        <a class="toc-card" href="3.9.html">
+          <span class="tag">第3题</span>
+          <h3>3.9</h3>
+<span class="desc">使用 OvR 和 MvM 将多分类任务分解为二分类任务求解时，试述为何无需专…</span>
+        </a>
+        <a class="toc-card" href="3.10.html">
+          <span class="tag">第3题</span>
+          <h3>3.10</h3>
+<span class="desc">试推导出多分类代价敏感学习(仅考虑基于类别的误分类代价)使用&quot;再缩放&quot;能获得…</span>
+        </a>
+      </div>
+    </section>
+    <section class="toc-section">
+      <h2>习题解答 · Chapter 4</h2>
+      <div class="toc-grid">
+        <a class="toc-card" href="4.1.html">
+          <span class="tag">第4题</span>
+          <h3>4.1</h3>
+<span class="desc">试证明对于不含冲突数据(即特征向量完全相同但标记不同)的训练集，必存在与训练…</span>
+        </a>
+        <a class="toc-card" href="4.2.html">
+          <span class="tag">第4题</span>
+          <h3>4.2</h3>
+<span class="desc">试析使用&quot;最小训练误差&quot;作为决策树划分选择准则的缺陷。</span>
+        </a>
+        <a class="toc-card" href="4.3.html">
+          <span class="tag">第4题</span>
+          <h3>4.3</h3>
+<span class="desc">试编程实现基于信息熵进行划分选择的决策树算法，并为表 4.3 中数据生成一棵…</span>
+        </a>
+        <a class="toc-card" href="4.4.html">
+          <span class="tag">第4题</span>
+          <h3>4.4</h3>
+<span class="desc">试编程实现基于基尼指数进行划分选择的决策树算法，为表 4.2 中数据生成预剪…</span>
+        </a>
+        <a class="toc-card" href="4.5.html">
+          <span class="tag">第4题</span>
+          <h3>4.5</h3>
+<span class="desc">试编程实现基于对率回归进行划分选择的决策树算法，并为表 4.3 中数据生成一…</span>
+        </a>
+        <a class="toc-card" href="4.6.html">
+          <span class="tag">第4题</span>
+          <h3>4.6</h3>
+<span class="desc">试选择 4 个 UCI 数据集，对上述 3 种算法所产生的未剪枝、预剪枝、后…</span>
+        </a>
+        <a class="toc-card" href="4.7.html">
+          <span class="tag">第4题</span>
+          <h3>4.7</h3>
+<span class="desc">图 4.2 是一个递归算法，若面临巨量数据，则决策树的层数会很深，使用递归方…</span>
+        </a>
+        <a class="toc-card" href="4.8.html">
+          <span class="tag">第4题</span>
+          <h3>4.8</h3>
+<span class="desc">试将决策树生成的深度优先搜索过程修改为广度优先搜索，以参数 MaxNode …</span>
+        </a>
+        <a class="toc-card" href="4.9.html">
+          <span class="tag">第4题</span>
+          <h3>4.9</h3>
+<span class="desc">试将 4.4.2 节对缺失值的处理机制推广到基尼指数的计算中去。</span>
+        </a>
+        <a class="toc-card" href="4.10.html">
+          <span class="tag">第4题</span>
+          <h3>4.10</h3>
+<span class="desc">从网上下载或自己编程实现任意一种多变量决策树算法，并观察其在西瓜数据集 3.…</span>
+        </a>
+        <a class="toc-card" href="%E5%AF%B9%E6%95%B0%E5%87%A0%E7%8E%87%E8%AF%A6%E8%A7%A3.html">
+          <span class="tag">第4题</span>
+          <h3>对数几率详解</h3>
+<span class="desc">对率回归想做一件事：用一个特征的线性组合去预测样本属于正例的概率。这件事听起…</span>
+        </a>
+        <a class="toc-card" href="%E9%80%92%E5%BD%92%E4%B8%8E%E9%98%9F%E5%88%97%E8%AF%A6%E8%A7%A3.html">
+          <span class="tag">第4题</span>
+          <h3>递归与队列详解</h3>
+<span class="desc">习题 4.7 说的是：图 4.2 的决策树生成是个递归算法，数据一巨量、层数…</span>
+        </a>
+      </div>
+    </section>
+    <section class="toc-section">
+      <h2>习题解答 · Chapter 5</h2>
+      <div class="toc-grid">
+        <a class="toc-card" href="5.1.html">
+          <span class="tag">第5题</span>
+          <h3>5.1</h3>
+<span class="desc">试述将线性函数 公式 用作神经元激活函数的缺陷。</span>
+        </a>
+        <a class="toc-card" href="5.2.html">
+          <span class="tag">第5题</span>
+          <h3>5.2</h3>
+<span class="desc">试述使用图 5.2(b) 激活函数的神经元与对率回归的联系。</span>
+        </a>
+        <a class="toc-card" href="5.3.html">
+          <span class="tag">第5题</span>
+          <h3>5.3</h3>
+<span class="desc">对于图 5.7 中的 公式，试推导出 BP 算法中的更新公式(5.13)。</span>
+        </a>
+        <a class="toc-card" href="5.4.html">
+          <span class="tag">第5题</span>
+          <h3>5.4</h3>
+<span class="desc">试述式(5.6)中学习率的取值对神经网络训练的影响。</span>
+        </a>
+        <a class="toc-card" href="5.5.html">
+          <span class="tag">第5题</span>
+          <h3>5.5</h3>
+<span class="desc">试编程实现标准 BP 算法和累积 BP 算法，在西瓜数据集 3.0 上分别用…</span>
+        </a>
+        <a class="toc-card" href="5.6.html">
+          <span class="tag">第5题</span>
+          <h3>5.6</h3>
+<span class="desc">试设计一个 BP 改进算法，能通过动态调整学习率显著提升收敛速度。编程实现该…</span>
+        </a>
+        <a class="toc-card" href="5.7.html">
+          <span class="tag">第5题</span>
+          <h3>5.7</h3>
+<span class="desc">根据式(5.18)和(5.19)，试构造一个能解决异或问题的单层 RBF 神…</span>
+        </a>
+        <a class="toc-card" href="5.8.html">
+          <span class="tag">第5题</span>
+          <h3>5.8</h3>
+<span class="desc">从网上下载或自己编程实现 SOM 网络，并观察其在西瓜数据集 3.0公式 上…</span>
+        </a>
+        <a class="toc-card" href="5.9.html">
+          <span class="tag">第5题</span>
+          <h3>5.9</h3>
+<span class="desc">试推导用于 Elman 网络的 BP 算法。</span>
+        </a>
+        <a class="toc-card" href="5.10.html">
+          <span class="tag">第5题</span>
+          <h3>5.10</h3>
+<span class="desc">从网上下载或自己编程实现一个卷积神经网络，并在手写字符识别数据 MNIST …</span>
+        </a>
+      </div>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+</body>
+</html>

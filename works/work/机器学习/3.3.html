@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 3.3">
+  <title>3.3 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>3.3</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>编程实现对率回归，并给出西瓜数据集 3.0$\alpha$ 上的结果。</p>
+<p><img src="assets/img/ch3_%E8%A5%BF%E7%93%9C%E6%95%B0%E6%8D%AE%E9%9B%863.0%CE%B1_Q3.3.png" alt="ch3_西瓜数据集3.0α_Q3.3"></p>
+<hr>
+<pre><code class="language-python">import numpy as np
+import pandas as pd
+
+class LogisticRegression:  
+    def __init__(self, max_iter=100, tol=1e-6):
+    # 定义：逻辑斯蒂回归类，最大迭代回合100，收敛值10^-6，参数β初始化
+        self.max_iter = max_iter
+        self.tol = tol
+        self.beta = None
+
+    def _sigmoid(self, z):
+    # 定义：Sigmoid函数
+        z = np.clip(z, -500, 500)
+        return 1.0 / (1.0 + np.exp(-z))
+
+    def _compute_gradient_hessian(self, X_hat, y, beta):
+    # 定义：二阶导（Hessian矩阵）计算方法
+        m = X_hat.shape[0]
+        z = X_hat @ beta
+        p1 = self._sigmoid(z)
+        grad = -X_hat.T @ (y - p1)
+        W = p1 * (1 - p1)
+        W_sqrt = np.sqrt(W)
+        X_weighted = X_hat * W_sqrt[:, np.newaxis]
+        H = X_weighted.T @ X_weighted
+        return grad, H, p1
+
+    def fit(self, X, y):
+        m, d = X.shape
+        X_hat = np.hstack([X, np.ones((m, 1))])
+        self.beta = np.zeros(d + 1)
+
+        for t in range(self.max_iter):
+            grad, H, p1 = self._compute_gradient_hessian(X_hat, y, self.beta)
+            try:
+                delta = np.linalg.solve(H, grad)
+            except np.linalg.LinAlgError:
+                H_reg = H + 1e-4 * np.eye(d + 1)
+                delta = np.linalg.solve(H_reg, grad)
+
+            beta_new = self.beta - delta
+            if np.linalg.norm(delta) &lt; self.tol:
+                print(f&quot;收敛于第 {t+1} 轮&quot;)
+                break
+            self.beta = beta_new
+
+        return self
+
+    def predict_proba(self, X):
+        m = X.shape[0]
+        X_hat = np.hstack([X, np.ones((m, 1))])
+        z = X_hat @ self.beta
+        return self._sigmoid(z)
+
+    def predict(self, X, threshold=0.5):
+        proba = self.predict_proba(X)
+        return (proba &gt;= threshold).astype(int)
+
+
+# ==================== 读取CSV并训练 ====================
+
+if __name__ == &quot;__main__&quot;:
+    # 读取CSV文件
+    df = pd.read_csv(r'..\西瓜数据集3.0α.csv', encoding='utf-8')
+
+    print(&quot;=== 数据预览 ===&quot;)
+    print(df.head(10))
+    print(f&quot;\n数据形状: {df.shape}&quot;)
+    print(f&quot;列名: {list(df.columns)}&quot;)
+
+    # 提取特征和标签
+    # 编号不参与训练，仅作为标识
+    X = df[['密度', '含糖率']].values
+    y_str = df['好瓜'].values
+
+    # 将&quot;是&quot;/&quot;否&quot;转换为 1/0
+    y = np.array([1 if label == '是' else 0 for label in y_str])
+
+    print(f&quot;\n=== 数据统计 ===&quot;)
+    print(f&quot;样本总数: {len(y)}&quot;)
+    print(f&quot;好瓜(是): {sum(y)}&quot;)
+    print(f&quot;坏瓜(否): {len(y) - sum(y)}&quot;)
+
+    # 训练模型
+    print(f&quot;\n=== 逻辑斯蒂回归（牛顿法）===&quot;)
+    model = LogisticRegression(max_iter=100, tol=1e-6)
+    model.fit(X, y)
+
+    # 输出参数
+    w = model.beta[:-1]
+    b = model.beta[-1]
+    print(f&quot;\n学习到的参数:&quot;)
+    print(f&quot;w (密度权重): {w[0]:.6f}&quot;)
+    print(f&quot;w (含糖率权重): {w[1]:.6f}&quot;)
+    print(f&quot;b (偏置): {b:.6f}&quot;)
+    print(f&quot;决策边界: {w[0]:.4f}*密度 + {w[1]:.4f}*含糖率 + {b:.4f} = 0&quot;)
+
+    # 预测
+    print(f&quot;\n=== 预测结果 ===&quot;)
+    proba = model.predict_proba(X)
+    pred = model.predict(X)
+
+    for i in range(len(y)):
+        status = &quot;✓&quot; if pred[i] == y[i] else &quot;✗&quot;
+        print(f&quot;编号{df['编号'].iloc[i]:2d}: 密度={X[i,0]:.3f}, 含糖率={X[i,1]:.3f} | &quot;
+              f&quot;真实={'好瓜' if y[i]==1 else '坏瓜'}, 预测={'好瓜' if pred[i]==1 else '坏瓜'}, &quot;
+              f&quot;概率={proba[i]:.4f} {status}&quot;)
+
+    acc = np.mean(pred == y)
+    print(f&quot;\n准确率: {acc*100:.1f}%&quot;)
+
+    # 对新样本做预测
+    print(f&quot;\n=== 新样本预测 ===&quot;)
+    new_samples = np.array([
+        [0.666, 0.333],
+        [0.444, 0.222],
+    ])
+    new_proba = model.predict_proba(new_samples)
+    new_pred = model.predict(new_samples)
+    for i, (p, label) in enumerate(zip(new_proba, new_pred)):
+        print(f&quot;新样本{i+1}: 密度={new_samples[i,0]:.3f}, 含糖率={new_samples[i,1]:.3f} | &quot;
+              f&quot;预测={'好瓜' if label==1 else '坏瓜'}, 概率={p:.4f}&quot;)
+</code></pre>
+<p>结果：</p>
+<p>=== 数据预览 ===<br>
+   编号     密度    含糖率 好瓜<br>
+0   1  0.697  0.460  是<br>
+1   2  0.774  0.376  是<br>
+2   3  0.634  0.264  是<br>
+3   4  0.608  0.318  是<br>
+4   5  0.556  0.215  是<br>
+5   6  0.403  0.237  是<br>
+6   7  0.481  0.149  是<br>
+7   8  0.437  0.211  是<br>
+8   9  0.666  0.091  否<br>
+9  10  0.243  0.267  否</p>
+<p>数据形状: (17, 4)<br>
+列名: ['编号', '密度', '含糖率', '好瓜']</p>
+<p>=== 数据统计 ===<br>
+样本总数: 17<br>
+好瓜(是): 8<br>
+坏瓜(否): 9</p>
+<p>=== 逻辑斯蒂回归（牛顿法）===<br>
+收敛于第 6 轮</p>
+<p>学习到的参数:<br>
+w (密度权重): 3.158330<br>
+w (含糖率权重): 12.521196<br>
+b (偏置): -4.428865<br>
+决策边界: 3.1583<em>密度 + 12.5212</em>含糖率 + -4.4289 = 0</p>
+<p>=== 预测结果 ===<br>
+编号 1: 密度=0.697, 含糖率=0.460 | 真实=好瓜, 预测=好瓜, 概率=0.9716 ✓<br>
+编号 2: 密度=0.774, 含糖率=0.376 | 真实=好瓜, 预测=好瓜, 概率=0.9384 ✓<br>
+编号 3: 密度=0.634, 含糖率=0.264 | 真实=好瓜, 预测=好瓜, 概率=0.7066 ✓<br>
+编号 4: 密度=0.608, 含糖率=0.318 | 真实=好瓜, 预测=好瓜, 概率=0.8135 ✓<br>
+编号 5: 密度=0.556, 含糖率=0.215 | 真实=好瓜, 预测=好瓜, 概率=0.5048 ✓<br>
+编号 6: 密度=0.403, 含糖率=0.237 | 真实=好瓜, 预测=坏瓜, 概率=0.4530 ✗<br>
+编号 7: 密度=0.481, 含糖率=0.149 | 真实=好瓜, 预测=坏瓜, 概率=0.2604 ✗<br>
+编号 8: 密度=0.437, 含糖率=0.211 | 真实=好瓜, 预测=坏瓜, 概率=0.3997 ✗<br>
+编号 9: 密度=0.666, 含糖率=0.091 | 真实=坏瓜, 预测=坏瓜, 概率=0.2340 ✓<br>
+编号10: 密度=0.243, 含糖率=0.267 | 真实=坏瓜, 预测=坏瓜, 概率=0.4211 ✓<br>
+编号11: 密度=0.245, 含糖率=0.057 | 真实=坏瓜, 预测=坏瓜, 概率=0.0501 ✓<br>
+编号12: 密度=0.343, 含糖率=0.099 | 真实=坏瓜, 预测=坏瓜, 概率=0.1085 ✓<br>
+编号13: 密度=0.639, 含糖率=0.161 | 真实=坏瓜, 预测=坏瓜, 概率=0.4026 ✓<br>
+编号14: 密度=0.657, 含糖率=0.198 | 真实=坏瓜, 预测=好瓜, 概率=0.5313 ✗<br>
+编号15: 密度=0.360, 含糖率=0.370 | 真实=坏瓜, 预测=好瓜, 概率=0.7927 ✗<br>
+编号16: 密度=0.593, 含糖率=0.042 | 真实=坏瓜, 预测=坏瓜, 概率=0.1161 ✓<br>
+编号17: 密度=0.719, 含糖率=0.103 | 真实=坏瓜, 预测=坏瓜, 概率=0.2956 ✓</p>
+<p>准确率: 70.6%</p><nav class="pager"><a href="3.2.html" title="3.2">← 3.2</a><a class="pager-home" href="./">目录</a><a href="3.4.html" title="3.4">3.4 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

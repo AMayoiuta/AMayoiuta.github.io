@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 2.9">
+  <title>2.9 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>2.9</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试述 $\chi^2$ 检验过程。</p>
+<hr>
+<h3>建立假设</h3>
+<ul>
+<li>$H_0$：观测频数服从理论分布（或各类别比例为指定值）</li>
+<li>$H_1$：观测频数不服从该理论分布</li>
+</ul>
+<h3>计算期望频数</h3>
+<p>设共有 $k$ 个类别，第 $i$ 类的观测频数为 $O_i$，理论期望频数为 $E_i$（由 $H_0$ 确定）。<br>
+构造检验统计量</p>
+<p>$$\chi^2 = \sum_{i=1}^{k} \frac{(O_i - E_i)^2}{E_i}$$</p>
+<p>在 $H_0$ 成立且样本量足够大时，该统计量近似服从自由度为 $k-1$ 的卡方分布，即 $\chi^2(k-1)$。</p>
+<h3>确定拒绝域</h3>
+<p>给定显著性水平 $\alpha$，查卡方分布表得临界值 $\chi^2_{\alpha}(k-1)$。</p>
+<ul>
+<li>若 $\chi^2 &gt; \chi^2_{\alpha}(k-1)$，拒绝 $H_0$</li>
+<li>否则，不拒绝 $H_0$</li>
+</ul>
+<h3>适用条件</h3>
+<p>要求期望频数不太小，通常要求 $E_i \geq 5$（或至少 80% 的类别满足 $E_i \geq 5$）。</p>
+<p>$\chi^2$ 检验通过比较观测频数与理论期望频数的偏离程度，判断假设是否成立。自由度取决于类别数或列联表维度，大样本下统计量近似服从卡方分布。</p><nav class="pager"><a href="2.8.html" title="2.8">← 2.8</a><a class="pager-home" href="./">目录</a><a href="2.10.html" title="2.10">2.10 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html">Chapter 2 模型评估与选择</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

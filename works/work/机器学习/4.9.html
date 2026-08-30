@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.9">
+  <title>4.9 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.9</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试将 4.4.2 节对缺失值的处理机制推广到基尼指数的计算中去。</p>
+<hr>
+<p>4.4.2 节对缺失值的处理，先定义了三个量。给定训练集 $D$ 和属性 $a$，令 $\tilde{D}$ 表示 $D$ 中在属性 $a$ 上没有缺失值的样本子集：</p>
+<p>$$\rho = \frac{|\tilde{D}|}{|D|}$$</p>
+<p>$$\tilde{p}_k = \frac{|\{x \in \tilde{D} : \text{第 }k\text{ 类}\}|}{|\tilde{D}|}$$</p>
+<p>$$\tilde{r}_v = \frac{|\tilde{D}^v|}{|\tilde{D}|}$$</p>
+<p>其中 $\rho$ 是无缺失样本的比例，$\tilde{p}_k$ 是无缺失样本中第 $k$ 类的比例，$\tilde{r}_v$ 是无缺失样本中属性 $a$ 取值为 $a^v$ 的比例。</p>
+<p>信息增益的推广，是整体乘 $\rho$、把加权熵的权重换成 $\tilde{r}_v$、熵本身改用 $\tilde{p}_k$ 计算。基尼指数的推广完全照搬这套。CART 用基尼指数时选的是"加权基尼"最小的属性，带缺失值就变成：</p>
+<p>$$Gini\_index(D, a) = \rho \times \sum_{v=1}^{V} \tilde{r}_v \times Gini(\tilde{D}^v)$$</p>
+<p>其中</p>
+<p>$$Gini(\tilde{D}^v) = 1 - \sum_{k=1}^{K} \left(\tilde{p}_k^v\right)^2$$</p>
+<p>$\tilde{p}_k^v$ 是 $\tilde{D}^v$（无缺失样本中取值为 $a^v$ 的那部分）里第 $k$ 类样本的比例。</p>
+<p>三个对应关系，和信息增益版本一一对应：</p>
+<ol>
+<li>整体乘 $\rho$。样本在属性 $a$ 上缺失得越多，这个属性越不可信，打分按无缺失比例 $\rho$ 打折扣。</li>
+<li>子集权重从 $\frac{|D^v|}{|D|}$ 换成 $\tilde{r}_v = \frac{|\tilde{D}^v|}{|\tilde{D}|}$。权重只在无缺失样本里算，因为缺失样本根本没法确定该进哪个分支。</li>
+<li>纯度计算只用无缺失样本。$Gini(\tilde{D}^v)$ 里的类别占比来自 $\tilde{D}^v$，缺失样本不参与基尼指数的计算。</li>
+</ol>
+<p>还剩另一半：划分时怎么用缺失样本。若样本 $x$ 在属性 $a$ 上缺失，不能把它整份归进某一个分支，而是把它按当前权重 $w_x$ 拆开，分进所有分支，每个分支继承的权重是 $\tilde{r}_v \cdot w_x$。这条规则和信息增益版本完全一样，基尼版本照用，决策树训练结束后预测时遇到缺失值也按同样的思路处理。</p><nav class="pager"><a href="4.8.html" title="4.8">← 4.8</a><a class="pager-home" href="./">目录</a><a href="4.10.html" title="4.10">4.10 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

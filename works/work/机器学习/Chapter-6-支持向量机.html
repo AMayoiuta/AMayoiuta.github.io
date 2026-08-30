@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — Chapter 6 支持向量机">
+  <title>Chapter 6 支持向量机 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>Chapter 6 支持向量机</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">支持与间隔向量</a></li>
+          <li><a href="#sec-2">对偶问题</a></li>
+          <li><a href="#sec-3">核函数</a></li>
+  </ol>
+</nav>
+<p>笔者表示，SVM的思想十分的精彩，其中提到核方法的时候也是恰到好处，甚至于让笔者产生了一窥泛函分析，尤其是希尔伯特再生空间部分的想法。无论如何，SVM是监督学习器部分十分精彩的一章节，此章大家一定要独立思考其中推导，重要性不言而喻。</p>
+<h2 id="sec-1">支持与间隔向量</h2>
+<p><img src="assets/img/Pasted%20image%2020260830153932.png" alt="Pasted image 20260830153932"><br>
+如图6.1，对于给定的训练样本集 $z=\{(x_i,y_i)\}_{i=1}^m$，$y_i\in\{-1,+1\}$ ，若其线性可分，则学习器最直观的想法是在样本空间中寻找一个划分超平面，将这两部分完美的分开，但显然有多种方法可以用来确定这个超平面，如何选择呢？我们考虑“鲁棒性”（robust），直观来说则是对于奇怪样本的容忍度，应当选择位于两类样本正中间的划分超平面，如此一来，即使真实的样本稍微奇怪一点，这种划分超平面也能使得学习器划分出来的结果受到的影响最小，换言之，泛化性能更好。</p>
+<p>在样本空间中，划分超平面可通过如下线性方程来描述：</p>
+<p>$$w^{\mathrm{T}}x + b = 0,\tag{6.1}$$</p>
+<p>其中 $w=(w_1;w_2;\dots;w_d)$ 为法向量，决定了超平面的方向；$b$ 为位移项，决定了超平面与原点之间的距离。显然，划分超平面可被法向量 $w$ 和位移 $b$ 确定。</p>
+<p>下面我们将其记为 $(w,b)$。样本空间中任意点 $x$ 到超平面 $(w,b)$ 的距离可写为</p>
+<p>$$r=\frac{|w^{\mathrm{T}}x+b|}{\|w\|}.\tag{6.2}$$</p>
+<p>假设超平面 $(w,b)$ 能将训练样本正确分类，即对于 $(x_i,y_i)\in D$，若 $y_i=+1$，则有 $w^{\mathrm{T}}x_i+b&gt;0$；若 $y_i=-1$，则有 $w^{\mathrm{T}}x_i+b&lt;0$。令</p>
+<p>$$
+\begin{cases}
+w^{\mathrm{T}}x_i+b\ge +1, &amp; y_i=+1;\\[4pt]
+w^{\mathrm{T}}x_i+b\le -1, &amp; y_i=-1.
+\end{cases}
+\tag{6.3}
+$$</p>
+<p><img src="assets/img/Pasted%20image%2020260830161443.png" alt="Pasted image 20260830161443"><br>
+如图 6.2 所示，距离超平面最近的这几个训练样本点使式 (6.3) 的等号成立，它们被称为“支持向量”(support vector)，两个异类支持向量到超平面的距离之和为</p>
+<p>$$\gamma=\frac{2}{\|w\|},\tag{6.4}$$</p>
+<p>它被称为“间隔”(margin)。</p>
+<p>欲找到具有"最大间隔"(maximum margin)的划分超平面，也就是要找到能满足式(6.3)中约束的参数 $w$ 和 $b$，使得 $\gamma$ 最大，即</p>
+<p>$$
+\begin{aligned}
+&amp;\max_{w,b}\ \frac{2}{\|w\|},\\
+&amp;\mathrm{s.t.}\quad y_i(w^{\mathrm{T}}x_i+b)\ge 1,\quad i=1,2,\dots,m.
+\end{aligned}
+\tag{6.5}
+$$</p>
+<p>显然，为了最大化间隔，仅需最大化 $\|w\|^{-1}$，这等价于最小化 $\|w\|^2$。于是，式(6.5)可重写为</p>
+<p>$$
+\begin{aligned}
+&amp;\min_{w,b}\ \frac{1}{2}\|w\|^2,\\
+&amp;\mathrm{s.t.}\quad y_i(w^{\mathrm{T}}x_i+b)\ge 1,\quad i=1,2,\dots,m.
+\end{aligned}
+\tag{6.6}
+$$</p>
+<p>这就是支持向量机(Support Vector Machine，简称 SVM)的基本型。</p>
+<p>在<span class="wikilink-missing">Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf</span>中提到了其另一种基于间隔的定义形式，意义与推导见<a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-6.1-SVM%E5%9F%BA%E6%9C%AC%E5%9E%8B%E4%B8%8E%E7%BB%8F%E5%85%B8%E6%9C%80%E5%A4%A7%E9%97%B4%E9%9A%94%E5%AE%9A%E4%B9%89%E7%9A%84%E7%AD%89%E4%BB%B7.html">证明过程 6.1 SVM基本型与经典最大间隔定义的等价</a>。</p>
+<h2 id="sec-2">对偶问题</h2>
+<p>现在我们得到了一个很好的约束凸二次规划问题（6.6），我们可以通过求解这个问题来解得大间隔划分超平面对应的模型</p>
+<p>$$f(x)=w^{\mathrm{T}}x+b,\tag{6.7}$$</p>
+<p>其中 $w$ 和 $b$ 是模型参数。理论上来说已经有许多现有的方法和求解包，但我们可以有更高效的办法。</p>
+<p>对式(6.6)使用拉格朗日乘子法可得到其"对偶问题"(dual problem)。具体来说，对式(6.6)的每条约束添加拉格朗日乘子 $\alpha_i\ge 0$，则该问题的拉格朗日函数可写为</p>
+<p>$$L(w,b,\alpha)=\frac{1}{2}\|w\|^2+\sum_{i=1}^{m}\alpha_i\big(1-y_i(w^{\mathrm{T}}x_i+b)\big),\tag{6.8}$$</p>
+<p>其中 $\alpha=(\alpha_1;\alpha_2;\dots;\alpha_m)$。令 $L(w,b,\alpha)$ 对 $w$ 和 $b$ 的偏导为零可得</p>
+<p>$$w=\sum_{i=1}^{m}\alpha_iy_ix_i,\tag{6.9}$$</p>
+<p>$$0=\sum_{i=1}^{m}\alpha_iy_i.\tag{6.10}$$</p>
+<p>将式(6.9)代入(6.8)，即可将 $L(w,b,\alpha)$ 中的 $w$ 和 $b$ 消去，再考虑式(6.10)的约束，就得到式(6.6)的对偶问题<a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-SVM-Lagrangian.html">证明过程 SVM Lagrangian</a></p>
+<p>$$
+\begin{aligned}
+&amp;\max_{\alpha}\ \sum_{i=1}^{m}\alpha_i-\frac{1}{2}\sum_{i=1}^{m}\sum_{j=1}^{m}\alpha_i\alpha_jy_iy_jx_i^{\mathrm{T}}x_j,\\
+&amp;\mathrm{s.t.}\quad \sum_{i=1}^{m}\alpha_iy_i=0,\\
+&amp;\alpha_i\ge 0,\quad i=1,2,\dots,m.
+\end{aligned}
+\tag{6.11}
+$$</p>
+<p>解出 $\alpha$ 后，求出 $w$ 与 $b$ 即可得到模型</p>
+<p>$$
+\begin{aligned}
+f(x)&amp;=w^{\mathrm{T}}x+b\\
+&amp;=\sum_{i=1}^{m}\alpha_iy_ix_i^{\mathrm{T}}x+b.
+\end{aligned}
+\tag{6.12}
+$$</p>
+<p>从对偶问题(6.11)解出的 $\alpha_i$ 是式(6.8)中的拉格朗日乘子，它恰对应着训练样本 $(x_i,y_i)$。注意到式(6.6)中有不等式约束，因此上述过程需满足 KKT 条件，即要求</p>
+<p>$$
+\begin{cases}
+\alpha_i\ge 0;\\[4pt]
+y_if(x_i)-1\ge 0;\\[4pt]
+\alpha_i\big(y_if(x_i)-1\big)=0.
+\end{cases}
+\tag{6.13}
+$$</p>
+<p>这个要求就很强劲，它使得 $\alpha_i=0$ 和 $y_if(x_i)=1$ 总有一个是成立的，这就一体两面的刻画了样本的整体，不过在这之前，我们先来讨论一个问题：$y_if(x_i)=1$ 的意义是什么？</p>
+<p>答案是，它是表示样本 $x_i​$ 恰好落在间隔边界上（归一化后功能间隔恰为 1），也就是支持向量。了解这一点之后，我们知道，样本可以根据是否是支持向量分成两部分，如果它不是，那么对于它，$y_if(x_i)\neq1$，为了满足KKT条件，必然其拉格朗日乘子 $\alpha_i=0$，回到式6.11，这意味着这个点对于学习器决定分离平面“没有用处”。因此，这说明只有少部分支持向量才与最终模型有关。</p>
+<p>解决完原理问题，接下来是求解6.11，不难发现这是一个二次规划问题，那么理论上当然可以使用普遍的二次规划算法来求解，但是这个 $O(n^2)$ 的时间开销可不是说着玩儿的，为了避开这块硬骨头，许多高效算法诞生，SMO（Sequential Minimal Optimization，序列最小优化算法）是其中一个著名的代表。</p>
+<p>SMO 的基本思路是先固定 $\alpha_i$ 之外的所有参数，然后求 $\alpha_i$ 上的极值。由于存在约束 $\sum_{i=1}^{m}\alpha_iy_i=0$，若固定 $\alpha_i$ 之外的其他变量，则 $\alpha_i$ 可由其他变量导出。于是，SMO 每次选择两个变量 $\alpha_i$ 和 $\alpha_j$，并固定其他参数。这样，在参数初始化后，SMO 不断执行如下两个步骤直至收敛：</p>
+<ul>
+<li>选取一对需更新的变量 $\alpha_i$ 和 $\alpha_j$；</li>
+<li>固定 $\alpha_i$ 和 $\alpha_j$ 以外的参数，求解式(6.11)获得更新后的 $\alpha_i$ 和 $\alpha_j$。</li>
+</ul>
+<p>注意到只需选取的 $\alpha_i$ 和 $\alpha_j$ 中有一个不满足 KKT 条件(6.13)，目标函数就会在迭代后减小。直观来看，KKT 条件违背的程度越大，则变量更新后可能导致的目标函数值减幅越大。于是，SMO 先选取违背 KKT 条件程度最大的变量。第二个变量应选择一个使目标函数值减小最快的变量，但由于比较各变量所对应的目标函数值减幅的复杂度过高，因此 SMO 采用了一个启发式：使选取的两变量所对应样本之间的间隔最大。一种直观的解释是，这样的两个变量有很大的差别，与对两个相似的变量进行更新相比，对它们进行更新会带给目标函数值更大的变化。</p>
+<p>SMO 算法之所以高效，恰由于在固定其他参数后，仅优化两个参数的过程能做到非常高效。具体来说，仅考虑 $\alpha_i$ 和 $\alpha_j$ 时，式(6.11)中的约束可重写为</p>
+<p>$$\alpha_iy_i+\alpha_jy_j=c,\quad \alpha_i\ge 0,\quad \alpha_j\ge 0,\tag{6.14}$$</p>
+<p>其中</p>
+<p>$$c=-\sum_{k\ne i,j}\alpha_ky_k\tag{6.15}$$</p>
+<p>是使 $\sum_{i=1}^{m}\alpha_iy_i=0$ 成立的常数。用</p>
+<p>$$\alpha_iy_i+\alpha_jy_j=c\tag{6.16}$$</p>
+<p>消去式(6.11)中的变量 $\alpha_j$，则得到一个关于 $\alpha_i$ 的单变量二次规划问题，仅有的约束是 $\alpha_i\ge 0$。不难发现，这样的二次规划问题具有闭式解，于是不必调用数值优化算法即可高效地计算出更新后的 $\alpha_i$ 和 $\alpha_j$。</p>
+<p>如何确定偏移项 $b$ 呢？注意到对任意支持向量 $(x_s,y_s)$ 都有 $y_sf(x_s)=1$，即</p>
+<p>$$y_s\Big(\sum_{i\in S}\alpha_iy_ix_i^{\mathrm{T}}x_s+b\Big)=1,\tag{6.17}$$</p>
+<p>其中 $S=\{i\mid \alpha_i&gt;0,\ i=1,2,\dots,m\}$ 为所有支持向量的下标集。理论上，可选取任意支持向量并通过求解式(6.17)获得 $b$，但现实任务中常采用一种更鲁棒的做法：使用所有支持向量求解的平均值</p>
+<p>$$b=\frac{1}{|S|}\sum_{s\in S}\Big(y_s-\sum_{i\in S}\alpha_iy_ix_i^{\mathrm{T}}x_s\Big).\tag{6.18}$$</p>
+<p>对这部分的两个小注，其一是关于“违反KKT条件”，最优解必然是需要满足KKT条件的，若参数违反了KKT条件，必然说明它仍未达到驻点状态，因此仍然具有改进空间，违反KKT条件的程度越大，说明其改良空间越好，因此SMO会根据KKT条件和相对的变量进行一次序列最小优化，这样可以使得每次优化都取得较好的在对偶方向上的上升，又及对primal问题的下降。其二是为什么 $b$ 使用的是支持向量的平均值，因为这样更robust，SVM本身就因为只吃支持向量决策而十分的噪声敏感，因此一切改进都要考虑robust的能力。</p>
+<h2 id="sec-3">核函数</h2>
+<p>在前面的讨论中，我们假设训练样本是线性可分的，但是这显然没有那么简单，也许原始样本空间根本不存在一个能够正确划分两类样本的超平面，例如异或问题，见下图。</p>
+<p><img src="assets/img/Pasted%20image%2020260830172145.png" alt="Pasted image 20260830172145"><br>
+对这样的问题，可将样本从原始空间映射到一个更高维的特征空间，使得样本在这个特征空间内线性可分。例如在图 6.3 中，若将原始的二维空间映射到一个合适的三维空间，就能找到一个合适的划分超平面。幸运的是，如果原始空间是有限维，即属性数有限，那么一定存在一个高维特征空间使样本可分。</p>
+<p>令 $\phi(x)$ 表示将 $x$ 映射后的特征向量，于是，在特征空间中划分超平面所对应的模型可表示为</p>
+<p>$$f(x)=w^{\mathrm{T}}\phi(x)+b,\tag{6.19}$$</p>
+<p>其中 $w$ 和 $b$ 是模型参数。类似式(6.6)，有</p>
+<p>$$
+\begin{aligned}
+&amp;\min_{w,b}\ \frac{1}{2}\|w\|^2,\\
+&amp;\mathrm{s.t.}\quad y_i(w^{\mathrm{T}}\phi(x_i)+b)\ge 1,\quad i=1,2,\dots,m.
+\end{aligned}
+\tag{6.20}
+$$</p>
+<p>其对偶问题是</p>
+<p>$$
+\begin{aligned}
+&amp;\max_{\alpha}\ \sum_{i=1}^{m}\alpha_i-\frac{1}{2}\sum_{i=1}^{m}\sum_{j=1}^{m}\alpha_i\alpha_jy_iy_j\phi(x_i)^{\mathrm{T}}\phi(x_j),\\
+&amp;\mathrm{s.t.}\quad \sum_{i=1}^{m}\alpha_iy_i=0,\\
+&amp;\alpha_i\ge 0,\quad i=1,2,\dots,m.
+\end{aligned}
+\tag{6.21}
+$$</p>
+<p>求解式(6.21)涉及到计算 $\phi(x_i)^{\mathrm{T}}\phi(x_j)$，这是样本 $x_i$ 与 $x_j$ 映射到特征空间之后的内积。由于特征空间维数可能很高，甚至可能是无穷维，因此直接计算 $\phi(x_i)^{\mathrm{T}}\phi(x_j)$ 通常是困难的。为了避开这个障碍，可以设想这样一个函数：</p>
+<p>$$\kappa(x_i,x_j)=\langle\phi(x_i),\phi(x_j)\rangle=\phi(x_i)^{\mathrm{T}}\phi(x_j),\tag{6.22}$$</p>
+<p>即 $x_i$ 与 $x_j$ 在特征空间的内积等于它们在原始样本空间中通过函数 $\kappa(\cdot,\cdot)$ 计算的结果。有了这样的函数，我们就不必直接去计算高维甚至无穷维特征空间中的内积，于是式(6.21)可重写为</p>
+<p>$$
+\begin{aligned}
+&amp;\max_{\alpha}\ \sum_{i=1}^{m}\alpha_i-\frac{1}{2}\sum_{i=1}^{m}\sum_{j=1}^{m}\alpha_i\alpha_jy_iy_j\kappa(x_i,x_j),\\
+&amp;\mathrm{s.t.}\quad \sum_{i=1}^{m}\alpha_iy_i=0,\\
+&amp;\alpha_i\ge 0,\quad i=1,2,\dots,m.
+\end{aligned}
+\tag{6.23}
+$$</p>
+<p>求解后即可得到</p>
+<p>$$
+\begin{aligned}
+f(x)&amp;=w^{\mathrm{T}}\phi(x)+b\\
+&amp;=\sum_{i=1}^{m}\alpha_iy_i\phi(x_i)^{\mathrm{T}}\phi(x)+b\\
+&amp;=\sum_{i=1}^{m}\alpha_iy_i\kappa(x,x_i)+b.
+\end{aligned}
+\tag{6.24}
+$$</p><nav class="pager"><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html" title="Chapter 5 神经网络">← Chapter 5 神经网络</a><a class="pager-home" href="./">目录</a><a href="3.4.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.1 为什么">3.4.1 为什么 →</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

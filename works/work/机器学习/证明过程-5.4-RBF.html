@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 证明过程 5.4 RBF">
+  <title>证明过程 5.4 RBF · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 5.4 RBF</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<blockquote>
+<p>具有足够多隐藏层神经元的 RBF 网络能够以任何精度逼近任意连续函数。</p>
+</blockquote>
+<p>此即<strong>通用近似定理（Universal Approximation Theorem）</strong>在径向基函数网络上的版本。</p>
+<h2 id="sec-1">局部鼓包构造（实分析 + 线性代数，任意有限维均成立）</h2>
+<p>只证单隐层 RBF 网络</p>
+<p>$$g(x)=\sum_{i=1}^{N}w_i\,\phi\big(\|x-c_i\|\big)$$</p>
+<p>能一致逼近紧集 $K\subset\mathbb{R}^n$ 上的任意连续函数 $f$。隐单元取局部化的径向基函数，例如高斯 $\phi(r)=e^{-r^2/\sigma^2}$；中心 $c_i$ 可调、个数 $N$ 不受限。</p>
+<p>构造的核心是把 $f$ 拆成一组局部鼓包的加权叠加。$\phi(\|x-c\|)$ 以 $c$ 为核、向外衰减，天然是个鼓包；与 MLP 的 sigmoid 不同，它不依赖内积 $w^Tx+b$ 的正负，而是球对称的局部支撑，因此这套构造对维度无关，在 $\mathbb{R}^n$ 里直接铺开即可。</p>
+<p>具体做法。因为 $f$ 在紧集 $K$ 上一致连续，给定 $\varepsilon&gt;0$，可取有限个中心 $\{c_i\}_{i=1}^N\subset K$ 足够密（例如一张 $\delta$-网，使任意 $x\in K$ 到最近中心的距离小于 $\delta$），使得相邻中心处的函数值差能被压到 $\varepsilon/2$ 以内。令网络在这些中心处精确插值 $f$，即解线性方程组</p>
+<p>$$Gw=f,\qquad G_{ki}=\phi\big(\|c_k-c_i\|\big),$$</p>
+<p>其中 $f$ 是向量 $(f(c_1),\dots,f(c_N))^T$，$w$ 是待求权重。高斯核是严格正定径向函数，由 Micchelli 定理，对任意互异的中心点，矩阵 $G$ 正定、必可逆，故 $w=G^{-1}f$ 唯一存在。所得网络</p>
+<p>$$g(x)=\sum_{i=1}^{N}w_i\,\phi\big(\|x-c_i\|\big)$$</p>
+<p>在全部中心上满足 $g(c_k)=f(c_k)$。中心越密、$\delta$ 越小，由 $f$ 的一致连续性，插值函数在整张紧集上对 $f$ 的偏离越小；当 $\delta\to0$ 时 $g$ 在 $K$ 上一致收敛到 $f$，即 $\sup_{x\in K}|f(x)-g(x)|&lt;\varepsilon$。</p>
+<p>这里要澄清一个常见的写法陷阱：朴素的单位分解会写出</p>
+<p>$$g(x)=\frac{\sum_i f(c_i)\,\phi(\|x-c_i\|)}{\sum_j\phi(\|x-c_j\|)},$$</p>
+<p>这是个比值，分母依赖 $x$，严格说不是 $\sum_i w_i\phi(\|x-c_i\|)$ 这种固定线性组合，而 RBF 网络能表示的恰恰是后者。上面的插值构造把权重 $w_i$ 一次性解出，产出的 $g$ 确实是假设类里的成员，因此比比值写法更严谨。</p>
+<p>注意这套构造与 MLP 那条 UAT 的分野：MLP 的台阶构造在 $n$ 维会撞上乘积结构之墙（方块示性函数需要把各维示性函数相乘，而网络只能做加权求和），而 RBF 的鼓包是坐标无关的，直接铺即可。所以"局部鼓包在 $n$ 维成立"是 RBF 通用近似比 MLP 更易构造的根本原因。</p>
+<hr>
+<h2 id="sec-2">固定中心的严格定理（需调和分析）</h2>
+<p>若只允许调整输出层线性权重 $w_i$、中心 $c_i$ 固定且密布（即只调最外层的线性组合、不动隐层中心），结论仍然成立，但证明需要调和分析的工具。Park &amp; Sandberg (1991) 证明：平移族 $\{\phi(\cdot-c)\}$ 的线性张成在 $C(\mathbb{R}^n)$ 中稠密，当且仅当 $\phi$ 的 Fourier 变换 $\hat{\phi}(\omega)\neq0$ 几乎处处成立——这正是 Wiener 陶伯定理的内容。高斯核的 Fourier 变换仍是高斯、处处非零，条件自然满足，于是即便中心固定（只要足够密）且只调线性权重，RBF 网络仍是通用逼近器。</p>
+<p>严格证明见</p>
+<ul>
+<li>Park &amp; Sandberg (1991), Universal Approximation Using Radial-Basis-Function Networks, Neural Computation 3(2): 246–257.</li>
+</ul><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.3.html" title="证明过程 5.3">← 证明过程 5.3</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-6.1-SVM%E5%9F%BA%E6%9C%AC%E5%9E%8B%E4%B8%8E%E7%BB%8F%E5%85%B8%E6%9C%80%E5%A4%A7%E9%97%B4%E9%9A%94%E5%AE%9A%E4%B9%89%E7%9A%84%E7%AD%89%E4%BB%B7.html" title="证明过程 6.1 SVM基本型与经典最大间隔定义的等价">证明过程 6.1 SVM基本型与经典最大间隔定义的等价 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

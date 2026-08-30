@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — DecisionTreeGini 源码">
+  <title>DecisionTreeGini · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>DecisionTreeGini</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/DecisionTreeGini.py · 333 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">DecisionTreeGini.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="linenos">  2</span><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="linenos">  3</span><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+<span class="linenos">  4</span>
+<span class="linenos">  5</span>
+<span class="linenos">  6</span><span class="c1"># ==================== 决策树节点 ====================</span>
+<span class="linenos">  7</span>
+<span class="linenos">  8</span><span class="k">class</span> <span class="nc">Node</span><span class="p">:</span>
+<span class="linenos">  9</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;决策树节点&quot;&quot;&quot;</span>
+<span class="linenos"> 10</span>
+<span class="linenos"> 11</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 12</span>        <span class="bp">self</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">False</span>          <span class="c1"># is_leaf: 是否为叶节点</span>
+<span class="linenos"> 13</span>        <span class="bp">self</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="kc">None</span>             <span class="c1"># label: 叶节点的类别标记</span>
+<span class="linenos"> 14</span>        <span class="bp">self</span><span class="o">.</span><span class="n">attr</span> <span class="o">=</span> <span class="kc">None</span>              <span class="c1"># attr: 内部节点的划分属性名</span>
+<span class="linenos"> 15</span>        <span class="bp">self</span><span class="o">.</span><span class="n">children</span> <span class="o">=</span> <span class="p">{}</span>            <span class="c1"># children: 子节点字典 {属性值: Node}</span>
+<span class="linenos"> 16</span>        <span class="bp">self</span><span class="o">.</span><span class="n">samples</span> <span class="o">=</span> <span class="mi">0</span>              <span class="c1"># samples: 该节点包含的样本数</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span>
+<span class="linenos"> 19</span><span class="c1"># ==================== 基于基尼指数的决策树 ====================</span>
+<span class="linenos"> 20</span>
+<span class="linenos"> 21</span><span class="k">class</span> <span class="nc">DecisionTree</span><span class="p">:</span>
+<span class="linenos"> 22</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;基于基尼指数划分选择的决策树，支持不剪枝/预剪枝/后剪枝&quot;&quot;&quot;</span>
+<span class="linenos"> 23</span>
+<span class="linenos"> 24</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prune</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">valid_X</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">valid_y</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="linenos"> 25</span>        <span class="bp">self</span><span class="o">.</span><span class="n">prune</span> <span class="o">=</span> <span class="n">prune</span>            <span class="c1"># prune: None=不剪枝, &#39;pre&#39;=预剪枝, &#39;post&#39;=后剪枝</span>
+<span class="linenos"> 26</span>        <span class="bp">self</span><span class="o">.</span><span class="n">valid_X</span> <span class="o">=</span> <span class="n">valid_X</span>        <span class="c1"># valid_X: 验证集特征（预剪枝用）</span>
+<span class="linenos"> 27</span>        <span class="bp">self</span><span class="o">.</span><span class="n">valid_y</span> <span class="o">=</span> <span class="n">valid_y</span>        <span class="c1"># valid_y: 验证集标签（预剪枝/后剪枝用）</span>
+<span class="linenos"> 28</span>        <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="kc">None</span>              <span class="c1"># root: 树的根节点</span>
+<span class="linenos"> 29</span>        <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span> <span class="o">=</span> <span class="kc">None</span>     <span class="c1"># feature_names: 特征名列表</span>
+<span class="linenos"> 30</span>
+<span class="linenos"> 31</span>    <span class="k">def</span> <span class="nf">_gini</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos"> 32</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;计算基尼指数 Gini(D) = 1 - Σ p_k²&quot;&quot;&quot;</span>
+<span class="linenos"> 33</span>        <span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>                    <span class="c1"># m: 样本数</span>
+<span class="linenos"> 34</span>        <span class="k">if</span> <span class="n">m</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos"> 35</span>            <span class="k">return</span> <span class="mf">0.0</span>
+<span class="linenos"> 36</span>        <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>           <span class="c1"># counts: 各类别计数</span>
+<span class="linenos"> 37</span>        <span class="n">gini</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="linenos"> 38</span>        <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">cnt</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<span class="linenos"> 39</span>            <span class="n">p</span> <span class="o">=</span> <span class="n">cnt</span> <span class="o">/</span> <span class="n">m</span>               <span class="c1"># p: 类别 label 的概率</span>
+<span class="linenos"> 40</span>            <span class="n">gini</span> <span class="o">-=</span> <span class="n">p</span> <span class="o">**</span> <span class="mi">2</span>            <span class="c1"># 减去 p_k²</span>
+<span class="linenos"> 41</span>        <span class="k">return</span> <span class="n">gini</span>                   <span class="c1"># 返回 1 - Σ p_k²</span>
+<span class="linenos"> 42</span>
+<span class="linenos"> 43</span>    <span class="k">def</span> <span class="nf">_gini_index</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">attr</span><span class="p">):</span>
+<span class="linenos"> 44</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;计算按属性 attr 划分后的基尼指数 Gini_index(D, A) = Σ |D_v|/|D| * Gini(D_v)&quot;&quot;&quot;</span>
+<span class="linenos"> 45</span>        <span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>                    <span class="c1"># m: 总样本数</span>
+<span class="linenos"> 46</span>        <span class="n">attr_values</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span>         <span class="c1"># attr_values: 该列所有样本的属性值</span>
+<span class="linenos"> 47</span>        <span class="n">gini_index</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="linenos"> 48</span>        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">attr_values</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
+<span class="linenos"> 49</span>            <span class="n">mask</span> <span class="o">=</span> <span class="n">attr_values</span> <span class="o">==</span> <span class="n">v</span>   <span class="c1"># mask: 属性值为 v 的样本索引</span>
+<span class="linenos"> 50</span>            <span class="n">Dv_y</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>            <span class="c1"># Dv_y: 子集 D_v 的标签</span>
+<span class="linenos"> 51</span>            <span class="n">gini_index</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">Dv_y</span><span class="p">)</span> <span class="o">/</span> <span class="n">m</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gini</span><span class="p">(</span><span class="n">Dv_y</span><span class="p">)</span>  <span class="c1"># 加权基尼指数</span>
+<span class="linenos"> 52</span>        <span class="k">return</span> <span class="n">gini_index</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span>    <span class="k">def</span> <span class="nf">_choose_best_attr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos"> 55</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;选择基尼指数最小的划分属性&quot;&quot;&quot;</span>
+<span class="linenos"> 56</span>        <span class="n">best_attr</span> <span class="o">=</span> <span class="kc">None</span>              <span class="c1"># best_attr: 最优划分属性</span>
+<span class="linenos"> 57</span>        <span class="n">best_gini</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">&#39;inf&#39;</span><span class="p">)</span>      <span class="c1"># best_gini: 最小基尼指数</span>
+<span class="linenos"> 58</span>        <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+<span class="linenos"> 59</span>            <span class="n">gini</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gini_index</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">attr</span><span class="p">)</span>  <span class="c1"># gini: 该属性的基尼指数</span>
+<span class="linenos"> 60</span>            <span class="k">if</span> <span class="n">gini</span> <span class="o">&lt;</span> <span class="n">best_gini</span><span class="p">:</span>
+<span class="linenos"> 61</span>                <span class="n">best_gini</span> <span class="o">=</span> <span class="n">gini</span>
+<span class="linenos"> 62</span>                <span class="n">best_attr</span> <span class="o">=</span> <span class="n">attr</span>
+<span class="linenos"> 63</span>        <span class="k">return</span> <span class="n">best_attr</span><span class="p">,</span> <span class="n">best_gini</span>
+<span class="linenos"> 64</span>
+<span class="linenos"> 65</span>    <span class="k">def</span> <span class="nf">_majority_label</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos"> 66</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;返回标签集合中的多数类&quot;&quot;&quot;</span>
+<span class="linenos"> 67</span>        <span class="k">return</span> <span class="n">Counter</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos"> 68</span>
+<span class="linenos"> 69</span>    <span class="k">def</span> <span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos"> 70</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;计算树在数据集上的准确率&quot;&quot;&quot;</span>
+<span class="linenos"> 71</span>        <span class="n">correct</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 72</span>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)):</span>
+<span class="linenos"> 73</span>            <span class="n">pred</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_predict_one</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">X</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<span class="linenos"> 74</span>            <span class="k">if</span> <span class="n">pred</span> <span class="o">==</span> <span class="n">y</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+<span class="linenos"> 75</span>                <span class="n">correct</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos"> 76</span>        <span class="k">return</span> <span class="n">correct</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>       <span class="c1"># 返回准确率</span>
+<span class="linenos"> 77</span>
+<span class="linenos"> 78</span>    <span class="k">def</span> <span class="nf">_build_tree</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos"> 79</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;递归构建决策树（核心函数）&quot;&quot;&quot;</span>
+<span class="linenos"> 80</span>        <span class="n">node</span> <span class="o">=</span> <span class="n">Node</span><span class="p">()</span>
+<span class="linenos"> 81</span>        <span class="n">node</span><span class="o">.</span><span class="n">samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="linenos"> 82</span>
+<span class="linenos"> 83</span>        <span class="c1"># 情况1：所有样本属于同一类，标记为叶节点</span>
+<span class="linenos"> 84</span>        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<span class="linenos"> 85</span>            <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos"> 86</span>            <span class="n">node</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos"> 87</span>            <span class="k">return</span> <span class="n">node</span>
+<span class="linenos"> 88</span>
+<span class="linenos"> 89</span>        <span class="c1"># 情况2：属性集为空或所有样本属性相同，标记为叶节点（多数类）</span>
+<span class="linenos"> 90</span>        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">X</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<span class="linenos"> 91</span>            <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos"> 92</span>            <span class="n">node</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_majority_label</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="linenos"> 93</span>            <span class="k">return</span> <span class="n">node</span>
+<span class="linenos"> 94</span>
+<span class="linenos"> 95</span>        <span class="c1"># 选择最优划分属性</span>
+<span class="linenos"> 96</span>        <span class="n">best_attr</span><span class="p">,</span> <span class="n">best_gini</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_choose_best_attr</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="linenos"> 97</span>        <span class="n">node</span><span class="o">.</span><span class="n">attr</span> <span class="o">=</span> <span class="n">best_attr</span>
+<span class="linenos"> 98</span>
+<span class="linenos"> 99</span>        <span class="c1"># 不剪枝：直接划分</span>
+<span class="linenos">100</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">prune</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">101</span>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">best_attr</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span>
+<span class="linenos">102</span>
+<span class="linenos">103</span>        <span class="c1"># 预剪枝：比较划分前后验证集准确率</span>
+<span class="linenos">104</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">prune</span> <span class="o">==</span> <span class="s1">&#39;pre&#39;</span><span class="p">:</span>
+<span class="linenos">105</span>            <span class="c1"># 不划分（标记为叶节点，多数类）的验证集准确率</span>
+<span class="linenos">106</span>            <span class="n">leaf_label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_majority_label</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="linenos">107</span>            <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">108</span>            <span class="n">node</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="n">leaf_label</span>
+<span class="linenos">109</span>            <span class="n">acc_before</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="k">else</span> <span class="n">node</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_y</span><span class="p">)</span>
+<span class="linenos">110</span>            <span class="c1"># 临时作为叶节点评估</span>
+<span class="linenos">111</span>            <span class="n">acc_no_split</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_y</span><span class="p">)</span>
+<span class="linenos">112</span>
+<span class="linenos">113</span>            <span class="c1"># 划分后的验证集准确率</span>
+<span class="linenos">114</span>            <span class="n">temp_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">best_attr</span><span class="p">,</span> <span class="n">Node</span><span class="p">())</span>
+<span class="linenos">115</span>            <span class="n">temp_node</span><span class="o">.</span><span class="n">attr</span> <span class="o">=</span> <span class="n">best_attr</span>
+<span class="linenos">116</span>            <span class="n">acc_split</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">temp_node</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_y</span><span class="p">)</span>
+<span class="linenos">117</span>
+<span class="linenos">118</span>            <span class="k">if</span> <span class="n">acc_split</span> <span class="o">&gt;</span> <span class="n">acc_no_split</span><span class="p">:</span>
+<span class="linenos">119</span>                <span class="c1"># 划分后更好，保留划分</span>
+<span class="linenos">120</span>                <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">121</span>                <span class="n">node</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">122</span>                <span class="k">return</span> <span class="n">temp_node</span>
+<span class="linenos">123</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">124</span>                <span class="c1"># 划分后不好，保持叶节点</span>
+<span class="linenos">125</span>                <span class="k">return</span> <span class="n">node</span>
+<span class="linenos">126</span>
+<span class="linenos">127</span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">best_attr</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span>
+<span class="linenos">128</span>
+<span class="linenos">129</span>    <span class="k">def</span> <span class="nf">_split</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+<span class="linenos">130</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;按属性 attr 划分数据集，递归构建子树&quot;&quot;&quot;</span>
+<span class="linenos">131</span>        <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">132</span>        <span class="n">remaining_attrs</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">attr</span><span class="p">)</span>  <span class="c1"># remaining_attrs: 剩余属性（去掉当前划分属性）</span>
+<span class="linenos">133</span>
+<span class="linenos">134</span>        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">X</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">():</span>
+<span class="linenos">135</span>            <span class="n">mask</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">==</span> <span class="n">v</span>       <span class="c1"># mask: 属性值为 v 的样本</span>
+<span class="linenos">136</span>            <span class="n">Xv</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">mask</span><span class="p">][</span><span class="n">remaining_attrs</span><span class="p">]</span>  <span class="c1"># Xv: 子集特征（去掉已用属性）</span>
+<span class="linenos">137</span>            <span class="n">yv</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>              <span class="c1"># yv: 子集标签</span>
+<span class="linenos">138</span>
+<span class="linenos">139</span>            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">yv</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos">140</span>                <span class="c1"># 子集为空，标记为叶节点（父节点多数类）</span>
+<span class="linenos">141</span>                <span class="n">child</span> <span class="o">=</span> <span class="n">Node</span><span class="p">()</span>
+<span class="linenos">142</span>                <span class="n">child</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">143</span>                <span class="n">child</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_majority_label</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="linenos">144</span>                <span class="n">child</span><span class="o">.</span><span class="n">samples</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">145</span>                <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">child</span>
+<span class="linenos">146</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">147</span>                <span class="c1"># 递归构建子树</span>
+<span class="linenos">148</span>                <span class="n">child</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_tree</span><span class="p">(</span><span class="n">Xv</span><span class="p">,</span> <span class="n">yv</span><span class="p">)</span>
+<span class="linenos">149</span>                <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="n">child</span>
+<span class="linenos">150</span>
+<span class="linenos">151</span>        <span class="k">return</span> <span class="n">node</span>
+<span class="linenos">152</span>
+<span class="linenos">153</span>    <span class="k">def</span> <span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos">154</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;训练决策树&quot;&quot;&quot;</span>
+<span class="linenos">155</span>        <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="linenos">156</span>        <span class="c1"># 对于预剪枝，需要先设 root 才能评估</span>
+<span class="linenos">157</span>        <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_tree</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="linenos">158</span>
+<span class="linenos">159</span>        <span class="c1"># 后剪枝：树构建完成后，自底向上剪枝</span>
+<span class="linenos">160</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">prune</span> <span class="o">==</span> <span class="s1">&#39;post&#39;</span><span class="p">:</span>
+<span class="linenos">161</span>            <span class="bp">self</span><span class="o">.</span><span class="n">root</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_post_prune</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="linenos">162</span>
+<span class="linenos">163</span>        <span class="k">return</span> <span class="bp">self</span>
+<span class="linenos">164</span>
+<span class="linenos">165</span>    <span class="k">def</span> <span class="nf">_post_prune</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos">166</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;后剪枝：自底向上检查每个内部节点，若剪枝后验证集准确率不降则剪&quot;&quot;&quot;</span>
+<span class="linenos">167</span>        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span><span class="p">:</span>
+<span class="linenos">168</span>            <span class="k">return</span> <span class="n">node</span>
+<span class="linenos">169</span>
+<span class="linenos">170</span>        <span class="c1"># 先递归处理子节点</span>
+<span class="linenos">171</span>        <span class="n">attr</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">attr</span>
+<span class="linenos">172</span>        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
+<span class="linenos">173</span>            <span class="n">mask</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">==</span> <span class="n">v</span>
+<span class="linenos">174</span>            <span class="n">Xv</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>
+<span class="linenos">175</span>            <span class="n">yv</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>
+<span class="linenos">176</span>            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">yv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos">177</span>                <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_post_prune</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="n">v</span><span class="p">],</span> <span class="n">Xv</span><span class="p">,</span> <span class="n">yv</span><span class="p">)</span>
+<span class="linenos">178</span>
+<span class="linenos">179</span>        <span class="c1"># 评估剪枝前（当前子树）的验证集准确率</span>
+<span class="linenos">180</span>        <span class="n">acc_before</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_y</span><span class="p">)</span>
+<span class="linenos">181</span>
+<span class="linenos">182</span>        <span class="c1"># 评估剪枝后（变成叶节点，多数类）的验证集准确率</span>
+<span class="linenos">183</span>        <span class="c1"># 需要找到该节点对应的训练子集的多数类</span>
+<span class="linenos">184</span>        <span class="n">leaf_label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_majority_label</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="linenos">185</span>
+<span class="linenos">186</span>        <span class="c1"># 保存当前节点状态</span>
+<span class="linenos">187</span>        <span class="n">old_is_leaf</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span>
+<span class="linenos">188</span>        <span class="n">old_label</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">label</span>
+<span class="linenos">189</span>        <span class="n">old_attr</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">attr</span>
+<span class="linenos">190</span>        <span class="n">old_children</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span>
+<span class="linenos">191</span>
+<span class="linenos">192</span>        <span class="c1"># 临时剪枝</span>
+<span class="linenos">193</span>        <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">194</span>        <span class="n">node</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="n">leaf_label</span>
+<span class="linenos">195</span>        <span class="n">node</span><span class="o">.</span><span class="n">attr</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">196</span>        <span class="n">node</span><span class="o">.</span><span class="n">children</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos">197</span>
+<span class="linenos">198</span>        <span class="n">acc_after</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_y</span><span class="p">)</span>
+<span class="linenos">199</span>
+<span class="linenos">200</span>        <span class="k">if</span> <span class="n">acc_after</span> <span class="o">&gt;=</span> <span class="n">acc_before</span><span class="p">:</span>
+<span class="linenos">201</span>            <span class="c1"># 剪枝后不差，保持剪枝</span>
+<span class="linenos">202</span>            <span class="k">return</span> <span class="n">node</span>
+<span class="linenos">203</span>        <span class="k">else</span><span class="p">:</span>
+<span class="linenos">204</span>            <span class="c1"># 剪枝后变差，恢复</span>
+<span class="linenos">205</span>            <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span> <span class="o">=</span> <span class="n">old_is_leaf</span>
+<span class="linenos">206</span>            <span class="n">node</span><span class="o">.</span><span class="n">label</span> <span class="o">=</span> <span class="n">old_label</span>
+<span class="linenos">207</span>            <span class="n">node</span><span class="o">.</span><span class="n">attr</span> <span class="o">=</span> <span class="n">old_attr</span>
+<span class="linenos">208</span>            <span class="n">node</span><span class="o">.</span><span class="n">children</span> <span class="o">=</span> <span class="n">old_children</span>
+<span class="linenos">209</span>            <span class="k">return</span> <span class="n">node</span>
+<span class="linenos">210</span>
+<span class="linenos">211</span>    <span class="k">def</span> <span class="nf">_predict_one</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="linenos">212</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;对单个样本预测&quot;&quot;&quot;</span>
+<span class="linenos">213</span>        <span class="k">while</span> <span class="ow">not</span> <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span><span class="p">:</span>
+<span class="linenos">214</span>            <span class="n">v</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">attr</span><span class="p">]</span>          <span class="c1"># v: 样本在该属性的值</span>
+<span class="linenos">215</span>            <span class="k">if</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">:</span>
+<span class="linenos">216</span>                <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="n">v</span><span class="p">]</span>
+<span class="linenos">217</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">218</span>                <span class="c1"># 未见过的新属性值，返回多数类（用根节点的多数类作为兜底）</span>
+<span class="linenos">219</span>                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_majority_label</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">valid_y</span><span class="p">))</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">valid_y</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="linenos">220</span>        <span class="k">return</span> <span class="n">node</span><span class="o">.</span><span class="n">label</span>
+<span class="linenos">221</span>
+<span class="linenos">222</span>    <span class="k">def</span> <span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+<span class="linenos">223</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;对数据集预测&quot;&quot;&quot;</span>
+<span class="linenos">224</span>        <span class="n">preds</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">225</span>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)):</span>
+<span class="linenos">226</span>            <span class="n">preds</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_predict_one</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">X</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+<span class="linenos">227</span>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">preds</span><span class="p">)</span>
+<span class="linenos">228</span>
+<span class="linenos">229</span>    <span class="k">def</span> <span class="nf">accuracy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos">230</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;计算准确率&quot;&quot;&quot;</span>
+<span class="linenos">231</span>        <span class="n">preds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="linenos">232</span>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">preds</span> <span class="o">==</span> <span class="n">y</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+<span class="linenos">233</span>
+<span class="linenos">234</span>    <span class="k">def</span> <span class="nf">print_tree</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">attr_value</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">):</span>
+<span class="linenos">235</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;打印决策树&quot;&quot;&quot;</span>
+<span class="linenos">236</span>        <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">237</span>            <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">root</span>
+<span class="linenos">238</span>        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">is_leaf</span><span class="p">:</span>
+<span class="linenos">239</span>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">indent</span><span class="si">}{</span><span class="n">attr_value</span><span class="si">}</span><span class="s2"> -&gt; [</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">label</span><span class="si">}</span><span class="s2">] (</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">samples</span><span class="si">}</span><span class="s2">个样本)&quot;</span><span class="p">)</span>
+<span class="linenos">240</span>        <span class="k">else</span><span class="p">:</span>
+<span class="linenos">241</span>            <span class="k">if</span> <span class="n">indent</span> <span class="o">==</span> <span class="s2">&quot;&quot;</span><span class="p">:</span>
+<span class="linenos">242</span>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;根节点: 划分属性=</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">attr</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">samples</span><span class="si">}</span><span class="s2">个样本)&quot;</span><span class="p">)</span>
+<span class="linenos">243</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">244</span>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">indent</span><span class="si">}{</span><span class="n">attr_value</span><span class="si">}</span><span class="s2"> -&gt; 划分属性=</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">attr</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">samples</span><span class="si">}</span><span class="s2">个样本)&quot;</span><span class="p">)</span>
+<span class="linenos">245</span>            <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">children</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<span class="linenos">246</span>                <span class="bp">self</span><span class="o">.</span><span class="n">print_tree</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">indent</span> <span class="o">+</span> <span class="s2">&quot;    &quot;</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+<span class="linenos">247</span>
+<span class="linenos">248</span>
+<span class="linenos">249</span><span class="c1"># ==================== 主程序 ====================</span>
+<span class="linenos">250</span>
+<span class="linenos">251</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">252</span>    <span class="c1"># 读取数据</span>
+<span class="linenos">253</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;.\data\西瓜数据集2.0.csv&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+<span class="linenos">254</span>
+<span class="linenos">255</span>    <span class="c1"># 前10个为训练集，后7个为验证集</span>
+<span class="linenos">256</span>    <span class="n">train_df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">10</span><span class="p">]</span>           <span class="c1"># train_df: 训练集（编号 1,2,3,6,7,10,14,15,16,17）</span>
+<span class="linenos">257</span>    <span class="n">valid_df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">10</span><span class="p">:]</span>           <span class="c1"># valid_df: 验证集（编号 4,5,8,9,11,12,13）</span>
+<span class="linenos">258</span>
+<span class="linenos">259</span>    <span class="c1"># 特征和标签</span>
+<span class="linenos">260</span>    <span class="n">feature_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;色泽&#39;</span><span class="p">,</span> <span class="s1">&#39;根蒂&#39;</span><span class="p">,</span> <span class="s1">&#39;敲声&#39;</span><span class="p">,</span> <span class="s1">&#39;纹理&#39;</span><span class="p">,</span> <span class="s1">&#39;脐部&#39;</span><span class="p">,</span> <span class="s1">&#39;触感&#39;</span><span class="p">]</span>
+<span class="linenos">261</span>    <span class="n">X_train</span> <span class="o">=</span> <span class="n">train_df</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span>
+<span class="linenos">262</span>    <span class="n">y_train</span> <span class="o">=</span> <span class="n">train_df</span><span class="p">[</span><span class="s1">&#39;好瓜&#39;</span><span class="p">]</span>
+<span class="linenos">263</span>    <span class="n">X_valid</span> <span class="o">=</span> <span class="n">valid_df</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span>
+<span class="linenos">264</span>    <span class="n">y_valid</span> <span class="o">=</span> <span class="n">valid_df</span><span class="p">[</span><span class="s1">&#39;好瓜&#39;</span><span class="p">]</span>
+<span class="linenos">265</span>
+<span class="linenos">266</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;训练集:&quot;</span><span class="p">)</span>
+<span class="linenos">267</span>    <span class="nb">print</span><span class="p">(</span><span class="n">train_df</span><span class="p">[[</span><span class="s1">&#39;编号&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="n">feature_cols</span> <span class="o">+</span> <span class="p">[</span><span class="s1">&#39;好瓜&#39;</span><span class="p">]]</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="linenos">268</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">269</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train_df</span><span class="p">)</span><span class="si">}</span><span class="s2"> 个样本, 好瓜: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">y_train</span><span class="o">==</span><span class="s1">&#39;是&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">, 坏瓜: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">y_train</span><span class="o">==</span><span class="s1">&#39;否&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">270</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;验证集: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">valid_df</span><span class="p">)</span><span class="si">}</span><span class="s2"> 个样本, 好瓜: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">y_valid</span><span class="o">==</span><span class="s1">&#39;是&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">, 坏瓜: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">y_valid</span><span class="o">==</span><span class="s1">&#39;否&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">271</span>
+<span class="linenos">272</span>    <span class="c1"># ==================== 1. 不剪枝决策树 ====================</span>
+<span class="linenos">273</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">274</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">275</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;1. 不剪枝决策树&quot;</span><span class="p">)</span>
+<span class="linenos">276</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">277</span>    <span class="n">tree_none</span> <span class="o">=</span> <span class="n">DecisionTree</span><span class="p">(</span><span class="n">prune</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="linenos">278</span>    <span class="n">tree_none</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="linenos">279</span>    <span class="n">tree_none</span><span class="o">.</span><span class="n">print_tree</span><span class="p">()</span>
+<span class="linenos">280</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">281</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集准确率: </span><span class="si">{</span><span class="n">tree_none</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span><span class="w"> </span><span class="n">y_train</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">282</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;验证集准确率: </span><span class="si">{</span><span class="n">tree_none</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_valid</span><span class="p">,</span><span class="w"> </span><span class="n">y_valid</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">283</span>
+<span class="linenos">284</span>    <span class="c1"># ==================== 2. 预剪枝决策树 ====================</span>
+<span class="linenos">285</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">286</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">287</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;2. 预剪枝决策树&quot;</span><span class="p">)</span>
+<span class="linenos">288</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">289</span>    <span class="n">tree_pre</span> <span class="o">=</span> <span class="n">DecisionTree</span><span class="p">(</span><span class="n">prune</span><span class="o">=</span><span class="s1">&#39;pre&#39;</span><span class="p">,</span> <span class="n">valid_X</span><span class="o">=</span><span class="n">X_valid</span><span class="p">,</span> <span class="n">valid_y</span><span class="o">=</span><span class="n">y_valid</span><span class="p">)</span>
+<span class="linenos">290</span>    <span class="n">tree_pre</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="linenos">291</span>    <span class="n">tree_pre</span><span class="o">.</span><span class="n">print_tree</span><span class="p">()</span>
+<span class="linenos">292</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">293</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集准确率: </span><span class="si">{</span><span class="n">tree_pre</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span><span class="w"> </span><span class="n">y_train</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">294</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;验证集准确率: </span><span class="si">{</span><span class="n">tree_pre</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_valid</span><span class="p">,</span><span class="w"> </span><span class="n">y_valid</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">295</span>
+<span class="linenos">296</span>    <span class="c1"># ==================== 3. 后剪枝决策树 ====================</span>
+<span class="linenos">297</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">298</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">299</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;3. 后剪枝决策树&quot;</span><span class="p">)</span>
+<span class="linenos">300</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">301</span>    <span class="n">tree_post</span> <span class="o">=</span> <span class="n">DecisionTree</span><span class="p">(</span><span class="n">prune</span><span class="o">=</span><span class="s1">&#39;post&#39;</span><span class="p">,</span> <span class="n">valid_X</span><span class="o">=</span><span class="n">X_valid</span><span class="p">,</span> <span class="n">valid_y</span><span class="o">=</span><span class="n">y_valid</span><span class="p">)</span>
+<span class="linenos">302</span>    <span class="n">tree_post</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="linenos">303</span>    <span class="n">tree_post</span><span class="o">.</span><span class="n">print_tree</span><span class="p">()</span>
+<span class="linenos">304</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">305</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集准确率: </span><span class="si">{</span><span class="n">tree_post</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span><span class="w"> </span><span class="n">y_train</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">306</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;验证集准确率: </span><span class="si">{</span><span class="n">tree_post</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_valid</span><span class="p">,</span><span class="w"> </span><span class="n">y_valid</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">307</span>
+<span class="linenos">308</span>    <span class="c1"># ==================== 4. 汇总比较 ====================</span>
+<span class="linenos">309</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">310</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">311</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;4. 三种决策树比较&quot;</span><span class="p">)</span>
+<span class="linenos">312</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">313</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 方法 | 训练集准确率 | 验证集准确率 |&quot;</span><span class="p">)</span>
+<span class="linenos">314</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">315</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 不剪枝 | </span><span class="si">{</span><span class="n">tree_none</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span><span class="w"> </span><span class="n">y_train</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% | </span><span class="si">{</span><span class="n">tree_none</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_valid</span><span class="p">,</span><span class="w"> </span><span class="n">y_valid</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% |&quot;</span><span class="p">)</span>
+<span class="linenos">316</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 预剪枝 | </span><span class="si">{</span><span class="n">tree_pre</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span><span class="w"> </span><span class="n">y_train</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% | </span><span class="si">{</span><span class="n">tree_pre</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_valid</span><span class="p">,</span><span class="w"> </span><span class="n">y_valid</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% |&quot;</span><span class="p">)</span>
+<span class="linenos">317</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 后剪枝 | </span><span class="si">{</span><span class="n">tree_post</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span><span class="w"> </span><span class="n">y_train</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% | </span><span class="si">{</span><span class="n">tree_post</span><span class="o">.</span><span class="n">accuracy</span><span class="p">(</span><span class="n">X_valid</span><span class="p">,</span><span class="w"> </span><span class="n">y_valid</span><span class="p">)</span><span class="o">*</span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% |&quot;</span><span class="p">)</span>
+<span class="linenos">318</span>
+<span class="linenos">319</span>    <span class="c1"># 验证集逐样本预测对比（markdown 表格样式）</span>
+<span class="linenos">320</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">321</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">322</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;验证集逐样本预测对比&quot;</span><span class="p">)</span>
+<span class="linenos">323</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">324</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 编号 | 真实 | 不剪枝 | 预剪枝 | 后剪枝 |&quot;</span><span class="p">)</span>
+<span class="linenos">325</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">326</span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">valid_df</span><span class="p">)):</span>
+<span class="linenos">327</span>        <span class="n">idx</span> <span class="o">=</span> <span class="n">valid_df</span><span class="p">[</span><span class="s1">&#39;编号&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">328</span>        <span class="n">true_label</span> <span class="o">=</span> <span class="n">y_valid</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">329</span>        <span class="n">x</span> <span class="o">=</span> <span class="n">X_valid</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">330</span>        <span class="n">pred_none</span> <span class="o">=</span> <span class="n">tree_none</span><span class="o">.</span><span class="n">_predict_one</span><span class="p">(</span><span class="n">tree_none</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="linenos">331</span>        <span class="n">pred_pre</span> <span class="o">=</span> <span class="n">tree_pre</span><span class="o">.</span><span class="n">_predict_one</span><span class="p">(</span><span class="n">tree_pre</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="linenos">332</span>        <span class="n">pred_post</span> <span class="o">=</span> <span class="n">tree_post</span><span class="o">.</span><span class="n">_predict_one</span><span class="p">(</span><span class="n">tree_post</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="linenos">333</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">true_label</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">pred_none</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">pred_pre</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">pred_post</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

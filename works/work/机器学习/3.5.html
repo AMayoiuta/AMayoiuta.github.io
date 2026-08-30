@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 3.5">
+  <title>3.5 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>3.5</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>编程实现线性判别分析，并给出西瓜数据集 3.0$\alpha$ 上的结果。</p>
+<hr>
+<p>=== 数据预览 ===<br>
+   编号     密度    含糖率 好瓜<br>
+0   1  0.697  0.460  是<br>
+1   2  0.774  0.376  是<br>
+2   3  0.634  0.264  是<br>
+3   4  0.608  0.318  是<br>
+4   5  0.556  0.215  是<br>
+5   6  0.403  0.237  是<br>
+6   7  0.481  0.149  是<br>
+7   8  0.437  0.211  是<br>
+8   9  0.666  0.091  否<br>
+9  10  0.243  0.267  否</p>
+<p>数据形状: (17, 4)<br>
+列名: ['编号', '密度', '含糖率', '好瓜']</p>
+<p>=== 数据统计 ===<br>
+样本总数: 17<br>
+好瓜(是): 8<br>
+坏瓜(否): 9</p>
+<p>=== 线性判别分析（LDA）===</p>
+<p>学习到的参数:<br>
+  w (投影方向):     [0.146510, 0.738716]<br>
+  w (归一化):       [0.194541, 0.980894]<br>
+  阈值:             0.238294</p>
+<p>=== 类均值 ===<br>
+  μ₀ (坏瓜): [0.4961, 0.1542]<br>
+  μ₁ (好瓜): [0.5738, 0.2787]</p>
+<p>=== 散度矩阵 ===<br>
+  类内散度 S_w:<br>
+    [[0.42019039 0.02176328]<br>
+ [0.02176328 0.16425706]]<br>
+  类间散度 S_b:<br>
+    [[0.0060278  0.0096682 ]<br>
+ [0.0096682  0.01550717]]</p>
+<p>=== Fisher 准则 ===<br>
+  J = wᵀS_bw / (wᵀS_ww) = 0.103365</p>
+<p>=== 预测结果 ===<br>
+编号 1: 密度=0.697, 含糖率=0.460 | 真实=好瓜, 预测=好瓜, 投影=0.4419 ✓<br>
+编号 2: 密度=0.774, 含糖率=0.376 | 真实=好瓜, 预测=好瓜, 投影=0.3912 ✓<br>
+编号 3: 密度=0.634, 含糖率=0.264 | 真实=好瓜, 预测=好瓜, 投影=0.2879 ✓<br>
+编号 4: 密度=0.608, 含糖率=0.318 | 真实=好瓜, 预测=好瓜, 投影=0.3240 ✓<br>
+编号 5: 密度=0.556, 含糖率=0.215 | 真实=好瓜, 预测=好瓜, 投影=0.2403 ✓<br>
+编号 6: 密度=0.403, 含糖率=0.237 | 真实=好瓜, 预测=坏瓜, 投影=0.2341 ✗<br>
+编号 7: 密度=0.481, 含糖率=0.149 | 真实=好瓜, 预测=坏瓜, 投影=0.1805 ✗<br>
+编号 8: 密度=0.437, 含糖率=0.211 | 真实=好瓜, 预测=坏瓜, 投影=0.2199 ✗<br>
+编号 9: 密度=0.666, 含糖率=0.091 | 真实=坏瓜, 预测=坏瓜, 投影=0.1648 ✓<br>
+编号10: 密度=0.243, 含糖率=0.267 | 真实=坏瓜, 预测=坏瓜, 投影=0.2328 ✓<br>
+编号11: 密度=0.245, 含糖率=0.057 | 真实=坏瓜, 预测=坏瓜, 投影=0.0780 ✓<br>
+编号12: 密度=0.343, 含糖率=0.099 | 真实=坏瓜, 预测=坏瓜, 投影=0.1234 ✓<br>
+编号13: 密度=0.639, 含糖率=0.161 | 真实=坏瓜, 预测=坏瓜, 投影=0.2126 ✓<br>
+编号14: 密度=0.657, 含糖率=0.198 | 真实=坏瓜, 预测=好瓜, 投影=0.2425 ✗<br>
+编号15: 密度=0.360, 含糖率=0.370 | 真实=坏瓜, 预测=好瓜, 投影=0.3261 ✗<br>
+编号16: 密度=0.593, 含糖率=0.042 | 真实=坏瓜, 预测=坏瓜, 投影=0.1179 ✓<br>
+编号17: 密度=0.719, 含糖率=0.103 | 真实=坏瓜, 预测=坏瓜, 投影=0.1814 ✓</p>
+<p>准确率: 70.6%</p><nav class="pager"><a href="3.4.html" title="3.4">← 3.4</a><a class="pager-home" href="./">目录</a><a href="3.6.html" title="3.6">3.6 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

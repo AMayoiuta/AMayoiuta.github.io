@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470">
+  <rect width="720" height="470" fill="#fafafa"/>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <text x="360" y="34" font-size="16" fill="#222" font-family="sans-serif" text-anchor="middle">SVM 基本型与经典定义的等价：同一几何超平面，两种规范</text>
+
+  <!-- ===== Top: the common geometry ===== -->
+  <line x1="180" y1="95" x2="540" y2="95" stroke="#27ae60" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="548" y="100" font-size="13" fill="#27ae60" font-family="sans-serif">正类支撑面</text>
+
+  <line x1="180" y1="170" x2="540" y2="170" stroke="#222" stroke-width="2"/>
+  <text x="548" y="175" font-size="13" fill="#222" font-family="sans-serif">决策面</text>
+
+  <line x1="180" y1="245" x2="540" y2="245" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="548" y="250" font-size="13" fill="#c0392b" font-family="sans-serif">负类支撑面</text>
+
+  <circle cx="260" cy="95" r="6" fill="#27ae60" stroke="#1e8449" stroke-width="1.5"/>
+  <circle cx="420" cy="95" r="6" fill="#27ae60" stroke="#1e8449" stroke-width="1.5"/>
+  <circle cx="300" cy="245" r="6" fill="#c0392b" stroke="#922b21" stroke-width="1.5"/>
+  <circle cx="460" cy="245" r="6" fill="#c0392b" stroke="#922b21" stroke-width="1.5"/>
+
+  <line x1="160" y1="95" x2="160" y2="170" stroke="#555" stroke-width="1" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="120" y="138" font-size="13" fill="#555" font-family="serif">ρ</text>
+  <line x1="160" y1="170" x2="160" y2="245" stroke="#555" stroke-width="1" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="120" y="215" font-size="13" fill="#555" font-family="serif">ρ</text>
+
+  <text x="360" y="288" font-size="13" fill="#222" font-family="sans-serif" text-anchor="middle">同一个最优超平面（几何对象）。ρ 是几何间隔，也是每类到决策面的距离。</text>
+
+  <!-- ===== Bottom left: classic gauge ===== -->
+  <rect x="40" y="312" width="280" height="132" fill="#fff" stroke="#bbb" stroke-width="1"/>
+  <text x="60" y="338" font-size="14" fill="#222" font-family="sans-serif">经典规范：‖w‖ = 1</text>
+  <text x="60" y="364" font-size="13" fill="#333" font-family="serif">支撑面方程值 wᵀx + b = ±ρ</text>
+  <text x="60" y="386" font-size="13" fill="#333" font-family="serif">函数间隔 = 几何距离</text>
+  <text x="60" y="408" font-size="13" fill="#333" font-family="serif">目标：max (t_I + t_II) = max 2ρ</text>
+  <text x="60" y="430" font-size="12" fill="#777" font-family="sans-serif">用单位范数钉死尺度</text>
+
+  <!-- ===== Bottom right: watermelon gauge ===== -->
+  <rect x="400" y="312" width="280" height="132" fill="#fff" stroke="#bbb" stroke-width="1"/>
+  <text x="420" y="338" font-size="14" fill="#222" font-family="sans-serif">西瓜书规范：函数间隔 = 1</text>
+  <text x="420" y="364" font-size="13" fill="#333" font-family="serif">支撑面方程值 wᵀx + b = ±1</text>
+  <text x="420" y="386" font-size="13" fill="#333" font-family="serif">几何间隔 = 1/‖w‖ = ρ</text>
+  <text x="420" y="408" font-size="13" fill="#333" font-family="serif">目标：min ½‖w‖² ↔ max ρ</text>
+  <text x="420" y="430" font-size="12" fill="#777" font-family="sans-serif">用最小函数间隔钉死尺度</text>
+
+  <!-- center arrow -->
+  <line x1="320" y1="378" x2="400" y2="378" stroke="#333" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="360" y="368" font-size="12" fill="#333" font-family="serif" text-anchor="middle">正比例缩放（换规范）</text>
+  <text x="360" y="398" font-size="12" fill="#555" font-family="serif" text-anchor="middle">(w*,b*) = (w_c,b_c) / ρ</text>
+  <text x="360" y="416" font-size="12" fill="#555" font-family="serif" text-anchor="middle">(w_c,b_c) = (w*,b*) / ‖w*‖</text>
+</svg>

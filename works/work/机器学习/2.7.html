@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 2.7">
+  <title>2.7 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>2.7</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试证明任意一条 ROC 曲线都有一条代价曲线与之对应，反之亦然。</p>
+<hr>
+<p>由式(2.25)：</p>
+<p>$$cost_{norm} = \frac{\text{FNR} \cdot p \cdot cost_{01} + \text{FPR} \cdot (1-p) \cdot cost_{10}}{p \cdot cost_{01} + (1-p) \cdot cost_{10}}$$</p>
+<p>令 $t = P(+)cost = \frac{p \cdot cost_{01}}{p \cdot cost_{01} + (1-p) \cdot cost_{10}} \in [0,1]$，则：</p>
+<p>$$cost_{norm} = t \cdot \text{FNR} + (1-t) \cdot \text{FPR}$$</p>
+<p>所以 ROC 上每一个点 $(\text{FPR}, \text{TPR})$ 唯一确定了一条线段（端点 $(0, \text{FPR})$ 和 $(1, \text{FNR})$）。</p>
+<p>ROC 曲线有无穷多个点（或有限样本下的有限个点），就对应无穷多条（或有限条）线段。取这些线段的下界，即代价曲线。</p>
+<p>从代价曲线出发，若代价曲线每一点都恰好被某条线段达到，那么就说明，代价曲线的包络线刚好由一组线段组成，而每条线段都以其线性延拓对应 ROC 上的一个点 $(\text{FPR}, \text{TPR})$，这组点就可以重构出 ROC 曲线。</p>
+<hr>
+<p>但有一点值得注意，以图2.5为例，代价曲线的下界可能丢失信息——某些 ROC 点对应的线段实际上从不成为下界，因而在计算过程中，此信息被抹去，无法完整还原成ROC曲线。</p><nav class="pager"><a href="2.6.html" title="2.6">← 2.6</a><a class="pager-home" href="./">目录</a><a href="2.8.html" title="2.8">2.8 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html">Chapter 2 模型评估与选择</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

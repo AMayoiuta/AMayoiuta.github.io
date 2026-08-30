@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.1">
+  <title>5.1 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.1</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试述将线性函数 $f(\boldsymbol{x})=\boldsymbol{w}^{\mathrm{T}} \boldsymbol{x}$ 用作神经元激活函数的缺陷。</p>
+<hr>
+<p>线性函数拿来当激活，问题不在"不光滑"也不在"不可微"——线性函数这两点都很好，它真正的缺陷是：会让多层网络失去存在的意义。</p>
+<p>神经网络之所以要堆很多层，是为了靠多层函数的嵌套获得对非线性关系的表达能力。一个多层前馈网络的输出，本质上是若干层函数的复合，写成 $y=f_L(\cdots f_2(f_1(\boldsymbol{x}))\cdots)$。倘若每一层的激活 $f$ 都是线性的（带上阈值就是仿射的 $\boldsymbol{w}^{\mathrm{T}}\boldsymbol{x}-\theta$），那么这些线性变换复合之后仍然是一个线性（仿射）变换。于是无论中间塞进多少隐藏层，整张网络都等价于一个没有隐藏层的单层线性模型 $\boldsymbol{W}_{\text{总}}\boldsymbol{x}+\boldsymbol{b}_{\text{总}}$，深度带来的好处荡然无存。</p>
+<p>直接的后果是，这样的网络只能表示输入到输出之间的线性映射，决策边界只能是超平面，根本刻画不了非线性。就拿异或来说：单个感知机本质上就是线性模型，连这种最简单的非线性可分问题都解决不了；多层网络之所以能解开异或，靠的正是隐藏层里非线性的激活把特征空间"弯折"开。一旦激活换成线性，多层网络和单层感知机并无二致，异或照样做不了。而"含足够多隐藏神经元的网络能以任意精度逼近任意连续函数"这条万能近似定理，正是建立在隐藏层使用非线性激活的前提之下，激活一旦线性，定理也就不再成立。</p>
+<p>这和第三章选 sigmoid 的思路是同一根线索。第三章讨论对数几率回归时已经点明，分类的理想激活是 0-1 阶跃，但阶跃不连续、不可微，无法直接用于基于梯度的学习，于是退而求其次用 sigmoid，它既光滑可微，又能把大范围内变化的输入挤压到 $(0,1)$ 区间，所以叫"挤压函数"。线性函数虽然同样光滑可微，但它既不起到挤压作用，又不提供任何非线性，等于把神经网络赖以为生的那部分表达力全丢掉了，只留下"可微"这一个好处，自然不能胜任激活函数的角色。</p>
+<p>顺带一提，输出层在回归任务里常用线性（恒等）激活，但那无损大局，因为缺陷特指隐藏层——隐藏层一旦线性，整张网就塌成线性，深度形同虚设；只有隐藏层保持非线性，深度才有价值。</p><nav class="pager"><a href="4.10.html" title="4.10">← 4.10</a><a class="pager-home" href="./">目录</a><a href="5.2.html" title="5.2">5.2 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

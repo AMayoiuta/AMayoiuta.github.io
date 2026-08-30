@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 证明过程 SVM Lagrangian">
+  <title>证明过程 SVM Lagrangian · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 SVM Lagrangian</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>求偏导比较简单，我们直接把结论拿过来：</p>
+<p>$$w=\sum_{i=1}^{m}\alpha_iy_ix_i,\tag{6.9}$$</p>
+<p>$$0=\sum_{i=1}^{m}\alpha_iy_i.\tag{6.10}$$</p>
+<p>从 (6.8) 出发，先把 $L$ 展开（把求和项拆开）：</p>
+<p>$$L(w,b,\alpha)=\frac12\|w\|^2+\sum_{i=1}^m\alpha_i-\sum_{i=1}^m\alpha_i y_i\,(w^{\mathrm{T}}x_i)-\sum_{i=1}^m\alpha_i y_i\,b \tag{*}$$</p>
+<p>接下来逐个处理，全部用 (6.9) $w=\sum_j\alpha_j y_j x_j$。</p>
+<p>第一项 $\|w\|^2$，先写出它代入后的样子（这一步后面要用）：</p>
+<p>$$\|w\|^2=w^{\mathrm{T}}w=\Big(\sum_{i=1}^m\alpha_i y_i x_i^{\mathrm{T}}\Big)\Big(\sum_{j=1}^m\alpha_j y_j x_j\Big)=\sum_{i=1}^m\sum_{j=1}^m\alpha_i\alpha_j y_i y_j\,x_i^{\mathrm{T}}x_j \tag{A}$$</p>
+<p>第三项 $\sum_i\alpha_i y_i (w^{\mathrm{T}}x_i)$ 最容易被看漏，关键在于把 $w^{\mathrm{T}}$ 提出来：</p>
+<p>$$\sum_{i=1}^m\alpha_i y_i\,(w^{\mathrm{T}}x_i)=w^{\mathrm{T}}\sum_{i=1}^m\alpha_i y_i x_i=w^{\mathrm{T}}w=\|w\|^2 \tag{B}$$</p>
+<p>这里第二个等号用了 (6.9) 本身（$\sum_i\alpha_i y_i x_i=w$）。也就是说第三项正好等于 $\|w\|^2$。</p>
+<p>第四项 直接用 (6.10) 消掉：</p>
+<p>$$\sum_{i=1}^m\alpha_i y_i\,b=b\sum_{i=1}^m\alpha_i y_i=b\cdot 0=0 \tag{C}$$</p>
+<p>代回 (*)：</p>
+<p>把 (B)(C) 代进去，(*) 变成</p>
+<p>$$L=\frac12\|w\|^2+\sum_{i=1}^m\alpha_i-\|w\|^2-0=\sum_{i=1}^m\alpha_i-\frac12\|w\|^2 \tag{D}$$</p>
+<p>再把 (A) 的 $\|w\|^2$ 代入：</p>
+<p>$$L=\sum_{i=1}^m\alpha_i-\frac12\sum_{i=1}^m\sum_{j=1}^m\alpha_i\alpha_j y_i y_j\,x_i^{\mathrm{T}}x_j \tag{E}$$</p>
+<p>得到对偶。原始问题是</p>
+<p>$$\min_{w,b}\max_{\alpha\ge0} L(w,b,\alpha)$$</p>
+<p>（鞍点问题），其对偶为</p>
+<p>$$\max_{\alpha\ge0}\min_{w,b} L(w,b,\alpha)$$</p>
+<p>内层的 $\min$ 已经在偏导为零处取到，也就是上式 (E)。于是把它对 $\alpha$ 最大化，并带上由偏导得到的约束 $\sum_i\alpha_i y_i=0$、$\alpha_i\ge0$，就是 (6.11)：</p>
+<p>$$\max_{\alpha}\ \sum_{i=1}^{m}\alpha_i-\frac{1}{2}\sum_{i=1}^{m}\sum_{j=1}^{m}\alpha_i\alpha_jy_iy_j\,x_i^{\mathrm{T}}x_j$$</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-6.1-SVM%E5%9F%BA%E6%9C%AC%E5%9E%8B%E4%B8%8E%E7%BB%8F%E5%85%B8%E6%9C%80%E5%A4%A7%E9%97%B4%E9%9A%94%E5%AE%9A%E4%B9%89%E7%9A%84%E7%AD%89%E4%BB%B7.html" title="证明过程 6.1 SVM基本型与经典最大间隔定义的等价">← 证明过程 6.1 SVM基本型与经典最大间隔定义的等价</a><a class="pager-home" href="./">目录</a><a href="eg.3.4.1.html" title="eg.3.4.1">eg.3.4.1 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

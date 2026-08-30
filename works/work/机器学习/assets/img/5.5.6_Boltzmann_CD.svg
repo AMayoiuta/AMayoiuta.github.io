@@ -1,0 +1,57 @@
+<svg viewBox="0 0 680 470" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="ag" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 Z" fill="#718096"/></marker>
+    <marker id="agr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 Z" fill="#2f855a"/></marker>
+  </defs>
+  <rect width="680" height="470" fill="#ffffff"/>
+  <text x="340" y="26" text-anchor="middle" font-size="15" fill="#1a202c">受限 Boltzmann 机与对比散度(CD)迭代参数流程</text>
+
+  <!-- RBM graph -->
+  <rect x="30" y="48" width="300" height="150" rx="10" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1"/>
+  <text x="180" y="70" text-anchor="middle" font-size="13" fill="#1a202c">受限 Boltzmann 机 (RBM, 二部图)</text>
+  <circle cx="90" cy="105" r="18" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="90" y="105" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#1a202c">v1</text>
+  <circle cx="165" cy="105" r="18" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="165" y="105" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#1a202c">v2</text>
+  <circle cx="110" cy="172" r="18" fill="#bee3f8" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="110" y="172" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#1a202c">h1</text>
+  <circle cx="185" cy="172" r="18" fill="#bee3f8" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="185" y="172" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#1a202c">h2</text>
+  <line x1="90" y1="105" x2="110" y2="172" stroke="#a0aec0"/>
+  <line x1="90" y1="105" x2="185" y2="172" stroke="#a0aec0"/>
+  <line x1="165" y1="105" x2="110" y2="172" stroke="#a0aec0"/>
+  <line x1="165" y1="105" x2="185" y2="172" stroke="#a0aec0"/>
+  <text x="250" y="140" font-size="11" fill="#718096">同一层</text>
+  <text x="250" y="154" font-size="11" fill="#718096">无连接</text>
+
+  <!-- Gibbs chain -->
+  <text x="430" y="58" text-anchor="middle" font-size="13" fill="#1a202c">Gibbs 采样链 (CD-k)</text>
+  <rect x="60" y="248" width="74" height="36" rx="6" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="97" y="266" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#1a202c">v (数据)</text>
+  <rect x="210" y="248" width="60" height="36" rx="6" fill="#bee3f8" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="240" y="266" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#1a202c">h</text>
+  <rect x="356" y="248" width="64" height="36" rx="6" fill="#fefcbf" stroke="#b7791f" stroke-width="1.5"/>
+  <text x="388" y="266" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#1a202c">v'</text>
+  <rect x="502" y="248" width="64" height="36" rx="6" fill="#fefcbf" stroke="#b7791f" stroke-width="1.5"/>
+  <text x="534" y="266" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#1a202c">h'</text>
+
+  <line x1="134" y1="266" x2="208" y2="266" stroke="#2f855a" stroke-width="2" marker-end="url(#agr)"/>
+  <text x="171" y="258" text-anchor="middle" font-size="11" fill="#2f855a">P(h|v)</text>
+  <line x1="270" y1="266" x2="354" y2="266" stroke="#718096" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="312" y="258" text-anchor="middle" font-size="11" fill="#4a5568">P(v|h)</text>
+  <line x1="420" y1="266" x2="500" y2="266" stroke="#718096" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="460" y="258" text-anchor="middle" font-size="11" fill="#4a5568">P(h|v')</text>
+
+  <text x="150" y="232" font-size="11" fill="#2f855a">正相(钳制数据)</text>
+  <text x="430" y="232" font-size="11" fill="#b7791f">负相(自由运行)</text>
+
+  <!-- update box -->
+  <rect x="60" y="356" width="560" height="66" rx="8" fill="#f7fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="80" y="386" font-size="15" fill="#1a202c">Δw = η ( v hᵀ − v' h'ᵀ )</text>
+  <text x="80" y="410" font-size="12" fill="#2f855a">正相：数据钳制下的关联 ⟨v hᵀ⟩_data</text>
+  <text x="360" y="410" font-size="12" fill="#c53030">负相：自由运行下的关联 ⟨v' h'ᵀ⟩_model</text>
+
+  <!-- loop -->
+  <path d="M536,284 C600,310 600,346 542,352" stroke="#718096" stroke-width="1.5" fill="none" stroke-dasharray="4,3" marker-end="url(#ag)"/>
+  <text x="556" y="322" font-size="11" fill="#4a5568">迭代 k 步 / 遍历样本</text>
+</svg>

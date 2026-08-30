@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 对数几率详解">
+  <title>对数几率详解 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>对数几率详解</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>对率回归想做一件事：用一个特征的线性组合去预测样本属于正例的概率。这件事听起来简单，动手做却会立刻撞上一堵墙。线性组合 $wx+b$ 的取值范围是整个实数轴，从负无穷到正无穷；而概率 $p$ 只能待在 $[0,1]$ 这个小区间里。硬让 $p$ 等于 $wx+b$，算出来的数常常越界，根本没资格当概率。</p>
+<p>所以得找一个变换，把 $[0,1]$ 的概率"拉"到整个实数轴上，让线性组合有地方施展。这个变换就是对数几率。</p>
+<p>先引入几率（odds），它是正例概率和反例概率的比值 $\dfrac{p}{1-p}$。$p=0.8$ 时几率是 $4$，意思是正例的可能性是反例的四倍。几率已经落在 $(0,+\infty)$ 上，再取一次对数，就得到对数几率 $\ln\dfrac{p}{1-p}$，取值范围正好变成 $(-\infty,+\infty)$，和线性组合的值域严丝合缝地对接上了。</p>
+<table>
+<thead>
+<tr>
+<th>概率 $p$</th>
+<th>几率 $p/(1-p)$</th>
+<th>对数几率 $\ln\frac{p}{1-p}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.01</td>
+<td>0.010</td>
+<td>−4.6</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.111</td>
+<td>−2.2</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>9</td>
+<td>+2.2</td>
+</tr>
+<tr>
+<td>0.99</td>
+<td>99</td>
+<td>+4.6</td>
+</tr>
+</tbody>
+</table>
+<p>这张表里有一行要多看两眼：$p=0.5$ 的时候，对数几率恰好是 $0$。这个零在后面会起到决定性的作用。</p>
+<p>有了对数几率，对率回归的假设就水到渠成了。它不假设概率本身是线性的，而是假设对数几率是特征的线性组合，也就是</p>
+<p>$\ln\frac{p}{1-p} = w^\top x + b$</p>
+<p>这就是"对数线性"的含义——在对数几率这个尺度上，模型是线性的。西瓜书把这种方法叫做对数几率回归，简称对率回归，名字正是从这里来的。</p>
+<p>把这个式子对 $p$ 解出来，就得到 sigmoid。纯初等变换：先把 $\dfrac{p}{1-p}$ 写成 $e^{w^\top x+b}$，再解出</p>
+<p>$p = \frac{e^{w^\top x+b}}{1+e^{w^\top x+b}} = \frac{1}{1+e^{-(w^\top x+b)}}$</p>
+<p>所以 sigmoid 并不是凭空挑选的激活函数，它是"对数几率线性"这个假设的必然产物。</p>
+<p>接下来看模型如何分类。约定 $p\ge0.5$ 判正例，$p&lt;0.5$ 判反例。而 $p=0.5$ 恰好对应对数几率等于零，也就是 $w^\top x+b=0$。于是决策边界就是 $w^\top x+b=0$，这是一个超平面。特征只有一维时，它退化成数轴上的一个点 $x=-\dfrac{b}{w}$；两维时是一条直线；$d$ 维时是一个 $d-1$ 维的超平面，把整个空间劈成"正例"和"反例"两半。</p>
+<p>这里容易产生一个误会，值得说清楚。这个边界是线性的，但它的线性是体现在对数几率空间里的；一旦翻译回概率空间，模型就变成了 sigmoid，一条非线性的 S 形曲线。所以对率回归在"对数几率"的意义下是线性的，在"概率"的意义下是非线性的。</p>
+<p>剩下最后一个问题：$w$ 和 $b$ 怎么定。答案和线性回归一脉相承，用最大似然。整个数据集的似然是各个样本概率的乘积，$y=1$ 的样本贡献 $p$，$y=0$ 的贡献 $1-p$，写成统一形式就是</p>
+<p>$L = \prod_i p_i^{y_i}(1-p_i)^{1-y_i}$</p>
+<p>取对数，连乘变成连加，得到对数似然</p>
+<p>$\ell = \ln L = \sum_i \left[y_i\ln p_i + (1-y_i)\ln(1-p_i)\right]$</p>
+<p>$w$ 和 $b$ 就是让 $\ell$ 最大的那组参数，代码里用牛顿法迭代求出来。</p>
+<p>对数似然有两个性质。其一，每一项 $\ln p_i$ 都不超过零，所以 $\ell$ 越接近零，说明模型越自信、预测越正确。其二，给 $\ell$ 加个负号就是交叉熵损失，它和信息熵是同一族的东西，最大化对数似然等于最小化交叉熵。这也解释了对率回归为什么能和信息增益、基尼指数平起平坐，共同充当决策树的划分准则。</p>
+<p>拿 iris 的例子走一遍，整条链就通了。拟合"setosa 对另外两类"，标准化后得到 $w'=-8.604$、$b'=-4.900$，负的 $w'$ 表示花瓣越长、属于 setosa 的可能性越低。决策边界是对数几率等于零的地方，也就是</p>
+<p>$x' = -\frac{b'}{w'} = -\frac{-4.900}{-8.604} = -0.569$</p>
+<p>映射回原始尺度大约是 $2.786$。含义很清楚：花瓣长度 $2.786$ 就是 setosa 和另外两类的分界。setosa 的花瓣都不到 $1.9$，落在左边，模型给出的 $P(\text{setosa})$ 接近 $1$；另外两类都在 $3.0$ 以上，落在右边，$P(\text{setosa})$ 接近零。于是几乎每个样本的对数概率都约等于零，加起来 $\ell=-0.206$，非常接近零，恰好说明这一刀切得干净。</p><nav class="pager"><a href="5.10.html" title="5.10">← 5.10</a><a class="pager-home" href="./">目录</a><a href="%E9%80%92%E5%BD%92%E4%B8%8E%E9%98%9F%E5%88%97%E8%AF%A6%E8%A7%A3.html" title="递归与队列详解">递归与队列详解 →</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

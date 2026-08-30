@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 2.3">
+  <title>2.3 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>2.3</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>若学习器 A 的 F1 值比学习器 B 高，试析 A 的 BEP 值是否也比 B 高。</p>
+<hr>
+<p>回顾一下，F1 Score指的是基于查全率和查准率的调和级数而定义的综合度量指标：</p>
+<p>$$F1=\frac{2 \times P \times R} {P+R}=\frac{2 \times TP}{样例总数+TP-TN}$$</p>
+<p>BEP则是平衡点，在学习器的BEP，有查全率 $R$ 与查准率 $P$ 相等。</p>
+<p>那么我们可以定义BEP：</p>
+<p>$$\text{BEP}=P,when \quad P=R.$$</p>
+<p>于是有</p>
+<p>$$F1=\frac{2 \times P \times R} {P+R}=\frac{2 \times \text{BEP}^2}{2\times \text{BEP}}=\text{BEP}$$</p>
+<p>于是我们得到一个有限的结论，在BEP时，F1的值等于BEP，于是如果在BEP，若学习器 A 的 F1 值比学习器 B 高，此时可以说 A 的 BEP 值也比 B 高。</p>
+<p>但是F1本身是一个活动的阈值，非BEP点的时候，F1并不能说明什么。举一反例。</p>
+<p>假设二分类问题，正例反例各 50 个。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">学习器</th>
+<th style="text-align: center;">默认阈值下的 $(P, R)$</th>
+<th style="text-align: center;">默认 F1</th>
+<th style="text-align: center;">BEP（PR 曲线与 $y=x$ 交点）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>A</strong></td>
+<td style="text-align: center;">$(0.9,\; 0.5)$</td>
+<td style="text-align: center;">$\dfrac{2\times0.9\times0.5}{1.4} \approx \mathbf{0.643}$</td>
+<td style="text-align: center;"><strong>0.3</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>B</strong></td>
+<td style="text-align: center;">$(0.4,\; 0.4)$</td>
+<td style="text-align: center;">$\dfrac{2\times0.4\times0.4}{0.8} = \mathbf{0.4}$</td>
+<td style="text-align: center;"><strong>0.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p>在这个例子中：<br>
+- A 的 F1 (0.643) &gt; B 的 F1 (0.4)<br>
+- 但 A 的 BEP (0.3) &lt; B 的 BEP (0.7)</p>
+<p>因此对于全局，这么说并不尽然是合理的。</p><nav class="pager"><a href="2.2.html" title="2.2">← 2.2</a><a class="pager-home" href="./">目录</a><a href="2.4.html" title="2.4">2.4 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html">Chapter 2 模型评估与选择</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

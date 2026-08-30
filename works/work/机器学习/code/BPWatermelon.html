@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — BPWatermelon 源码">
+  <title>BPWatermelon · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>BPWatermelon</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/BPWatermelon.py · 378 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">BPWatermelon.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">  2</span><span class="sd">习题 5.5：在西瓜数据集 3.0 上实现标准 BP 与累积 BP，训练单隐层网络并比较。</span>
+<span class="linenos">  3</span>
+<span class="linenos">  4</span><span class="sd">网络结构（单隐层前馈网络）：</span>
+<span class="linenos">  5</span><span class="sd">    输入层 d 个神经元  -&gt;  隐层 q 个神经元（sigmoid）  -&gt;  输出层 l 个神经元（sigmoid）</span>
+<span class="linenos">  6</span><span class="sd">每个神经元的加权输入减去阈值后过 sigmoid：</span>
+<span class="linenos">  7</span><span class="sd">    隐层：alpha_h = Σ_i v_ih x_i - γ_h ,        b_h = sigmoid(alpha_h)</span>
+<span class="linenos">  8</span><span class="sd">    输出：beta_j  = Σ_h w_hj b_h - θ_j ,        ŷ_j = sigmoid(beta_j)</span>
+<span class="linenos">  9</span><span class="sd">误差采用均方误差的逐样本形式  E_k = 1/2 Σ_j (ŷ_j - y_j)^2 ，</span>
+<span class="linenos"> 10</span><span class="sd">累积误差  E = Σ_k E_k 。</span>
+<span class="linenos"> 11</span>
+<span class="linenos"> 12</span><span class="sd">两种算法的差别只在&quot;多久用一次梯度更新权重&quot;：</span>
+<span class="linenos"> 13</span><span class="sd">    标准 BP：每读入一个训练样本就用它的梯度更新一次（更新频繁）。</span>
+<span class="linenos"> 14</span><span class="sd">    累积 BP：读完整个训练集、把 m 个样本的梯度累加（或平均）后才更新一次（更新稀疏）。</span>
+<span class="linenos"> 15</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 16</span>
+<span class="linenos"> 17</span><span class="kn">import</span> <span class="nn">os</span>
+<span class="linenos"> 18</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="linenos"> 19</span><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="linenos"> 20</span>
+<span class="linenos"> 21</span><span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="linenos"> 22</span><span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s1">&#39;Agg&#39;</span><span class="p">)</span>           <span class="c1"># 非交互后端，只负责把图存成文件</span>
+<span class="linenos"> 23</span><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="linenos"> 24</span>
+<span class="linenos"> 25</span><span class="c1"># 中文字体设置（默认 DejaVu 不含中文，标签会变成方块）</span>
+<span class="linenos"> 26</span><span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s1">&#39;font.sans-serif&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;Microsoft YaHei&#39;</span><span class="p">,</span> <span class="s1">&#39;SimHei&#39;</span><span class="p">,</span> <span class="s1">&#39;SimSun&#39;</span><span class="p">]</span>
+<span class="linenos"> 27</span><span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s1">&#39;axes.unicode_minus&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos"> 28</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span><span class="k">def</span> <span class="nf">load_watermelon</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="linenos"> 31</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;读取西瓜数据集 3.0，返回连续特征矩阵 X 与二分类标签 y。</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span><span class="sd">    这里只取两个连续属性（密度、含糖率）作为输入，与对率回归例题保持一致，</span>
+<span class="linenos"> 34</span><span class="sd">    既避开了类别属性的独热编码，也让二维输入便于直观理解。</span>
+<span class="linenos"> 35</span>
+<span class="linenos"> 36</span><span class="sd">    Parameters</span>
+<span class="linenos"> 37</span><span class="sd">    ----------</span>
+<span class="linenos"> 38</span><span class="sd">    path : str</span>
+<span class="linenos"> 39</span><span class="sd">        西瓜数据集 3.0 的 csv 路径。</span>
+<span class="linenos"> 40</span>
+<span class="linenos"> 41</span><span class="sd">    Returns</span>
+<span class="linenos"> 42</span><span class="sd">    -------</span>
+<span class="linenos"> 43</span><span class="sd">    X : ndarray, shape (m, d)</span>
+<span class="linenos"> 44</span><span class="sd">        m 个样本、d 个输入属性（这里 d=2）。</span>
+<span class="linenos"> 45</span><span class="sd">    y : ndarray, shape (m,)</span>
+<span class="linenos"> 46</span><span class="sd">        标签，好瓜记为 1，坏瓜记为 0。</span>
+<span class="linenos"> 47</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 48</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+<span class="linenos"> 49</span>    <span class="c1"># 只用两个连续属性作输入：密度、含糖率</span>
+<span class="linenos"> 50</span>    <span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">[[</span><span class="s1">&#39;密度&#39;</span><span class="p">,</span> <span class="s1">&#39;含糖率&#39;</span><span class="p">]]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>   <span class="c1"># 形状 (m, d)</span>
+<span class="linenos"> 51</span>    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">v</span> <span class="o">==</span> <span class="s1">&#39;是&#39;</span> <span class="k">else</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;好瓜&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">])</span>
+<span class="linenos"> 52</span>    <span class="k">return</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span>
+<span class="linenos"> 55</span><span class="k">def</span> <span class="nf">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+<span class="linenos"> 56</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Logistic 函数 σ(z)=1/(1+e^{-z})，输入可为标量、向量或矩阵。&quot;&quot;&quot;</span>
+<span class="linenos"> 57</span>    <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="o">-</span><span class="mi">500</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>   <span class="c1"># 限制幅值，防止 exp 溢出变成 inf</span>
+<span class="linenos"> 58</span>    <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">))</span>
+<span class="linenos"> 59</span>
+<span class="linenos"> 60</span>
+<span class="linenos"> 61</span><span class="k">class</span> <span class="nc">SingleHiddenBP</span><span class="p">:</span>
+<span class="linenos"> 62</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;单隐层前馈网络，支持标准 BP 与累积 BP 两种训练方式。&quot;&quot;&quot;</span>
+<span class="linenos"> 63</span>
+<span class="linenos"> 64</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">eta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="linenos"> 65</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;初始化网络结构与权重。</span>
+<span class="linenos"> 66</span>
+<span class="linenos"> 67</span><span class="sd">        Parameters</span>
+<span class="linenos"> 68</span><span class="sd">        ----------</span>
+<span class="linenos"> 69</span><span class="sd">        d : int</span>
+<span class="linenos"> 70</span><span class="sd">            输入层神经元数（属性维数）。</span>
+<span class="linenos"> 71</span><span class="sd">        q : int</span>
+<span class="linenos"> 72</span><span class="sd">            隐层神经元数。</span>
+<span class="linenos"> 73</span><span class="sd">        l : int</span>
+<span class="linenos"> 74</span><span class="sd">            输出层神经元数（二分类取 l=1）。</span>
+<span class="linenos"> 75</span><span class="sd">        eta : float</span>
+<span class="linenos"> 76</span><span class="sd">            学习率 η，控制每一轮梯度下降的步长。</span>
+<span class="linenos"> 77</span><span class="sd">        seed : int</span>
+<span class="linenos"> 78</span><span class="sd">            随机种子，用于复现初始权重。</span>
+<span class="linenos"> 79</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos"> 80</span>        <span class="bp">self</span><span class="o">.</span><span class="n">d</span> <span class="o">=</span> <span class="n">d</span>     <span class="c1"># d: 输入维数</span>
+<span class="linenos"> 81</span>        <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">q</span>     <span class="c1"># q: 隐层神经元数</span>
+<span class="linenos"> 82</span>        <span class="bp">self</span><span class="o">.</span><span class="n">l</span> <span class="o">=</span> <span class="n">l</span>     <span class="c1"># l: 输出维数</span>
+<span class="linenos"> 83</span>        <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">=</span> <span class="n">eta</span> <span class="c1"># η: 学习率</span>
+<span class="linenos"> 84</span>
+<span class="linenos"> 85</span>        <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+<span class="linenos"> 86</span>        <span class="c1"># v[i, h] = v_ih：输入神经元 i 到隐层神经元 h 的权，形状 (d, q)</span>
+<span class="linenos"> 87</span>        <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">d</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span> <span class="o">*</span> <span class="mf">0.01</span>
+<span class="linenos"> 88</span>        <span class="c1"># w[h, j] = w_hj：隐层神经元 h 到输出神经元 j 的权，形状 (q, l)</span>
+<span class="linenos"> 89</span>        <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="n">l</span><span class="p">))</span> <span class="o">*</span> <span class="mf">0.01</span>
+<span class="linenos"> 90</span>        <span class="c1"># gamma[h] = γ_h：隐层神经元 h 的阈值（偏置项）</span>
+<span class="linenos"> 91</span>        <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<span class="linenos"> 92</span>        <span class="c1"># theta[j] = θ_j：输出神经元 j 的阈值（偏置项）</span>
+<span class="linenos"> 93</span>        <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">l</span><span class="p">)</span>
+<span class="linenos"> 94</span>
+<span class="linenos"> 95</span>    <span class="k">def</span> <span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X_batch</span><span class="p">):</span>
+<span class="linenos"> 96</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;前向传播，返回隐层输出 b 与网络输出 y_hat（公式见文件头）。</span>
+<span class="linenos"> 97</span>
+<span class="linenos"> 98</span><span class="sd">        Parameters</span>
+<span class="linenos"> 99</span><span class="sd">        ----------</span>
+<span class="linenos">100</span><span class="sd">        X_batch : ndarray, shape (n, d)</span>
+<span class="linenos">101</span><span class="sd">            一次送入的若干个样本（n 可为 1 或整个训练集）。</span>
+<span class="linenos">102</span>
+<span class="linenos">103</span><span class="sd">        Returns</span>
+<span class="linenos">104</span><span class="sd">        -------</span>
+<span class="linenos">105</span><span class="sd">        b : ndarray, shape (n, q)</span>
+<span class="linenos">106</span><span class="sd">            隐层输出。</span>
+<span class="linenos">107</span><span class="sd">        y_hat : ndarray, shape (n, l)</span>
+<span class="linenos">108</span><span class="sd">            网络输出（预测概率）。</span>
+<span class="linenos">109</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">110</span>        <span class="c1"># alpha[h] = Σ_i v_ih x_i - γ_h，形状 (n, q)</span>
+<span class="linenos">111</span>        <span class="n">alpha</span> <span class="o">=</span> <span class="n">X_batch</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span>
+<span class="linenos">112</span>        <span class="n">b</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>                       <span class="c1"># b_h = 隐层第 h 个神经元的输出</span>
+<span class="linenos">113</span>        <span class="c1"># beta[j] = Σ_h w_hj b_h - θ_j，形状 (n, l)</span>
+<span class="linenos">114</span>        <span class="n">beta</span> <span class="o">=</span> <span class="n">b</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span>
+<span class="linenos">115</span>        <span class="n">y_hat</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">beta</span><span class="p">)</span>                    <span class="c1"># ŷ_j = 网络对第 j 个输出的预测</span>
+<span class="linenos">116</span>        <span class="k">return</span> <span class="n">b</span><span class="p">,</span> <span class="n">y_hat</span>
+<span class="linenos">117</span>
+<span class="linenos">118</span>    <span class="k">def</span> <span class="nf">_gradients</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y_true</span><span class="p">):</span>
+<span class="linenos">119</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;对单个样本计算所有参数的梯度（公式 5.11–5.15）。</span>
+<span class="linenos">120</span>
+<span class="linenos">121</span><span class="sd">        误差项：</span>
+<span class="linenos">122</span><span class="sd">            g_j = ŷ_j(1-ŷ_j)(y_j-ŷ_j)              # 输出层对误差的&quot;责任&quot;</span>
+<span class="linenos">123</span><span class="sd">            e_h = b_h(1-b_h) Σ_j w_hj g_j          # 隐层对误差的&quot;责任&quot;</span>
+<span class="linenos">124</span><span class="sd">        对应梯度（阈值取负梯度）：</span>
+<span class="linenos">125</span><span class="sd">            ∂E/∂w_hj = g_j b_h ,   ∂E/∂θ_j = -g_j</span>
+<span class="linenos">126</span><span class="sd">            ∂E/∂v_ih = e_h x_i ,   ∂E/∂γ_h = -e_h</span>
+<span class="linenos">127</span>
+<span class="linenos">128</span><span class="sd">        Parameters</span>
+<span class="linenos">129</span><span class="sd">        ----------</span>
+<span class="linenos">130</span><span class="sd">        x : ndarray, shape (d,)</span>
+<span class="linenos">131</span><span class="sd">            单个输入样本。</span>
+<span class="linenos">132</span><span class="sd">        y_true : ndarray, shape (l,)</span>
+<span class="linenos">133</span><span class="sd">            该样本的真实标签。</span>
+<span class="linenos">134</span>
+<span class="linenos">135</span><span class="sd">        Returns</span>
+<span class="linenos">136</span><span class="sd">        -------</span>
+<span class="linenos">137</span><span class="sd">        grad_w, grad_theta, grad_v, grad_gamma : ndarray</span>
+<span class="linenos">138</span><span class="sd">            四个参数块的梯度。</span>
+<span class="linenos">139</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">140</span>        <span class="c1"># 前向（单样本）</span>
+<span class="linenos">141</span>        <span class="n">alpha</span> <span class="o">=</span> <span class="n">x</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span>          <span class="c1"># (q,)</span>
+<span class="linenos">142</span>        <span class="n">b</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>                       <span class="c1"># (q,)</span>
+<span class="linenos">143</span>        <span class="n">beta</span> <span class="o">=</span> <span class="n">b</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span>           <span class="c1"># (l,)</span>
+<span class="linenos">144</span>        <span class="n">y_hat</span> <span class="o">=</span> <span class="n">sigmoid</span><span class="p">(</span><span class="n">beta</span><span class="p">)</span>                    <span class="c1"># (l,)</span>
+<span class="linenos">145</span>
+<span class="linenos">146</span>        <span class="c1"># 输出层误差项 g_j = ŷ_j(1-ŷ_j)(ŷ_j-y_j)，这正是 ∂E/∂β_j</span>
+<span class="linenos">147</span>        <span class="c1"># （注意符号：配合下面的 param -= η·grad 梯度下降，grad 必须是真正的梯度，</span>
+<span class="linenos">148</span>        <span class="c1">#  而西瓜书里的 g_j 定义成 (y_j-ŷ_j) 是给 w←w+Δw 的&quot;增量&quot;用的，二者差一个负号）</span>
+<span class="linenos">149</span>        <span class="n">g</span> <span class="o">=</span> <span class="n">y_hat</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">y_hat</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">y_hat</span> <span class="o">-</span> <span class="n">y_true</span><span class="p">)</span>
+<span class="linenos">150</span>        <span class="c1"># 隐层误差项 e_h = b_h(1-b_h) Σ_j w_hj g_j，形状 (q,)</span>
+<span class="linenos">151</span>        <span class="n">e</span> <span class="o">=</span> <span class="n">b</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">@</span> <span class="n">g</span><span class="p">)</span>
+<span class="linenos">152</span>
+<span class="linenos">153</span>        <span class="c1"># 各参数梯度</span>
+<span class="linenos">154</span>        <span class="n">grad_w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span>          <span class="c1"># ∂E/∂w_hj = g_j b_h</span>
+<span class="linenos">155</span>        <span class="n">grad_theta</span> <span class="o">=</span> <span class="o">-</span><span class="n">g</span>                  <span class="c1"># ∂E/∂θ_j = -g_j</span>
+<span class="linenos">156</span>        <span class="n">grad_v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>          <span class="c1"># ∂E/∂v_ih = e_h x_i</span>
+<span class="linenos">157</span>        <span class="n">grad_gamma</span> <span class="o">=</span> <span class="o">-</span><span class="n">e</span>                  <span class="c1"># ∂E/∂γ_h = -e_h</span>
+<span class="linenos">158</span>        <span class="k">return</span> <span class="n">grad_w</span><span class="p">,</span> <span class="n">grad_theta</span><span class="p">,</span> <span class="n">grad_v</span><span class="p">,</span> <span class="n">grad_gamma</span>
+<span class="linenos">159</span>
+<span class="linenos">160</span>    <span class="k">def</span> <span class="nf">train_standard</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">max_epoch</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">target_err</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">):</span>
+<span class="linenos">161</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;标准 BP：每读入一个训练样本就用它的梯度更新一次权重。</span>
+<span class="linenos">162</span>
+<span class="linenos">163</span><span class="sd">        每个 epoch 内先打乱样本顺序（让更新顺序不固定），再逐个样本更新；</span>
+<span class="linenos">164</span><span class="sd">        epoch 结束时计算整个训练集的累积误差，低于 target_err 即提前停止。</span>
+<span class="linenos">165</span>
+<span class="linenos">166</span><span class="sd">        Parameters</span>
+<span class="linenos">167</span><span class="sd">        ----------</span>
+<span class="linenos">168</span><span class="sd">        X : ndarray, shape (m, d)</span>
+<span class="linenos">169</span><span class="sd">            训练输入。</span>
+<span class="linenos">170</span><span class="sd">        y : ndarray, shape (m,)</span>
+<span class="linenos">171</span><span class="sd">            训练标签。</span>
+<span class="linenos">172</span><span class="sd">        max_epoch : int</span>
+<span class="linenos">173</span><span class="sd">            最多训练的轮数（epoch）。</span>
+<span class="linenos">174</span><span class="sd">        target_err : float</span>
+<span class="linenos">175</span><span class="sd">            累积误差低于该值即认为收敛、提前停止。</span>
+<span class="linenos">176</span>
+<span class="linenos">177</span><span class="sd">        Returns</span>
+<span class="linenos">178</span><span class="sd">        -------</span>
+<span class="linenos">179</span><span class="sd">        err_history : list[float]</span>
+<span class="linenos">180</span><span class="sd">            每个 epoch 结束时的累积误差序列，用于画收敛曲线。</span>
+<span class="linenos">181</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">182</span>        <span class="n">m</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos">183</span>        <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+<span class="linenos">184</span>        <span class="n">err_history</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">185</span>        <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos">186</span>            <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">epoch</span><span class="p">)</span>   <span class="c1"># 每轮用 epoch 作种子打乱，可复现</span>
+<span class="linenos">187</span>            <span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+<span class="linenos">188</span>            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">idx</span><span class="p">:</span>
+<span class="linenos">189</span>                <span class="n">gwk</span><span class="p">,</span> <span class="n">gtk</span><span class="p">,</span> <span class="n">gvk</span><span class="p">,</span> <span class="n">ggk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gradients</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">y</span><span class="p">[</span><span class="n">k</span><span class="p">]]))</span>
+<span class="linenos">190</span>                <span class="c1"># 梯度下降更新：θ ← θ - η·∂E/∂θ</span>
+<span class="linenos">191</span>                <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">*</span> <span class="n">gwk</span>
+<span class="linenos">192</span>                <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">*</span> <span class="n">gtk</span>
+<span class="linenos">193</span>                <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">*</span> <span class="n">gvk</span>
+<span class="linenos">194</span>                <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">*</span> <span class="n">ggk</span>
+<span class="linenos">195</span>            <span class="n">err</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accumulated_error</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="linenos">196</span>            <span class="n">err_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">err</span><span class="p">)</span>
+<span class="linenos">197</span>            <span class="k">if</span> <span class="n">err</span> <span class="o">&lt;</span> <span class="n">target_err</span><span class="p">:</span>
+<span class="linenos">198</span>                <span class="k">break</span>
+<span class="linenos">199</span>        <span class="k">return</span> <span class="n">err_history</span>
+<span class="linenos">200</span>
+<span class="linenos">201</span>    <span class="k">def</span> <span class="nf">train_accumulated</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">max_epoch</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">target_err</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">):</span>
+<span class="linenos">202</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;累积 BP：读完整个训练集、把 m 个样本的梯度累加后才更新一次。</span>
+<span class="linenos">203</span>
+<span class="linenos">204</span><span class="sd">        与标准 BP 不同，这里每个 epoch 只做一次权重更新，更新方向是</span>
+<span class="linenos">205</span><span class="sd">        m 个样本梯度的&quot;和&quot;，也就是累积误差 E = Σ_k E_k 的真正梯度</span>
+<span class="linenos">206</span><span class="sd">        （西瓜书里的累积 BP 即全批量梯度下降）。</span>
+<span class="linenos">207</span>
+<span class="linenos">208</span><span class="sd">        Parameters</span>
+<span class="linenos">209</span><span class="sd">        ----------</span>
+<span class="linenos">210</span><span class="sd">        X : ndarray, shape (m, d)</span>
+<span class="linenos">211</span><span class="sd">            训练输入。</span>
+<span class="linenos">212</span><span class="sd">        y : ndarray, shape (m,)</span>
+<span class="linenos">213</span><span class="sd">            训练标签。</span>
+<span class="linenos">214</span><span class="sd">        max_epoch : int</span>
+<span class="linenos">215</span><span class="sd">            最多训练的轮数（epoch）。</span>
+<span class="linenos">216</span><span class="sd">        target_err : float</span>
+<span class="linenos">217</span><span class="sd">            累积误差低于该值即认为收敛、提前停止。</span>
+<span class="linenos">218</span>
+<span class="linenos">219</span><span class="sd">        Returns</span>
+<span class="linenos">220</span><span class="sd">        -------</span>
+<span class="linenos">221</span><span class="sd">        err_history : list[float]</span>
+<span class="linenos">222</span><span class="sd">            每个 epoch 结束时的累积误差序列，用于画收敛曲线。</span>
+<span class="linenos">223</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">224</span>        <span class="n">m</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos">225</span>        <span class="n">err_history</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">226</span>        <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos">227</span>            <span class="c1"># 先把所有样本的梯度累加</span>
+<span class="linenos">228</span>            <span class="n">gw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">w</span><span class="p">)</span>
+<span class="linenos">229</span>            <span class="n">gt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span>
+<span class="linenos">230</span>            <span class="n">gv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">v</span><span class="p">)</span>
+<span class="linenos">231</span>            <span class="n">gg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gamma</span><span class="p">)</span>
+<span class="linenos">232</span>            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+<span class="linenos">233</span>                <span class="n">gwk</span><span class="p">,</span> <span class="n">gtk</span><span class="p">,</span> <span class="n">gvk</span><span class="p">,</span> <span class="n">ggk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gradients</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">y</span><span class="p">[</span><span class="n">k</span><span class="p">]]))</span>
+<span class="linenos">234</span>                <span class="n">gw</span> <span class="o">+=</span> <span class="n">gwk</span>
+<span class="linenos">235</span>                <span class="n">gt</span> <span class="o">+=</span> <span class="n">gtk</span>
+<span class="linenos">236</span>                <span class="n">gv</span> <span class="o">+=</span> <span class="n">gvk</span>
+<span class="linenos">237</span>                <span class="n">gg</span> <span class="o">+=</span> <span class="n">ggk</span>
+<span class="linenos">238</span>            <span class="c1"># 累积 BP 是对累积误差 E = Σ_k E_k 做梯度下降，梯度就是所有样本梯度的&quot;和&quot;</span>
+<span class="linenos">239</span>            <span class="c1"># （不是平均）。这样它每 epoch 的位移量级与标准 BP 在一轮里走过的相当，可比。</span>
+<span class="linenos">240</span>            <span class="c1"># 每个 epoch 只做一次权重更新。</span>
+<span class="linenos">241</span>            <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">*</span> <span class="n">gw</span>
+<span class="linenos">242</span>            <span class="bp">self</span><span class="o">.</span><span class="n">theta</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">*</span> <span class="n">gt</span>
+<span class="linenos">243</span>            <span class="bp">self</span><span class="o">.</span><span class="n">v</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">*</span> <span class="n">gv</span>
+<span class="linenos">244</span>            <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">eta</span> <span class="o">*</span> <span class="n">gg</span>
+<span class="linenos">245</span>            <span class="n">err</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accumulated_error</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="linenos">246</span>            <span class="n">err_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">err</span><span class="p">)</span>
+<span class="linenos">247</span>            <span class="k">if</span> <span class="n">err</span> <span class="o">&lt;</span> <span class="n">target_err</span><span class="p">:</span>
+<span class="linenos">248</span>                <span class="k">break</span>
+<span class="linenos">249</span>        <span class="k">return</span> <span class="n">err_history</span>
+<span class="linenos">250</span>
+<span class="linenos">251</span>    <span class="k">def</span> <span class="nf">_accumulated_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="linenos">252</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;整个训练集上的累积误差 E = Σ_k (1/2) Σ_j (ŷ_j - y_j)^2。&quot;&quot;&quot;</span>
+<span class="linenos">253</span>        <span class="n">_</span><span class="p">,</span> <span class="n">y_hat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="linenos">254</span>        <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">y_hat</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<span class="linenos">255</span>
+<span class="linenos">256</span>    <span class="k">def</span> <span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+<span class="linenos">257</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;按 0.5 阈值把网络输出转成类别预测（1=好瓜，0=坏瓜）。&quot;&quot;&quot;</span>
+<span class="linenos">258</span>        <span class="n">_</span><span class="p">,</span> <span class="n">y_hat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="linenos">259</span>        <span class="k">return</span> <span class="p">(</span><span class="n">y_hat</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="linenos">260</span>
+<span class="linenos">261</span>
+<span class="linenos">262</span><span class="k">def</span> <span class="nf">compare_and_plot</span><span class="p">(</span><span class="n">std_err</span><span class="p">,</span> <span class="n">acc_err</span><span class="p">,</span> <span class="n">save_path</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+<span class="linenos">263</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;把两种算法的累积误差随 epoch 的曲线画出来并保存，同时返回收敛信息。</span>
+<span class="linenos">264</span>
+<span class="linenos">265</span><span class="sd">    Parameters</span>
+<span class="linenos">266</span><span class="sd">    ----------</span>
+<span class="linenos">267</span><span class="sd">    std_err, acc_err : list[float]</span>
+<span class="linenos">268</span><span class="sd">        两种算法每个 epoch 结束时的累积误差序列。</span>
+<span class="linenos">269</span><span class="sd">    save_path : str</span>
+<span class="linenos">270</span><span class="sd">        收敛曲线图片的保存路径。</span>
+<span class="linenos">271</span><span class="sd">    m : int</span>
+<span class="linenos">272</span><span class="sd">        训练样本数，用于把 epoch 数换算成&quot;总权重更新次数&quot;</span>
+<span class="linenos">273</span><span class="sd">        （标准 BP 每 epoch 更新 m 次，累积 BP 每 epoch 只更新 1 次）。</span>
+<span class="linenos">274</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">275</span>    <span class="n">epochs_std</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">std_err</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<span class="linenos">276</span>    <span class="n">epochs_acc</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">acc_err</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<span class="linenos">277</span>
+<span class="linenos">278</span>    <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
+<span class="linenos">279</span>    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">epochs_std</span><span class="p">,</span> <span class="n">std_err</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s1">&#39;o&#39;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;标准 BP&#39;</span><span class="p">)</span>
+<span class="linenos">280</span>    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">epochs_acc</span><span class="p">,</span> <span class="n">acc_err</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s1">&#39;s&#39;</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;累积 BP&#39;</span><span class="p">)</span>
+<span class="linenos">281</span>    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;训练轮数 (epoch)&#39;</span><span class="p">)</span>
+<span class="linenos">282</span>    <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;累积误差 E&#39;</span><span class="p">)</span>
+<span class="linenos">283</span>    <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;西瓜数据集 3.0 上两种 BP 算法的收敛曲线&#39;</span><span class="p">)</span>
+<span class="linenos">284</span>    <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="linenos">285</span>    <span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="linenos">286</span>    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="linenos">287</span>    <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">save_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+<span class="linenos">288</span>    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="linenos">289</span>
+<span class="linenos">290</span>    <span class="c1"># 找到各自第一次降到某误差以下的 epoch（阈值取两者实际能达到的范围）</span>
+<span class="linenos">291</span>    <span class="k">def</span> <span class="nf">first_below</span><span class="p">(</span><span class="n">hist</span><span class="p">,</span> <span class="n">th</span><span class="p">):</span>
+<span class="linenos">292</span>        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">hist</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="linenos">293</span>            <span class="k">if</span> <span class="n">e</span> <span class="o">&lt;</span> <span class="n">th</span><span class="p">:</span>
+<span class="linenos">294</span>                <span class="k">return</span> <span class="n">i</span>
+<span class="linenos">295</span>        <span class="k">return</span> <span class="kc">None</span>
+<span class="linenos">296</span>
+<span class="linenos">297</span>    <span class="n">thresholds</span> <span class="o">=</span> <span class="p">[</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">]</span>
+<span class="linenos">298</span>    <span class="n">info</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos">299</span>        <span class="s1">&#39;std_epochs&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">std_err</span><span class="p">),</span>
+<span class="linenos">300</span>        <span class="s1">&#39;acc_epochs&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">acc_err</span><span class="p">),</span>
+<span class="linenos">301</span>        <span class="s1">&#39;std_updates&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">std_err</span><span class="p">)</span> <span class="o">*</span> <span class="n">m</span><span class="p">,</span>   <span class="c1"># 标准 BP 每 epoch 更新 m 次</span>
+<span class="linenos">302</span>        <span class="s1">&#39;acc_updates&#39;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">acc_err</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1</span><span class="p">,</span>    <span class="c1"># 累积 BP 每 epoch 更新 1 次</span>
+<span class="linenos">303</span>        <span class="s1">&#39;std_final&#39;</span><span class="p">:</span> <span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+<span class="linenos">304</span>        <span class="s1">&#39;acc_final&#39;</span><span class="p">:</span> <span class="n">acc_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+<span class="linenos">305</span>    <span class="p">}</span>
+<span class="linenos">306</span>    <span class="k">for</span> <span class="n">th</span> <span class="ow">in</span> <span class="n">thresholds</span><span class="p">:</span>
+<span class="linenos">307</span>        <span class="n">info</span><span class="p">[</span><span class="sa">f</span><span class="s1">&#39;std_below_</span><span class="si">{</span><span class="n">th</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">first_below</span><span class="p">(</span><span class="n">std_err</span><span class="p">,</span> <span class="n">th</span><span class="p">)</span>
+<span class="linenos">308</span>        <span class="n">info</span><span class="p">[</span><span class="sa">f</span><span class="s1">&#39;acc_below_</span><span class="si">{</span><span class="n">th</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">first_below</span><span class="p">(</span><span class="n">acc_err</span><span class="p">,</span> <span class="n">th</span><span class="p">)</span>
+<span class="linenos">309</span>    <span class="n">info</span><span class="p">[</span><span class="s1">&#39;thresholds&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">thresholds</span>
+<span class="linenos">310</span>    <span class="k">return</span> <span class="n">info</span>
+<span class="linenos">311</span>
+<span class="linenos">312</span>
+<span class="linenos">313</span><span class="c1"># ==================== 读取数据并训练 ====================</span>
+<span class="linenos">314</span>
+<span class="linenos">315</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
+<span class="linenos">316</span>    <span class="c1"># 数据路径：与脚本同级的 data 目录</span>
+<span class="linenos">317</span>    <span class="n">data_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">),</span> <span class="s1">&#39;data&#39;</span><span class="p">,</span> <span class="s1">&#39;西瓜数据集3.0.csv&#39;</span><span class="p">)</span>
+<span class="linenos">318</span>    <span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">load_watermelon</span><span class="p">(</span><span class="n">data_path</span><span class="p">)</span>
+<span class="linenos">319</span>
+<span class="linenos">320</span>    <span class="n">m</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span>
+<span class="linenos">321</span>    <span class="n">q</span> <span class="o">=</span> <span class="mi">10</span>        <span class="c1"># 隐层神经元数</span>
+<span class="linenos">322</span>    <span class="n">l</span> <span class="o">=</span> <span class="mi">1</span>         <span class="c1"># 二分类，输出层 1 个神经元</span>
+<span class="linenos">323</span>    <span class="n">eta</span> <span class="o">=</span> <span class="mf">0.3</span>     <span class="c1"># 学习率</span>
+<span class="linenos">324</span>    <span class="n">seed</span> <span class="o">=</span> <span class="mi">0</span>      <span class="c1"># 两种算法用相同初始权重，保证比较公平</span>
+<span class="linenos">325</span>
+<span class="linenos">326</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;数据概况&quot;</span><span class="p">)</span>
+<span class="linenos">327</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">328</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;样本数 m = </span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">，输入维数 d = </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">（密度、含糖率）&quot;</span><span class="p">)</span>
+<span class="linenos">329</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;好瓜(1) 数量 = </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">，坏瓜(0) 数量 = </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">y</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">330</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;网络结构：输入 </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> -&gt; 隐层 </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2"> -&gt; 输出 </span><span class="si">{</span><span class="n">l</span><span class="si">}</span><span class="s2">，学习率 η = </span><span class="si">{</span><span class="n">eta</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">331</span>
+<span class="linenos">332</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">333</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">334</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;标准 BP 训练&quot;</span><span class="p">)</span>
+<span class="linenos">335</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">336</span>    <span class="n">net_std</span> <span class="o">=</span> <span class="n">SingleHiddenBP</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">eta</span><span class="o">=</span><span class="n">eta</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+<span class="linenos">337</span>    <span class="n">std_err</span> <span class="o">=</span> <span class="n">net_std</span><span class="o">.</span><span class="n">train_standard</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">max_epoch</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">target_err</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+<span class="linenos">338</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练轮数（epoch）: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">std_err</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">339</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;最终累积误差: </span><span class="si">{</span><span class="n">std_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">340</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集准确率: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">net_std</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">341</span>
+<span class="linenos">342</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">343</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">344</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;累积 BP 训练&quot;</span><span class="p">)</span>
+<span class="linenos">345</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">346</span>    <span class="n">net_acc</span> <span class="o">=</span> <span class="n">SingleHiddenBP</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">eta</span><span class="o">=</span><span class="n">eta</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+<span class="linenos">347</span>    <span class="n">acc_err</span> <span class="o">=</span> <span class="n">net_acc</span><span class="o">.</span><span class="n">train_accumulated</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">max_epoch</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">target_err</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+<span class="linenos">348</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练轮数（epoch）: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">acc_err</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">349</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;最终累积误差: </span><span class="si">{</span><span class="n">acc_err</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">350</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;训练集准确率: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">net_acc</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+<span class="linenos">351</span>
+<span class="linenos">352</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">353</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">354</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;收敛速度对比&quot;</span><span class="p">)</span>
+<span class="linenos">355</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">356</span>    <span class="n">info</span> <span class="o">=</span> <span class="n">compare_and_plot</span><span class="p">(</span>
+<span class="linenos">357</span>        <span class="n">std_err</span><span class="p">,</span> <span class="n">acc_err</span><span class="p">,</span>
+<span class="linenos">358</span>        <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">),</span> <span class="s1">&#39;pics&#39;</span><span class="p">,</span> <span class="s1">&#39;5.5_BP收敛曲线.png&#39;</span><span class="p">),</span>
+<span class="linenos">359</span>        <span class="n">m</span>
+<span class="linenos">360</span>    <span class="p">)</span>
+<span class="linenos">361</span>    <span class="c1"># 用 markdown 表格呈现对比，方便直接贴进笔记</span>
+<span class="linenos">362</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 指标 | 标准 BP | 累积 BP |&quot;</span><span class="p">)</span>
+<span class="linenos">363</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">364</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 训练轮数 (epoch) | </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;std_epochs&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;acc_epochs&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">365</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 总权重更新次数 (epoch×每轮更新数) | </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;std_updates&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;acc_updates&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">366</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 最终累积误差 | </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;std_final&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;acc_final&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">367</span>    <span class="k">for</span> <span class="n">th</span> <span class="ow">in</span> <span class="n">info</span><span class="p">[</span><span class="s1">&#39;thresholds&#39;</span><span class="p">]:</span>
+<span class="linenos">368</span>        <span class="n">s</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="sa">f</span><span class="s1">&#39;std_below_</span><span class="si">{</span><span class="n">th</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">]</span> <span class="k">if</span> <span class="n">info</span><span class="p">[</span><span class="sa">f</span><span class="s1">&#39;std_below_</span><span class="si">{</span><span class="n">th</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">&#39;未达&#39;</span>
+<span class="linenos">369</span>        <span class="n">a</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="sa">f</span><span class="s1">&#39;acc_below_</span><span class="si">{</span><span class="n">th</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">]</span> <span class="k">if</span> <span class="n">info</span><span class="p">[</span><span class="sa">f</span><span class="s1">&#39;acc_below_</span><span class="si">{</span><span class="n">th</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">&#39;未达&#39;</span>
+<span class="linenos">370</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 首次降到 </span><span class="si">{</span><span class="n">th</span><span class="si">}</span><span class="s2"> 以下的 epoch | </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">371</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">372</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;说明：标准 BP 每 epoch 更新 m=17 次权重，累积 BP 每 epoch 只更新 1 次；&quot;</span><span class="p">)</span>
+<span class="linenos">373</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;所以比较&#39;总权重更新次数&#39;比单纯比 epoch 数更公平。两种算法用相同初始权重。&quot;</span><span class="p">)</span>
+<span class="linenos">374</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;本例两者最终准确率都到 88.2%、误差都在 1.1 附近：标准 BP 靠更频繁的小步&quot;</span><span class="p">)</span>
+<span class="linenos">375</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;更新，往往用更少 epoch 先压到较低误差；累积 BP 每轮只更新一次，但用的是&quot;</span><span class="p">)</span>
+<span class="linenos">376</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;全批量梯度方向，单次迭代算一遍全数据集、总更新次数少得多（2000 vs 34000）。&quot;</span><span class="p">)</span>
+<span class="linenos">377</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;西瓜书说的&#39;累积误差降到一定程度后进一步下降很慢&#39;在这里表现为：累积 BP 前期&quot;</span><span class="p">)</span>
+<span class="linenos">378</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;下降平稳，后期靠近底部时变缓。收敛曲线已保存至 code/pics/5.5_BP收敛曲线.png&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

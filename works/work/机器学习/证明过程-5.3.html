@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 证明过程 5.3">
+  <title>证明过程 5.3 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 5.3</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<blockquote>
+<p>只需一个包含足够多神经元的隐层，多层前馈网络就能以任意精度逼近任意复杂度的连续函数。</p>
+</blockquote>
+<p>此即<strong>通用近似定理（Universal Approximation Thorem）</strong>。</p>
+<h2 id="sec-1">一维情形</h2>
+<p>只证输入是一维的情况，即 $f:[0,1]\to\mathbb{R}$ 连续。其余区间靠仿射变换化到 $[0,1]$，不影响结论。激活函数取 sigmoid $\sigma(t)=1/(1+e^{-t})$，满足 $\sigma(t)\to1\ (t\to+\infty)$，$\sigma(t)\to0\ (t\to-\infty)$。要证对任意 $\varepsilon&gt;0$，存在单隐层网络</p>
+<p>$$g(x)=\sum_{j=1}^{N}c_j\,\sigma(w_j x+b_j)$$</p>
+<p>使得 $\sup_{x\in[0,1]}|f(x)-g(x)|&lt;\varepsilon$。</p>
+<p>因为 $f$ 在紧区间上一致连续，可先取一组分点 $0=x_0&lt;x_1&lt;\cdots&lt;x_m=1$，使相邻样点的值差可以任意小：选得足够密，就有</p>
+<p>$$|f(x_k)-f(x_{k-1})|&lt;\frac{\varepsilon}{2},\qquad k=1,\dots,m.$$</p>
+<p>构造如下的"累加台阶"网络，隐层只需 $m-1$ 个神经元：</p>
+<p>$$g(x)=f(x_0)+\sum_{k=1}^{m-1}\big(f(x_k)-f(x_{k-1})\big)\,\sigma\big(w(x-x_k)\big).$$</p>
+<p>其中 $w&gt;0$ 取得足够大，使得每个跃变区 $\{x:|x-x_k|&lt;1/w\}$ 都落在相邻两个分点之间、不碰到别的分点。</p>
+<p>看它在各处的取值。在第 $k$ 个子区间 $(x_{k-1},x_k)$ 的中间部分（离两个端点都远于 $1/w$），所有 $j\ge k$ 的因子 $\sigma(w(x-x_j))$ 因为 $x-x_j&lt;0$ 且 $|w(x-x_j)|$ 很大而趋近 0，所有 $j\le k-1$ 的因子趋近 1，于是</p>
+<p>$$g(x)\approx f(x_0)+\sum_{j=1}^{k-1}\big(f(x_j)-f(x_{j-1})\big)=f(x_{k-1}),$$</p>
+<p>也就是在这个子区间里 $g$ 近似取左端点的值。越过分点 $x_k$ 时，对应那一项从 0 平滑跳到 1，$g$ 随之增加 $f(x_k)-f(x_{k-1})$，在下一个子区间里近似取 $f(x_k)$。所以 $g$ 整体是把 $f$ 在各分点的值用 sigmoid 平滑连接起来的阶梯函数。</p>
+<p>误差估计分两块。子区间内部：$g(x)$ 与 $f(x_{k-1})$ 的差可以把 $w$ 取得更大压到任意小（每个 sigmoid 离它的台阶极限只差一点），而 $|f(x)-f(x_{k-1})|&lt;\varepsilon/2$ 由一致连续性保证，所以这一块 $|f(x)-g(x)|$ 能控制在 $\varepsilon$ 以内。跃变区（靠近某个分点 $x_k$ 的窄带）：$g(x)$ 在 $f(x_{k-1})$ 和 $f(x_k)$ 之间单调过渡，而这两个值都落在距 $f(x)$ 不超过 $\varepsilon/2$ 的范围内（同样由一致连续性，因为窄带宽度小于网格大小），它们之间连线段上的每一点也都在距 $f(x)$ 不超过 $\varepsilon/2$ 的地方，故跃变区里也有 $|f(x)-g(x)|&lt;\varepsilon$。</p>
+<p>合起来，$\sup_{x\in[0,1]}|f(x)-g(x)|&lt;\varepsilon$。这里隐层神经元个数 $m-1$ 只由 $\varepsilon$ 和 $f$ 的一致连续性决定，与 $f$ 的形状复杂度无关——这正是"只要隐层足够宽，就能任意精度逼近"的含义。</p>
+<hr>
+<h2 id="sec-2">n 维情形</h2>
+<p>$n\ge2$ 时上面这种累加台阶的思路会遇到乘积结构的问题：高维中方块的示性函数需要把各维的示性函数相乘，而单隐层网络只能做加权求和，构造式证明不再直接可行。严格结论由泛函分析给出，证明是 Hornik, Stinchcombe &amp; White (1989) 的 <em>Multilayer Feedforward Networks are Universal Approximators</em>（Neural Networks 2(5), 359–366）：只要激活函数非平凡、有界、连续，单隐层网络的线性张成就在任意紧集上的连续函数空间（甚至对任意 Borel 可测函数）中稠密，而且这个结论与激活函数的具体形状无关。完整证明见论文：</p>
+<ul>
+<li><a href="https://zouper.cn/usr/uploads/2020/04/2834145444.pdf">Hornik, Stinchcombe &amp; White 1989, Multilayer Feedforward Networks are Universal Approximators</a></li>
+</ul><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.html" title="证明过程 3.4">← 证明过程 3.4</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.4-RBF.html" title="证明过程 5.4 RBF">证明过程 5.4 RBF →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

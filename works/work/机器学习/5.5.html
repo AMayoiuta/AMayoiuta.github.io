@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.5">
+  <title>5.5 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.5</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试编程实现标准 BP 算法和累积 BP 算法，在西瓜数据集 3.0 上分别用这两个算法训练一个单隐层网络，并进行比较。</p>
+<hr>
+<p>实验设置</p>
+<p>网络取单隐层结构，输入只用两个连续属性密度和含糖率（与对率回归例题一致，避开类别属性的独热编码），输入维数 $d=2$；隐层 $q=10$ 个神经元，输出层 $l=1$ 个神经元对应好瓜与坏瓜（好瓜记 1、坏瓜记 0）。激活函数用 sigmoid，误差取逐样本均方误差 $E_k = \frac{1}{2} Σ_j (ŷ_j - y_j)^2$，累积误差 $E = Σ_k E_k$。两种算法用同一套随机种子初始化权重，保证可比。完整实现见 <code>code/BPWatermelon.py</code>。</p>
+<p>两种算法只在"多久更新一次权重"上不同。标准 BP 每读入一个训练样本就用它的梯度更新一次，一个 epoch 内权重被改 m=17 次；累积 BP 先把这一遍里所有样本的梯度累加（累加期间权重不动），遍历完整个数据集后才拿累加和做一次更新，一个 epoch 只改 1 次。因为累积 BP 在累加期间不碰权重，它累出来的 $Σ_k \frac{\partial E_k}{\partial w}$ 正好是当前权重处对累积误差 E 的真实梯度；标准 BP 每个样本都先改权重，得到的只是随机近似。</p>
+<hr>
+<p>实验结果</p>
+<p>在 η=0.3、最大 2000 轮的设置下，两种算法都收敛，训练集准确率都达到 88.2%，最终累积误差也都在 1.1 附近。下面记录各自的收敛情况（权重初始化固定 seed=0，结果可复现）。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>标准 BP</th>
+<th>累积 BP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练轮数 (epoch)</td>
+<td>2000</td>
+<td>2000</td>
+</tr>
+<tr>
+<td>总权重更新次数</td>
+<td>34000</td>
+<td>2000</td>
+</tr>
+<tr>
+<td>最终累积误差</td>
+<td>1.1042</td>
+<td>0.9868</td>
+</tr>
+<tr>
+<td>首次降到 2.0 以下的 epoch</td>
+<td>372</td>
+<td>425</td>
+</tr>
+<tr>
+<td>首次降到 1.5 以下的 epoch</td>
+<td>797</td>
+<td>722</td>
+</tr>
+<tr>
+<td>训练集准确率</td>
+<td>88.2%</td>
+<td>88.2%</td>
+</tr>
+</tbody>
+</table>
+<p><img src="assets/img/5.5_BP%E6%94%B6%E6%95%9B%E6%9B%B2%E7%BA%BF.png" alt="5.5_BP收敛曲线"></p>
+<hr>
+<p>结论</p>
+<p>两者最终性能接近，但过程有区别。标准 BP 更新频繁，往往用更少的 epoch 先把误差压到较低水平；累积 BP 每个 epoch 只更新一次，但走的是全批量梯度方向，单次迭代要把整个数据集算一遍，因此总更新次数少得多（2000 对 34000）。西瓜书说"累积误差下降到一定程度后进一步下降会非常缓慢"，在这张图里表现为累积 BP 后期靠近底部时变缓。这也正是实际中标准 BP 更常用、而累积 BP 在大训练集上更划算的权衡所在。</p><nav class="pager"><a href="5.4.html" title="5.4">← 5.4</a><a class="pager-home" href="./">目录</a><a href="5.6.html" title="5.6">5.6 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

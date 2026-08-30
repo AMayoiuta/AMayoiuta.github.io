@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 3.4.3 为什么">
+  <title>3.4.3 为什么 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>3.4.3 为什么</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p><strong>设定</strong>：两类 $C_0, C_1$，先验相等 $P(C_0)=P(C_1)=\frac{1}{2}$，类条件概率为多元高斯且协方差相同：</p>
+<p>$$p(\boldsymbol{x}|C_i) = \frac{1}{(2\pi)^{d/2}|\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{\mu}_i)^\mathrm{T}\boldsymbol{\Sigma}^{-1}(\boldsymbol{x}-\boldsymbol{\mu}_i)\right)$$</p>
+<p><strong>贝叶斯最优决策</strong>：对样本 $\boldsymbol{x}$，比较后验概率 $P(C_0|\boldsymbol{x})$ 与 $P(C_1|\boldsymbol{x})$。由于先验相等，只需比较似然：</p>
+<p>$$\ln p(\boldsymbol{x}|C_0) \gtrless \ln p(\boldsymbol{x}|C_1)$$</p>
+<p>代入高斯密度：</p>
+<p>$$\delta_i(\boldsymbol{x}) = -\ln((2\pi)^{d/2}|\boldsymbol{\Sigma}|^{1/2})+ \boldsymbol{x}^\mathrm{T}\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}_i - \frac{1}{2}\boldsymbol{\mu}_i^\mathrm{T}\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}_i - \frac{1}{2}\boldsymbol{x}^\mathrm{T}\boldsymbol{\Sigma}^{-1}\boldsymbol{x}$$</p>
+<p>并消去公共项（对于判别函数，所有分类共同平移不会带来变化），得到判别函数：</p>
+<p>$$\delta_i(\boldsymbol{x}) = \boldsymbol{x}^\mathrm{T}\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}_i - \frac{1}{2}\boldsymbol{\mu}_i^\mathrm{T}\boldsymbol{\Sigma}^{-1}\boldsymbol{\mu}_i$$</p>
+<p>决策边界为 $\delta_0(\boldsymbol{x}) = \delta_1(\boldsymbol{x})$，即：</p>
+<p>$$\boldsymbol{x}^\mathrm{T}\boldsymbol{\Sigma}^{-1}(\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1) - \frac{1}{2}(\boldsymbol{\mu}_0 + \boldsymbol{\mu}_1)^\mathrm{T}\boldsymbol{\Sigma}^{-1}(\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1) = 0$$</p>
+<p>这是一个线性决策边界（即符合以 $\boldsymbol{x}$ 为自变量的线性关系），其法向量（投影方向）为：</p>
+<p>$$\boldsymbol{w}_{\text{Bayes}} \propto \boldsymbol{\Sigma}^{-1}(\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1)$$</p>
+<p><strong>与 LDA 对比</strong>：LDA 的投影方向由式(3.39)给出：</p>
+<p>$$\boldsymbol{w}_{\text{LDA}} = \mathbf{S}_w^{-1}(\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1) \tag{3.39}$$</p>
+<p>在训练集上，当样本量趋于无穷时：<br>
+- $\mathbf{S}_w \to m \cdot \boldsymbol{\Sigma}$（因为两类协方差都是 $\boldsymbol{\Sigma}$，合并后正比于 $\boldsymbol{\Sigma}$）<br>
+- 因此 $\mathbf{S}_w^{-1} \to \frac{1}{m}\boldsymbol{\Sigma}^{-1}$</p>
+<p>所以：</p>
+<p>$$\boldsymbol{w}_{\text{LDA}} \to \frac{1}{m}\boldsymbol{\Sigma}^{-1}(\boldsymbol{\mu}_0 - \boldsymbol{\mu}_1) \propto \boldsymbol{w}_{\text{Bayes}}$$</p>
+<p><strong>结论</strong>：在同等先验、高斯分布、等协方差的条件下，LDA 找到的投影方向与贝叶斯最优线性判别方向共线。由于 LDA 的决策阈值（投影后找分界点）也可以通过类均值的中点得到（在先验分布相同、协方差相同、类条件分布一致的强假设下），因此 LDA 等价于贝叶斯最优分类器。</p><nav class="pager"><a href="3.4.2-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.2 为什么">← 3.4.2 为什么</a><a class="pager-home" href="./">目录</a><a href="3.4.4-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.4 为什么">3.4.4 为什么 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

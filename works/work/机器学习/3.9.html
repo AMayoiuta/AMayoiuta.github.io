@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 3.9">
+  <title>3.9 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>3.9</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>使用 OvR 和 MvM 将多分类任务分解为二分类任务求解时，试述为何无需专门针对类别不平衡性进行处理。</p>
+<hr>
+<p>设类别数为 $N$，各类样本数均为 $m$。OvR 将每个类 $C_i$ 依次作为正例，其余 $N-1$ 个类作为反例，共训练 $N$ 个二分类器。</p>
+<p>第 $i$ 个分类器 $f_i$ 中，正例 $m$ 个，反例 $(N-1)m$ 个，正反比为 $1:(N-1)$。</p>
+<p>关键在于每个分类器的不平衡程度完全相同。虽然每个 $f_i$ 都偏向反例（倾向于输出较低的正类置信度），但偏移幅度一致。解码时比较的是 $N$ 个分类器输出置信度的相对大小，相同的偏移不影响排序结果。</p>
+<p>因此，OvR 产生的不不平衡对每个类别是公平的，不会使任何一类在最终决策中获得额外优势或劣势，无需专门处理。</p>
+<p>MvM（包括 ECOC）每个分类器将若干类划为正例、若干类划为反例。在码矩阵中，每个类别在不同列（不同分类器）中被分配为正例或反例。</p>
+<p>以 ECOC 为例，码矩阵的每一行中 0 和 1 大致各半，意味着每个类别在约一半分类器中充当正例、另一半充当反例。这种正反角色的交替使得不平衡的影响在各分类器间被均匀分摊，不存在某一类别始终处于不利地位，同时类似ECOC 的纠错机制（能容忍 $\lfloor(d-1)/2\rfloor$ 个错误）进一步缓解了个别分类器因不平衡导致的误判</p>
+<p>因此，MvM 同样无需专门处理类别不平衡。</p>
+<p>当然，若原始数据本身不平衡，则拆分后各子分类器的不平衡程度不再相同，某些类可能始终处于劣势（与划分无关），此时才需要通过重采样、重赋权、阈值移动等方法进行处理。</p><nav class="pager"><a href="3.8.html" title="3.8">← 3.8</a><a class="pager-home" href="./">目录</a><a href="3.10.html" title="3.10">3.10 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

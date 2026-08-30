@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 证明过程 3.4">
+  <title>证明过程 3.4 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.4</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>$$p(y=1 \mid \boldsymbol{x})=\frac{e^{\boldsymbol{w}^{\mathrm{T}} \boldsymbol{x}+b}}{1+e^{\boldsymbol{w}^{\mathrm{T}} \boldsymbol{x}+b}} \tag{i}$$</p>
+<p>$$p(y=0 \mid \boldsymbol{x})=\frac{1}{1+e^{\boldsymbol{w}^{\mathrm{T}} \boldsymbol{x}+b}} \tag{ii}$$</p>
+<p>即，学习算法将样本分类为正类的概率为 $\frac{e^{\boldsymbol{w}^{\mathrm{T}} \boldsymbol{x}+b}}{1+e^{\boldsymbol{w}^{\mathrm{T}} \boldsymbol{x}+b}}$，将样本分类为负类的概率为 $\frac{1}{1+e^{\boldsymbol{w}^{\mathrm{T}} \boldsymbol{x}+b}}$.</p>
+<p>考虑对数似然</p>
+<p>$$\ell(\boldsymbol{w}, b)=\sum_{i=1}^{m} \ln p\left(y_{i} \mid \boldsymbol{x}_{i} ; \boldsymbol{w}, b\right) \tag{4}$$</p>
+<p>令 $p_{1}(\hat{\boldsymbol{x}} ; \boldsymbol{\beta})=p(y=1 \mid \hat{\boldsymbol{x}} ; \boldsymbol{\beta})$，$p_{0}(\hat{\boldsymbol{x}} ; \boldsymbol{\beta})=p(y=0 \mid \hat{\boldsymbol{x}} ; \boldsymbol{\beta})=1-p_{1}(\hat{\boldsymbol{x}} ; \boldsymbol{\beta})$，(4)的似然项可重写为</p>
+<p>$$p\left(y_{i} \mid \boldsymbol{x}_{i} ; \boldsymbol{w}, b\right)=y_{i} p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)+\left(1-y_{i}\right) p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right).$$</p>
+<p>对于二分类问题，在单个似然的语境下可以视为一个伯努利分布，于是可以等价紧凑的写为</p>
+<p>$$p\left(y_{i} \mid \boldsymbol{x}_{i} ; \boldsymbol{w}, b\right)=p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)^{y_{i} }+ p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)^\left(1-y_{i}\right)$$</p>
+<p>取对数得到对数似然</p>
+<p>$$\ln p\left(y_{i} \mid \boldsymbol{x}_{i} ; \boldsymbol{w}, b\right)=y_{i} \ln p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)+\left(1-y_{i}\right) \ln p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right).$$</p>
+<p>代入(4)，得到</p>
+<p>$$\begin{aligned}\beta &amp;=\arg\max_\beta \sum_{i=1}^m y_{i}\ln  p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)+\left(1-y_{i}\right) \ln p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right) \\
+&amp;=\arg\max_\beta \sum_{i=1}^m y_{i} \cdot \ln \frac{  p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)}{ p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right) }+\ln p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right) \\
+&amp;=\arg\max_\beta \sum_{i=1}^m y_{i} \cdot \ln \frac{  p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)}{1-p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)}+\ln p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right) \\
+&amp;=\arg\max_\beta \sum_{i=1}^m y_{i} \beta^T \hat{\boldsymbol{x}_i}+\ln p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right) \\
+&amp;=\arg\min_\beta\sum_{i=1}^m-y_i\beta^T\hat{\boldsymbol{x}_i}+\ln(1+e^{\beta^T\hat{\boldsymbol{x}_i}})
+\end{aligned}$$</p>
+<p>即得到最大化式(4)等价于最小化</p>
+<p>$$\ell(\boldsymbol{\beta})=\sum_{i=1}^{m}\left(-y_{i} \boldsymbol{\beta}^{\mathrm{T}} \hat{\boldsymbol{x}}_{i}+\ln \left(1+e^{\boldsymbol{\beta}^{\mathrm{T}} \hat{\boldsymbol{x}}_{i}}\right)\right) \tag{5}$$</p>
+<p>式(5)是关于 $\boldsymbol{\beta}$ 的高阶可导连续凸函数，根据凸优化理论，经典的数值优化算法如梯度下降法、牛顿法等都可求得其最优解，于是就得到</p>
+<p>$$\boldsymbol{\beta}^{*}=\underset{\boldsymbol{\beta}}{\arg \min } \ell(\boldsymbol{\beta}).$$</p>
+<p>牛顿法：对于无约束优化问题 $\min_{\boldsymbol{\beta}} \ell(\boldsymbol{\beta})$，在点 $\boldsymbol{\beta}^t$ 处对 $\ell(\boldsymbol{\beta})$ 做二阶泰勒展开：</p>
+<p>$$\ell(\boldsymbol{\beta}) \approx \ell(\boldsymbol{\beta}^t) + \nabla \ell(\boldsymbol{\beta}^t)^\mathrm{T}(\boldsymbol{\beta}-\boldsymbol{\beta}^t) + \frac{1}{2}(\boldsymbol{\beta}-\boldsymbol{\beta}^t)^\mathrm{T} \nabla^2 \ell(\boldsymbol{\beta}^t) (\boldsymbol{\beta}-\boldsymbol{\beta}^t)$$</p>
+<p>令 $\boldsymbol{\delta} = \boldsymbol{\beta} - \boldsymbol{\beta}^t$，对 $\boldsymbol{\delta}$ 求导并令其为零：</p>
+<p>$$\nabla \ell(\boldsymbol{\beta}^t) + \nabla^2 \ell(\boldsymbol{\beta}^t) \boldsymbol{\delta} = \boldsymbol{0}$$</p>
+<p>解得迭代方向：</p>
+<p>$$\boldsymbol{\delta} = -[\nabla^2 \ell(\boldsymbol{\beta}^t)]^{-1} \nabla \ell(\boldsymbol{\beta}^t)$$</p>
+<p>因此牛顿法迭代公式为：</p>
+<p>$$\boldsymbol{\beta}^{t+1} = \boldsymbol{\beta}^t - \left(\frac{\partial^2 \ell(\boldsymbol{\beta})}{\partial \boldsymbol{\beta}\partial\boldsymbol{\beta}^\mathrm{T}}\right)^{-1} \frac{\partial \ell(\boldsymbol{\beta})}{\partial \boldsymbol{\beta}}$$</p>
+<p>这就是式(3.29)的来源。下面只需把逻辑斯蒂回归中具体的梯度和 Hessian 矩阵算出来。</p>
+<hr>
+<p>设 $p_i = p_1(\hat{\boldsymbol{x}}_i; \boldsymbol{\beta}) = \sigma(\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i) = \dfrac{1}{1+e^{-\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}}$。</p>
+<p>Sigmoid 函数有一个关键性质：</p>
+<p>$$\sigma'(z) = \sigma(z)(1-\sigma(z))$$</p>
+<p>证明：简单的求导，以Logistic回归，$\sigma(\beta)=\frac{1}{{1+e^{-\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}}}$ 为例：</p>
+<p>$$\begin{aligned}
+\sigma'(\beta)&amp;=\frac{1}{{1+e^{-\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}}}\times\frac{1}{{1+e^{-\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}}}\cdot-e^{-\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i} \\
+&amp;=\frac{1}{{1+e^{-\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}}}(1-\frac{1}{{1+e^{-\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}}}) \\
+&amp;=\sigma(\beta)(1-\sigma(\beta))
+\end{aligned}$$</p>
+<p>下面证明中的记号 $p_i$ 与此处的 $\sigma(\beta)$ 有着一样的性质，由其共轭性。下面出现时不做证明。</p>
+<hr>
+<p>目标函数（负对数似然）：</p>
+<p>$$\ell(\boldsymbol{\beta}) = \sum_{i=1}^{m}\left(-y_{i} \boldsymbol{\beta}^{\mathrm{T}} \hat{\boldsymbol{x}}_{i}+\ln \left(1+e^{\boldsymbol{\beta}^{\mathrm{T}} \hat{\boldsymbol{x}}_{i}}\right)\right)$$</p>
+<p>对 $\boldsymbol{\beta}$ 求导：</p>
+<p>$$\frac{\partial \ell}{\partial \boldsymbol{\beta}} = \sum_{i=1}^{m} \left( -y_i \hat{\boldsymbol{x}}_i + \frac{e^{\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}}{1+e^{\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}} \hat{\boldsymbol{x}}_i \right)$$</p>
+<p>注意 $\dfrac{e^{\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}}{1+e^{\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i}} = p_i$，所以：</p>
+<p>$$\frac{\partial \ell}{\partial \boldsymbol{\beta}} = \sum_{i=1}^{m} \hat{\boldsymbol{x}}_i (p_i - y_i) = -\sum_{i=1}^{m} \hat{\boldsymbol{x}}_i (y_i - p_i)$$</p>
+<hr>
+<p>对梯度再求导：</p>
+<p>$$\frac{\partial^2 \ell}{\partial \boldsymbol{\beta}\partial\boldsymbol{\beta}^\mathrm{T}} = \frac{\partial}{\partial \boldsymbol{\beta}^\mathrm{T}} \left[ \sum_{i=1}^{m} \hat{\boldsymbol{x}}_i (p_i - y_i) \right]$$</p>
+<p>$y_i$ 是常数，只需对 $p_i$ 求导。利用链式法则：</p>
+<p>$$\frac{\partial p_i}{\partial \boldsymbol{\beta}^\mathrm{T}} = \sigma'(\boldsymbol{\beta}^\mathrm{T}\hat{\boldsymbol{x}}_i) \cdot \hat{\boldsymbol{x}}_i^\mathrm{T} = p_i(1-p_i)\hat{\boldsymbol{x}}_i^\mathrm{T}$$</p>
+<p>代入得：</p>
+<p>$$\frac{\partial^2 \ell}{\partial \boldsymbol{\beta}\partial\boldsymbol{\beta}^\mathrm{T}} = \sum_{i=1}^{m} \hat{\boldsymbol{x}}_i \cdot p_i(1-p_i)\hat{\boldsymbol{x}}_i^\mathrm{T} = \sum_{i=1}^{m} p_i(1-p_i) \hat{\boldsymbol{x}}_i \hat{\boldsymbol{x}}_i^\mathrm{T}$$</p>
+<hr>
+<p>将上面的梯度和 Hessian 代入牛顿法的一般迭代式：</p>
+<p>$$\boldsymbol{\beta}^{t+1} = \boldsymbol{\beta}^t - \left( \sum_{i=1}^{m} p_i(1-p_i) \hat{\boldsymbol{x}}_i \hat{\boldsymbol{x}}_i^\mathrm{T} \right)^{-1} \left( -\sum_{i=1}^{m} \hat{\boldsymbol{x}}_i(y_i-p_i) \right)$$</p>
+<p>也就是：</p>
+<p>$$\boldsymbol{\beta}^{t+1}=\boldsymbol{\beta}^{t}-\left(\frac{\partial^{2} \ell(\boldsymbol{\beta})}{\partial \boldsymbol{\beta} \partial \boldsymbol{\beta}^{\mathrm{T}}}\right)^{-1} \frac{\partial \ell(\boldsymbol{\beta})}{\partial \boldsymbol{\beta}}$$</p>
+<p>这正是最终得到的迭代公式。</p>
+<div style="text-align:right;">Q.E.D</div><nav class="pager"><a href="%E6%A0%87%E5%87%86BP%E7%AE%97%E6%B3%95%E5%AE%8C%E6%95%B4%E6%8E%A8%E5%AF%BC.html" title="标准BP算法完整推导">← 标准BP算法完整推导</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.3.html" title="证明过程 5.3">证明过程 5.3 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

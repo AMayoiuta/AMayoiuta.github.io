@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.5.6 为什么">
+  <title>5.5.6 为什么 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.5.6 为什么</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>为什么受限 Boltzmann 机的更新是 $\Delta w=\eta(\boldsymbol{v}\boldsymbol{h}^{\mathrm{T}}-\boldsymbol{v}'\boldsymbol{h}'^{\mathrm{T}})$ —— Boltzmann 机的迭代参数流程。</p>
+<p>主笔记式 (5.24) 直接给出了 RBM 的权重更新，却没有解释它从何而来。这一节先把更新式从"最大化数据似然"推导出来，再把它拆成可以一步一步迭代执行的参数流程。</p>
+<hr>
+<h3>能量与 Boltzmann 分布</h3>
+<p>Boltzmann 机是定义在状态 $\boldsymbol{s}\in\{0,1\}^{n}$ 上的基于能量的模型。把显层 $\boldsymbol{v}$ 与隐层 $\boldsymbol{h}$ 分开写，能量函数为</p>
+<p>$$
+E(\boldsymbol{v},\boldsymbol{h})=-\sum_{i}a_{i}v_{i}-\sum_{j}b_{j}h_{j}-\sum_{i,j}w_{ij}v_{i}h_{j}. \tag{1}
+$$</p>
+<p>其中 $a_{i},b_{j}$ 是显层、隐层偏置（对应主笔记里神经元阈值 $\theta$ 的另一种记法），$\boldsymbol{w}$ 是两层之间的连接权。状态出现的概率由 Boltzmann 分布给出：</p>
+<p>$$
+P(\boldsymbol{v},\boldsymbol{h})=\frac{e^{-E(\boldsymbol{v},\boldsymbol{h})}}{\sum_{\tilde{\boldsymbol{v}},\tilde{\boldsymbol{h}}}e^{-E(\tilde{\boldsymbol{v}},\tilde{\boldsymbol{h}})}}. \tag{2}
+$$</p>
+<p>训练的目标，是让每个训练样本（钳制在显层上的状态）出现的概率尽可能大，也就是最大化其对数似然。</p>
+<hr>
+<h3>从对数似然梯度推出"正相减去负相"</h3>
+<p>对单个训练样本 $\boldsymbol{v}$，其对数似然为</p>
+<p>$$
+\ln P(\boldsymbol{v})=\ln\sum_{\boldsymbol{h}}e^{-E(\boldsymbol{v},\boldsymbol{h})}-\ln\sum_{\boldsymbol{v}',\boldsymbol{h}'}e^{-E(\boldsymbol{v}',\boldsymbol{h}')}.
+$$</p>
+<p>引入自由能 $F(\boldsymbol{v})=-\ln\sum_{\boldsymbol{h}}e^{-E(\boldsymbol{v},\boldsymbol{h})}$，则 $\ln P(\boldsymbol{v})=-F(\boldsymbol{v})-\ln\sum_{\boldsymbol{v}'}e^{-F(\boldsymbol{v}')}$。对权重 $w_{ij}$ 求偏导：</p>
+<p>$$
+\frac{\partial\ln P(\boldsymbol{v})}{\partial w_{ij}}
+=-\frac{\partial F(\boldsymbol{v})}{\partial w_{ij}}+\sum_{\boldsymbol{v}'}P(\boldsymbol{v}')\,\frac{\partial F(\boldsymbol{v}')}{\partial w_{ij}}. \tag{3}
+$$</p>
+<p>关键看 $\partial F(\boldsymbol{v})/\partial w_{ij}$。由 $E$ 的定义，$\partial E/\partial w_{ij}=-v_{i}h_{j}$，于是</p>
+<p>$$
+\frac{\partial F(\boldsymbol{v})}{\partial w_{ij}}
+=-\frac{\sum_{\boldsymbol{h}}e^{-E(\boldsymbol{v},\boldsymbol{h})}\,v_{i}h_{j}}{\sum_{\boldsymbol{h}}e^{-E(\boldsymbol{v},\boldsymbol{h})}}
+=-\sum_{\boldsymbol{h}}P(\boldsymbol{h}\mid\boldsymbol{v})\,v_{i}h_{j}
+=-v_{i}\,P(h_{j}=1\mid\boldsymbol{v}). \tag{4}
+$$</p>
+<p>代回 (3)，第一项变成 $v_{i}P(h_{j}=1\mid\boldsymbol{v})$，这正是"数据钳制下" $v_{i}h_{j}$ 的期望，记作 $\langle v_{i}h_{j}\rangle_{\mathrm{data}}$；第二项则是对整个模型分布的期望 $\langle v_{i}h_{j}\rangle_{\mathrm{model}}$。于是</p>
+<p>$$
+\frac{\partial\ln P(\boldsymbol{v})}{\partial w_{ij}}
+=\langle v_{i}h_{j}\rangle_{\mathrm{data}}-\langle v_{i}h_{j}\rangle_{\mathrm{model}}. \tag{5}
+$$</p>
+<p>写成矩阵就是</p>
+<p>$$
+\frac{\partial\ln P(\boldsymbol{v})}{\partial \mathbf{W}}
+=\boldsymbol{v}\boldsymbol{h}^{\mathrm{T}}\big|_{\mathrm{data}}
+-\boldsymbol{v}\boldsymbol{h}^{\mathrm{T}}\big|_{\mathrm{model}}, \tag{6}
+$$</p>
+<p>按梯度上升（或等价地误差下降 $-\eta\,\partial\ln P/\partial\mathbf{W}$）就得到主笔记的式 (5.24)：</p>
+<p>$$
+\Delta\mathbf{W}=\eta\big(\boldsymbol{v}\boldsymbol{h}^{\mathrm{T}}-\boldsymbol{v}'\boldsymbol{h}'^{\mathrm{T}}\big). \tag{7}
+$$</p>
+<p>这里 $\boldsymbol{v}',\boldsymbol{h}'$ 就是从"自由运行"的模型里采样出来的状态（常称为 fantasy particle）。偏置的梯度同理：</p>
+<p>$$
+\Delta a_{i}=\eta\big(\langle v_{i}\rangle_{\mathrm{data}}-\langle v_{i}\rangle_{\mathrm{model}}\big),\qquad
+\Delta b_{j}=\eta\big(\langle h_{j}\rangle_{\mathrm{data}}-\langle h_{j}\rangle_{\mathrm{model}}\big). \tag{8}
+$$</p>
+<p>所以这条更新式的本质只有一句话：让训练数据对应的联配（正相）增强，让模型自己"空想"出来的联配（负相）减弱。</p>
+<hr>
+<h3>迭代参数流程：正相、负相、更新</h3>
+<p>式 (5)(6) 里的两个期望并不能直接算——模型分布要对所有 $2^{n}$ 个状态求和。实际训练靠采样逼近，这就构成下面这三步的反复迭代：</p>
+<ol>
+<li>正相（钳制数据）。把当前样本 $\boldsymbol{v}$ 固定在显层，按条件分布 $P(\boldsymbol{h}\mid\boldsymbol{v})$ 对隐层采样（或取其概率），得到一组联配 $\langle\boldsymbol{v}\boldsymbol{h}^{\mathrm{T}}\rangle_{\mathrm{data}}$。这一步回答的是"数据长什么样"。</li>
+<li>负相（自由运行）。不再钳制显层，让网络从当前链接着续做 Gibbs 采样，一直到（近似）达到平衡分布，再从平衡分布取样得到 $(\boldsymbol{v}',\boldsymbol{h}')$，得到 $\langle\boldsymbol{v}'\boldsymbol{h}'^{\mathrm{T}}\rangle_{\mathrm{model}}$。这一步回答的是"模型自己会生成什么样"。</li>
+<li>更新。按式 (7)(8) 调整 $\mathbf{W}$ 与偏置。</li>
+</ol>
+<p>这三步对每一个（小批量）样本重复，逐轮把模型分布推向数据分布。</p>
+<hr>
+<h3>单步采样为什么可解：二部图带来的便宜</h3>
+<p>RBM 同一层内没有连接，所以给定一层，另一层各单元条件独立，采样一步就能并行完成：</p>
+<p>$$
+P(h_{j}=1\mid\boldsymbol{v})=\sigma\!\left(b_{j}+\sum_{i}w_{ij}v_{i}\right),\qquad
+P(v_{i}=1\mid\boldsymbol{h})=\sigma\!\left(a_{i}+\sum_{j}w_{ij}h_{j}\right). \tag{9}
+$$</p>
+<p>其中 $\sigma$ 是 logistic 函数。正因为每次采样只是一个向量乘权重再加偏置再过 sigmoid，整条 Gibbs 链非常廉价——这是受限 Boltzmann 机相比全连接 Boltzmann 机真正可用的原因。</p>
+<hr>
+<h3>对比散度 CD-k：实用的迭代版本</h3>
+<p>严格的负相要求采样到真正平衡，对深网络极其缓慢。对比散度（CD）的做法是：从数据 $\boldsymbol{v}$ 出发，只做 $k$ 步 Gibbs 采样（通常 $k=1$）得到 $\boldsymbol{v}^{(k)},\boldsymbol{h}^{(k)}$，直接用这个短链的末端当作负相：</p>
+<p>$$
+\Delta\mathbf{W}\approx\eta\big(\boldsymbol{v}\boldsymbol{h}^{\mathrm{T}}-\boldsymbol{v}^{(k)}\boldsymbol{h}^{(k)^{\mathrm{T}}}\big). \tag{10}
+$$</p>
+<p>主笔记式 (5.24) 里的 $\boldsymbol{v}',\boldsymbol{h}'$ 正是这一短链的末端状态。于是"迭代参数流程"在具体实现里就是：对每个样本，跑一遍 $\boldsymbol{v}\to\boldsymbol{h}\to\boldsymbol{v}'\to\boldsymbol{h}'\to\cdots$（共 $k$ 步）的 Gibbs 链，取首尾两组联配相减更新权重，再换下一个样本。</p>
+<hr>
+<h3>一般 Boltzmann 机的退火迭代（补充）</h3>
+<p>主笔记 (5.20)(5.21) 对应的是全连接 Boltzmann 机。它的负相同样要到达平衡，但因为没有二部结构，需要以任意顺序逐个异步更新单元，且常用模拟退火：引入温度 $T$，单元激活概率为</p>
+<p>$$
+P(s_{i}=1)=\sigma\!\left(\frac{\sum_{j}w_{ij}s_{j}+\theta_{i}}{T}\right), \tag{11}
+$$</p>
+<p>训练初期 $T$ 较高使链能跳出局部极小，再逐步降温逼近平衡。全连接的训练代价远高于 RBM，所以现实中才退而求其次采用受限结构。</p>
+<hr>
+<h3>直觉小结</h3>
+<p>正相像"记忆"——把数据里同时出现的单元联配调强；负相像"去幻想"——把模型不依赖数据也能自发生成的联配调弱。两者之差把数据状态压到低能量区，从而使模型分布向数据分布靠拢。式 (5.24) 那一个减法，正是这套"记忆减幻想"迭代的数学浓缩。</p>
+<p><img src="assets/img/5.5.6_Boltzmann_CD.svg" alt="5.5.6_Boltzmann_CD"></p><nav class="pager"><a href="4.2.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="4.2.1 为什么">← 4.2.1 为什么</a><a class="pager-home" href="./">目录</a><a href="%E6%A0%87%E5%87%86BP%E7%AE%97%E6%B3%95%E5%AE%8C%E6%95%B4%E6%8E%A8%E5%AF%BC.html" title="标准BP算法完整推导">标准BP算法完整推导 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

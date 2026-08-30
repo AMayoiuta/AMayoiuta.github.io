@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.10">
+  <title>4.10 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.10</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>从网上下载或自己编程实现任意一种多变量决策树算法，并观察其在西瓜数据集 3.0 上产生的结果。</p>
+<hr>
+<p>让每个节点用 LDA 拟合一个线性组合 w·x ≤ t。LDA 在节点的两类样本上算类内散度矩阵 Sw，取投影方向 w = Sw⁻¹(μ₁ − μ₀)，阈值 t 取两类投影均值的中点。树就这样由若干个线性分类器拼接而成。</p>
+<p>跑出来的树结构（17 个样本全部能分对，训练集准确率 100%）：</p>
+<pre><code>根节点: 0.146·密度 + 0.738·含糖率 ≤ 0.238 (17个样本)
+    -&gt; 0.064·密度 + 2.150·含糖率 ≤ 0.370 (10个样本)
+        -&gt; -1.108·密度 + 25.267·含糖率 ≤ 2.322 (6个样本)
+            -&gt; [0] (5个样本)
+            -&gt; [1] (1个样本)
+        -&gt; 4.423·密度 + 17.301·含糖率 ≤ 5.693 (4个样本)
+            -&gt; -2020.000·密度 + 500.000·含糖率 ≤ -993.760 (2个样本)
+                -&gt; [0] (1个样本)
+                -&gt; [1] (1个样本)
+            -&gt; 1600.000·密度 + -300.000·含糖率 ≤ 441.200 (2个样本)
+                -&gt; [0] (1个样本)
+                -&gt; [1] (1个样本)
+    -&gt; 2.018·密度 + 0.877·含糖率 ≤ 1.440 (7个样本)
+        -&gt; 1960.000·密度 + -1550.000·含糖率 ≤ 444.305 (2个样本)
+            -&gt; [0] (1个样本)
+            -&gt; [1] (1个样本)
+        -&gt; -5.083·密度 + 9.918·含糖率 ≤ -0.654 (5个样本)
+            -&gt; [0] (1个样本)
+            -&gt; [1] (4个样本)
+</code></pre>
+<p>几个值得留意的观察。根节点本质上是"含糖率起主导作用"的斜线（0.738 vs 0.146 的含糖率系数远大于密度），大致对应好瓜集中在含糖率偏高区域的常识；到了靠近叶子的几层，划分开始依赖一两个极端系数（比如 −2020.000·密度 + 500.000·含糖率），这是在很小的子集（2 个样本）上拟合 LDA 时 Sw 接近奇异导致的系数爆炸，也是无剪枝多变量决策树在少量样本上"完全拟合"的典型表现。所以整棵树在训练集上 100%，但代价是 6 个内部节点、最深 5 层，靠近叶子的系数也极不稳定。</p>
+<p>决策平面（分段线性，红线为决策边界，浅色区域为好瓜/坏瓜分类区）：</p>
+<p><img alt="西瓜数据集 3.0 多变量决策树决策平面" src="../../code/pics/4.10_多变量决策树.png"></p><nav class="pager"><a href="4.9.html" title="4.9">← 4.9</a><a class="pager-home" href="./">目录</a><a href="5.1.html" title="5.1">5.1 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

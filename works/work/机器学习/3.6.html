@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 3.6">
+  <title>3.6 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>3.6</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>线性判别分析仅在线性可分数据上能获得理想结果，试设计一个改进方法，使其能较好地用于非线性可分数据。</p>
+<hr>
+<h2 id="sec-1">核 Fisher 判别分析（KFDA）</h2>
+<p><strong>命题</strong>：线性判别分析仅在线性可分数据上能获得理想结果。试设计一个改进方法，使其能较好地用于非线性可分数据。</p>
+<hr>
+<h3>一、LDA 的局限</h3>
+<p>线性判别分析通过最大化 Fisher 准则</p>
+<p>$$J(\boldsymbol{w})=\frac{\boldsymbol{w}^\top S_b\boldsymbol{w}}{\boldsymbol{w}^\top S_w\boldsymbol{w}}$$</p>
+<p>求解投影方向 $\boldsymbol{w}=S_w^{-1}(\boldsymbol{\mu}_1-\boldsymbol{\mu}_0)$，其中 $S_b=(\boldsymbol{\mu}_1-\boldsymbol{\mu}_0)(\boldsymbol{\mu}_1-\boldsymbol{\mu}_0)^\top$ 为类间散度矩阵，$S_w=\Sigma_0+\Sigma_1$ 为类内散度矩阵。决策面为 $\boldsymbol{w}^\top\boldsymbol{x}=w_0$，这是一个超平面。因此 LDA 只能产生线性决策边界，对于圈状、环状等非线性可分数据无法获得理想结果。</p>
+<h3>二、改进思路</h3>
+<p>引入非线性映射 $\phi:\mathcal{X}\to\mathcal{F}$，将原空间中的样本 $\boldsymbol{x}$ 映射到高维特征空间 $\mathcal{F}$。在 $\mathcal{F}$ 中执行 LDA，所得决策面为高维超平面，对应回原空间即为非线性曲面，从而能够处理非线性可分数据。</p>
+<p>然而 $\mathcal{F}$ 的维数可能极高（高斯核对应无穷维），无法直接计算 $\phi(\boldsymbol{x})$ 的坐标。下面通过表示定理和核技巧绕开这一困难，给出完整的求解方案。</p>
+<h3>三、高维空间中的 Fisher 准则</h3>
+<p>定义特征空间中的各类量：</p>
+<p>$$\boldsymbol{\mu}_i^\phi=\frac{1}{m_i}\sum_{\boldsymbol{x}\in X_i}\phi(\boldsymbol{x}),\quad i=0,1$$</p>
+<p>$$S_b^\phi=(\boldsymbol{\mu}_1^\phi-\boldsymbol{\mu}_0^\phi)(\boldsymbol{\mu}_1^\phi-\boldsymbol{\mu}_0^\phi)^\top$$</p>
+<p>$$S_w^\phi=\sum_{i=0,1}\sum_{\boldsymbol{x}\in X_i}(\phi(\boldsymbol{x})-\boldsymbol{\mu}_i^\phi)(\phi(\boldsymbol{x})-\boldsymbol{\mu}_i^\phi)^\top$$</p>
+<p>高维 Fisher 准则为</p>
+<p>$$J(\boldsymbol{w})=\frac{\boldsymbol{w}^\top S_b^\phi\boldsymbol{w}}{\boldsymbol{w}^\top S_w^\phi\boldsymbol{w}}$$</p>
+<p>由于 $\mathcal{F}$ 维数可能无穷，$\boldsymbol{w}$、$S_w^\phi$ 均无法直接计算，需要转化。</p>
+<h3>四、表示定理</h3>
+<p><strong>定理</strong>（表示定理）：Fisher 准则 $J(\boldsymbol{w})$ 的最优解 $\boldsymbol{w}^\ast$ 一定落在训练样本 $\{\phi(\boldsymbol{x}_1),\dots,\phi(\boldsymbol{x}_m)\}$ 张成的子空间内，即存在 $\boldsymbol{\alpha}\in\mathbb{R}^m$，使得</p>
+<p>$$\boldsymbol{w}^\ast=\sum_{i=1}^{m}\alpha_i\phi(\boldsymbol{x}_i)$$</p>
+<p><strong>证明</strong>：将 $\boldsymbol{w}$ 分解为 $\boldsymbol{w}=\boldsymbol{w}_\parallel+\boldsymbol{w}_\perp$，其中 $\boldsymbol{w}_\parallel$ 在样本张成的子空间内，$\boldsymbol{w}_\perp$ 与该子空间正交。</p>
+<p>对任意训练样本 $\phi(\boldsymbol{x}_i)$，有 $\boldsymbol{w}_\perp^\top\phi(\boldsymbol{x}_i)=0$。因此：</p>
+<ul>
+<li>$\boldsymbol{w}^\top\boldsymbol{\mu}_i^\phi=\boldsymbol{w}_\parallel^\top\boldsymbol{\mu}_i^\phi$（$\boldsymbol{w}_\perp$ 贡献为零）</li>
+<li>$\boldsymbol{w}^\top S_b^\phi\boldsymbol{w}=\boldsymbol{w}_\parallel^\top S_b^\phi\boldsymbol{w}_\parallel$</li>
+<li>$\boldsymbol{w}^\top S_w^\phi\boldsymbol{w}=\boldsymbol{w}_\parallel^\top S_w^\phi\boldsymbol{w}_\parallel$</li>
+</ul>
+<p>故 $J(\boldsymbol{w})=J(\boldsymbol{w}_\parallel)$，$\boldsymbol{w}_\perp$ 对准则值无贡献。取 $\boldsymbol{w}^\ast=\boldsymbol{w}_\parallel$ 即可，它完全落在子空间内，可表示为 $\boldsymbol{w}^\ast=\sum_{i=1}^{m}\alpha_i\phi(\boldsymbol{x}_i)$。$\square$</p>
+<p>因此，不求无穷维的 $\boldsymbol{w}$，转而求 $m$ 维的 $\boldsymbol{\alpha}$。</p>
+<h3>五、核替换</h3>
+<p>定义核矩阵 $K\in\mathbb{R}^{m\times m}$，$K_{ij}=k(\boldsymbol{x}_i,\boldsymbol{x}_j)=\phi(\boldsymbol{x}_i)^\top\phi(\boldsymbol{x}_j)$。记 $\Phi=[\phi(\boldsymbol{x}_1),\dots,\phi(\boldsymbol{x}_m)]^\top$，则 $\boldsymbol{w}=\Phi^\top\boldsymbol{\alpha}$。</p>
+<p><strong>类间部分</strong>（分子）：</p>
+<p>$$\boldsymbol{w}^\top\boldsymbol{\mu}_i^\phi=\boldsymbol{\alpha}^\top\Phi\boldsymbol{\mu}_i^\phi=\boldsymbol{\alpha}^\top\boldsymbol{M}_i$$</p>
+<p>其中 $\boldsymbol{M}_i\in\mathbb{R}^m$，$(\boldsymbol{M}_i)_j=\frac{1}{m_i}\sum_{\boldsymbol{x}_k\in X_i}K_{jk}$，即第 $j$ 个样本与第 $i$ 类所有样本的核值平均。于是</p>
+<p>$$\boldsymbol{w}^\top S_b^\phi\boldsymbol{w}=(\boldsymbol{\alpha}^\top(\boldsymbol{M}_1-\boldsymbol{M}_0))^2=\boldsymbol{\alpha}^\top N\boldsymbol{\alpha}$$</p>
+<p>其中 $N=(\boldsymbol{M}_1-\boldsymbol{M}_0)(\boldsymbol{M}_1-\boldsymbol{M}_0)^\top$。</p>
+<p><strong>类内部分</strong>（分母）：展开 $S_w^\phi$ 并代入 $\boldsymbol{w}=\Phi^\top\boldsymbol{\alpha}$，所有 $\phi(\boldsymbol{x}_i)^\top\phi(\boldsymbol{x}_j)$ 替换为 $K_{ij}$，可得</p>
+<p>$$\boldsymbol{w}^\top S_w^\phi\boldsymbol{w}=\boldsymbol{\alpha}^\top KWK\boldsymbol{\alpha}$$</p>
+<p>其中 $W\in\mathbb{R}^{m\times m}$ 为分块对角矩阵，第 $i$ 类对应的块为 $I_{m_i}-\frac{1}{m_i}\mathbf{1}\mathbf{1}^\top$，即类内中心化矩阵。</p>
+<h3>六、求解</h3>
+<p>$\boldsymbol{\alpha}$ 的 Fisher 准则为</p>
+<p>$$J(\boldsymbol{\alpha})=\frac{\boldsymbol{\alpha}^\top N\boldsymbol{\alpha}}{\boldsymbol{\alpha}^\top KWK\boldsymbol{\alpha}}$$</p>
+<p>这是广义瑞利商，最优解满足 $(KWK)\boldsymbol{\alpha}=\lambda N\boldsymbol{\alpha}$。由于 $N$ 秩为 1（二分类情形），最优解为</p>
+<p>$$\boldsymbol{\alpha}=(KWK+\mu I)^{-1}(\boldsymbol{M}_1-\boldsymbol{M}_0)$$</p>
+<p>其中 $\mu&gt;0$ 为正则化参数，用于处理 $KWK$ 的奇异性。</p>
+<h3>七、决策函数</h3>
+<p>新样本 $\boldsymbol{x}$ 的投影值为</p>
+<p>$$f(\boldsymbol{x})=\boldsymbol{w}^\top\phi(\boldsymbol{x})=\sum_{i=1}^{m}\alpha_i k(\boldsymbol{x}_i,\boldsymbol{x})=\boldsymbol{\alpha}^\top\boldsymbol{k}(\boldsymbol{x})$$</p>
+<p>其中 $\boldsymbol{k}(\boldsymbol{x})=(k(\boldsymbol{x}_1,\boldsymbol{x}),\dots,k(\boldsymbol{x}_m,\boldsymbol{x}))^\top$。阈值取两类均值投影的中点</p>
+<p>$$w_0=\frac{1}{2}\boldsymbol{\alpha}^\top(\boldsymbol{M}_1+\boldsymbol{M}_0)$$</p>
+<p>决策规则为</p>
+<p>$$f(\boldsymbol{x})\geq w_0 \Rightarrow \text{正类},\quad f(\boldsymbol{x})&lt;w_0 \Rightarrow \text{负类}$$</p>
+<h3>八、非线性能力的验证</h3>
+<p>决策函数 $f(\boldsymbol{x})=\sum_{i=1}^{m}\alpha_i k(\boldsymbol{x}_i,\boldsymbol{x})$ 中，$k$ 为非线性函数（如高斯核 $k(\boldsymbol{x}_i,\boldsymbol{x})=e^{-\gamma\|\boldsymbol{x}_i-\boldsymbol{x}\|^2}$），因此 $f(\boldsymbol{x})=w_0$ 在原空间中是非线性曲面，能够处理圈状、环状等非线性可分数据。</p>
+<p>整个过程未显式计算 $\phi(\boldsymbol{x})$，仅通过核矩阵 $K$ 完成所有运算，计算复杂度为 $O(m^3)$（矩阵求逆），与特征空间维数无关。$\square$</p><nav class="pager"><a href="3.5.html" title="3.5">← 3.5</a><a class="pager-home" href="./">目录</a><a href="3.7.html" title="3.7">3.7 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

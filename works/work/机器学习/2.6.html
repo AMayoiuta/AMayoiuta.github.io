@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 2.6">
+  <title>2.6 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>2.6</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试述错误率与 ROC 曲线的联系。</p>
+<hr>
+<p>错误率的定义是对于“模型认为这个样例不属于这个类型”的示性函数和与样例数之比值，所以如果用置信度来理解，高错误率就是认为所有实际上的正例都非常不可能是正例。</p>
+<p>这种情况很糟糕，不妨假设样例中正例与负例数量相同，这会导致按照正例置信度排序之后，排名前50%的本该是正例的样例，其实全部都是负例，负例在正例置信度预测上取得了很高的分数，于是按照这个方法画ROC曲线，就会得到一个极其偏，$x$ 轴所对应的 $y$ 值绝大部分很低，但是在 $x$ 接近1时飙升至 $y=1$ 的图像，AUC将会十分的低。</p>
+<p>如果错误率很低的话就会反过来，在 $x=0^+$ 附近 $y$ 就会飙升到1左右，随后基本不增长地向前直到（1,1）。此时AUC接近1.</p>
+<p>总而言之，错误率与AUC大致负相关。如果是随机猜测（正确率50%），AUC就会在0.5上下浮动。</p><nav class="pager"><a href="2.5.html" title="2.5">← 2.5</a><a class="pager-home" href="./">目录</a><a href="2.7.html" title="2.7">2.7 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html">Chapter 2 模型评估与选择</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

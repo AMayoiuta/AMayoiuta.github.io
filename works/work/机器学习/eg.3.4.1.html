@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — eg.3.4.1">
+  <title>eg.3.4.1 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.3.4.1</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<h1>对称二维数据</h1>
+<p>设某二维数据的类内散度矩阵为： </p>
+<p>$$\mathbf{S}_w = \begin{pmatrix} 5 &amp; 4 \\ 4 &amp; 5 \end{pmatrix}$$</p>
+<p>对 $\mathbf{S}_w$ 做 SVD 分解（此处因对称，SVD 等价于特征分解）： </p>
+<p>$$\mathbf{S}_w = \mathbf{U}\boldsymbol{\Sigma}\mathbf{U}^\mathrm{T}, \quad \mathbf{U} = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 &amp; -1 \\ 1 &amp; 1 \end{pmatrix}, \quad \boldsymbol{\Sigma} = \begin{pmatrix} 9 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}$$</p>
+<p>则： </p>
+<p>$$\mathbf{S}_w^{-1} = \mathbf{U}\boldsymbol{\Sigma}^{-1}\mathbf{U}^\mathrm{T} = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 &amp; -1 \\ 1 &amp; 1 \end{pmatrix} \begin{pmatrix} 1/9 &amp; 0 \\ 0 &amp; 1 \end{pmatrix} \frac{1}{\sqrt{2}}\begin{pmatrix} 1 &amp; 1 \\ -1 &amp; 1 \end{pmatrix} = \frac{1}{18}\begin{pmatrix} 5 &amp; -4 \\ -4 &amp; 5 \end{pmatrix}$$</p>
+<hr>
+<h1>非对称二分类</h1>
+<p>假设两类数据：</p>
+<p><strong>类别0</strong>（10个点）：</p>
+<p>$$\boldsymbol{\mu}_0 = \begin{pmatrix}0 \\ 0\end{pmatrix},\quad \mathbf{S}_{w0} = \begin{pmatrix}10 &amp; 3 \\ 3 &amp; 2\end{pmatrix}$$</p>
+<p><strong>类别1</strong>（10个点）：</p>
+<p>$$\boldsymbol{\mu}_1 = \begin{pmatrix}5 \\ 5\end{pmatrix},\quad \mathbf{S}_{w1} = \begin{pmatrix}4 &amp; -1 \\ -1 &amp; 3\end{pmatrix}$$</p>
+<p><strong>合并类内散度</strong>：</p>
+<p>$$\mathbf{S}_w = \mathbf{S}_{w0} + \mathbf{S}_{w1} = \begin{pmatrix}14 &amp; 2 \\ 2 &amp; 5\end{pmatrix}$$</p>
+<p><strong>类间散度</strong>（两类样本数相等，总体均值 $\boldsymbol{\mu} = (2.5, 2.5)^\mathrm{T}$：</p>
+<p>$$\begin{aligned}
+\mathbf{S}_b &amp;= 10(\boldsymbol{\mu}_0-\boldsymbol{\mu})(\boldsymbol{\mu}_0-\boldsymbol{\mu})^\mathrm{T} + 10(\boldsymbol{\mu}_1-\boldsymbol{\mu})(\boldsymbol{\mu}_1-\boldsymbol{\mu})^\mathrm{T}\\ &amp;= 10\begin{pmatrix}-2.5 \\ -2.5\end{pmatrix}\begin{pmatrix}-2.5 &amp; -2.5\end{pmatrix} + 10\begin{pmatrix}2.5 \\ 2.5\end{pmatrix}\begin{pmatrix}2.5 &amp; 2.5\end{pmatrix} \\ &amp;= 10 \times 2 \times \begin{pmatrix}6.25 &amp; 6.25 \\ 6.25 &amp; 6.25\end{pmatrix}
+= \begin{pmatrix}125 &amp; 125 \\ 125 &amp; 125\end{pmatrix}
+\end{aligned}$$</p>
+<p>LDA要求解的广义特征值问题：</p>
+<p>$$\mathbf{S}_b \boldsymbol{w} = \lambda \mathbf{S}_w \boldsymbol{w}$$</p>
+<p>等价于：</p>
+<p>$$\mathbf{S}_w^{-1}\mathbf{S}_b \boldsymbol{w} = \lambda \boldsymbol{w}$$</p>
+<p>计算这个矩阵：</p>
+<p>$$\begin{aligned}
+\mathbf{S}_w^{-1} = \frac{1}{14\times5 - 2\times2}\begin{pmatrix}5 &amp; -2 \\ -2 &amp; 14\end{pmatrix} = \frac{1}{66}\begin{pmatrix}5 &amp; -2 \\ -2 &amp; 14\end{pmatrix}
+\end{aligned}$$</p>
+<p>$$\begin{aligned}\mathbf{A} = \mathbf{S}_w^{-1}\mathbf{S}_b &amp; = \frac{1}{66}\begin{pmatrix}5 &amp; -2 \\ -2 &amp; 14\end{pmatrix}\begin{pmatrix}125 &amp; 125 \\ 125 &amp; 125\end{pmatrix} \\
+&amp; = \frac{125}{66}\begin{pmatrix}5-2 &amp; 5-2 \\ -2+14 &amp; -2+14\end{pmatrix} = \frac{125}{66}\begin{pmatrix}3 &amp; 3 \\ 12 &amp; 12\end{pmatrix}\end{aligned}$$</p>
+<p>得到不对称的矩阵 $\mathbf{A}$：</p>
+<p>$$
+\mathbf{A} = \begin{pmatrix}5.68 &amp; 5.68 \\ 22.73 &amp; 22.73\end{pmatrix}
+$$</p>
+<p>它的特征向量就是LDA的投影方向。特征值求解：</p>
+<p>$$\det(\mathbf{A} - \lambda\mathbf{I}) = \begin{vmatrix}5.68-\lambda &amp; 5.68 \\ 22.73 &amp; 22.73-\lambda\end{vmatrix} = 0$$</p>
+<p>$$\Rightarrow(5.68-\lambda)(22.73-\lambda) - 5.68\times22.73 = 0$$</p>
+<p>$$\Rightarrow\lambda^2 - 28.41\lambda + (5.68\times22.73 - 5.68\times22.73) = 0$$</p>
+<p>$$\Rightarrow\lambda(\lambda - 28.41) = 0$$</p>
+<p>非零特征值对应的特征向量：</p>
+<p>$$\mathbf{A}\boldsymbol{w} = 28.41\boldsymbol{w} \Rightarrow \begin{pmatrix}5.68 &amp; 5.68 \\ 22.73 &amp; 22.73\end{pmatrix}\begin{pmatrix}w_1 \\ w_2\end{pmatrix} = 28.41\begin{pmatrix}w_1 \\ w_2\end{pmatrix}$$</p>
+<p>第一行：$5.68(w_1+w_2) = 28.41w_1 \Rightarrow w_1+w_2 = 5w_1 \Rightarrow w_2 = 4w_1$</p>
+<p>所以：</p>
+<p>$$\boldsymbol{w} = \begin{pmatrix}1 \\ 4\end{pmatrix}$$</p>
+<p>LDA的投影方向指向两个类别均值差 $(5,5)^\mathrm{T}$ 的方向，但被类内协方差扭曲了（因为类别1的方差在y方向更小，所以投影方向更偏向y轴）。</p>
+<hr>
+<h1>关于SVD</h1>
+<p>事实上，对于稀疏的矩阵（例如特征维数远大于样本数），我们会遇到两个问题：<br>
+- 无法求解特征值（矩阵不可逆）<br>
+- 计算复杂度太大（数百万的数据和特征量）</p>
+<p>此时我们使用（随机化）奇异值分解，作为一种预处理的降维手段，使得我们在稀疏数据进入LDA前先处理成性质更好但几乎不丢失信息的方式。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-SVM-Lagrangian.html" title="证明过程 SVM Lagrangian">← 证明过程 SVM Lagrangian</a><a class="pager-home" href="./">目录</a><a href="eg.4.2.1.html" title="eg.4.2.1">eg.4.2.1 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-3-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B.html">Chapter 3 线性模型</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.3">
+  <title>4.3 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.3</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试编程实现基于信息熵进行划分选择的决策树算法，并为表 4.3 中数据生成一棵决策树。</p>
+<hr>
+<p>西瓜数据集 3.0<br>
+样本数: 17, 好瓜: 8, 坏瓜: 9<br>
+离散属性: ['色泽', '根蒂', '敲声', '纹理', '脐部', '触感']<br>
+连续属性: ['密度', '含糖率']</p>
+<hr>
+<p>基于信息熵的决策树（不剪枝）</p>
+<hr>
+<p>根节点: 划分属性=纹理 (17个样本)<br>
+    清晰 -&gt; 划分属性=密度, 阈值=0.382 (9个样本)<br>
+        &lt;=0.382 -&gt; [否] (2个样本) <br>
+        &gt;0.382 -&gt; [是] (7个样本)<br>
+    稍糊 -&gt; 划分属性=触感 (5个样本)<br>
+        软粘 -&gt; [是] (1个样本)<br>
+        硬滑 -&gt; [否] (4个样本)<br>
+    模糊 -&gt; [否] (3个样本)</p>
+<p>训练集准确率: 100.0%</p>
+<hr>
+<p>逐样本预测</p>
+<hr>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>真实</th>
+<th>预测</th>
+<th>正确</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>是</td>
+<td>是</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>2</td>
+<td>是</td>
+<td>是</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>3</td>
+<td>是</td>
+<td>是</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>4</td>
+<td>是</td>
+<td>是</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>5</td>
+<td>是</td>
+<td>是</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>6</td>
+<td>是</td>
+<td>是</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>7</td>
+<td>是</td>
+<td>是</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>8</td>
+<td>是</td>
+<td>是</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>9</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>10</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>11</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>12</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>13</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>14</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>15</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>16</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>17</td>
+<td>否</td>
+<td>否</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p>总准确率: 100.0%</p><nav class="pager"><a href="4.2.html" title="4.2">← 4.2</a><a class="pager-home" href="./">目录</a><a href="4.4.html" title="4.4">4.4 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

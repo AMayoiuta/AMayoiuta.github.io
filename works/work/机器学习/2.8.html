@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 2.8">
+  <title>2.8 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>2.8</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>Min-max 规范化和 z-score 规范化是两种常用的规范化方法。令 $x$ 和 $x'$ 分别表示变量在规范化前后的取值，相应的，令 $x_{min}$ 和 $x_{max}$ 表示规范化前的最小值和最大值，$x'_{min}$ 和 $x'_{max}$ 表示规范化后的最小值和最大值，$\bar{x}$ 和 $\sigma_x$ 分别表示规范化前的均值和标准差，则 min-max 规范化、z-score 规范化分别如式(2.43)和(2.44)所示。试析二者的优缺点。</p>
+<p>$$x' = x'_{min} + \frac{x - x_{min}}{x_{max} - x_{min}} \times (x'_{max} - x'_{min}),$$</p>
+<p>$$x' = \frac{x - \bar{x}}{\sigma_x}.$$</p>
+<hr>
+<p>Min-max 规范化</p>
+<p>$$x' = x'_{min} + \frac{x - x_{min}}{x_{max} - x_{min}} \times (x'_{max} - x'_{min})$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">优点</th>
+<th style="text-align: left;">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">可指定缩放范围</td>
+<td style="text-align: left;">如 $[0,1]$、$[-1,1]$，适合需要固定输入范围的算法（如神经网络、KNN）</td>
+</tr>
+<tr>
+<td style="text-align: left;">保持原始分布形状</td>
+<td style="text-align: left;">线性变换，不改变数据的相对顺序和分布形态</td>
+</tr>
+<tr>
+<td style="text-align: left;">直观易解释</td>
+<td style="text-align: left;">结果直接反映原始值在全局范围内的相对位置</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">缺点</th>
+<th style="text-align: left;">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">对异常值极度敏感</td>
+<td style="text-align: left;">一个极端异常值会把大部分数据压缩到很小的区间</td>
+</tr>
+<tr>
+<td style="text-align: left;">依赖全局最值</td>
+<td style="text-align: left;">新数据可能超出 $[x_{min}, x_{max}]$，导致映射结果越界</td>
+</tr>
+<tr>
+<td style="text-align: left;">不适用于动态数据</td>
+<td style="text-align: left;">最值变化时需要重新规范化整个数据集</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p>Z-score 规范化</p>
+<p>$$x' = \frac{x - \bar{x}}{\sigma_x}$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">优点</th>
+<th style="text-align: left;">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">对异常值相对鲁棒</td>
+<td style="text-align: left;">以均值和标准差为基准，单个异常值影响有限</td>
+</tr>
+<tr>
+<td style="text-align: left;">适用于未知边界的数据</td>
+<td style="text-align: left;">新数据不会严格越界（只是可能离群）</td>
+</tr>
+<tr>
+<td style="text-align: left;">利于梯度下降收敛</td>
+<td style="text-align: left;">均值为 0、方差为 1，符合很多优化算法的假设</td>
+</tr>
+<tr>
+<td style="text-align: left;">概率解释清晰</td>
+<td style="text-align: left;">结果可理解为"偏离均值多少个标准差"</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">缺点</th>
+<th style="text-align: left;">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">不保证固定范围</td>
+<td style="text-align: left;">结果可能在 $(-\infty, +\infty)$，不适合有范围要求的输入</td>
+</tr>
+<tr>
+<td style="text-align: left;">对非对称/重尾分布效果一般</td>
+<td style="text-align: left;">均值和标准差受尾部影响，标准化后未必"好看"</td>
+</tr>
+<tr>
+<td style="text-align: left;">零方差问题</td>
+<td style="text-align: left;">若 $\sigma_x = 0$（所有值相同），无法定义</td>
+</tr>
+</tbody>
+</table><nav class="pager"><a href="2.7.html" title="2.7">← 2.7</a><a class="pager-home" href="./">目录</a><a href="2.9.html" title="2.9">2.9 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html">Chapter 2 模型评估与选择</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

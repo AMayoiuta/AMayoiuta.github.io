@@ -1,0 +1,75 @@
+<svg viewBox="0 0 680 500" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="ab" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 Z" fill="#2b6cb0"/></marker>
+    <marker id="ao" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 Z" fill="#dd6b20"/></marker>
+  </defs>
+  <rect width="680" height="500" fill="#ffffff"/>
+  <text x="340" y="26" text-anchor="middle" font-size="15" fill="#1a202c">Elman 网络沿时间展开与 BPTT 反向传播</text>
+
+  <text x="130" y="50" text-anchor="middle" font-size="13" fill="#4a5568">t = 1</text>
+  <text x="350" y="50" text-anchor="middle" font-size="13" fill="#4a5568">t = 2</text>
+  <text x="570" y="50" text-anchor="middle" font-size="13" fill="#4a5568">t = 3</text>
+
+  <!-- forward solid -->
+  <line x1="130" y1="104" x2="130" y2="176" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="350" y1="104" x2="350" y2="176" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="570" y1="104" x2="570" y2="176" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="130" y1="224" x2="130" y2="296" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="350" y1="224" x2="350" y2="296" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="570" y1="224" x2="570" y2="296" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+  <path d="M130,224 C150,274 330,274 350,176" stroke="#2b6cb0" stroke-width="2" fill="none" marker-end="url(#ab)"/>
+  <path d="M350,224 C370,274 550,274 570,176" stroke="#2b6cb0" stroke-width="2" fill="none" marker-end="url(#ab)"/>
+
+  <!-- backward dashed -->
+  <line x1="158" y1="296" x2="158" y2="224" stroke="#dd6b20" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#ao)"/>
+  <line x1="378" y1="296" x2="378" y2="224" stroke="#dd6b20" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#ao)"/>
+  <line x1="598" y1="296" x2="598" y2="224" stroke="#dd6b20" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#ao)"/>
+  <path d="M350,176 C330,126 150,126 130,176" stroke="#dd6b20" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#ao)"/>
+  <path d="M570,176 C550,126 370,126 350,176" stroke="#dd6b20" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#ao)"/>
+
+  <!-- nodes t1 -->
+  <circle cx="130" cy="80" r="24" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="130" y="80" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">x</text>
+  <circle cx="130" cy="200" r="24" fill="#bee3f8" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="130" y="200" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">s</text>
+  <circle cx="130" cy="330" r="24" fill="#e9d8fd" stroke="#6b46c1" stroke-width="1.5"/>
+  <text x="130" y="330" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">y</text>
+  <!-- nodes t2 -->
+  <circle cx="350" cy="80" r="24" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="350" y="80" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">x</text>
+  <circle cx="350" cy="200" r="24" fill="#bee3f8" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="350" y="200" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">s</text>
+  <circle cx="350" cy="330" r="24" fill="#e9d8fd" stroke="#6b46c1" stroke-width="1.5"/>
+  <text x="350" y="330" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">y</text>
+  <!-- nodes t3 -->
+  <circle cx="570" cy="80" r="24" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="570" y="80" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">x</text>
+  <circle cx="570" cy="200" r="24" fill="#bee3f8" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="570" y="200" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">s</text>
+  <circle cx="570" cy="330" r="24" fill="#e9d8fd" stroke="#6b46c1" stroke-width="1.5"/>
+  <text x="570" y="330" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#1a202c">y</text>
+
+  <!-- highlight on s(t=2) -->
+  <ellipse cx="350" cy="200" rx="46" ry="46" fill="none" stroke="#dd6b20" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="350" y="264" text-anchor="middle" font-size="12" fill="#dd6b20">δ_h(t) = f'(·)(Vᵀδ_o(t) + Uᵀδ_h(t+1))</text>
+
+  <!-- weight labels -->
+  <text x="100" y="150" font-size="13" fill="#2b6cb0">W</text>
+  <text x="100" y="275" font-size="13" fill="#2b6cb0">V</text>
+  <text x="232" y="264" font-size="13" fill="#2b6cb0">U</text>
+  <text x="452" y="264" font-size="13" fill="#2b6cb0">U</text>
+  <text x="232" y="118" font-size="12" fill="#dd6b20">经 U</text>
+  <text x="452" y="118" font-size="12" fill="#dd6b20">经 U</text>
+  <text x="170" y="270" font-size="12" fill="#dd6b20">经 V</text>
+
+  <!-- summary -->
+  <rect x="20" y="372" width="640" height="64" fill="#f7fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="34" y="396" font-size="13" fill="#1a202c">权重 W、U、V 跨时刻共享，所以总梯度 = 各时刻梯度之和（不能只算一步，每个展开副本都贡献一次）。</text>
+  <text x="34" y="420" font-size="13" fill="#1a202c">隐层误差 δ_h(t) 有两条来路：① 当前输出层 y(t) 经 V 回传；② 下一时刻 s(t+1) 经 U 回传。</text>
+
+  <!-- legend -->
+  <line x1="40" y1="462" x2="70" y2="462" stroke="#2b6cb0" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="78" y="466" font-size="12" fill="#4a5568">前向传播（权重 W, U, V 跨时刻共享）</text>
+  <line x1="372" y1="462" x2="402" y2="462" stroke="#dd6b20" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#ao)"/>
+  <text x="410" y="466" font-size="12" fill="#4a5568">误差反向传播（δ 沿时间回传）</text>
+</svg>

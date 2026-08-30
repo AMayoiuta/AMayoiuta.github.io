@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.10">
+  <title>5.10 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.10</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>从网上下载或自己编程实现一个卷积神经网络，并在手写字符识别数据 MNIST 上进行实验测试。</p>
+<hr>
+<p>做法</p>
+<p>卷积神经网络把图像当成有空间结构的输入，而不是像前几章的模型那样先把像素拉成长向量再喂给全连接层。本实验用 TensorFlow/Keras 搭一个 LeNet 风格的浅层 CNN，整体结构如下：</p>
+<table>
+<thead>
+<tr>
+<th>layer</th>
+<th>type</th>
+<th>output shape</th>
+<th>params</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>conv1</td>
+<td>Conv2D</td>
+<td>(None, 28, 28, 32)</td>
+<td>320</td>
+</tr>
+<tr>
+<td>pool1</td>
+<td>MaxPooling2D</td>
+<td>(None, 14, 14, 32)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>conv2</td>
+<td>Conv2D</td>
+<td>(None, 14, 14, 64)</td>
+<td>18496</td>
+</tr>
+<tr>
+<td>pool2</td>
+<td>MaxPooling2D</td>
+<td>(None, 7, 7, 64)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>flatten</td>
+<td>Flatten</td>
+<td>(None, 3136)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>fc1</td>
+<td>Dense</td>
+<td>(None, 128)</td>
+<td>401536</td>
+</tr>
+<tr>
+<td>dropout</td>
+<td>Dropout</td>
+<td>(None, 128)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>output</td>
+<td>Dense</td>
+<td>(None, 10)</td>
+<td>1290</td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td></td>
+<td>421642</td>
+</tr>
+</tbody>
+</table>
+<p>卷积层用一个小的卷积核在图像上滑动，对局部邻域做加权求和再加偏置，经 ReLU 激活得到一张特征图，运算写作</p>
+<p>$$a^{(l)}_{i,j,k}=\max\left(0,\sum_{c}\sum_{p,q}W^{(l)}_{p,q,c,k}\,a^{(l-1)}_{i+p,\,j+q,\,c}+b^{(l)}_k\right)$$</p>
+<p>同一层所有位置共用同一组核权重，这叫权值共享，也是卷积层参数极少的根源。紧接其后的池化层在 2×2 邻域里只保留最大值，把特征图尺寸减半，并带来一定的平移不变性：只要目标特征还落在这个小窗口里，输出就大体不变。经过两遍卷积加池化，7×7×64 的特征图被展平送进 128 单元的全连接层，最后由 10 单元 softmax 输出每个数字的概率</p>
+<p>$$p_k=\frac{e^{z_k}}{\sum_{j=0}^{9}e^{z_j}}$$</p>
+<p>训练以交叉熵为目标</p>
+<p>$$L=-\sum_{k=0}^{9}y_k\ln p_k$$</p>
+<p>其中 $y_k$ 是 one-hot 真实标签，优化用 Adam。</p>
+<p>实验设置</p>
+<p>数据取 <code>tf.keras.datasets.mnist</code> 自带的 6 万张训练、1 万张测试，每张是 28×28 灰度手写数字。输入像素归一化到 [0,1] 并加通道维变成 (N,28,28,1)，标签转成 one-hot。训练 10 轮（epoch），批量 128，从训练集划 10% 作验证集监控泛化，随机种子固定为 42 保证可复现。代码见 <a class="wikilink code-link" href="code/CNN_MNIST.html"><code>code/CNN_MNIST.py</code></a>。</p>
+<p>观察结果</p>
+<p>逐轮的训练与验证指标如下：</p>
+<table>
+<thead>
+<tr>
+<th>epoch</th>
+<th>train_loss</th>
+<th>train_acc</th>
+<th>val_loss</th>
+<th>val_acc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.2856</td>
+<td>0.9120</td>
+<td>0.0541</td>
+<td>0.9848</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.0887</td>
+<td>0.9736</td>
+<td>0.0387</td>
+<td>0.9890</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.0632</td>
+<td>0.9807</td>
+<td>0.0365</td>
+<td>0.9903</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.0519</td>
+<td>0.9844</td>
+<td>0.0324</td>
+<td>0.9903</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.0432</td>
+<td>0.9866</td>
+<td>0.0320</td>
+<td>0.9918</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.0364</td>
+<td>0.9887</td>
+<td>0.0297</td>
+<td>0.9927</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.0328</td>
+<td>0.9894</td>
+<td>0.0302</td>
+<td>0.9925</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.0287</td>
+<td>0.9910</td>
+<td>0.0276</td>
+<td>0.9918</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0.0278</td>
+<td>0.9910</td>
+<td>0.0276</td>
+<td>0.9932</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.0233</td>
+<td>0.9924</td>
+<td>0.0292</td>
+<td>0.9928</td>
+</tr>
+</tbody>
+</table>
+<p>测试集上的最终结果：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>测试集样本数</td>
+<td>10000</td>
+</tr>
+<tr>
+<td>测试损失 (cross entropy)</td>
+<td>0.0241</td>
+</tr>
+<tr>
+<td>测试准确率</td>
+<td>0.9923</td>
+</tr>
+<tr>
+<td>错误数</td>
+<td>77</td>
+</tr>
+</tbody>
+</table>
+<p>测试准确率 0.9923，一万个样本里只错 77 个。把测试集的混淆矩阵画出来，绝大多数质量压在主对角线上，错误零散分布在 4 与 9、3 与 5、7 与 9 这类形近数字之间，这正是人眼也常认混的手写体对手。</p>
+<p><img src="assets/img/5.10_%E8%AE%AD%E7%BB%83%E6%9B%B2%E7%BA%BF.png" alt="5.10_训练曲线"></p>
+<p><img src="assets/img/5.10_%E6%B7%B7%E6%B7%86%E7%9F%A9%E9%98%B5.png" alt="5.10_混淆矩阵"></p>
+<p><img src="assets/img/5.10_%E9%A2%84%E6%B5%8B%E6%A0%B7%E4%BE%8B.png" alt="5.10_预测样例"></p>
+<p>训练曲线里训练和验证的 loss、accuracy 几乎贴合，说明 10 轮内没有过拟合；验证准确率在第二个 epoch 就冲到 0.989，之后缓慢爬升。卷积结构凭局部感受野和权值共享，在这道题上收敛得又快又稳。</p>
+<p>结论</p>
+<p>一个只有约 42 万参数的浅层 CNN，在 MNIST 上轻松拿到 99.2% 的识别率。对比把像素直接铺平喂给全连接网络的做法，卷积结构参数量小得多，又天然利用了图像的空间局部性：权值共享压低了参数量，局部连接让模型专注于笔画、拐角这类小模式，池化再把这些模式组合成更抽象的语义。正是这种先抓局部、再逐层抽象的归纳偏置，让 CNN 成为图像识别的天然选择。</p><nav class="pager"><a href="5.9.html" title="5.9">← 5.9</a><a class="pager-home" href="./">目录</a><a href="%E5%AF%B9%E6%95%B0%E5%87%A0%E7%8E%87%E8%AF%A6%E8%A7%A3.html" title="对数几率详解">对数几率详解 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

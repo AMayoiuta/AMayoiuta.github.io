@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 2.4">
+  <title>2.4 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>2.4</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试述真正例率(TPR)、假正例率(FPR)与查准率(P)、查全率(R)之间的联系。</p>
+<hr>
+<p>回顾一下这四个都是啥：</p>
+<p>$$TPR=\frac{TP}{TP+FN}$$</p>
+<p>真正例率：所有实际为正例中被预测为正例的比例（预测正例，实际上是正例/实际上是正例）</p>
+<p>$$FPR=\frac{FP}{FP+TN}$$</p>
+<p>假正例率：所有实际为负例中被预测为正例的比例（预测负例，实际上是正例/实际上为负例）</p>
+<p>$$P=\frac{TP}{TP+FP}$$</p>
+<p>查准率：所有预测为正例中被预测为正例的比例（预测正例，实际上是正例/预测是正例）</p>
+<p>$$R=\frac{TP}{TP+FN}$$</p>
+<p>查全率：所有实际为正例中被预测为正例的比例（预测正例，实际上是正例/实际上是正例）</p>
+<p>现在看着就简单了，四者的关系是：</p>
+<p>真正例率=查全率<br>
+查全率和查准率是此消彼长的关系（如果查准率高，意味着基本上所有预测的正例都是正确的，此时一般只取了置信度高的集合，并非所有实际的正例都被找了出来，反之亦然）</p><nav class="pager"><a href="2.3.html" title="2.3">← 2.3</a><a class="pager-home" href="./">目录</a><a href="2.5.html" title="2.5">2.5 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-2-%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%89%E6%8B%A9.html">Chapter 2 模型评估与选择</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

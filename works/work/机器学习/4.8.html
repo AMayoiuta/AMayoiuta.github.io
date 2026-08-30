@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 4.8">
+  <title>4.8 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>4.8</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试将决策树生成的深度优先搜索过程修改为广度优先搜索，以参数 MaxNode 控制树的最大结点数，将题 4.7 中基于队列的决策树算法进行改写。对比题 4.7 中的算法，试析哪种方式更易于控制决策树所需存储不超出内存。</p>
+<hr>
+<h2 id="sec-1">改写（广度优先 + 队列 + MaxNode）</h2>
+<p>与 4.7 相比，把 MaxDepth 换成 MaxNode：不再按深度停，而是统计已经生成的节点总数，预算用完就不再切分，队列里剩下的节点全部标成叶。</p>
+<pre><code>输入：训练集 D，属性集 A，最大节点数 MaxNode
+输出：决策树根节点 root
+
+Q ← 空队列
+root ← 新节点;  node_count ← 1
+Q 入队 (root, D, A)
+
+while Q 非空:
+    (node, D_node, A_node) ← Q 出队
+    if D_node 中样本全同类 或 A_node 为空 或 node_count ≥ MaxNode:
+        node 标为叶节点，类别 ← D_node 的多数类
+        continue
+    a* ← 在 A_node 中按划分准则选最优属性
+    按 a* 把 D_node 划分成若干子集 {D_v}
+    if node_count + |{D_v}| &gt; MaxNode:        # 预算不够生成全部孩子
+        node 标为叶节点，类别 ← D_node 的多数类
+        continue
+    node 标为内部节点，划分属性 ← a*
+    for 每个子集 D_v:
+        child ← 新节点;  node_count ← node_count + 1
+        child 挂到 node 的分支 D_v 下
+        Q 入队 (child, D_v, A_node \ {a*})
+
+return root
+</code></pre>
+<p>节点数不够时，优先保证"已经生成的孩子尽量完整"：能凑齐全部孩子的节点才切成内部节点，凑不齐的干脆做成叶，避免出现只有部分孩子的畸形节点。</p>
+<hr>
+<h2 id="sec-2">试析：MaxNode 比 MaxDepth 更易于控制内存</h2>
+<p>决策树占的内存与节点数成正比，每个节点都有样本子集、划分属性、孩子指针这些固定开销。MaxNode 直接封顶节点总数，等于直接封顶了树的内存；BFS 时队列里装的待处理节点本来就是已建树节点的一部分，总量不可能超过节点总数，所以队列也被一同封住。相比之下，MaxDepth 只封深度，而深度为 D 的树，节点数最坏可达 $2^D$，指数级增长，内存照样失控。所以单论"确保存储不超出内存"，MaxNode 是打在靶心上的，MaxDepth 只打到边上。</p>
+<p>顺带澄清一个容易绕进去的点：BFS 并不头疼"无限分"或连续属性。每个节点无论分出几个孩子（二分两个、多路 k 个），孩子数都是确定的，入队即可，BFS 不关心分支数。BFS 真正的软肋是宽树——某一层节点特别多时队列特别宽，而树的总节点数一旦被 MaxNode 封住，队列自然也被封住。</p>
+<p>若想再进一步，可以把 4.7 的先进先出队列换成按信息增益排序的优先队列，每次展开增益最大的节点，这就是 best-first 生长（CART 的一个常用变体，GBDT 里"按叶子增益分裂"也是同一思路）。同样花 MaxNode 个节点，这样能保证每个节点都花在最有价值的划分上，相当于把"节点预算"和"剪枝"合二为一，比机械地动态扩大预算（比如每轮把 MaxNode 翻倍）更聪明——后者只看数量不看增益。综合起来，MaxDepth 控制深度直观、和剪枝思路兼容好；MaxNode 控制内存直接、配合 best-first 能把有限预算的价值最大化，更契合"不超内存"这个目标。</p><nav class="pager"><a href="4.7.html" title="4.7">← 4.7</a><a class="pager-home" href="./">目录</a><a href="4.9.html" title="4.9">4.9 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-4-%E5%86%B3%E7%AD%96%E6%A0%91.html">Chapter 4 决策树</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

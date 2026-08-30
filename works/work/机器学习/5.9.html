@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 5.9">
+  <title>5.9 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>5.9</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试推导用于 Elman 网络的 BP 算法。</p>
+<p>下面完全参照 <code>标准BP算法完整推导.md</code> 的思路：先钉死网络结构与记号，再用链式法则把每个参数对误差的偏导写出来。不同之处在于 Elman 多了一条"时间上的环"，所以要把网络按时间展开，再沿时间反向传播（BPTT）。</p>
+<hr>
+<h3>网络结构与记号</h3>
+<p>Elman 和普通单隐层前馈网络外形几乎一样，唯一的额外结构是：隐层在某个时刻的输出，会被复制一份当作"上下文"，在下一时刻和新的输入一起喂回隐层。令序列长度为 $T$，时刻 $t$ 有：</p>
+<ul>
+<li>输入 $\boldsymbol{x}(t)\in\mathbb{R}^{d}$，隐层状态 $\boldsymbol{s}(t)\in\mathbb{R}^{q}$，输出 $\boldsymbol{y}(t)\in\mathbb{R}^{l}$；</li>
+<li>输入到隐层的权重 $\mathbf{W}\in\mathbb{R}^{q\times d}$，隐层到输出层的权重 $\mathbf{V}\in\mathbb{R}^{l\times q}$，以及多出来的一组循环权重 $\mathbf{U}\in\mathbb{R}^{q\times q}$，它把上一时刻的隐状态接回隐层；</li>
+<li>偏置 $\boldsymbol{b}_{h}\in\mathbb{R}^{q}$、$\boldsymbol{b}_{o}\in\mathbb{R}^{l}$。</li>
+</ul>
+<p>前向计算为</p>
+<p>$$
+\boldsymbol{s}(t)=f\!\big(\mathbf{W}\boldsymbol{x}(t)+\mathbf{U}\boldsymbol{s}(t-1)+\boldsymbol{b}_{h}\big), \tag{1}
+$$</p>
+<p>$$
+\boldsymbol{y}(t)=g\!\big(\mathbf{V}\boldsymbol{s}(t)+\boldsymbol{b}_{o}\big). \tag{2}
+$$</p>
+<p>记隐层的带权输入 $\mathbf{net}_{h}(t)=\mathbf{W}\boldsymbol{x}(t)+\mathbf{U}\boldsymbol{s}(t-1)+\boldsymbol{b}_{h}$，输出层的带权输入 $\mathbf{net}_{o}(t)=\mathbf{V}\boldsymbol{s}(t)+\boldsymbol{b}_{o}$。隐层和输出层都采用 Sigmoid 型激活，于是沿用我们已证过的导数性质</p>
+<p>$$
+f'(x)=f(x)\big(1-f(x)\big). \tag{3}
+$$</p>
+<p>注意 $\boldsymbol{s}(t-1)$ 不是新变量，它就是 $\boldsymbol{s}$ 在 $t-1$ 时刻的值；把它显式写出来只是为了看清"隐层除了看当前输入，还看自己上一刻的状态"。</p>
+<hr>
+<h3>误差函数</h3>
+<p>对一个长度为 $T$ 的序列，总误差是所有时刻误差之和：</p>
+<p>$$
+E=\sum_{t=1}^{T}E_{t},\qquad E_{t}=\frac{1}{2}\sum_{j=1}^{l}\big(y_{j}(t)-d_{j}(t)\big)^{2}. \tag{4}
+$$</p>
+<p>这里 $E$ 通过整条展开链依赖于 $\mathbf{W},\mathbf{U},\mathbf{V}$：某一个权重在每一个时刻的副本上都出现一次，这是和 MLP 最根本的区别，后面算梯度时会反复用到。</p>
+<hr>
+<h3>输出层梯度（与 MLP 完全相同）</h3>
+<p>先看离误差最近的 $\mathbf{V}$。对某个具体时刻 $t$，只有 $E_{t}$ 依赖 $\mathbf{net}_{o}(t)$，所以</p>
+<p>$$
+\frac{\partial E}{\partial \mathbf{net}_{o}(t)}
+=\frac{\partial E_{t}}{\partial \mathbf{net}_{o}(t)}.
+$$</p>
+<p>令 $\boldsymbol{\delta}_{o}(t)$ 为输出层误差项，分量形式与 MLP 中的 $g_{j}$ 一模一样，只是多标了一个时刻：</p>
+<p>$$
+\delta_{o,j}(t)=-\frac{\partial E_{t}}{\partial y_{j}(t)}\cdot\frac{\partial y_{j}(t)}{\partial \mathrm{net}_{o,j}(t)}
+=(y_{j}(t)-d_{j}(t))\,g'\!\big(\mathrm{net}_{o,j}(t)\big)
+=y_{j}(t)\big(1-y_{j}(t)\big)\big(d_{j}(t)-y_{j}(t)\big). \tag{5}
+$$</p>
+<p>由此得到 $\mathbf{V}$ 和输出偏置的梯度。因为 $\mathbf{V}$ 在 $T$ 个时刻的副本是同一组参数，总梯度要把每个时刻的贡献加起来：</p>
+<p>$$
+\frac{\partial E}{\partial \mathbf{V}}=\sum_{t=1}^{T}\boldsymbol{\delta}_{o}(t)\,\boldsymbol{s}(t)^{\mathrm{T}}, \qquad
+\frac{\partial E}{\partial \boldsymbol{b}_{o}}=\sum_{t=1}^{T}\boldsymbol{\delta}_{o}(t). \tag{6}
+$$</p>
+<p>这一块和 MLP 里 $\Delta w_{hj}=\eta g_{j}b_{h}$ 的形式完全等价——$\mathbf{V}$ 扮演的就是 MLP 里 $w_{hj}$ 的角色，$\boldsymbol{s}(t)$ 扮演的是 $b_{h}$ 的角色，只是这里要按时刻求和。</p>
+<hr>
+<h3>隐层误差项（多出来的部分）</h3>
+<p>这一步是 Elman 与 MLP 真正的分叉点。在 MLP 里，隐层单元只向上连到输出层，所以误差只有一条来路；在 Elman 里，$\boldsymbol{s}(t)$ 同时有两条下游路径：</p>
+<ul>
+<li>一条向上，经 $\mathbf{V}$ 影响当前输出 $\boldsymbol{y}(t)$，进而进入 $E_{t}$；</li>
+<li>一条向前（沿时间），经 $\mathbf{U}$ 成为 $\boldsymbol{s}(t+1)$ 的输入，再一路影响到 $\boldsymbol{s}(t+1),\dots,\boldsymbol{s}(T)$ 乃至未来的所有误差 $E_{t+1},\dots,E_{T}$。</li>
+</ul>
+<p>因此 $\boldsymbol{s}(t)$ 的误差要从"当前"和"未来"两个方向流回来。定义隐层误差项</p>
+<p>$$
+\delta_{h,k}(t)=\frac{\partial E}{\partial \mathrm{net}_{h,k}(t)}
+=\sum_{\tau=1}^{T}\frac{\partial E_{\tau}}{\partial \mathrm{net}_{h,k}(t)}.
+$$</p>
+<p>分两段展开。其一是 $\tau=t$ 的当前项：</p>
+<p>$$
+\frac{\partial E_{t}}{\partial \mathrm{net}_{h,k}(t)}
+=\sum_{j}\frac{\partial E_{t}}{\partial \mathrm{net}_{o,j}(t)}
+\cdot\frac{\partial \mathrm{net}_{o,j}(t)}{\partial s_{k}(t)}
+\cdot\frac{\partial s_{k}(t)}{\partial \mathrm{net}_{h,k}(t)}
+=\sum_{j}\delta_{o,j}(t)\,V_{jk}\,f'\!\big(\mathrm{net}_{h,k}(t)\big). \tag{7}
+$$</p>
+<p>其二是 $\tau&gt;t$ 的未来项。$\mathrm{net}_{h,k}(t)$ 先决定 $s_{k}(t)$，而 $s_{k}(t)$ 正是 $t+1$ 时刻上下文层的值，于是</p>
+<p>$$
+\frac{\partial E_{t+1:T}}{\partial \mathrm{net}_{h,k}(t)}
+=\sum_{m}\frac{\partial E_{t+1:T}}{\partial \mathrm{net}_{h,m}(t+1)}
+\cdot\frac{\partial \mathrm{net}_{h,m}(t+1)}{\partial s_{k}(t)}
+\cdot\frac{\partial s_{k}(t)}{\partial \mathrm{net}_{h,k}(t)}.
+$$</p>
+<p>其中 $\partial\mathrm{net}_{h,m}(t+1)/\partial s_{k}(t)=U_{mk}$，而 $\partial E_{t+1:T}/\partial\mathrm{net}_{h,m}(t+1)=\delta_{h,m}(t+1)$，所以</p>
+<p>$$
+\frac{\partial E_{t+1:T}}{\partial \mathrm{net}_{h,k}(t)}
+=\sum_{m}\delta_{h,m}(t+1)\,U_{mk}\,f'\!\big(\mathrm{net}_{h,k}(t)\big). \tag{8}
+$$</p>
+<p>把 (7) 与 (8) 相加，得到 Elman 隐层误差项的递推式：</p>
+<p>$$
+\delta_{h,k}(t)=f'\!\big(\mathrm{net}_{h,k}(t)\big)
+\left(\sum_{j}V_{jk}\,\delta_{o,j}(t)+\sum_{m}U_{mk}\,\delta_{h,m}(t+1)\right). \tag{9}
+$$</p>
+<p>写成向量形式更紧凑：</p>
+<p>$$
+\boldsymbol{\delta}_{h}(t)=f'\!\big(\mathbf{net}_{h}(t)\big)\odot
+\Big(\mathbf{V}^{\mathrm{T}}\boldsymbol{\delta}_{o}(t)+\mathbf{U}^{\mathrm{T}}\boldsymbol{\delta}_{h}(t+1)\Big). \tag{10}
+$$</p>
+<p>右边第一项来自当前输出层（经 $\mathbf{V}$），第二项来自下一时刻隐层（经 $\mathbf{U}$）——这就是上图里高亮那个节点"两条来路"的公式表达。边界条件是 $\boldsymbol{\delta}_{h}(T+1)=\mathbf{0}$，所以在最后一个时刻 $t=T$ 时未来项消失，$\boldsymbol{\delta}_{h}(T)$ 退化成和 MLP 完全相同的样子。</p>
+<hr>
+<h3>隐层相关权重的梯度（$\mathbf{W}$ 与多出来的 $\mathbf{U}$）</h3>
+<p>有了 $\boldsymbol{\delta}_{h}(t)$，再算 $\mathbf{W}$ 和 $\mathbf{U}$ 就只是把"谁作为前驱激活"套进同一个外积里。</p>
+<p>对 $\mathbf{W}$，前驱是 $\boldsymbol{x}(t)$：</p>
+<p>$$
+\frac{\partial E}{\partial W_{ki}}=\sum_{t}\frac{\partial E}{\partial \mathrm{net}_{h,k}(t)}\cdot\frac{\partial \mathrm{net}_{h,k}(t)}{\partial W_{ki}}
+=\sum_{t}\delta_{h,k}(t)\,x_{i}(t)
+\;\Longrightarrow\;
+\frac{\partial E}{\partial \mathbf{W}}=\sum_{t=1}^{T}\boldsymbol{\delta}_{h}(t)\,\boldsymbol{x}(t)^{\mathrm{T}}. \tag{11}
+$$</p>
+<p>对 $\mathbf{U}$，前驱是 $\boldsymbol{s}(t-1)$（上一时刻的隐状态，即上下文）：</p>
+<p>$$
+\frac{\partial E}{\partial U_{km}}=\sum_{t}\delta_{h,k}(t)\,s_{m}(t-1)
+\;\Longrightarrow\;
+\frac{\partial E}{\partial \mathbf{U}}=\sum_{t=1}^{T}\boldsymbol{\delta}_{h}(t)\,\boldsymbol{s}(t-1)^{\mathrm{T}}. \tag{12}
+$$</p>
+<p>偏置同理：</p>
+<p>$$
+\frac{\partial E}{\partial \boldsymbol{b}_{h}}=\sum_{t=1}^{T}\boldsymbol{\delta}_{h}(t). \tag{13}
+$$</p>
+<p>式 (12) 就是 MLP 里<strong>不存在</strong>的那一项。它的计算方式和 $\mathbf{W}$ 完全同构——一旦拿到 $\boldsymbol{\delta}_{h}(t)$，都是"误差项外乘前驱激活"，区别仅仅在于 $\mathbf{W}$ 的前驱是输入 $\boldsymbol{x}(t)$，而 $\mathbf{U}$ 的前驱是上一刻隐状态 $\boldsymbol{s}(t-1)$。真正"多出来"的计算量，是式 (9) 里那个 $\mathbf{U}^{\mathrm{T}}\boldsymbol{\delta}_{h}(t+1)$ 的递归项：它要求先知道 $\boldsymbol{\delta}_{h}(t+1)$ 才能算 $\boldsymbol{\delta}_{h}(t)$，于是反向传播必须按时间<strong>倒序</strong>进行（$t=T,T-1,\dots,1$），这正是 BPTT 名字的由来。</p>
+<hr>
+<h3>与 MLP BP 的逐项对比</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>MLP BP 中是否存在</th>
+<th>Elman 中如何计算</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\mathbf{V}$（隐→输出）</td>
+<td>有（即 $w_{hj}$）</td>
+<td>$\sum_{t}\boldsymbol{\delta}_{o}(t)\boldsymbol{s}(t)^{\mathrm{T}}$</td>
+<td>形式完全相同</td>
+</tr>
+<tr>
+<td>$\mathbf{W}$（输入→隐）</td>
+<td>有（即 $v_{ih}$）</td>
+<td>$\sum_{t}\boldsymbol{\delta}_{h}(t)\boldsymbol{x}(t)^{\mathrm{T}}$</td>
+<td>形式相同，但 $\boldsymbol{\delta}_{h}$ 含未来项</td>
+</tr>
+<tr>
+<td>$\mathbf{U}$（隐→隐，循环）</td>
+<td>无</td>
+<td>$\sum_{t}\boldsymbol{\delta}_{h}(t)\boldsymbol{s}(t-1)^{\mathrm{T}}$</td>
+<td>多出来的权重；与 $\mathbf{W}$ 同构，前驱换成 $\boldsymbol{s}(t-1)$</td>
+</tr>
+<tr>
+<td>偏置 $\boldsymbol{b}_{h},\boldsymbol{b}_{o}$</td>
+<td>有</td>
+<td>$\sum_{t}\boldsymbol{\delta}_{h}(t)$、$\sum_{t}\boldsymbol{\delta}_{o}(t)$</td>
+<td>同 MLP</td>
+</tr>
+<tr>
+<td>反向传播方向</td>
+<td>单层自底向上一次</td>
+<td>先按时间倒序扫一遍（BPTT），再层内向上</td>
+<td>因 $\boldsymbol{\delta}_{h}(t)$ 依赖 $\boldsymbol{\delta}_{h}(t+1)$</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3>BPTT 算法流程</h3>
+<p>给定序列 $\{\boldsymbol{x}(t),\boldsymbol{d}(t)\}_{t=1}^{T}$ 与学习率 $\eta$：</p>
+<ol>
+<li>前向：对 $t=1,\dots,T$ 依次算 $\boldsymbol{s}(t)$、$\boldsymbol{y}(t)$，并保存 $\boldsymbol{s}(t)$ 与带权输入；初始 $\boldsymbol{s}(0)$ 可设为零向量。</li>
+<li>反向：置 $\boldsymbol{\delta}_{h}(T+1)=\mathbf{0}$；对 $t=T,T-1,\dots,1$ 依次算 $\boldsymbol{\delta}_{o}(t)$（式 5）、$\boldsymbol{\delta}_{h}(t)$（式 9/10），并按式 (6)(11)(12)(13) 把各梯度累加。</li>
+<li>更新：$\mathbf{W}\leftarrow\mathbf{W}-\eta\,\partial E/\partial\mathbf{W}$，同理更新 $\mathbf{U},\mathbf{V}$ 与偏置。</li>
+</ol>
+<p>实际实现中常做截断 BPTT（只回传 $k$ 步）以控制计算与内存，但推导本身不受截断影响。</p>
+<p><img src="assets/img/5.9_Elman_BPTT.svg" alt="5.9_Elman_BPTT"></p><nav class="pager"><a href="5.8.html" title="5.8">← 5.8</a><a class="pager-home" href="./">目录</a><a href="5.10.html" title="5.10">5.10 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html">Chapter 5 神经网络</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>
