@@ -158,10 +158,25 @@ LL(\theta_c)&amp;=\log P(D_c\mid\theta_c) \\&amp;=\sum_{x\in D_c}\log P(x\mid\th
 <p>$$P_{\text{凹陷}\mid\text{否}}=P(\text{脐部=凹陷}\mid\text{好瓜=否})=\frac{2}{9}\approx0.222,$$</p>
 <p>$$P_{\text{硬滑}\mid\text{是}}=P(\text{触感=硬滑}\mid\text{好瓜=是})=\frac{6}{8}=0.750,$$</p>
 <p>$$P_{\text{硬滑}\mid\text{否}}=P(\text{触感=硬滑}\mid\text{好瓜=否})=\frac{6}{9}\approx0.667,$$</p>
-<p>$$P_{\text{密度:0.697}\mid\text{是}}=p(\text{密度=0.697}\mid\text{好瓜=是})=\frac{1}{\sqrt{2\pi}\cdot0.129}\exp\!\Bigg(-\frac{(0.697-0.574)^2}{2\cdot0.129^2}\Bigg)\approx1.959,$$</p>
-<p>$$P_{\text{密度:0.697}\mid\text{否}}=p(\text{密度=0.697}\mid\text{好瓜=否})=\frac{1}{\sqrt{2\pi}\cdot0.195}\exp\!\Bigg(-\frac{(0.697-0.496)^2}{2\cdot0.195^2}\Bigg)\approx1.203,$$</p>
-<p>$$P_{\text{含糖:0.460}\mid\text{是}}=p(\text{含糖率=0.460}\mid\text{好瓜=是})=\frac{1}{\sqrt{2\pi}\cdot0.101}\exp\!\Bigg(-\frac{(0.460-0.279)^2}{2\cdot0.101^2}\Bigg)\approx0.788,$$</p>
-<p>$$P_{\text{含糖:0.460}\mid\text{否}}=p(\text{含糖率=0.460}\mid\text{好瓜=否})=\frac{1}{\sqrt{2\pi}\cdot0.108}\exp\!\Bigg(-\frac{(0.460-0.154)^2}{2\cdot0.108^2}\Bigg)\approx0.066.$$</p>
+<p>$$
+\begin{aligned}
+P_{\text{密度:0.697}\mid\text{是}}&amp;=p(\text{密度=0.697}\mid\text{好瓜=是})\\&amp;=\frac{1}{\sqrt{2\pi}\cdot0.129}\exp\!\Bigg(-\frac{(0.697-0.574)^2}{2\cdot0.129^2}\Bigg)\approx1.959,
+\end{aligned}$$</p>
+<p>$$
+\begin{aligned}
+P_{\text{密度:0.697}\mid\text{否}}&amp;=p(\text{密度=0.697}\mid\text{好瓜=否})\\&amp;=\frac{1}{\sqrt{2\pi}\cdot0.195}\exp\!\Bigg(-\frac{(0.697-0.496)^2}{2\cdot0.195^2}\Bigg)\approx1.203,
+\end{aligned}
+$$</p>
+<p>$$
+\begin{aligned}
+P_{\text{含糖:0.460}\mid\text{是}}&amp;=p(\text{含糖率=0.460}\mid\text{好瓜=是})\\&amp;=\frac{1}{\sqrt{2\pi}\cdot0.101}\exp\!\Bigg(-\frac{(0.460-0.279)^2}{2\cdot0.101^2}\Bigg)\approx0.788,
+\end{aligned}
+$$</p>
+<p>$$
+\begin{aligned}
+P_{\text{含糖:0.460}\mid\text{否}}&amp;=p(\text{含糖率=0.460}\mid\text{好瓜=否})\\&amp;=\frac{1}{\sqrt{2\pi}\cdot0.108}\exp\!\Bigg(-\frac{(0.460-0.154)^2}{2\cdot0.108^2}\Bigg)\approx0.066.
+\end{aligned}
+$$</p>
 <p>于是，有</p>
 <p>$$\begin{aligned}
 &amp;P(\text{好瓜=是})\times P_{\text{青绿}\mid\text{是}}\times P_{\text{蜷缩}\mid\text{是}}\times P_{\text{浊响}\mid\text{是}}\times P_{\text{清晰}\mid\text{是}}\\
@@ -265,7 +280,7 @@ P(x_1,x_2)&amp;=\sum_{x_4}P(x_1,x_2,x_4)\\
 <p>令 $\mathbf{Q}=\{Q_1,Q_2,\dots,Q_n\}$ 表示待查询变量，$\mathbf{E}=\{E_1,E_2,\dots,E_k\}$ 为证据变量，已知其取值为 $\mathbf{e}=\{e_1,e_2,\dots,e_k\}$。目标是计算后验概率 $P(\mathbf{Q}=\mathbf{q}\mid \mathbf{E}=\mathbf{e})$，其中 $\mathbf{q}=\{q_1,q_2,\dots,q_n\}$ 是待查询变量的一组取值。以西瓜问题为例，待查询变量为 $\mathbf{Q}=\{\text{好瓜},\text{甜度}\}$，证据变量为 $\mathbf{E}=\{\text{色泽},\text{敲声},\text{根蒂}\}$ 且已知其取值为 $\mathbf{e}=\{\text{青绿},\text{浊响},\text{蜷缩}\}$，查询的目标值是 $\mathbf{q}=\{\text{是},\text{高}\}$，即这是好瓜且甜度高的概率有多大。</p>
 </blockquote>
 <p>给定贝叶斯网 $B=\langle G,\Theta\rangle$ 与证据 $E=e$，若想求查询变量 $Q$ 的后验 $P(Q=q\mid E=e)$，最直接的做法是把其余变量（含隐变量 $H$）在联合分布上全部求和约掉：</p>
-<p>$$P(Q=q\mid E=e)=\frac{\sum_{h}P(q,e,h)}{\sum_{q',h}P(q',e,h)}$$</p>
+<p>$$P(Q=q\mid E=e)=\frac{\sum_{h}P(q,e,h)}{\sum_{q',h}P(q',e,h)} \tag{7*}$$</p>
 <p>$h$ 遍历 $H$ 的全部取值。当隐变量数目为 $d$ 且均为二值时，求和项数是 $2^d$，随 $d$ 指数增长；更一般地，精确推断（变量消去、信念传播）的复杂度随网络树宽（treewidth）指数上升，是 NP 难问题。网络稍大、证据分布稍复杂时，精确求解在事实上不可行，这引出近似推断。</p>
 <p>注意，在周志华老师的书里的查询变量 $Q$ 是包含了隐变量 $H$ 的，因此我们所说的算法实际上一模一样。</p>
 <hr>
@@ -280,7 +295,7 @@ P(x_1,x_2)&amp;=\sum_{x_4}P(x_1,x_2,x_4)\\
 P(A=1)=0.5,\quad P(B=1\mid A=1)=0.8,\\
 P(C=1\mid B=1)=0.9,\quad P(C=1\mid B=0)=0.1.
 \end{aligned}$$</p>
-<p>要求的是 $P(Q=1\mid E=1)=P(C=1\mid A=1)$。精确做法把隐变量 $B$ 求和约掉，对应式 (7.33) 里对 $h$（此处即 $B$）的求和：</p>
+<p>要求的是 $P(Q=1\mid E=1)=P(C=1\mid A=1)$。精确做法把隐变量 $B$ 求和约掉，对应式（7*）里对 $h$（此处即 $B$）的求和：</p>
 <p>$$
 \begin{aligned}
 P(C=1\mid A=1)&amp;=P(C=1\mid B=0)P(B=0\mid A=1)\\
