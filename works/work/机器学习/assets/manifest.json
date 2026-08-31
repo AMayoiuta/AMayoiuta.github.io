@@ -52,6 +52,7 @@
     "Chapter-4-决策树.html",
     "Chapter-5-神经网络.html",
     "Chapter-6-支持向量机.html",
+    "Chapter-7-贝叶斯分类器.html",
     "eg.3.4.1.html",
     "eg.4.2.1.html",
     "eg.后剪枝.html",
@@ -81,5 +82,8 @@
     "RBF_XOR_decompose.html",
     "RBF_XOR_demo.html",
     "SOMWatermelon.html"
+  ],
+  "pdfs": [
+    "Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf"
   ]
 }

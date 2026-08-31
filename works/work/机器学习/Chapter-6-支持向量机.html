@@ -72,7 +72,7 @@ $$</p>
 \tag{6.6}
 $$</p>
 <p>这就是支持向量机(Support Vector Machine，简称 SVM)的基本型。</p>
-<p>在<span class="wikilink-missing">Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf</span>中提到了其另一种基于间隔的定义形式，意义与推导见<a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-6.1-SVM%E5%9F%BA%E6%9C%AC%E5%9E%8B%E4%B8%8E%E7%BB%8F%E5%85%B8%E6%9C%80%E5%A4%A7%E9%97%B4%E9%9A%94%E5%AE%9A%E4%B9%89%E7%9A%84%E7%AD%89%E4%BB%B7.html">证明过程 6.1 SVM基本型与经典最大间隔定义的等价</a>。</p>
+<p>在<a class="wikilink pdf-link" href="assets/pdf/Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf" target="_blank" rel="noopener">Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf</a>中提到了其另一种基于间隔的定义形式，意义与推导见<a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-6.1-SVM%E5%9F%BA%E6%9C%AC%E5%9E%8B%E4%B8%8E%E7%BB%8F%E5%85%B8%E6%9C%80%E5%A4%A7%E9%97%B4%E9%9A%94%E5%AE%9A%E4%B9%89%E7%9A%84%E7%AD%89%E4%BB%B7.html">证明过程 6.1 SVM基本型与经典最大间隔定义的等价</a>。</p>
 <h2 id="sec-2">对偶问题</h2>
 <p>现在我们得到了一个很好的约束凸二次规划问题（6.6），我们可以通过求解这个问题来解得大间隔划分超平面对应的模型</p>
 <p>$$f(x)=w^{\mathrm{T}}x+b,\tag{6.7}$$</p>
@@ -292,7 +292,7 @@ L(w,b,\alpha,\xi,\mu)=\frac{1}{2}\|w\|^2&amp;+C\sum_{i=1}^{m}\xi_i\\
 \end{aligned}
 \tag{6.40}
 $$</p>
-<p>将式(6.40)与硬间隔下的对偶问题(6.11)对比可看出，两者唯一的差别就在于对偶变量的约束不同：前者是 $0\le\alpha_i\le C$，后者是 $0\le\alpha_i$，我们来简单解释一下这个 $C$ 的事情，在式6.39，即对 $\xi_i$ 求偏导得到的约束的前提下，结合我们说的trade-off，我们可以通俗的理解为，这个约束在告诉 $\alpha_i$ 不要给脸不要脸，如果它无端变得很大会使得表现更好（$y_i f(x_i)-1+\xi_i \ge 0$）的样本反过来惩罚SVM，如果过量，这是应该的，不过不应该是这样，而是通过损失函数的方式实现...这是后话了，一个实现见<span class="wikilink-missing">Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf</span>。总之，实际上式6.40和式6.11基本并无不同，可采用 6.2 节中同样的算法求解式(6.40)；在引入核函数后能得到与式(6.24)同样的支持向量展式。</p>
+<p>将式(6.40)与硬间隔下的对偶问题(6.11)对比可看出，两者唯一的差别就在于对偶变量的约束不同：前者是 $0\le\alpha_i\le C$，后者是 $0\le\alpha_i$，我们来简单解释一下这个 $C$ 的事情，在式6.39，即对 $\xi_i$ 求偏导得到的约束的前提下，结合我们说的trade-off，我们可以通俗的理解为，这个约束在告诉 $\alpha_i$ 不要给脸不要脸，如果它无端变得很大会使得表现更好（$y_i f(x_i)-1+\xi_i \ge 0$）的样本反过来惩罚SVM，如果过量，这是应该的，不过不应该是这样，而是通过损失函数的方式实现...这是后话了，一个实现见<a class="wikilink pdf-link" href="assets/pdf/Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf" target="_blank" rel="noopener">Support_Vector_Machine_Classifier_With_Pinball_Loss.pdf</a>。总之，实际上式6.40和式6.11基本并无不同，可采用 6.2 节中同样的算法求解式(6.40)；在引入核函数后能得到与式(6.24)同样的支持向量展式。</p>
 <p>类似式(6.13)，对软间隔支持向量机，KKT 条件要求</p>
 <p>$$
 \begin{cases}
@@ -462,7 +462,7 @@ $$</p>
 <p><span class="wikilink-missing">6.7</span> 试给出式(6.52)的完整 KKT 条件。</p>
 <p><span class="wikilink-missing">6.8</span> 以西瓜数据集 $3.0\alpha$ 的“密度”为输入，“含糖率”为输出，试使用 LIBSVM 训练一个 SVR。</p>
 <p><span class="wikilink-missing">6.9</span> 试使用核技巧推广对率回归，产生“核对率回归”。</p>
-<p><span class="wikilink-missing">6.10</span>* 试设计一个能显著减少 SVM 中支持向量的数目而不显著降低泛化性能的方法。</p><nav class="pager"><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html" title="Chapter 5 神经网络">← Chapter 5 神经网络</a><a class="pager-home" href="./">目录</a><a href="3.4.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.1 为什么">3.4.1 为什么 →</a></nav>
+<p><span class="wikilink-missing">6.10</span>* 试设计一个能显著减少 SVM 中支持向量的数目而不显著降低泛化性能的方法。</p><nav class="pager"><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html" title="Chapter 5 神经网络">← Chapter 5 神经网络</a><a class="pager-home" href="./">目录</a><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html" title="Chapter 7 贝叶斯分类器">Chapter 7 贝叶斯分类器 →</a></nav>
     </article>
 
   </div>
