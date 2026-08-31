@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — EM_two_coins 源码">
+  <title>EM_two_coins · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>EM_two_coins</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/EM_two_coins.py · 131 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">EM_two_coins.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;EM 算法演示：两硬币混合模型。</span>
+<span class="linenos">  2</span>
+<span class="linenos">  3</span><span class="sd">场景：有两枚硬币 A、B，它们正面朝上的概率未知。每次实验随机挑选</span>
+<span class="linenos">  4</span><span class="sd">其中一枚（先验各 0.5），抛 10 次并只记录正面次数，不记录用的是哪一枚。</span>
+<span class="linenos">  5</span><span class="sd">用 EM 算法估计 theta_A、theta_B，并把每次实验&quot;属于 A&quot;的软归属算出来。</span>
+<span class="linenos">  6</span>
+<span class="linenos">  7</span><span class="sd">这对应西瓜书 7.6 节中的隐变量思想：硬币身份是隐变量 Z，正面次数是</span>
+<span class="linenos">  8</span><span class="sd">观测 X，theta_A/theta_B 是待估参数 Theta。</span>
+<span class="linenos">  9</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 10</span>
+<span class="linenos"> 11</span><span class="kn">import</span> <span class="nn">math</span>
+<span class="linenos"> 12</span>
+<span class="linenos"> 13</span>
+<span class="linenos"> 14</span><span class="k">def</span> <span class="nf">binomial_likelihood</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">):</span>
+<span class="linenos"> 15</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;计算二项似然 P(heads | theta, flips) = theta^heads * (1-theta)^(flips-heads)。</span>
+<span class="linenos"> 16</span>
+<span class="linenos"> 17</span><span class="sd">    参数：</span>
+<span class="linenos"> 18</span><span class="sd">        theta (float): 该硬币正面朝上的概率。</span>
+<span class="linenos"> 19</span><span class="sd">        heads (int):  当前实验观察到的正面次数。</span>
+<span class="linenos"> 20</span><span class="sd">        flips (int):  每次实验抛掷次数。</span>
+<span class="linenos"> 21</span><span class="sd">    返回：</span>
+<span class="linenos"> 22</span><span class="sd">        float: 似然值（不含组合数，因为责任值的比值里组合数会约掉）。</span>
+<span class="linenos"> 23</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 24</span>    <span class="k">return</span> <span class="p">(</span><span class="n">theta</span> <span class="o">**</span> <span class="n">heads</span><span class="p">)</span> <span class="o">*</span> <span class="p">((</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">theta</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="n">flips</span> <span class="o">-</span> <span class="n">heads</span><span class="p">))</span>
+<span class="linenos"> 25</span>
+<span class="linenos"> 26</span>
+<span class="linenos"> 27</span><span class="k">def</span> <span class="nf">e_step</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">theta_A</span><span class="p">,</span> <span class="n">theta_B</span><span class="p">):</span>
+<span class="linenos"> 28</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;E 步：在当前参数下，对每个实验估计它来自硬币 A 的软归属概率。</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span><span class="sd">    参数：</span>
+<span class="linenos"> 31</span><span class="sd">        heads (list[int]): 每次实验的正面次数。</span>
+<span class="linenos"> 32</span><span class="sd">        flips (int):       每次实验抛掷次数。</span>
+<span class="linenos"> 33</span><span class="sd">        theta_A, theta_B (float): 当前对两枚硬币正面概率的估计。</span>
+<span class="linenos"> 34</span><span class="sd">    返回：</span>
+<span class="linenos"> 35</span><span class="sd">        list[float]: 每次实验属于 A 的概率 w_A。</span>
+<span class="linenos"> 36</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 37</span>    <span class="n">w_A</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 38</span>    <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">heads</span><span class="p">:</span>
+<span class="linenos"> 39</span>        <span class="n">like_A</span> <span class="o">=</span> <span class="n">binomial_likelihood</span><span class="p">(</span><span class="n">theta_A</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">flips</span><span class="p">)</span>
+<span class="linenos"> 40</span>        <span class="n">like_B</span> <span class="o">=</span> <span class="n">binomial_likelihood</span><span class="p">(</span><span class="n">theta_B</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">flips</span><span class="p">)</span>
+<span class="linenos"> 41</span>        <span class="c1"># 先验 P(A)=P(B)=0.5，在比值中约掉</span>
+<span class="linenos"> 42</span>        <span class="n">w_A</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">like_A</span> <span class="o">/</span> <span class="p">(</span><span class="n">like_A</span> <span class="o">+</span> <span class="n">like_B</span><span class="p">))</span>
+<span class="linenos"> 43</span>    <span class="k">return</span> <span class="n">w_A</span>
+<span class="linenos"> 44</span>
+<span class="linenos"> 45</span>
+<span class="linenos"> 46</span><span class="k">def</span> <span class="nf">m_step</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">w_A</span><span class="p">):</span>
+<span class="linenos"> 47</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;M 步：用 E 步得到的软归属做加权极大似然估计。</span>
+<span class="linenos"> 48</span>
+<span class="linenos"> 49</span><span class="sd">    参数：</span>
+<span class="linenos"> 50</span><span class="sd">        heads (list[int]): 每次实验的正面次数。</span>
+<span class="linenos"> 51</span><span class="sd">        flips (int):       每次实验抛掷次数。</span>
+<span class="linenos"> 52</span><span class="sd">        w_A (list[float]): 每次实验属于 A 的概率。</span>
+<span class="linenos"> 53</span><span class="sd">    返回：</span>
+<span class="linenos"> 54</span><span class="sd">        (float, float): 更新后的 theta_A、theta_B。</span>
+<span class="linenos"> 55</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 56</span>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">heads</span><span class="p">)</span>
+<span class="linenos"> 57</span>    <span class="n">w_B</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">w_A</span><span class="p">]</span>
+<span class="linenos"> 58</span>
+<span class="linenos"> 59</span>    <span class="n">sum_wA</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w_A</span><span class="p">)</span>
+<span class="linenos"> 60</span>    <span class="n">sum_wB</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w_B</span><span class="p">)</span>
+<span class="linenos"> 61</span>
+<span class="linenos"> 62</span>    <span class="c1"># 加权正面总数 / 加权抛掷总数</span>
+<span class="linenos"> 63</span>    <span class="n">theta_A_new</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w_A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">heads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">sum_wA</span> <span class="o">*</span> <span class="n">flips</span><span class="p">)</span>
+<span class="linenos"> 64</span>    <span class="n">theta_B_new</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w_B</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">heads</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">sum_wB</span> <span class="o">*</span> <span class="n">flips</span><span class="p">)</span>
+<span class="linenos"> 65</span>
+<span class="linenos"> 66</span>    <span class="k">return</span> <span class="n">theta_A_new</span><span class="p">,</span> <span class="n">theta_B_new</span>
+<span class="linenos"> 67</span>
+<span class="linenos"> 68</span>
+<span class="linenos"> 69</span><span class="k">def</span> <span class="nf">marginal_log_likelihood</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">theta_A</span><span class="p">,</span> <span class="n">theta_B</span><span class="p">):</span>
+<span class="linenos"> 70</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;计算书式 (7.35) 的边际对数似然 LL(Theta|X)。</span>
+<span class="linenos"> 71</span>
+<span class="linenos"> 72</span><span class="sd">    这里先验 P(A)=P(B)=0.5，对每次实验把两枚硬币的贡献相加后取对数。</span>
+<span class="linenos"> 73</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 74</span>    <span class="n">ll</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="linenos"> 75</span>    <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">heads</span><span class="p">:</span>
+<span class="linenos"> 76</span>        <span class="n">like_A</span> <span class="o">=</span> <span class="n">binomial_likelihood</span><span class="p">(</span><span class="n">theta_A</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">flips</span><span class="p">)</span>
+<span class="linenos"> 77</span>        <span class="n">like_B</span> <span class="o">=</span> <span class="n">binomial_likelihood</span><span class="p">(</span><span class="n">theta_B</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">flips</span><span class="p">)</span>
+<span class="linenos"> 78</span>        <span class="n">ll</span> <span class="o">+=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">like_A</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">like_B</span><span class="p">)</span>
+<span class="linenos"> 79</span>    <span class="k">return</span> <span class="n">ll</span>
+<span class="linenos"> 80</span>
+<span class="linenos"> 81</span>
+<span class="linenos"> 82</span><span class="k">def</span> <span class="nf">run_em</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">init_A</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">init_B</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">):</span>
+<span class="linenos"> 83</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;完整 EM 迭代，直到边际对数似然变化小于 tol 或达到最大迭代次数。</span>
+<span class="linenos"> 84</span>
+<span class="linenos"> 85</span><span class="sd">    返回：</span>
+<span class="linenos"> 86</span><span class="sd">        dict: 包含迭代历史、最终参数和最终责任值。</span>
+<span class="linenos"> 87</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 88</span>    <span class="n">theta_A</span><span class="p">,</span> <span class="n">theta_B</span> <span class="o">=</span> <span class="n">init_A</span><span class="p">,</span> <span class="n">init_B</span>
+<span class="linenos"> 89</span>    <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 90</span>    <span class="n">prev_ll</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos"> 91</span>
+<span class="linenos"> 92</span>    <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_iter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos"> 93</span>        <span class="c1"># E 步</span>
+<span class="linenos"> 94</span>        <span class="n">w_A</span> <span class="o">=</span> <span class="n">e_step</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">theta_A</span><span class="p">,</span> <span class="n">theta_B</span><span class="p">)</span>
+<span class="linenos"> 95</span>        <span class="c1"># M 步</span>
+<span class="linenos"> 96</span>        <span class="n">theta_A</span><span class="p">,</span> <span class="n">theta_B</span> <span class="o">=</span> <span class="n">m_step</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">w_A</span><span class="p">)</span>
+<span class="linenos"> 97</span>        <span class="c1"># 监控边际对数似然</span>
+<span class="linenos"> 98</span>        <span class="n">ll</span> <span class="o">=</span> <span class="n">marginal_log_likelihood</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">theta_A</span><span class="p">,</span> <span class="n">theta_B</span><span class="p">)</span>
+<span class="linenos"> 99</span>        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">it</span><span class="p">,</span> <span class="n">theta_A</span><span class="p">,</span> <span class="n">theta_B</span><span class="p">,</span> <span class="n">ll</span><span class="p">))</span>
+<span class="linenos">100</span>
+<span class="linenos">101</span>        <span class="k">if</span> <span class="n">prev_ll</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">ll</span> <span class="o">-</span> <span class="n">prev_ll</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
+<span class="linenos">102</span>            <span class="k">break</span>
+<span class="linenos">103</span>        <span class="n">prev_ll</span> <span class="o">=</span> <span class="n">ll</span>
+<span class="linenos">104</span>
+<span class="linenos">105</span>    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;history&quot;</span><span class="p">:</span> <span class="n">history</span><span class="p">,</span> <span class="s2">&quot;w_A&quot;</span><span class="p">:</span> <span class="n">w_A</span><span class="p">}</span>
+<span class="linenos">106</span>
+<span class="linenos">107</span>
+<span class="linenos">108</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">109</span>    <span class="c1"># 观测：5 次实验的正面次数</span>
+<span class="linenos">110</span>    <span class="n">heads</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span>
+<span class="linenos">111</span>    <span class="n">flips</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="linenos">112</span>
+<span class="linenos">113</span>    <span class="n">result</span> <span class="o">=</span> <span class="n">run_em</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">flips</span><span class="p">,</span> <span class="n">init_A</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">init_B</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+<span class="linenos">114</span>    <span class="n">history</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;history&quot;</span><span class="p">]</span>
+<span class="linenos">115</span>    <span class="n">w_A</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;w_A&quot;</span><span class="p">]</span>
+<span class="linenos">116</span>
+<span class="linenos">117</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;# 两硬币 EM 迭代结果&quot;</span><span class="p">)</span>
+<span class="linenos">118</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">119</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 迭代 | theta_A | theta_B | 边际对数似然 LL |&quot;</span><span class="p">)</span>
+<span class="linenos">120</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">121</span>    <span class="k">for</span> <span class="n">it</span><span class="p">,</span> <span class="n">ta</span><span class="p">,</span> <span class="n">tb</span><span class="p">,</span> <span class="n">ll</span> <span class="ow">in</span> <span class="n">history</span><span class="p">:</span>
+<span class="linenos">122</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">ta</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">tb</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">ll</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">123</span>
+<span class="linenos">124</span>    <span class="n">final_ta</span><span class="p">,</span> <span class="n">final_tb</span><span class="p">,</span> <span class="n">final_ll</span> <span class="o">=</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">2</span><span class="p">],</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span>
+<span class="linenos">125</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">126</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;收敛结果：theta_A=</span><span class="si">{</span><span class="n">final_ta</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, theta_B=</span><span class="si">{</span><span class="n">final_tb</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">, LL=</span><span class="si">{</span><span class="n">final_ll</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">127</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">128</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 实验 | 正面次数 | 属 A 概率 | 属 B 概率 |&quot;</span><span class="p">)</span>
+<span class="linenos">129</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">130</span>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">heads</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="linenos">131</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">w_A</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="mf">1.0</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">w_A</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

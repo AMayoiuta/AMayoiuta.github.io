@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 证明过程 7.5.3 吉布斯采样到底在干什么（从一个能手算的例子说起）">
+  <title>证明过程 7.5.3 吉布斯采样到底在干什么（从一个能手算的例子说起） · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 7.5.3 吉布斯采样到底在干什么（从一个能手算的例子说起）</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">一个能手算的例子</a></li>
+          <li><a href="#sec-2">我们到底想求什么</a></li>
+          <li><a href="#sec-3">链的状态空间与目标分布</a></li>
+          <li><a href="#sec-4">一步具体怎么走</a></li>
+          <li><a href="#sec-5">用真实随机数走几步</a></li>
+          <li><a href="#sec-6">为什么这条链最终会停在 $\pi$</a></li>
+          <li><a href="#sec-7">数频率得到答案</a></li>
+          <li><a href="#sec-8">与前文的呼应</a></li>
+  </ol>
+</nav>
+<p>第 7.5.3 节那几张图讲得很省，记号也搅在一起。这一篇换一种讲法：先用一个极小、能完全手算的网络把所有概念落地，再回头看书的抽象说法就清楚了。</p>
+<h2 id="sec-1">一个能手算的例子</h2>
+<p>构造一个三变量链 $A\to B\to C$，全部取值 $\{0,1\}$：</p>
+<ul>
+<li>$A$ 表示"打雷"。我们在现实里观测到打雷了，所以把 $A$ 固定为 $1$。$A$ 就是<strong>证据变量</strong> $E$。</li>
+<li>$B$ 表示"下雨"。我们并没有直接观测它，它是我们不想求、但又绕不过去的中间量，称为<strong>隐变量</strong> $H$。</li>
+<li>$C$ 表示"草地湿"。我们想知道"打雷的条件下草地湿的概率"，所以 $C$ 是<strong>查询变量</strong> $Q$。</li>
+</ul>
+<p>网络的参数如下：</p>
+<p>$$P(A=1)=0.5$$</p>
+<p>$$P(B=1\mid A=1)=0.8,\qquad P(B=1\mid A=0)=0.2$$</p>
+<p>$$P(C=1\mid B=1)=0.9,\qquad P(C=1\mid B=0)=0.1$$</p>
+<p>隐变量 $H$ 不是什么玄乎的东西，它就是这个例子里的"下雨"——一个你没观测到、但真实影响结果的量。换成别的网络，$H$ 可能是"甜度""含糖率"或者任何一个你没直接测量到的属性。它之所以需要存在，是因为要正确描述 $C$ 的分布，必须把 $B$ 这个条件算进去；而 $B$ 自己又没被观测，只能让它"在链里一起游动"。</p>
+<hr>
+<h2 id="sec-2">我们到底想求什么</h2>
+<p>目标后验是 $P(Q=1\mid E=1)$，也就是 $P(C=1\mid A=1)$。精确做法是把隐变量 $B$ 求和约掉：</p>
+<p>$$P(C=1\mid A=1)=\sum_{b\in\{0,1\}}P(C=1,B=b\mid A=1)$$</p>
+<p>把每一项拆开。先算在 $A=1$ 条件下 $B$ 的分布：</p>
+<p>$$P(B=1\mid A=1)=0.8,\qquad P(B=0\mid A=1)=0.2$$</p>
+<p>再代入：</p>
+<p>$$P(C=1\mid A=1)=P(C=1\mid B=0,A=1)P(B=0\mid A=1)+P(C=1\mid B=1,A=1)P(B=1\mid A=1)$$</p>
+<p>$$=0.1\times 0.2+0.9\times 0.8=0.02+0.72=0.74 \tag{1}$$</p>
+<p>所以精确答案是 $0.74$。这一步求和在变量少时没问题；但若有几十个隐变量，求和项数就是 $2^{\text{隐变量个数}}$，立刻爆炸（精确推断是 NP 难）。吉布斯采样就是为绕开这个求和而生的。</p>
+<hr>
+<h2 id="sec-3">链的状态空间与目标分布</h2>
+<p>吉布斯采样不去做那个求和，而是造一条马尔可夫链，让它的平稳分布恰好等于我们想要的分布，然后用链上采到的样本频率去近似答案。</p>
+<p>这条链的状态是什么？是<strong>所有非证据变量的一个完整赋值</strong>。本例里非证据变量是 $B$ 和 $C$，所以状态就是 $(B,C)$ 这一对。证据 $A=1$ 永远钉死，不参与游动。</p>
+<p>四个可能的状态及其在 $A=1$ 条件下的概率（直接由网络参数算出）：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>$(B,C)$</th>
+<th>$P(B,C\mid A=1)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>$(0,0)$</td>
+<td>$0.5\times0.2\times0.9=0.18$</td>
+</tr>
+<tr>
+<td>1</td>
+<td>$(0,1)$</td>
+<td>$0.5\times0.2\times0.1=0.02$</td>
+</tr>
+<tr>
+<td>2</td>
+<td>$(1,0)$</td>
+<td>$0.5\times0.8\times0.1=0.08$</td>
+</tr>
+<tr>
+<td>3</td>
+<td>$(1,1)$</td>
+<td>$0.5\times0.8\times0.9=0.72$</td>
+</tr>
+</tbody>
+</table>
+<p>加起来是 $1$。这组概率就是我们这条链的<strong>目标平稳分布</strong>，记作 $\pi$：</p>
+<p>$$\pi=\big[0.18,\;0.02,\;0.08,\;0.72\big]$$</p>
+<p>请注意它是什么：它是联合后验 $P(B,C\mid A=1)$，也就是 $P(Q,H\mid E=e)$ 这个<strong>联合</strong>分布，不是我们最后要的边际 $P(C\mid A=1)=0.74$。$0.74$ 只是把其中 $C=1$ 的两行加起来：$0.02+0.72=0.74$。所以书上说"平稳分布是 $P(Q\mid E=e)$"是略松的口吻，严格说链的平稳分布是联合 $P(Q,H\mid E=e)$，我们数样本时只看 $C$ 这一维、把 $B$ 自然边际掉，才得到 $P(Q\mid E=e)$。</p>
+<hr>
+<h2 id="sec-4">一步具体怎么走</h2>
+<p>初始化时随便给 $(B,C)$ 一个与证据相容的初值，比如 $(0,0)$。然后反复做下面两件事（这叫"系统扫描"，每次只动一个变量）：</p>
+<p><strong>第一步：重抽 $B$。</strong> 把当前的 $C$ 当作已知，从 $P(B\mid C,A=1)$ 抽一个新的 $B$。这个条件概率只依赖当前 $C$ 的值，不依赖别的。具体数值：</p>
+<p>$$P(B=1\mid C=0,A=1)=\frac{0.08}{0.18+0.08}=0.3077,\qquad P(B=1\mid C=1,A=1)=\frac{0.72}{0.02+0.72}=0.9730$$</p>
+<p><strong>第二步：重抽 $C$。</strong> 用刚抽到的 $B$，从 $P(C\mid B,A=1)$ 抽一个新的 $C$。这个条件概率只依赖当前 $B$ 的值：</p>
+<p>$$P(C=1\mid B=0,A=1)=\frac{0.02}{0.18+0.02}=0.10,\qquad P(C=1\mid B=1,A=1)=\frac{0.72}{0.08+0.72}=0.90$$</p>
+<p>这两步合起来就是链的一步转移。注意一个工程上的要害：在贝叶斯网里，$P(X_i\mid X_{-i},E=e)$ 这个完整条件概率只依赖 $X_i$ 的马尔可夫毯（它的父、子、子的其它父），所以每次重抽只需局部条件概率表，不必牵动全网。本例链太短，这一步显得理所当然；网络一大，这个局部性才是吉布斯能跑得动的原因。</p>
+<hr>
+<h2 id="sec-5">用真实随机数走几步</h2>
+<p>固定随机种子跑出的前 15 步如下（每次重抽都是"掷一个 $[0,1)$ 均匀随机数，若它小于对应条件概率就取 1，否则取 0"）：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>当前 $C$</th>
+<th>抽 $B$：$u_1$ vs $P(B=1\mid C)$</th>
+<th>新 $B$</th>
+<th>抽 $C$：$u_2$ vs $P(C=1\mid B)$</th>
+<th>新 $C$</th>
+<th>新状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>$0.4166&lt;0.3077$？否</td>
+<td>0</td>
+<td>$0.0102&lt;0.10$？是</td>
+<td>1</td>
+<td>$(0,1)$</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>$0.8252&lt;0.9730$？是</td>
+<td>1</td>
+<td>$0.2986&lt;0.90$？是</td>
+<td>1</td>
+<td>$(1,1)$</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>$0.3684&lt;0.9730$？是</td>
+<td>1</td>
+<td>$0.1937&lt;0.90$？是</td>
+<td>1</td>
+<td>$(1,1)$</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1</td>
+<td>$0.9786&lt;0.9730$？否</td>
+<td>0</td>
+<td>$0.4121&lt;0.10$？否</td>
+<td>0</td>
+<td>$(0,0)$</td>
+</tr>
+<tr>
+<td>13</td>
+<td>1</td>
+<td>$0.3395&lt;0.9730$？是</td>
+<td>1</td>
+<td>$0.9675&lt;0.90$？否</td>
+<td>0</td>
+<td>$(1,0)$</td>
+</tr>
+<tr>
+<td>15</td>
+<td>0</td>
+<td>$0.0035&lt;0.3077$？是</td>
+<td>1</td>
+<td>$0.9402&lt;0.90$？否</td>
+<td>0</td>
+<td>$(1,0)$</td>
+</tr>
+</tbody>
+</table>
+<p>观察这几步能看到链的行为：状态 $(1,1)$ 出现得最频繁（因为目标概率 $0.72$ 最大），$(0,1)$ 几乎一闪而过（目标只有 $0.02$）。链在四个状态之间随机游走，但"停留时间"的长短由 $\pi$ 决定。第 9 步从 $(1,1)$ 跳回 $(0,0)$，正是因为抽到 $u_1=0.9786$ 超过了 $0.9730$，把 $B$ 拉回了 0，紧接着 $C$ 因为 $B=0$ 时 $P(C=1)=0.10$ 很小也跟着掉回 0。</p>
+<hr>
+<h2 id="sec-6">为什么这条链最终会停在 $\pi$</h2>
+<p>这是书省略、也是最该讲清的一步。要证明 $\pi$ 是平稳分布，只需证明<strong>细致平衡</strong>（detailed balance）：从 $\pi$ 出发走一步，分布不变。用真实数字验证比符号推导更直观。</p>
+<p>看单变量更新核（只动 $B$、保持 $C$ 不变）下，状态 0 即 $(0,0)$ 与状态 2 即 $(1,0)$ 之间的一步转移：</p>
+<p>$$T\big((0,0)\to(1,0)\big)=P(B=1\mid C=0,A=1)=0.3077$$</p>
+<p>$$T\big((1,0)\to(0,0)\big)=P(B=0\mid C=0,A=1)=0.6923$$</p>
+<p>细致平衡要求：</p>
+<p>$$\pi(0)\cdot T\big((0,0)\to(1,0)\big)=\pi(2)\cdot T\big((1,0)\to(0,0)\big)$$</p>
+<p>代入数字：</p>
+<p>$$0.18\times 0.3077 \approx 0.0554\to 0.08\times 0.6923\approx0.0554$$</p>
+<p>两边相等。这并非巧合，而是结构使然：状态 $(0,0)$ 与 $(1,0)$ 只差 $B$ 这一维，$C=0$ 完全相同，于是左端右端共享同一个 $P(C=0\mid A=1)$，而 $P(B=1\mid C=0)$ 与 $P(B=0\mid C=0)$ 一左一右对调，必然相等。对任意一对只差一个变量的状态都成立，所以这条链满足细致平衡，$\pi$ 是平稳分布。</p>
+<p>$T(x\to x')$ 这个记号就是你问的"$T_{x\to x'}$"：它是链从状态 $x$ 一步走到 $x'$ 的概率。吉布斯里因为每次只改一个变量，这个转移概率就是那个单变量的条件概率。</p>
+<p>还需要两个前提才能说"从任意初态都会收敛过去"：</p>
+<ul>
+<li>不可约：链能从任意合法状态走到任意其它合法状态。这要求所有条件概率严格大于零，即网络里没有确定性的 $0/1$ 条件。否则某些状态永远到不了，这正是书提"0/1 概率"会出问题的根子。</li>
+<li>非周期：由于一次抽样可能抽到原值（自转移），链带有自环，周期为 1。</li>
+</ul>
+<p>满足这两条，平稳分布唯一，且无论初值怎么给，状态分布都收敛到 $\pi=P(B,C\mid A=1)$。</p>
+<hr>
+<h2 id="sec-7">数频率得到答案</h2>
+<p>跑足够多步（丢前 1000 步 burn-in 让链收敛），在剩余样本里数 $C=1$ 的频率。用两万步实跑得到：</p>
+<p>$$\hat P(C=1\mid A=1)\approx 0.7439$$</p>
+<p>与手算精确值 $0.74$ 几乎重合。这就是蒙特卡洛估计，它用样本频率替换了式 (1) 里那个不可算的求和。</p>
+<p>回到书上的记号：图 7.5 伪代码里循环变量写作 $Q$，实际指的是<strong>所有非证据变量</strong>（查询 $Q$ 并上隐藏 $H$），不是只循环查询变量；证据 $E$ 全程钉死。我们最后只数查询变量 $Q=C$ 的频率，隐变量 $H=B$ 在计数时被自然边际掉。</p>
+<hr>
+<h2 id="sec-8">与前文的呼应</h2>
+<p>第 5 章看 Boltzmann 机 / RBM 时已经撞过同一条链：对比散度（CD）也是跑一条马尔可夫链让它趋于平稳分布，只是那边的平稳分布是数据分布 $P(v)$，这边是后验 $P(Q,H\mid E=e)$。机制完全一致，差别只在目标分布是什么。<a class="wikilink" href="5.5.6-%E4%B8%BA%E4%BB%80%E4%B9%88.html">5.5.6 为什么</a></p>
+<p>落到 <code>code/Gibbs_Sampling_demo.py</code> 的洒水器—草地湿例子：状态是 $({\rm WetGrass},{\rm Sprinkler})$，证据 ${\rm Rain}=1$ 钉死，链平稳分布是 $P({\rm WetGrass},{\rm Sprinkler}\mid {\rm Rain}=1)$，跑两万步数 ${\rm WetGrass}=1$ 得 $0.8939$，与手算 $0.8950$ 几乎重合，是同一套机制的另一实证。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-6.1-SVM%E5%9F%BA%E6%9C%AC%E5%9E%8B%E4%B8%8E%E7%BB%8F%E5%85%B8%E6%9C%80%E5%A4%A7%E9%97%B4%E9%9A%94%E5%AE%9A%E4%B9%89%E7%9A%84%E7%AD%89%E4%BB%B7.html" title="证明过程 6.1 SVM基本型与经典最大间隔定义的等价">← 证明过程 6.1 SVM基本型与经典最大间隔定义的等价</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-SVM-Lagrangian.html" title="证明过程 SVM Lagrangian">证明过程 SVM Lagrangian →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="5.5.6-%E4%B8%BA%E4%BB%80%E4%B9%88.html">5.5.6 为什么</a></li>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

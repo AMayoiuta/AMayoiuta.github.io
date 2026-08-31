@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — eg.7.1 EM两硬币示例">
+  <title>eg.7.1 EM两硬币示例 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.7.1 EM两硬币示例</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">问题设定</a></li>
+          <li><a href="#sec-2">为什么不能直接最大化</a></li>
+          <li><a href="#sec-3">E 步：在给定当前参数下，算 Z 的软归属</a></li>
+          <li><a href="#sec-4">M 步：拿着软归属，对 Θ 做加权 MLE</a></li>
+          <li><a href="#sec-5">跑到收敛：只看 LL 单调上升</a></li>
+  </ol>
+</nav>
+<h1>EM 两硬币示例</h1>
+<p>这一节对应主笔记 <a class="wikilink" href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a> 中 7.5.4 节的 EM 算法。书里只给了抽象形式，这里用一个能手算、能跑到收敛的小例子把 X、Z、Θ 是什么、对数似然怎么算、E 步和 M 步每步在算什么全部走一遍。</p>
+<h2 id="sec-1">问题设定</h2>
+<p>有两枚硬币 A 和 B，我们不知道它们各自出正面的概率。做 5 次实验，每次随机挑一枚硬币（各 0.5 概率），抛 10 次，只记录正面数，不记录用的是哪一枚。观测到的 5 次正面数如下：</p>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>正面数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9</td>
+</tr>
+<tr>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p>把这个翻译成中文记号：</p>
+<ul>
+<li>已观测变量 $\mathbf{X}$：5 次实验的正面数，即 $[5,9,8,4,7]$。</li>
+<li>隐变量 $\mathbf{Z}$：每次实验到底用的是 A 还是 B，共 5 个未知的二值标签。这就是书里说的"一开始不知道"的东西——手里握着数据，却连每个样本属于哪枚硬币都不知道。</li>
+<li>模型参数 $\Theta=(\theta_A,\theta_B)$：两枚硬币出正面的概率。</li>
+</ul>
+<p>我们要对 $\Theta$ 做极大似然估计。</p>
+<h2 id="sec-2">为什么不能直接最大化</h2>
+<p>书里的边际对数似然是</p>
+<p>$LL(\Theta\mid\mathbf{X})=\ln P(\mathbf{X}\mid\Theta)=\ln\sum_{\mathbf{Z}}P(\mathbf{X},\mathbf{Z}\mid\Theta). \tag{1}$</p>
+<p>难在"先求和再取对数"。每个实验可能来自 A 也可能来自 B，5 次实验共有 $2^5=32$ 种归属组合；只有先给定某种归属，$\ln P(\mathbf{X},\mathbf{Z}\mid\Theta)$ 才能写成二项分布连乘。但 $\ln$ 套在最外层把 32 项封成一项，导数无法像"已知 Z"那样对每枚硬币各自拆开做 MLE。隐变量让目标函数不再是普通的可分对数似然，这正是 EM 要绕过的障碍。</p>
+<h2 id="sec-3">E 步：在给定当前参数下，算 Z 的软归属</h2>
+<p>从初始瞎猜 $\theta_A=0.6,\ \theta_B=0.5$ 起步。对每个实验 $i$（正面数 $h_i$），计算"这次用的是 A 的概率"，称为责任（responsibility）：</p>
+<p>$w_{A,i}=P(Z_i=A\mid h_i,\Theta^t)=\frac{P(h_i\mid A)\,\theta_A}{P(h_i\mid A)\,\theta_A+P(h_i\mid B)\,\theta_B}, \tag{2}$</p>
+<p>其中 $P(h_i\mid A)=\theta_A^{h_i}(1-\theta_A)^{10-h_i}$ 是二项似然（组合数 $C(10,h_i)$ 在比值里约掉，不影响责任值）。第一次迭代算出来：</p>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>正面数</th>
+<th>$L_A$</th>
+<th>$L_B$</th>
+<th>$w_{A,i}$（属 A 概率）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>0.000796</td>
+<td>0.000977</td>
+<td>0.4491</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9</td>
+<td>0.004031</td>
+<td>0.000977</td>
+<td>0.8050</td>
+</tr>
+<tr>
+<td>3</td>
+<td>8</td>
+<td>0.002687</td>
+<td>0.000977</td>
+<td>0.7335</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>0.000531</td>
+<td>0.000977</td>
+<td>0.3522</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7</td>
+<td>0.001792</td>
+<td>0.000977</td>
+<td>0.6472</td>
+</tr>
+</tbody>
+</table>
+<p>E 步不硬猜"这次是 A 还是 B"，而是给每个实验一个软权重。正面越多的实验越可能来自 A（实验 2、3 的 $w_A$ 高，实验 4 偏低）。</p>
+<h2 id="sec-4">M 步：拿着软归属，对 Θ 做加权 MLE</h2>
+<p>把每个实验按它的归属权重拆回两枚硬币，再做极大似然（正面的比例）：</p>
+<p>$\theta_A^{t+1}=\frac{\sum_i w_{A,i}\,h_i}{\sum_i w_{A,i}\cdot 10},\qquad \theta_B^{t+1}=\frac{\sum_i (1-w_{A,i})\,h_i}{\sum_i (1-w_{A,i})\cdot 10}. \tag{3}$</p>
+<p>代入第一次的权重：$\sum_i w_{A,i}=2.986$，加权正面数 $=0.4491\times5+0.8050\times9+0.7335\times8+0.3522\times4+0.6472\times7=21.291$，于是</p>
+<p>$\theta_A^{new}=\frac{21.291}{2.986\times10}=0.7130,\qquad \theta_B^{new}=0.5813.$</p>
+<p>这对应书里的式 (7.37) 最大化期望对数似然 $Q(\Theta\mid\Theta^t)=\mathbb{E}_{\mathbf{Z}\mid\mathbf{X},\Theta^t}[\,LL(\Theta\mid\mathbf{X},\mathbf{Z})\,]$。在二项分布下，这个期望恰好退化成"按责任加权"的普通 MLE。</p>
+<h2 id="sec-5">跑到收敛：只看 LL 单调上升</h2>
+<p>把 E→M 反复执行，每轮末尾都能按式 (1) 真算出 $LL$（对每个实验算 $0.5\,L_A+0.5\,L_B$ 再取对数求和），作为监控指标：</p>
+<table>
+<thead>
+<tr>
+<th>迭代</th>
+<th>$\theta_A$</th>
+<th>$\theta_B$</th>
+<th>$LL(\Theta\mid\mathbf{X})$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初值</td>
+<td>0.600000</td>
+<td>0.500000</td>
+<td>-33.093863</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.713012</td>
+<td>0.581339</td>
+<td>-31.859258</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.745292</td>
+<td>0.569256</td>
+<td>-31.723116</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.768099</td>
+<td>0.549536</td>
+<td>-31.627827</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.783165</td>
+<td>0.534617</td>
+<td>-31.584947</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.791055</td>
+<td>0.526281</td>
+<td>-31.573058</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.794533</td>
+<td>0.522390</td>
+<td>-31.570678</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.795929</td>
+<td>0.520730</td>
+<td>-31.570275</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.796466</td>
+<td>0.520047</td>
+<td>-31.570212</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0.796668</td>
+<td>0.519770</td>
+<td>-31.570202</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.796744</td>
+<td>0.519659</td>
+<td>-31.570201</td>
+</tr>
+<tr>
+<td>11</td>
+<td>0.796772</td>
+<td>0.519614</td>
+<td>-31.570200</td>
+</tr>
+<tr>
+<td>14</td>
+<td>0.796788</td>
+<td>0.519585</td>
+<td>-31.570200</td>
+</tr>
+</tbody>
+</table>
+<p>第 15 次迭代后 $LL$ 的变化已小于 $10^{-9}$，判定收敛，最终 $\theta_A=0.7968,\ \theta_B=0.5196$。</p>
+<p>收敛后各实验的归属责任：</p>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>正面数</th>
+<th>$w_A$（属 A 概率）</th>
+<th>$w_B$（属 B 概率）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>0.1030</td>
+<td>0.8970</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9</td>
+<td>0.9520</td>
+<td>0.0480</td>
+</tr>
+<tr>
+<td>3</td>
+<td>8</td>
+<td>0.8455</td>
+<td>0.1545</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>0.0307</td>
+<td>0.9693</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7</td>
+<td>0.6015</td>
+<td>0.3985</td>
+</tr>
+</tbody>
+</table>
+<p>两个现象值得注意。其一，$LL$ 每次都变大，这是 EM 的核心性质：M 步保证不跌，E 步只是把目标换成等价的下界，整体单调上升、最终停在局部最优。其二，参数在"拉开"——$\theta_A$ 上探、$\theta_B$ 下沉，对应数据里"有的实验偏多正面、有的偏少"被两枚硬币分担；收敛后实验 2、3 几乎确定属于 A，实验 1、4 几乎确定属于 B，实验 5 仍含糊（六四开）。</p>
+<p>作为隐变量，Z 全程未知，EM 不要求先猜出 Z 的具体值，E 步只给一个概率归属 $w$，M 步在这个归属上做加权估计，下一轮再用新参数更新归属，二者交替把彼此逼出来。</p>
+<p>"LL 怎么执行"：式 (1) 那个 $\ln\sum_{\mathbf{Z}}$ 在每轮末尾可以真算出来当监控指标——对每个实验算 $0.5\,L_A+0.5\,L_B$（先验各半）再取对数求和。它就是衡量"当前参数解释数据有多好"的分数，且 EM 保证它只增不减。</p><nav class="pager"><a href="eg.4.2.1.html" title="eg.4.2.1">← eg.4.2.1</a><a class="pager-home" href="./">目录</a><a href="eg.%E5%90%8E%E5%89%AA%E6%9E%9D.html" title="eg.后剪枝">eg.后剪枝 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

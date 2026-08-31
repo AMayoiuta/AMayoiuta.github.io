@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — Gibbs_Sampling_demo 源码">
+  <title>Gibbs_Sampling_demo · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>Gibbs_Sampling_demo</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/Gibbs_Sampling_demo.py · 121 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">Gibbs_Sampling_demo.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">  2</span><span class="sd">Gibbs sampling 演示：在一个极小的贝叶斯网上做近似推断。</span>
+<span class="linenos">  3</span>
+<span class="linenos">  4</span><span class="sd">网络结构（所有变量均为二值）：</span>
+<span class="linenos">  5</span><span class="sd">    Rain ------+--&gt; WetGrass &lt;------ Sprinkler</span>
+<span class="linenos">  6</span>
+<span class="linenos">  7</span><span class="sd">目标：在证据 Rain=1 被钉死的前提下，用 Gibbs 采样估计后验</span>
+<span class="linenos">  8</span><span class="sd">P(WetGrass=1 | Rain=1)，并和按手算的精确值做对比。</span>
+<span class="linenos">  9</span>
+<span class="linenos"> 10</span><span class="sd">注意：状态空间里实际被采样的变量是 {WetGrass, Sprinkler} 两者，</span>
+<span class="linenos"> 11</span><span class="sd">Rain 作为证据固定为 1。这对应正文里把&quot;所有非证据变量&quot;一起采样的做法。</span>
+<span class="linenos"> 12</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 13</span>
+<span class="linenos"> 14</span><span class="kn">import</span> <span class="nn">random</span>
+<span class="linenos"> 15</span><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+<span class="linenos"> 16</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span><span class="c1"># ============ 网络参数（条件概率表）============</span>
+<span class="linenos"> 19</span>
+<span class="linenos"> 20</span><span class="c1"># Rain 的先验（本例中作为证据，固定为 1）</span>
+<span class="linenos"> 21</span><span class="n">P_RAIN_1</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="linenos"> 22</span>
+<span class="linenos"> 23</span><span class="c1"># Sprinkler 的先验（这是一个需要被采样的变量）</span>
+<span class="linenos"> 24</span><span class="n">P_SPRINKLER_1</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="linenos"> 25</span>
+<span class="linenos"> 26</span><span class="c1"># P(WetGrass=1 | Rain, Sprinkler) 条件概率表</span>
+<span class="linenos"> 27</span><span class="c1"># 键 (rain, sprinkler) -&gt; WetGrass=1 的概率</span>
+<span class="linenos"> 28</span><span class="n">P_WET_GIVEN</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos"> 29</span>    <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span> <span class="mf">0.0</span><span class="p">,</span>
+<span class="linenos"> 30</span>    <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="mf">0.9</span><span class="p">,</span>
+<span class="linenos"> 31</span>    <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span> <span class="mf">0.8</span><span class="p">,</span>
+<span class="linenos"> 32</span>    <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="mf">0.99</span><span class="p">,</span>
+<span class="linenos"> 33</span><span class="p">}</span>
+<span class="linenos"> 34</span>
+<span class="linenos"> 35</span>
+<span class="linenos"> 36</span><span class="k">def</span> <span class="nf">p_wet_given</span><span class="p">(</span><span class="n">rain</span><span class="p">,</span> <span class="n">sprinkler</span><span class="p">):</span>
+<span class="linenos"> 37</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;返回 P(WetGrass=1 | Rain=rain, Sprinkler=sprinkler)。&quot;&quot;&quot;</span>
+<span class="linenos"> 38</span>    <span class="k">return</span> <span class="n">P_WET_GIVEN</span><span class="p">[(</span><span class="n">rain</span><span class="p">,</span> <span class="n">sprinkler</span><span class="p">)]</span>
+<span class="linenos"> 39</span>
+<span class="linenos"> 40</span>
+<span class="linenos"> 41</span><span class="k">def</span> <span class="nf">p_sprinkler_given</span><span class="p">(</span><span class="n">wet</span><span class="p">,</span> <span class="n">rain</span><span class="p">):</span>
+<span class="linenos"> 42</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;返回 P(Sprinkler=1 | WetGrass=wet, Rain=rain)，用贝叶斯公式算。</span>
+<span class="linenos"> 43</span>
+<span class="linenos"> 44</span><span class="sd">    这里只需要 Sprinkler=1 的概率，Sprinkler=0 的概率就是 1 减它。</span>
+<span class="linenos"> 45</span><span class="sd">    分子是 P(WetGrass|Sp=1,R)*P(Sp=1)，分母对两种 Sprinkler 取值求和。</span>
+<span class="linenos"> 46</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 47</span>    <span class="c1"># 在两种 Sprinkler 取值下，观测到 WetGrass=wet 的似然</span>
+<span class="linenos"> 48</span>    <span class="n">like_1</span> <span class="o">=</span> <span class="n">p_wet_given</span><span class="p">(</span><span class="n">rain</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">wet</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_wet_given</span><span class="p">(</span><span class="n">rain</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="linenos"> 49</span>    <span class="n">like_0</span> <span class="o">=</span> <span class="n">p_wet_given</span><span class="p">(</span><span class="n">rain</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">wet</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_wet_given</span><span class="p">(</span><span class="n">rain</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="linenos"> 50</span>    <span class="n">numerator</span> <span class="o">=</span> <span class="n">like_1</span> <span class="o">*</span> <span class="n">P_SPRINKLER_1</span>
+<span class="linenos"> 51</span>    <span class="n">denominator</span> <span class="o">=</span> <span class="n">numerator</span> <span class="o">+</span> <span class="n">like_0</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">P_SPRINKLER_1</span><span class="p">)</span>
+<span class="linenos"> 52</span>    <span class="k">return</span> <span class="n">numerator</span> <span class="o">/</span> <span class="n">denominator</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span>
+<span class="linenos"> 55</span><span class="k">def</span> <span class="nf">exact_p_wet_given_rain</span><span class="p">():</span>
+<span class="linenos"> 56</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;精确值 P(WetGrass=1 | Rain=1)，对 Sprinkler 求和（边缘化）。&quot;&quot;&quot;</span>
+<span class="linenos"> 57</span>    <span class="k">return</span> <span class="p">(</span><span class="n">p_wet_given</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">P_SPRINKLER_1</span><span class="p">)</span>
+<span class="linenos"> 58</span>            <span class="o">+</span> <span class="n">p_wet_given</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">P_SPRINKLER_1</span><span class="p">)</span>
+<span class="linenos"> 59</span>
+<span class="linenos"> 60</span>
+<span class="linenos"> 61</span><span class="k">def</span> <span class="nf">gibbs</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="linenos"> 62</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;运行 Gibbs 采样，Rain 固定为 1。</span>
+<span class="linenos"> 63</span>
+<span class="linenos"> 64</span><span class="sd">    状态 = (wet, sprinkler)。每一轮先按 (Sprinkler, Rain) 重抽 WetGrass，</span>
+<span class="linenos"> 65</span><span class="sd">    再按 (WetGrass, Rain) 重抽 Sprinkler。返回 (trace, 估计值)，</span>
+<span class="linenos"> 66</span><span class="sd">    估计值是 burn-in 之后 WetGrass=1 的样本频率。</span>
+<span class="linenos"> 67</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 68</span>    <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+<span class="linenos"> 69</span>    <span class="n">rain</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># 证据，全程固定</span>
+<span class="linenos"> 70</span>    <span class="n">wet</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>        <span class="c1"># 随机初始化</span>
+<span class="linenos"> 71</span>    <span class="n">sprinkler</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>  <span class="c1"># 随机初始化</span>
+<span class="linenos"> 72</span>
+<span class="linenos"> 73</span>    <span class="n">trace</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 74</span>    <span class="n">wet_count</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 75</span>    <span class="n">burn_in</span> <span class="o">=</span> <span class="n">T</span> <span class="o">//</span> <span class="mi">5</span>  <span class="c1"># 丢弃前 20% 作为 burn-in</span>
+<span class="linenos"> 76</span>
+<span class="linenos"> 77</span>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">T</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos"> 78</span>        <span class="c1"># 重抽 WetGrass，条件于 (Sprinkler, Rain)</span>
+<span class="linenos"> 79</span>        <span class="n">p_wet1</span> <span class="o">=</span> <span class="n">p_wet_given</span><span class="p">(</span><span class="n">rain</span><span class="p">,</span> <span class="n">sprinkler</span><span class="p">)</span>
+<span class="linenos"> 80</span>        <span class="n">wet</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">p_wet1</span> <span class="k">else</span> <span class="mi">0</span>
+<span class="linenos"> 81</span>
+<span class="linenos"> 82</span>        <span class="c1"># 重抽 Sprinkler，条件于 (WetGrass, Rain)</span>
+<span class="linenos"> 83</span>        <span class="n">p_sp1</span> <span class="o">=</span> <span class="n">p_sprinkler_given</span><span class="p">(</span><span class="n">wet</span><span class="p">,</span> <span class="n">rain</span><span class="p">)</span>
+<span class="linenos"> 84</span>        <span class="n">sprinkler</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">p_sp1</span> <span class="k">else</span> <span class="mi">0</span>
+<span class="linenos"> 85</span>
+<span class="linenos"> 86</span>        <span class="n">trace</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">t</span><span class="p">,</span> <span class="n">wet</span><span class="p">,</span> <span class="n">sprinkler</span><span class="p">))</span>
+<span class="linenos"> 87</span>        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="n">burn_in</span><span class="p">:</span>
+<span class="linenos"> 88</span>            <span class="n">wet_count</span> <span class="o">+=</span> <span class="n">wet</span>
+<span class="linenos"> 89</span>
+<span class="linenos"> 90</span>    <span class="n">used</span> <span class="o">=</span> <span class="n">T</span> <span class="o">-</span> <span class="n">burn_in</span>
+<span class="linenos"> 91</span>    <span class="k">return</span> <span class="n">trace</span><span class="p">,</span> <span class="n">wet_count</span> <span class="o">/</span> <span class="n">used</span>
+<span class="linenos"> 92</span>
+<span class="linenos"> 93</span>
+<span class="linenos"> 94</span><span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+<span class="linenos"> 95</span>    <span class="n">exact</span> <span class="o">=</span> <span class="n">exact_p_wet_given_rain</span><span class="p">()</span>
+<span class="linenos"> 96</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;# Gibbs 采样演示：P(WetGrass=1 | Rain=1)&quot;</span><span class="p">)</span>
+<span class="linenos"> 97</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos"> 98</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 项目 | 数值 |&quot;</span><span class="p">)</span>
+<span class="linenos"> 99</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">100</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 精确值 P(W=1|R=1) | </span><span class="si">{</span><span class="n">exact</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">101</span>
+<span class="linenos">102</span>    <span class="n">T</span> <span class="o">=</span> <span class="mi">20000</span>
+<span class="linenos">103</span>    <span class="n">trace</span><span class="p">,</span> <span class="n">estimate</span> <span class="o">=</span> <span class="n">gibbs</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+<span class="linenos">104</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| Gibbs 估计 (T=</span><span class="si">{</span><span class="n">T</span><span class="si">}</span><span class="s2">) | </span><span class="si">{</span><span class="n">estimate</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">105</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">106</span>
+<span class="linenos">107</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 前 12 轮采样 (Rain=1 固定)&quot;</span><span class="p">)</span>
+<span class="linenos">108</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">109</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 步数 | WetGrass | Sprinkler |&quot;</span><span class="p">)</span>
+<span class="linenos">110</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">111</span>    <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">wet</span><span class="p">,</span> <span class="n">sp</span> <span class="ow">in</span> <span class="n">trace</span><span class="p">[:</span><span class="mi">12</span><span class="p">]:</span>
+<span class="linenos">112</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">wet</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">sp</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">113</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">114</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">115</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">116</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;burn-in 之后 WetGrass=1 的样本频率会收敛到上面的精确值；&quot;</span><span class="p">)</span>
+<span class="linenos">117</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;上面这段短 trace 只是展示链在联合状态空间里游走的过程。&quot;</span><span class="p">)</span>
+<span class="linenos">118</span>
+<span class="linenos">119</span>
+<span class="linenos">120</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">121</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

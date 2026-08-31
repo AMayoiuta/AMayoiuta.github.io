@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.5 边际独立性的一个例子和解释">
+  <title>7.5 边际独立性的一个例子和解释 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.5 边际独立性的一个例子和解释</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>$x_3$ 与 $x_4$ 的关系</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>给定 $x_1$（观测到）</td>
+<td>$x_3\perp x_4\mid x_1$（独立）</td>
+<td>它俩唯一的联系就是都来自 $x_1$；$x_1$ 一固定，两者被"阻断"</td>
+</tr>
+<tr>
+<td>不给定 $x_1$（边缘化）</td>
+<td>$x_3$ 与 $x_4$ <strong>相关</strong></td>
+<td>$x_1$ 是个隐藏的共同原因（confounder），把两者偷偷串起来</td>
+</tr>
+</tbody>
+</table>
+<p>不观测 $x_1$ 时，它俩通过隐藏的 $x_1$ 暗中相关；观测到 $x_1$ 后这条通路被掐断，独立。</p>
+<h2 id="sec-1">V 型结构：与同父正好相反</h2>
+<p>V 型是 $x_1\to x_4\leftarrow x_2$，$x_4$ 是冲撞点（collider），$x_1,x_2$ 是两个互不相干的原因。在这个局部结构里，$x_1,x_2$ 是根节点（无父），$x_4$ 的父节点只有 $\{x_1,x_2\}$，所以联合分布写成</p>
+<p>$$P(x_1,x_2,x_4)=P(x_1)\,P(x_2)\,P(x_4\mid x_1,x_2)$$</p>
+<p>注意 $P(x_1)P(x_2)$ 是相乘、互不相干的——它们本来就是独立的根原因。</p>
+<p>式 (7.27) 那步你卡住的地方，就是把 $x_4$ 求和消掉：</p>
+<p>$$P(x_1,x_2)=\sum_{x_4}P(x_1,x_2,x_4)=\sum_{x_4}P(x_1)P(x_2)P(x_4\mid x_1,x_2)=P(x_1)P(x_2)\sum_{x_4}P(x_4\mid x_1,x_2)=P(x_1)P(x_2)$$</p>
+<p>最后一步是因为对固定的 $x_1,x_2$，$\sum_{x_4}P(x_4\mid x_1,x_2)=1$（概率归一）。$x_4$ 没被观测，只是个中间变量，求和后它整个消失，$x_1,x_2$ 回到各自独立，这就是 $x_1\perp\!\!\!\perp x_2$（边际独立）。</p>
+<p>但一旦给定 $x_4$，情况反转。看条件分布：</p>
+<p>$$P(x_1,x_2\mid x_4)=\frac{P(x_1,x_2,x_4)}{P(x_4)}=\frac{P(x_1)P(x_2)P(x_4\mid x_1,x_2)}{P(x_4)}$$</p>
+<p>这里 $P(x_4\mid x_1,x_2)$ 把 $x_1,x_2$ 绑在一起了：$x_4$ 固定时，如果 $x_1$ 大，就更需要 $x_2$ 小才能凑出观测到的 $x_4$，于是 $x_2$ 的分布随 $x_1$ 走。所以给定 $x_4$ 后 $x_1,x_2$ 相关。</p>
+<h2 id="sec-2">一个具体例子</h2>
+<p>经典"报警器"：</p>
+<ul>
+<li>$x_1$ = 家里进贼</li>
+<li>$x_2$ = 地震</li>
+<li>$x_4$ = 报警器响</li>
+</ul>
+<p>报警器响，要么因为进贼、要么因为地震。$x_1,x_2$ 是两个独立的原因，平时互不相关（边际独立：有贼不意味着有地震）。</p>
+<ul>
+<li>不知道报警器响不响（$x_4$ 未知）：$x_1,x_2$ 完全独立。</li>
+<li>已知报警器响了（$x_4=$真）：若你又得知"确实是进贼了"（$x_1=$真），那你自然觉得"那应该不是地震"（$x_2=$假的概率变大）。也就是知道 $x_1$ 改变了你对 $x_2$ 的判断——两者相关了。这叫"解释消失"（explaining away）：一个效应被一个原因解释掉后，竞争中的另一个原因可能性就下降。</li>
+</ul>
+<p>所以同父是"观测到共同原因 → 子女独立"（阻断），V 结构是"观测到共同效应 → 原因相关"（激活），方向相反。这正是图 7.3 想让你记住的：一个变量"知与不知"，能让另两个变量的独立性反过来。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-SVM-Lagrangian.html" title="证明过程 SVM Lagrangian">← 证明过程 SVM Lagrangian</a><a class="pager-home" href="./">目录</a><a href="eg.3.4.1.html" title="eg.3.4.1">eg.3.4.1 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

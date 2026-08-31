@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 推导过程 7.5.2">
+  <title>推导过程 7.5.2 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>推导过程 7.5.2</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>跨度有点大，信息有点冗杂，我们在这里梳理一下到底是如何一步步往下推导的，以及用书中的例子说明一下贝叶斯网。</p>
+<hr>
+<p>贝叶斯网结构有效地表达了属性间的条件独立性。给定父结点集，贝叶斯网假设每个属性与它的非后裔属性独立，于是 $B=\langle G,\Theta\rangle$ 将属性 $x_1,x_2,\dots,x_d$ 的联合概率分布定义为</p>
+<p>$$P_B(x_1,x_2,\dots,x_d)=\prod_{i=1}^d P_B(x_i\mid\pi_i)=\prod_{i=1}^d\theta_{x_i\mid\pi_i}. \tag{7.26}$$</p>
+<p>以图 7.2 为例，联合概率分布定义为</p>
+<p>$$P(x_1,x_2,x_3,x_4,x_5)=P(x_1)P(x_2)P(x_3\mid x_1)P(x_4\mid x_1,x_2)P(x_5\mid x_2), \tag{*}$$</p>
+<p><img src="assets/img/ch7_%E5%9B%BE7.2_%E8%B4%9D%E5%8F%B6%E6%96%AF%E7%BD%91%E7%BB%93%E6%9E%84%E4%B8%8E%E6%9D%A1%E4%BB%B6%E6%A6%82%E7%8E%87%E8%A1%A8.png" alt="ch7_图7.2_贝叶斯网结构与条件概率表"><br>
+式7.26实际上是这样的：<br>
+- $x_3$ 的父是 $\{x_1\}$。$P(x_1)$ 是乘积第 1 项——父结点 $x_1$ 自己的因子（根，所以是无条件边际）。$P(\pi_3)=P(x_1)$ 在此。<br>
+- $x_4$ 的父是 $\{x_1,x_2\}$。$P(x_1)$ 和 $P(x_2)$ 分别是第 1、第 2 项，二者相乘就是 $P(\pi_4)=P(x_1,x_2)$。<br>
+- $x_5$ 的父是 $\{x_2\}$。$P(x_2)$ 是第 2 项，即 $P(\pi_5)$。</p>
+<p>这就有了 $(*)$ 式，也就是对于图7.2中贝叶斯网示例的联合概率分布。父结点自己也是结点，它们各自在乘积 $\prod_{i=1}^d$ 里占着一个因子，那个因子就是把父结点自己的概率带进来的。 </p>
+<hr>
+<p>$$s(B\mid D)=f(\theta)\lvert B\rvert-LL(B\mid D), \tag{7.28}$$</p>
+<blockquote>
+<p>事实上，在<a class="wikilink" href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a>里面我们见过了类似式7.28的损失函数，它的前半部分用于衡量模型本身的复杂程度，后半部分则衡量极大似然，也就是模型的准确度，这和SVM中的拉格朗日乘子法不谋而合，只不过在这里模型的复杂度是难以计算的，不只是用模长即可获取，如果想要当然也可以加上调节损失偏好的参数 $C$。</p>
+</blockquote>
+<p>其中，$\lvert B\rvert$ 是贝叶斯网的参数个数；$f(\theta)$ 表示描述每个参数 $\theta$ 所需的字节数；而</p>
+<p>$$LL(B\mid D)=\sum_{i=1}^m\log P_B(\boldsymbol{x}_i) \tag{7.29}$$</p>
+<p>是贝叶斯网 $B$ 的对数似然。显然，式 (7.28) 的第一项是计算编码贝叶斯网 $B$ 所需的字节数，第二项是计算 $B$ 所对应的概率分布 $P_B$ 需多少字节来描述 $D$。于是，学习任务就转化为一个优化任务，即寻找一个贝叶斯网 $B$ 使评分函数 $s(B\mid D)$ 最小。</p>
+<blockquote>
+<p>只不过在下文对于损失函数的讨论时，我们更多的讨论的是其退化情形，因为这样能让我们的注意力回到MLE上。</p>
+</blockquote>
+<hr>
+<p>不难发现，若贝叶斯网 $B=\langle G,\Theta\rangle$ 的网络结构 $G$ 固定，则评分函数 $s(B\mid D)$ 的第一项为常数。此时，最小化 $s(B\mid D)$ 等价于对参数 $\Theta$ 的极大似然估计。由式 (7.29) 和 (7.26) 可知，参数 $\theta_{x_i\mid\pi_i}$ 能直接在训练数据 $D$ 上通过经验估计获得，即</p>
+<p>$$\theta_{x_i\mid\pi_i}=\hat P_D(x_i\mid\pi_i), \tag{7.32}$$</p>
+<p>其中 $\hat P_D(\cdot)$ 是 $D$ 上的经验分布。因此，为了最小化评分函数 $s(B\mid D)$，只需对网络结构进行搜索，而候选结构的最优参数可直接在训练集上计算得到。</p>
+<p>式7.32中的 $\pi_i$ 实际上使用的是式7.26的标准，文中两式相隔太远，容易和上下文造成误解，此处的 $\pi_i$ 指的是第 $i$ 个属性 $x_i$ 的父结点集，而 $\theta_{x_i\mid \pi_i}$ 则是对于 $x_i$ 在贝叶斯网上对于父节点集的条件概率，在这里所指的“经验分布” $\hat P_D(\cdot)$ 是直接从训练集中数样本频数得到的概率，假设训练集里"甜度=高"共出现 30 次，其中"根蒂=硬挺"出现 3 次，则</p>
+<p>$$\hat{P_D}(根蒂=硬挺∣甜度=高)=\frac3{30}=0.1$$</p>
+<p>"去训练集里数这两个计数再相除"这个动作就是经验估计。不同的父结点配置各自数一遍就填满了整个CPT。</p><nav class="pager"><a href="5.5.6-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="5.5.6 为什么">← 5.5.6 为什么</a><a class="pager-home" href="./">目录</a><a href="%E6%A0%87%E5%87%86BP%E7%AE%97%E6%B3%95%E5%AE%8C%E6%95%B4%E6%8E%A8%E5%AF%BC.html" title="标准BP算法完整推导">标准BP算法完整推导 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>
