@@ -30,7 +30,7 @@
 <p>令 $p_{1}(\hat{\boldsymbol{x}} ; \boldsymbol{\beta})=p(y=1 \mid \hat{\boldsymbol{x}} ; \boldsymbol{\beta})$，$p_{0}(\hat{\boldsymbol{x}} ; \boldsymbol{\beta})=p(y=0 \mid \hat{\boldsymbol{x}} ; \boldsymbol{\beta})=1-p_{1}(\hat{\boldsymbol{x}} ; \boldsymbol{\beta})$，(4)的似然项可重写为</p>
 <p>$$p\left(y_{i} \mid \boldsymbol{x}_{i} ; \boldsymbol{w}, b\right)=y_{i} p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)+\left(1-y_{i}\right) p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right).$$</p>
 <p>对于二分类问题，在单个似然的语境下可以视为一个伯努利分布，于是可以等价紧凑的写为</p>
-<p>$$p\left(y_{i} \mid \boldsymbol{x}_{i} ; \boldsymbol{w}, b\right)=p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)^{y_{i} }+ p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)^\left(1-y_{i}\right)$$</p>
+<p>$$p\left(y_{i} \mid \boldsymbol{x}_{i} ; \boldsymbol{w}, b\right)=p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)^{y_{i}} \cdot p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)^{(1-y_{i})}$$</p>
 <p>取对数得到对数似然</p>
 <p>$$\ln p\left(y_{i} \mid \boldsymbol{x}_{i} ; \boldsymbol{w}, b\right)=y_{i} \ln p_{1}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right)+\left(1-y_{i}\right) \ln p_{0}\left(\hat{\boldsymbol{x}}_{i} ; \boldsymbol{\beta}\right).$$</p>
 <p>代入(4)，得到</p>

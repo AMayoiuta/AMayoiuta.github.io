@@ -124,7 +124,7 @@ acc(f;D) &amp;= \int_{x \sim D}\mathbb{I}(f(x) = y)p(x)dx \\ &amp;= 1-E(f;D)
 <p>还可以先将各混淆矩阵的对应元素进行平均。得到TP、FP、TN、FN的平均值，再基于这些平均值计算出“微查准率（micro-P）”、“微查全率（micro-R）“以及相应的“微F1（micro-F1）”。</p>
 <h3>ROC和AUC</h3>
 <p>很多学习器是为测试样本产生一个实值或概率预测，然后将这个预测值有一个阈值进行比较来输出正类和反类的，根据这个概率预测结果我们可以将测试样本进行排序，越靠前的样本则是学习器认为是正例的可能性越高的。于是在不同的应用任务中，我们就可以采用不同的阈值来进行陪明德阶段，如果更重视查准率，则选取更靠前的位置截断，若更重视查全率，则可选择靠后的位置截断。因此，排序本身的质量好坏，就反映了学习器在一般应用条件下泛化性能的好坏。</p>
-<p>受试者工作特征（Receiver Operating Characteristic, ROC），与P-R曲线类似，我们根据学习器的预测结果对样例进行排序，按此顺序逐个将样本作为正例进行预测，每次计算“真正例率”（所有预测正确的样本中预测正例的占比）与“假正例率”（所有预测错误的样本中预测正例的占比）</p>
+<p>受试者工作特征（Receiver Operating Characteristic, ROC），与P-R曲线类似，我们根据学习器的预测结果对样例进行排序，按此顺序逐个将样本作为正例进行预测，每次计算“真正例率”（所有实际为正例中被预测为正例的比例）与“假正例率”（所有实际为负例中被预测为正例的比例）</p>
 <p>$$TPR=\frac{TP}{TP+FN}$$</p>
 <p>$$FPR=\frac{FP}{FP+TN}$$</p>
 <p><img src="assets/img/ch2_ROC%E6%9B%B2%E7%BA%BF%E4%B8%8EAUC.png" alt="ch2_ROC曲线与AUC"></p>
@@ -181,7 +181,7 @@ acc(f;D) &amp;= \int_{x \sim D}\mathbb{I}(f(x) = y)p(x)dx \\ &amp;= 1-E(f;D)
 <p>$$\varepsilon^{2}=\mathbb{E}_{D}\left[\left(y_{D}-y\right)^{2}\right]。$$</p>
 <p>期望输出与真实标记的差别称为偏差(bias)，即</p>
 <p>$$\operatorname{bias}^{2}(\boldsymbol{x})=(\bar{f}(\boldsymbol{x})-y)^{2}。$$</p>
-<p>为便于讨论，假定噪声期望为零，即 $\mathbb{E}_{D}\left[y_{D}-y\right]=0$。通过简单的多项式展开合并，可对算法的期望泛化误差进行分解：</p>
+<p>为便于讨论，假定噪声期望为零且与训练集独立，即 $\mathbb{E}_{D}\left[y_{D}-y\right]=0$（其中噪声 $y_D-y$ 不依赖于训练集 $D$）。通过简单的多项式展开合并，可对算法的期望泛化误差进行分解：</p>
 <p>$$\begin{aligned} E(f ; D) &amp; =\mathbb{E}_{D}\left[\left(f(\boldsymbol{x} ; D)-y_{D}\right)^{2}\right] \\ &amp; =\mathbb{E}_{D}\left[\left(f(\boldsymbol{x} ; D)-\bar{f}(\boldsymbol{x})+\bar{f}(\boldsymbol{x})-y_{D}\right)^{2}\right] \\ &amp; =\mathbb{E}_{D}\left[(f(\boldsymbol{x} ; D)-\bar{f}(\boldsymbol{x}))^{2}\right]+\mathbb{E}_{D}\left[\left(\bar{f}(\boldsymbol{x})-y_{D}\right)^{2}\right]+\mathbb{E}_{D}\left[2(f(\boldsymbol{x} ; D)-\bar{f}(\boldsymbol{x}))\left(\bar{f}(\boldsymbol{x})-y_{D}\right)\right] \\ &amp; =\mathbb{E}_{D}\left[(f(\boldsymbol{x} ; D)-\bar{f}(\boldsymbol{x}))^{2}\right]+\mathbb{E}_{D}\left[\left(\bar{f}(\boldsymbol{x})-y_{D}\right)^{2}\right] \\ &amp; =\mathbb{E}_{D}\left[(f(\boldsymbol{x} ; D)-\bar{f}(\boldsymbol{x}))^{2}\right]+\mathbb{E}_{D}\left[\left(\bar{f}(\boldsymbol{x})-y+y-y_{D}\right)^{2}\right] \\ &amp; =\mathbb{E}_{D}\left[(f(\boldsymbol{x} ; D)-\bar{f}(\boldsymbol{x}))^{2}\right]+\mathbb{E}_{D}\left[(\bar{f}(\boldsymbol{x})-y)^{2}\right]+\mathbb{E}_{D}\left[\left(y-y_{D}\right)^{2}\right]+2 \mathbb{E}_{D}\left[(\bar{f}(\boldsymbol{x})-y)\left(y-y_{D}\right)\right] \\ &amp; =\mathbb{E}_{D}\left[(f(\boldsymbol{x} ; D)-\bar{f}(\boldsymbol{x}))^{2}\right]+(\bar{f}(\boldsymbol{x})-y)^{2}+\mathbb{E}_{D}\left[\left(y_{D}-y\right)^{2}\right]，\end{aligned}$$</p>
 <p>于是，</p>
 <p>$$E(f ; D)=\operatorname{bias}^{2}(\boldsymbol{x})+\operatorname{var}(\boldsymbol{x})+\varepsilon^{2}，$$</p>

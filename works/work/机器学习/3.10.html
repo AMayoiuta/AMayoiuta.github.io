@@ -39,7 +39,7 @@
 <p>$$R(j)=\sum_{i\neq j}\underbrace{u_i\times v_j}_{\text{cost}(i,j)}\times p(C_i|\boldsymbol{x})=\sum_{i\neq j}u_i\times v_j\times\alpha_i\times p'(C_i|\boldsymbol{x})$$</p>
 <p>$v_j$ 跟 $i$ 无关，提出来：</p>
 <p>$$R(j)=v_j\times\sum_{i\neq j}\underbrace{u_i\times\alpha_i}_{w_i}\times p'(C_i|\boldsymbol{x})=R'(j)$$</p>
-<p>就是再缩放的公式。两者数学上恒等，所以 argmin 一定一样。</p>
+<p>就是再缩放的公式。由于 $v_j&gt;0$ 只整体缩放 $R'(j)$ 而不改变其 argmin，二者决策完全一致。</p>
 <hr>
 <p>例子</p>
 <p>3 个类 $C_1, C_2, C_3$。代价矩阵能拆成 $\text{cost}(i,j)=u_i\times v_j$：</p>

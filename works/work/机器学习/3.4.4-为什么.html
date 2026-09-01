@@ -29,7 +29,7 @@
 <p>移项：</p>
 <p>$$\lambda = \frac{\boldsymbol{w}^\mathrm{T}\mathbf{S}_b \boldsymbol{w}}{\boldsymbol{w}^\mathrm{T}\mathbf{S}_w \boldsymbol{w}}$$</p>
 <p>这就意味着 $\lambda$ 在这里有着两层含义：用来衡量一个方向到底能把类间距离拉的多大，同时能把类内距离拉的多小，同时在几何上，它是特征值，代表着这一拉伸的系数。</p>
-<p>这一双重含义使得 $\lambda$ 的大小即代表着其置信度。</p>
+<p>这一双重含义使得 $\lambda$ 的大小即代表着该投影方向区分两类能力的强弱。</p>
 <p>同时，在基于角度的问题的基本原理中，我们知道，$k$ 个点最多可以确认一个 $k-1$ 维的空间，因此多分类的高维度问题就被降维成了“选择 $N-1$ 个最优的主成分”的问题，选择 $N-1$ 个较有自信的方向，其特征向量矩阵为 $W$，即在重新组合后形成的低维特征空间。</p>
 <hr>
 <p>为什么是迹？</p>
@@ -42,9 +42,9 @@
 <p>$$\boldsymbol{y} = \mathbf{W}^\mathrm{T} \boldsymbol{x}$$</p>
 <p>投影后的新数据的协方差矩阵就变成了：</p>
 <p>$$\mathbf{S}= \mathbf{W}^\mathrm{T} \mathbf{S} \mathbf{W}$$</p>
-<p>也就是说，对于新的投影后的协方差矩阵，迹仍然代表着数据的离散程度，只不过它经过了线性映射，使得坐标系变更了，但实际上迹仍然代表着方差，也就是说</p>
+<p>也就是说，对于新的投影后的协方差矩阵（记为 $\mathbf{S}_y=\mathbf{W}^{\mathrm{T}}\mathbf{S}_x\mathbf{W}$，以区别原协方差 $\mathbf{S}_x$），迹仍然代表着数据的离散程度，只不过它经过了线性映射，使得坐标系变更了，但实际上迹仍然代表着方差，也就是说</p>
 <p>$$\max_{\mathbf{W}} \frac{\operatorname{tr}\left(\mathbf{W}^{\mathrm{T}} \mathbf{S}_{b} \mathbf{W}\right)}{\operatorname{tr}\left(\mathbf{W}^{\mathrm{T}} \mathbf{S}_{w} \mathbf{W}\right)}, \tag{3.44}$$</p>
-<p>等价于对广义瑞利商</p>
+<p>在只取一个投影方向（$\mathbf{W}$ 退化为单向量 $\boldsymbol{w}$）时，即退化为对广义瑞利商</p>
 <p>$$J=\frac{\boldsymbol{w}^{\mathrm{T}} \mathbf{S}_{b} \boldsymbol{w}}{\boldsymbol{w}^{\mathrm{T}} \mathbf{S}_{w} \boldsymbol{w}}. \tag{3.35}$$</p>
 <p>进行优化。</p>
 <p>它们在信息意义上是等价的，同时迹的计算难度更低，因此是常用的实现。</p><nav class="pager"><a href="3.4.3-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.3 为什么">← 3.4.3 为什么</a><a class="pager-home" href="./">目录</a><a href="4.2.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="4.2.1 为什么">4.2.1 为什么 →</a></nav>
