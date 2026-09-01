@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.7">
+  <title>7.7 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.7</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>给定 $d$ 个二值属性的二分类任务，假设对于任何先验概率项的估算至少需 30 个样例，则在朴素贝叶斯分类器式(7.15)中估算先验概率项 $P(c)$ 需 $30 \times 2 = 60$ 个样例. 试估计在 AODE 式(7.23)中估算先验概率项 $P(c,x_i)$ 所需的样例数（分别考虑最好和最坏情形）.</p>
+<hr>
+<p>我们先把计数的单位对齐。题面说"任何一项概率的估计至少需 30 个样例"，含义是概率表中每一个单元格都要攒够 30 个落入该单元格的样例，才有统计意义。任务是二分类，故类别数 $|C|=2$。</p>
+<p>朴素贝叶斯给出的锚点是 $P(c)$：它是一张只有类别维度的表，共 $2$ 个单元格，每格 $30$ 个，于是 $2\times 30=60$。这与题目前提一致，也告诉我们，AODE 多出来的开销只来自"联合"所引入的额外维度。</p>
+<p>AODE 式(7.23)里的"先验概率项" $P(c,x_i)$ 是类标签与某一个父属性的联合分布。属性 $x_i$ 是二值的，类标签也是二值的，于是这张表固定是 $2\times 2=4$ 个单元格，每格至少 $30$ 个样例，单个父属性就需要</p>
+<p>$$4\times 30 = 120 = 30\times 2\times 2$$</p>
+<p>个样例。注意此处的 $2\times 2$ 是"类别数乘该属性的取值数"，与属性总个数 $d$ 无关。</p>
+<p>最好情形是 AODE 退化为一个 SPODE（Single Dependence Estimator）：所有属性都去依赖同一个超父，或者说模型只启用某一个属性充当父。此时需要估计的 $P(c,x_i)$ 只有一张表，故所需样例数就是上面那个最小值</p>
+<p>$$120 = 30\times 2\times 2.$$</p>
+<p>最坏情形是 AODE 把全部 $d$ 个属性都启用为父属性。由于题目中明确只问"估算先验概率项 $P(c,x_i)$ 所需的样例数"，我们关心的是要填多少张这样的表：每个父属性各对应一张 $2\times 2$ 的联合表，共 $d$ 张，计 $4d$ 个单元格，于是</p>
+<p>$$4d\times 30 = 120d = 30\times 2\times 2\times d. \tag{1}$$</p>
+<p>它随属性个数 $d$ 线性增长。</p>
+<blockquote>
+<p>一个容易踩的坑是把手里的 $2^d$ 带进来。AODE 之所以叫"独依赖"估计器，正是因为它绕开了 $d$ 维全联合 $P(x_1,\dots,x_d,c)$——那张表有 $2^{d+1}$ 个单元格，样例需求才会随 $d$ 指数爆炸。若 AODE 在最坏情况下仍要 $O(2^d)$，那它相对朴素贝叶斯的样本效率改进就不存在了，与定义本身矛盾。题面里那个 $30\times 2^d+1$ 的写法把指数因子误带了进来，末尾的 $+1$ 也没有着落（若要表达"再多一个保证某格达到 30"，那也不是"每格 30"的语义）。</p>
+</blockquote>
+<p>Q：如果把题目理解成"估算 AODE 全部概率项"而非仅 $P(c,x_i)$，最坏情形又是多少？<br>
+A：此时每个父 $x_i$ 还要附带估 $\sum_{j\ne i}P(x_j\mid c,x_i)$，每对父子是 $2\times 2\times 2=8$ 格。单个父共 $4+8(d-1)$ 格，乘 $d$ 个父、再乘每格 $30$，得到 $30(8d^2-4d)$，仍是随 $d$ 平方、远未到指数。无论取哪种口径，结论都是"线性或平方，而非 $2^d$"。</p><nav class="pager"><a href="7.6.html" title="7.6">← 7.6</a><a class="pager-home" href="./">目录</a><a href="7.8.html" title="7.8">7.8 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

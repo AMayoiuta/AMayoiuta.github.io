@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.3">
+  <title>7.3 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.3</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试编程实现拉普拉斯修正的朴素贝叶斯分类器，并以<a class="wikilink" href="%E8%A5%BF%E7%93%9C%E6%95%B0%E6%8D%AE%E9%9B%863.0.html">西瓜数据集3.0</a>为训练集，对 p.151 的"测 1"样本进行判别。</p>
+<hr>
+<p>这件任务的难点不在算法，而在把书里那几条公式落进代码、并让它对测 1 给出可核对的结果。测 1 的八个属性是 青绿、蜷缩、浊响、清晰、凹陷、硬滑、密度 0.697、含糖率 0.460。</p>
+<p>我们把分类器按属性的性质一分为二来处理。离散属性（色泽、根蒂、敲声、纹理、脐部、触感）走式 (7.20) 的拉普拉斯修正：</p>
+<p>$$\hat P(x_i\mid c)=\frac{|D_{c,x_i}|+\alpha}{|D_c|+\alpha N_i}, \tag{1}$$</p>
+<p>连续属性（密度、含糖率）则仍用式 (7.18) 的正态密度：</p>
+<p>$$p(x_i\mid c)=\frac{1}{\sqrt{2\pi}\,\sigma_{c,i}}\exp\!\Bigg(-\frac{(x_i-\mu_{c,i})^2}{2\sigma_{c,i}^2}\Bigg). \tag{2}$$</p>
+<p>先验用式 (7.19)：</p>
+<p>$$\hat P(c)=\frac{|D_c|+\alpha}{|D|+N\alpha}. \tag{3}$$</p>
+<p>式 (1)(3) 里的 $\alpha$ 是平滑系数，$\alpha=1$ 就是书上的拉普拉斯修正；把它取 0，式 (1)(3) 就退化成无平滑的极大似然 (7.17)(7.16)，正好用来和修正版做对照，看平滑到底改了什么。判别仍按式 (7.15)，不过连乘这么多小于 1 的概率极易下溢，所以实际代码里我们换成 log 空间相加：</p>
+<p>$$c^*=\arg\max_{c}\Big[\log\hat P(c)+\sum_{i\in\text{离散}}\log\hat P(x_i\mid c)+\sum_{i\in\text{连续}}\log p(x_i\mid c)\Big], \tag{4}$$</p>
+<p>这件事本身也是习题 7.4 要谈的下溢问题，这里先留一个伏笔。</p>
+<hr>
+<p>跑出来的结果如下。先是两个类的先验：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>$\hat P(c)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>好瓜=否</td>
+<td>10/19 ≈ 0.5263</td>
+</tr>
+<tr>
+<td>好瓜=是</td>
+<td>9/19 ≈ 0.4737</td>
+</tr>
+</tbody>
+</table>
+<p>测 1 实际用到的那些属性取值，其条件概率（$\alpha=1$）是：</p>
+<table>
+<thead>
+<tr>
+<th>属性取值</th>
+<th>$\hat P(\cdot\mid\text{否})$</th>
+<th>$\hat P(\cdot\mid\text{是})$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>色泽=青绿</td>
+<td>4/12 ≈ 0.3333</td>
+<td>4/11 ≈ 0.3636</td>
+</tr>
+<tr>
+<td>根蒂=蜷缩</td>
+<td>4/12 ≈ 0.3333</td>
+<td>6/11 ≈ 0.5455</td>
+</tr>
+<tr>
+<td>敲声=浊响</td>
+<td>5/12 ≈ 0.4167</td>
+<td>7/11 ≈ 0.6364</td>
+</tr>
+<tr>
+<td>纹理=清晰</td>
+<td>3/12 = 0.2500</td>
+<td>8/11 ≈ 0.7273</td>
+</tr>
+<tr>
+<td>脐部=凹陷</td>
+<td>3/12 = 0.2500</td>
+<td>7/11 ≈ 0.6364</td>
+</tr>
+<tr>
+<td>触感=硬滑</td>
+<td>7/11 ≈ 0.6364</td>
+<td>7/10 = 0.7000</td>
+</tr>
+<tr>
+<td>密度=0.697</td>
+<td>$p\approx1.203$</td>
+<td>$p\approx1.959$</td>
+</tr>
+<tr>
+<td>含糖率=0.460</td>
+<td>$p\approx0.066$</td>
+<td>$p\approx0.788$</td>
+</tr>
+</tbody>
+</table>
+<p>把式 (4) 逐项加起来，得到两个类的未归一化对数得分：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>拉普拉斯 ($\alpha=1$)</th>
+<th>无平滑 ($\alpha=0$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>好瓜=否</td>
+<td>−9.4688</td>
+<td>−9.5874</td>
+</tr>
+<tr>
+<td>好瓜=是</td>
+<td>−3.6640</td>
+<td>−2.9493</td>
+</tr>
+</tbody>
+</table>
+<p>两类相减，"是"类都远高于"否"类，于是拉普拉斯修正朴素贝叶斯把测 1 判别为 好瓜=是。</p>
+<hr>
+<p>这里有个值得停一下看清楚的地方：拉普拉斯修正动了两处的数值（先验从 8/17、9/17 变成了 9/19、10/19；离散条件概率从频率变成了频率加 1 再除 $|D_c|+N_i$），却没改变测 1 的判别结果。这不是巧合，而是因为测 1 的每一个取值在两类训练样本里都至少出现过一次，没有一个会触发零值——平滑只是把概率往"均匀一点"的方向挪了挪，远没到翻盘的程度。</p>
+<p>真正让拉普拉斯修正不可替代的，是它堵住了式 (7.15) 的连乘零值漏洞。我们在 7.1 末尾就见过：根蒂=硬挺、敲声=清脆 在"好瓜=是"这一类里是 0 次出现，未修正时直接估成 0，于是只要测试样本带一个这样的取值，整条概率乘积就归零，别的属性再怎么像好瓜也救不回来。修正之后，敲声=清脆 在"是"类变成 $1/(8+3)\approx0.0909$，是个温和的小概率而不是死零，分类器才不会被一个没见过的取值一票否决。测 1 恰好没踩到这个坑，所以两种版本结论一致；但换成 敲声=清脆 的样本，差别就出来了。</p>
+<p>连续属性我们没做平滑，因为正态密度对有限取值永远严格大于 0，不存在零值问题；拉普拉斯修正本来就是给离散概率表与先验准备的。</p>
+<hr>
+<p>Q：为什么不直接用式 (7.15) 的连乘，而要换成式 (4) 的 log 相加？</p>
+<p>A：六个离散概率、两个小于 1 的密度乘在一起，数值会小到浮点下溢（直接变 0 或 NaN），尤其属性维度更高时更明显，这就是 7.4 要谈的。log 把乘积变成求和，单调性不变、argmax 结果一致，却避开了下溢。代码里 <code>predict_proba</code> 返回的正是这些 log 得分。</p>
+<p>脚本见 <code>code/nb_laplacian_7.3.py</code>，它从 <code>code/data/西瓜数据集3.0.csv</code> 读数、先以 $\alpha=1$ 训练、再用 $\alpha=0$ 对照，最后把上面的表格打印出来，可直接在 VS Code 里跑。</p><nav class="pager"><a href="7.2.html" title="7.2">← 7.2</a><a class="pager-home" href="./">目录</a><a href="7.4.html" title="7.4">7.4 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

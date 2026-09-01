@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.10">
+  <title>7.10 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.10</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">结构与 EM 设定</a></li>
+          <li><a href="#sec-2">一个必须绕开的坑：对称锁定</a></li>
+          <li><a href="#sec-3">运行结果</a></li>
+  </ol>
+</nav>
+<p>以<a class="wikilink" href="%E8%A5%BF%E7%93%9C%E6%95%B0%E6%8D%AE%E9%9B%862.0.html">西瓜数据集2.0</a>中属性“脐部”为隐变量，试基于 EM 算法构建一个贝叶斯网.</p>
+<hr>
+<p>习题把西瓜数据集 2.0 里的"脐部"当成隐变量，要我们用 EM 算法去构建一个贝叶斯网。这里头最要紧的一件事是：隐变量必须"连着"被观测的变量，否则数据根本约束不到它。脚本见 <code>code/bayes_net_em_7.10.py</code>。</p>
+<h2 id="sec-1">结构与 EM 设定</h2>
+<p>我们直接沿用 <a class="wikilink" href="7.9.html">7.9</a> 用 BIC 学到的那张网，把脐部设为唯一的隐变量：</p>
+<ul>
+<li>根蒂分出敲声和脐部；</li>
+<li>脐部再分出纹理和触感；</li>
+<li>纹理与触感共同汇入好瓜；</li>
+<li>色泽、根蒂作为根节点，只有先验。</li>
+</ul>
+<p>脐部挂在纹理、触感之上，于是这两个被观测的子节点会把关于脐部的信息"照亮"，隐变量才可被识别。这一点下面跑完会看得很清楚。</p>
+<p>EM 的不动点迭代按书式 (7.36)、(7.37) 展开。E 步在给定当前参数下，对每条样本算软归属</p>
+<p>$$\gamma_i(k)=P(\text{脐部}_i=k\mid \text{其余已观测属性},\Theta^t), \tag{1}$$</p>
+<p>在这张结构上，给定好瓜、根蒂、敲声、纹理、触感之后，脐部只通过纹理和触感两个子节点与剩下的观测相连，所以</p>
+<p>$$\gamma_i(k)\propto P(\text{脐部}=k\mid\text{根蒂}_i)\,P(\text{纹理}_i\mid\text{脐部}=k)\,P(\text{触感}_i\mid\text{脐部}=k), \tag{2}$$</p>
+<p>其余只依赖好瓜或根蒂的因子与 $k$ 无关，在归一化里约去。M 步把 $\gamma_i(k)$ 当软计数，去更新所有含隐变量的条件概率表：</p>
+<p>$$P(\text{脐部}=k\mid\text{根蒂}=r)\leftarrow\frac{\sum_i\gamma_i(k)\cdot\mathbf 1[\text{根蒂}_i=r]}{\sum_i\mathbf 1[\text{根蒂}_i=r]}, \tag{3}$$</p>
+<p>$$P(\text{纹理}=v\mid\text{脐部}=k)\leftarrow\frac{\sum_i\gamma_i(k)\cdot\mathbf 1[\text{纹理}_i=v]}{\sum_i\gamma_i(k)},\qquad P(\text{触感}=v\mid\text{脐部}=k)\leftarrow\frac{\sum_i\gamma_i(k)\cdot\mathbf 1[\text{触感}_i=v]}{\sum_i\gamma_i(k)}. \tag{4}$$</p>
+<p>只依赖已观测变量的那几张表（色泽、根蒂的先验，敲声对根蒂，好瓜对纹理与触感）在观测数据上直接做经验估计即可，与隐变量无关，全程固定不动。每一轮再用书式 (7.35) 把边际对数似然 $LL(\Theta\mid X)$ 算出来监控收敛。</p>
+<h2 id="sec-2">一个必须绕开的坑：对称锁定</h2>
+<p>如果一开始把含隐变量的条件概率表全都设成均匀的，那么 E 步算出的 $\gamma_i(k)$ 对三个 $k$ 全是 $1/3$，M 步重估出来还是均匀——梯度处处为零，EM 会死死停在均匀这个平凡不动点上，脐部等于白学。所以这里用一个固定种子的随机初始化去打破对称，让各个 $k$ 对应的分布先错开，迭代才走得起来。</p>
+<h2 id="sec-3">运行结果</h2>
+<p>边际对数似然从初始的 $-91.9$ 一路单调爬升，到 $-84.0168$ 收敛，印证了 EM 保证单调不减的性质。</p>
+<table>
+<thead>
+<tr>
+<th>迭代</th>
+<th>边际对数似然 $LL(\Theta\mid X)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>$-91.9152$</td>
+</tr>
+<tr>
+<td>5</td>
+<td>$-85.0655$</td>
+</tr>
+<tr>
+<td>10</td>
+<td>$-84.0765$</td>
+</tr>
+<tr>
+<td>20</td>
+<td>$-84.0171$</td>
+</tr>
+<tr>
+<td>46（收敛）</td>
+<td>$-84.0168$</td>
+</tr>
+</tbody>
+</table>
+<p>收敛后看 $P(\text{纹理}\mid\text{脐部})$，三个脐部取值下条件分布明显不同，说明脐部确实被识别了出来：</p>
+<table>
+<thead>
+<tr>
+<th>脐部</th>
+<th>模糊</th>
+<th>清晰</th>
+<th>稍糊</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>凹陷</td>
+<td>$0.2389$</td>
+<td>$0.5583$</td>
+<td>$0.2028$</td>
+</tr>
+<tr>
+<td>平坦</td>
+<td>$0.3518$</td>
+<td>$0.4217$</td>
+<td>$0.2265$</td>
+</tr>
+<tr>
+<td>稍凹</td>
+<td>$0.1383$</td>
+<td>$0.3887$</td>
+<td>$0.4730$</td>
+</tr>
+</tbody>
+</table>
+<p>最后用收敛后的 $\gamma$ 给每条样本的脐部做硬回填，再和训练集里真实的脐部取值对照，十七个样本里对上十三个，一致率 $13/17\approx0.7647$。需要提醒的是，这个一致率不是泛化指标，只是说明：把脐部遮住之后，给定纹理、触感、根蒂，EM 确实能把大部分样本的脐部反推回来。</p>
+<hr>
+<p>Q：为什么不用更简单的朴素贝叶斯结构（好瓜为根，脐部当叶子）来做这个 EM？<br>
+A：因为那种结构里，脐部只是好瓜的一个子节点，其余属性在给定好瓜时都与脐部条件独立。于是 E 步的 $\gamma_i(k)$ 里没有任何观测项依赖 $k$，软归属退化成先验，脐部完全不可识别，EM 学不到任何关于它的东西。要让隐变量可识别，它必须至少挂着一个被观测的子节点，这正是本例让纹理、触感依附在脐部之下的原因。</p>
+<p>Q：EM 在这里学到的，和 <a class="wikilink" href="7.9.html">7.9</a> 的 BIC 网络是什么关系？<br>
+A：7.9 是把结构也一并学了出来，7.10 则是把 7.9 得到的那张网当作已知结构，只在"脐部被遮蔽"的前提下估参数。两者可以衔接着看：先用 BIC 定下骨架，再用 EM 在缺失数据上把参数填实。</p><nav class="pager"><a href="7.9.html" title="7.9">← 7.9</a><a class="pager-home" href="./">目录</a><a href="%E5%AF%B9%E6%95%B0%E5%87%A0%E7%8E%87%E8%AF%A6%E8%A7%A3.html" title="对数几率详解">对数几率详解 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

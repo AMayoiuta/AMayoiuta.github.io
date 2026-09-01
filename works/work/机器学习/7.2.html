@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.2">
+  <title>7.2 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.2</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试证明：条件独立性假设不成立时，朴素贝叶斯分类器仍有可能产生最优贝叶斯分类器.</p>
+<hr>
+<p>最优贝叶斯分类器在0-1损失下就是</p>
+<p>$$h^*(x)=\arg\max_{c\in\mathcal{Y}} P(c\mid x), \tag{1}$$</p>
+<p>而朴素贝叶斯在属性条件独立假设下给出的是</p>
+<p>$$h_{nb}(x)=\arg\max_{c\in\mathcal{Y}}\;P(c)\prod_{k=1}^{d}P(x_k\mid c). \tag{2}$$</p>
+<p>两者都在"对类别做排序、取最大"这件事上出力，区别只在于排序用的分数不同：一个用真实后验，一个用被拆成乘积的近似后验。问题的关键因此变成——近似后的排序，能不能在那些真正会遇到的样本上，和真实排序保持一致。</p>
+<p>任取两个类别 $c_i$、$c_j$，把它们的对数后验差写出来：</p>
+<p>$$\log\frac{P(c_i\mid x)}{P(c_j\mid x)}
+=\log\frac{P(c_i)}{P(c_j)}+\log\frac{P(x\mid c_i)}{P(x\mid c_j)}. \tag{3}$$</p>
+<p>朴素贝叶斯因为假定了条件独立，用的是</p>
+<p>$$\log\frac{\hat P(c_i\mid x)}{\hat P(c_j\mid x)}
+=\log\frac{P(c_i)}{P(c_j)}+\sum_{k=1}^{d}\log\frac{P(x_k\mid c_i)}{P(x_k\mid c_j)}. \tag{4}$$</p>
+<p>两式相减，把先验那一项消掉，得到</p>
+<p>$$\log\frac{P(c_i\mid x)}{P(c_j\mid x)}-\log\frac{\hat P(c_i\mid x)}{\hat P(c_j\mid x)}
+=\log\frac{P(x\mid c_i)}{\hat P(x\mid c_i)}-\log\frac{P(x\mid c_j)}{\hat P(x\mid c_j)}, \tag{5}$$</p>
+<p>其中 $\hat P(x\mid c)=\prod_k P(x_k\mid c)$ 是朴素贝叶斯替你脑补出来的"独立版"类条件概率。</p>
+<p>式 (5) 就是整件事的命门。它说：朴素贝叶斯会不会在某个样本 $x$ 上判错类，完全取决于"真实联合与独立版联合的比值"在 $c_i$ 与 $c_j$ 之间是否翻了符号。换句话说，条件独立假设错没错，本身并不重要；重要的是这个错误有没有大到把两个类别之间的分数高低颠倒过来。只要没颠倒，式 (3) 与式 (4) 取同一个 $\arg\max$，朴素贝叶斯就仍然是那个最优贝叶斯分类器。</p>
+<p>这就回答了"难道是机缘巧合"——并不是。零一损失只认排序、不认概率值，而条件独立性假设造成的偏差，是"每个类别各自乘上了一个依赖修正因子"。当这个因子在不同类别之间大致相当、或者小到不足以翻转分数，决策面就原封不动。朴素贝叶斯在许多真实任务上表现不俗，正是因为它"只要排序保真、不要概率精确"，而属性之间的依赖往往恰恰被这两层缓冲消化掉了。Domingos 与 Pazzani 在 1997 年把这件事说干净了：朴素贝叶斯在零一损失下最优，当且仅当"真实分布下概率最大的类"与"独立假设下概率最大的类"是同一个。</p>
+<hr>
+<p>下面给一个构造性的反例：条件独立被彻底破坏，朴素贝叶斯却在每个样本点上都和最优贝叶斯判成同一类，证明"仍有可能"是实打实存在的，而非偶然。</p>
+<p>两个二值属性 $x_1,x_2\in\{0,1\}$，两类 $c_0,c_1$ 等先验。类条件联合分布故意让 $x_1$ 与 $x_2$ 高度相关：</p>
+<table>
+<thead>
+<tr>
+<th>$(x_1,x_2)$</th>
+<th>$P(x_1,x_2\mid c_1)$</th>
+<th>$P(x_1,x_2\mid c_0)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(0,0)</td>
+<td>0.12</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>(0,1)</td>
+<td>0.06</td>
+<td>0.02</td>
+</tr>
+<tr>
+<td>(1,0)</td>
+<td>0.02</td>
+<td>0.06</td>
+</tr>
+<tr>
+<td>(1,1)</td>
+<td>0.80</td>
+<td>0.12</td>
+</tr>
+</tbody>
+</table>
+<p>先验证条件独立确实被破坏了。由联合算出的边缘为 $P(x_1{=}1\mid c_1)=0.82$、$P(x_2{=}1\mid c_1)=0.86$，若独立应有 $P(1,1\mid c_1)=0.82\times0.86\approx0.705$，可真实值是 $0.80$，对不上；$c_0$ 一侧更夸张，独立预测 $0.18\times0.14\approx0.025$，真实却是 $0.12$。属性强烈相关，假设名存实亡。</p>
+<p>朴素贝叶斯看不到联合，只能用边缘重建出 $\hat P(x_1,x_2\mid c)=P(x_1\mid c)P(x_2\mid c)$。在四个样本点上同时算出真实后验与朴素贝叶斯后验：</p>
+<table>
+<thead>
+<tr>
+<th>$(x_1,x_2)$</th>
+<th>真实后验 $c_1/c_0$</th>
+<th>真实判类</th>
+<th>NB 后验 $c_1/c_0$</th>
+<th>NB 判类</th>
+<th>一致</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(0,0)</td>
+<td>0.130 / 0.870</td>
+<td>$c_0$</td>
+<td>0.035 / 0.965</td>
+<td>$c_0$</td>
+<td>是</td>
+</tr>
+<tr>
+<td>(0,1)</td>
+<td>0.750 / 0.250</td>
+<td>$c_1$</td>
+<td>0.574 / 0.426</td>
+<td>$c_1$</td>
+<td>是</td>
+</tr>
+<tr>
+<td>(1,0)</td>
+<td>0.250 / 0.750</td>
+<td>$c_0$</td>
+<td>0.426 / 0.574</td>
+<td>$c_0$</td>
+<td>是</td>
+</tr>
+<tr>
+<td>(1,1)</td>
+<td>0.870 / 0.130</td>
+<td>$c_1$</td>
+<td>0.965 / 0.035</td>
+<td>$c_1$</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<p>四个点全部一致。注意朴素贝叶斯给出的后验数值和真实值差得并不小（比如 (1,1) 处 0.965 对 0.870），可它把"谁更大"这件事判对了——而这正是分类任务唯一关心的事。</p>
+<blockquote>
+<p>偏个题，这个例子里依赖的走向是"对称的"：两类都把质量压在自己的对角两角上，因此独立假设虽然低估了 $c_1$ 的 (1,1) 概率、也同时低估了 $c_0$ 的 (0,0) 概率，这种"两类一起被同样方向地低估"使得式 (5) 里的修正因子在两边差不多，分数高低自然翻不过来。一旦依赖变成"只在一类里偏心"，那才可能真的翻盘。</p>
+</blockquote>
+<hr>
+<p>Q：既然假设常常不成立，那朴素贝叶斯岂不是全靠运气？</p>
+<p>A：靠的不是运气，是目标函数替它兜了底。我们在乎的是零一损失下的判类对错，等价于后验的 $\arg\max$；而条件独立假设带来的误差只作用在概率数值上。只要这个误差不足以颠倒任意两个类别之间的分数高低，决策就不变。这正是为什么文本分类、垃圾邮件过滤里属性明显相关，朴素贝叶斯照样能打——它要的从来不是"概率估计得准"，而是"排序排得对"。脚本可参见 <code>code/nb_optimality_7.2.py</code>，上面这张对照表就是它直接算出来的。</p><nav class="pager"><a href="7.1.html" title="7.1">← 7.1</a><a class="pager-home" href="./">目录</a><a href="7.3.html" title="7.3">7.3 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

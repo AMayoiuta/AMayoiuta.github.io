@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.9">
+  <title>6.9 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.9</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<h1>6.9</h1>
+<blockquote>
+<p>试使用核技巧推广对率回归，产生“核对率回归”。</p>
+</blockquote>
+<p>我们从标准的对率回归写起。记 $p(x)=P(y=+1\mid x)$ 为样本 $x$ 属于正类的概率（也就是模型的输出），对率回归假设对数几率，即正类与负类概率之比的对数，关于输入是线性的：</p>
+<p>$$\ln\frac{p(x)}{1-p(x)} = w^{\mathrm{T}}x + b. \tag{1}$$</p>
+<p>如果原始空间里这个线性关系不成立，也就是说用一条直线（或超平面）去拟合对数几率注定分不开两类，那我们不妨把 $x$ 映射到一个更高维的特征空间 $\phi(x)$，假设在新空间里对数几率成为线性可分的：</p>
+<p>$$\ln\frac{p(x)}{1-p(x)} = w^{\mathrm{T}}\phi(x) + b. \tag{2}$$</p>
+<p>这一步就是核技巧的入口。我们并不直接去解高维空间里那个维度很高的 $w$（那样算不动），而是借用表示定理，把特征空间里的权重写成训练样本在特征空间映射的线性组合：</p>
+<p>$$w = \sum_{i=1}^{m}\alpha_i \phi(x_i). \tag{3}$$</p>
+<p>这里要提醒一句：若不给模型加上 $\ell_2$ 正则 $\frac{\lambda}{2}\|w\|^2$，表示定理并不成立，式(3) 也就无从谈起——$w$ 会是一个无穷维向量，根本无法直接优化。所以核技巧在这道题里真正落地的关键，是先把对率回归变成带正则的形式，再由表示定理把无穷维的 $w$ 坍缩成训练样本上的有限核展开；光做 $w^{\mathrm{T}}x\to w^{\mathrm{T}}\phi(x)$ 这一步替换本身，还不足以得到可计算的模型。</p>
+<p>把式(3) 代回式(2) 的内积，核函数 $K(x_i,x)=\phi(x_i)^{\mathrm{T}}\phi(x)$ 自然冒出来：</p>
+<p>$$w^{\mathrm{T}}\phi(x) = \sum_{i=1}^{m}\alpha_i\,\phi(x_i)^{\mathrm{T}}\phi(x) = \sum_{i=1}^{m}\alpha_i K(x_i,x). \tag{4}$$</p>
+<p>于是决策函数完全用一个核展开式写出来，高维的 $\phi$ 只藏在核里，从不直接露面：</p>
+<p>$$f(x) = \sum_{i=1}^{m}\alpha_i K(x_i,x) + b, \tag{5}$$</p>
+<p>对应的概率输出仍由 sigmoid 给出：</p>
+<p>$$p(x) = \frac{1}{1+\exp\!\Bigl(-\sum_{i=1}^{m}\alpha_i K(x_i,x)-b\Bigr)}. \tag{6}$$</p>
+<p>剩下的问题变成估计 $\alpha_i$ 与 $b$。沿用对率回归的最大似然（等价于最小化交叉熵），并把表示定理下的 $\|w\|^2=\alpha^{\mathrm{T}}K\alpha$ 当作正则项，得到如下优化目标：</p>
+<p>$$\min_{\alpha,b}\ \sum_{i=1}^{m}\ln\!\bigl(1+\exp(-y_i f(x_i))\bigr) + \frac{\lambda}{2}\sum_{i,j}\alpha_i\alpha_j K(x_i,x_j). \tag{7}$$</p>
+<p>式(7) 里 $y_i\in\{+1,-1\}$ 是类别标记，$K$ 是 $m\times m$ 的 Gram 矩阵，$\lambda$ 控制正则强度。它关于 $\alpha$ 是凸的，可用牛顿法（或其对偶形态下的迭代重加权最小二乘）求解；因为待估的 $\alpha$ 有 $m$ 个，规模与样本数相同，所以核对率回归本质上仍是一个以支持向量式展开为骨架的模型。</p>
+<hr>
+<p>Q：为什么可以放心地把 $w$ 写成式(3) 那种 $\phi(x_i)$ 的线性组合，而不是直接去求 $\phi$ 空间里的每个分量？</p>
+<p>A：这靠的是表示定理（representer theorem）。对于任意单调递增的正则项 $\Omega(\|w\|)$，经验风险加上 $\|w\|^2$ 正则的最优解必然落在训练样本特征映射张成的子空间里，也就是一定能写成 $\sum\alpha_i\phi(x_i)$ 的形式。有了它，高维甚至无穷维的 $w$ 才不必逐维求解，全部交由核函数 $K$ 在输入空间完成。</p><nav class="pager"><a href="6.8.html" title="6.8">← 6.8</a><a class="pager-home" href="./">目录</a><a href="6.10.html" title="6.10">6.10 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.4">
+  <title>6.4 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.4</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">LDA 与贝叶斯线性边界的关系</a></li>
+          <li><a href="#sec-2">SVM 什么时候也落回这条边界</a></li>
+          <li><a href="#sec-3">等价条件</a></li>
+  </ol>
+</nav>
+<p>试讨论线性判别分析与线性核支持向量机在何种条件下等价。</p>
+<hr>
+<p>我们先把线性核 SVM 与 LDA 这两类模型的决策边界，都翻译成同一条投影线上的"中点"形式，再来讨论它们什么时候会重合。下面一律记两类为 $c\in\{1,2\}$，均值 $\mu_1,\mu_2$，并且把类 1 的标签取成 $y=+1$、类 2 取成 $y=-1$。</p>
+<p>LDA 两分类走的是 Fisher 准则，要最大化 $J(w)=w^{\mathrm T}S_bw\,/\,w^{\mathrm T}S_ww$。在约束 $w^{\mathrm T}S_ww=1$ 下引入拉格朗日乘子 $\lambda$：</p>
+<p>$$\frac{\partial}{\partial w}\big[w^{\mathrm T}S_bw-\lambda(w^{\mathrm T}S_ww-1)\big]=2S_bw-2\lambda S_ww=0\implies S_bw=\lambda S_ww.\tag{1}$$</p>
+<p>两分类时 $S_b=(\mu_1-\mu_2)(\mu_1-\mu_2)^{\mathrm T}$，代回左端：</p>
+<p>$$(\mu_1-\mu_2)\big((\mu_1-\mu_2)^{\mathrm T}w\big)=\lambda S_ww\implies w_{\mathrm{LDA}}\propto S_w^{-1}(\mu_1-\mu_2).\tag{2}$$</p>
+<p>注意式(2)只给出了方向 $w_{\mathrm{LDA}}$，它的截距并不是从间隔里计算得来的，而是由两类均值投影的中点决定的：</p>
+<p>$$w_{\mathrm{LDA}}^{\mathrm T}x=w_{\mathrm{LDA}}^{\mathrm T}\frac{\mu_1+\mu_2}{2}.\tag{3}$$</p>
+<p>换句话说，LDA 建立在两类连线中点的投影位置上。</p>
+<p>线性核（硬间隔）SVM 解的是 $\min_w\frac12\|w\|^2$，约束 $y_i(w^{\mathrm T}x_i+b)\ge1$。落在间隔上的支持向量满足</p>
+<p>$$w^{\mathrm T}x+b=+1\ (x\in\mathcal S_+),\qquad w^{\mathrm T}x+b=-1\ (x\in\mathcal S_-),\tag{4}$$</p>
+<p>其中 $\mathcal S_+,\mathcal S_-$ 分别是正类、负类那一侧的支持向量。随便挑一个 $a\in\mathcal S_+$、一个 $c\in\mathcal S_-$，把两式相加消掉 $b$：</p>
+<p>$$w^{\mathrm T}a+b+w^{\mathrm T}c+b=0\implies w^{\mathrm T}x=-b=\frac{1}{2}\big(w^{\mathrm T}a+w^{\mathrm T}c\big).\tag{5}$$</p>
+<p>式(5)告诉我们，SVM 的边界同样建立在一正一负两个支持向量投影的中点上。</p>
+<blockquote>
+<p>所以到这里，线性核 SVM 与 LDA 做的是同一件事：都以投影线 $w^{\mathrm T}x$ 上的中点作为边界位置。差别只在于定义"两侧端点"的来源——LDA 用的是两类均值的投影，也就是全体分布的质心；SVM 用的是两侧支持向量的投影，也就是分布的边界前沿。</p>
+</blockquote>
+<hr>
+<h2 id="sec-1">LDA 与贝叶斯线性边界的关系</h2>
+<p>说实话，第一次看到这题，我完全没想到高斯协方差会从天而降。下面把这条链补全，免得它像个凭空冒出来的前提。</p>
+<p>假设两类来自同协方差高斯（homoscedastic）且先验相等：</p>
+<p>$$x\mid y=c\sim\mathcal N(\mu_c,\Sigma),\qquad \pi_1=\pi_2.\tag{6}$$</p>
+<p>类内散度矩阵 $S_w=\sum_{c=1}^2\sum_{x\in c}(x-\mu_c)(x-\mu_c)^{\mathrm T}$ 的期望就是</p>
+<p>$$\mathbb E[S_w]=n_1\Sigma+n_2\Sigma=(n_1+n_2)\Sigma=n\Sigma\implies\frac{1}{n}S_w\xrightarrow[]{n\to\infty}\Sigma.\tag{7}$$</p>
+<p>把式(7)代回式(2)，LDA 的方向在大样本下严格收敛到</p>
+<p>$$w_{\mathrm{LDA}}\propto S_w^{-1}(\mu_1-\mu_2)\xrightarrow[]{n\to\infty}\Sigma^{-1}(\mu_1-\mu_2).\tag{8}$$</p>
+<p>再看贝叶斯最优分类器。把两类高斯密度取对数后验差，扔掉与类别无关的项：</p>
+<p>$$\log\frac{p(x\mid y=1)\pi_1}{p(x\mid y=2)\pi_2}=(\mu_1-\mu_2)^{\mathrm T}\Sigma^{-1}x-\frac{1}{2}(\mu_1-\mu_2)^{\mathrm T}\Sigma^{-1}(\mu_1+\mu_2)+\log\frac{\pi_1}{\pi_2}.\tag{9}$$</p>
+<p>令其为 0 得到贝叶斯决策面，法向与截距为</p>
+<p>$$w_{\mathrm{Bayes}}=\Sigma^{-1}(\mu_1-\mu_2),\qquad -b_{\mathrm{Bayes}}=\frac{1}{2}w_{\mathrm{Bayes}}^{\mathrm T}(\mu_1+\mu_2)-\log\frac{\pi_1}{\pi_2}.\tag{10}$$</p>
+<p>当 $\pi_1=\pi_2$ 时那项先验对数消失，式(9)等于 0 等价于</p>
+<p>$$w_{\mathrm{Bayes}}^{\mathrm T}x=\frac{1}{2}w_{\mathrm{Bayes}}^{\mathrm T}(\mu_1+\mu_2),\tag{11}$$</p>
+<p>边界照样切在均值投影的中点。把式(8)与式(11)摆在一起看，在同协方差高斯 + 等先验下，LDA 与贝叶斯线性边界是同一个式子推出来的，而不是"看起来撞脸"。</p>
+<hr>
+<h2 id="sec-2">SVM 什么时候也落回这条边界</h2>
+<p>SVM 的解能写成 $w_{\mathrm{SVM}}=\sum_i\alpha_i y_i x_i$，所以只由支持向量决定。要让它等于式(10)的法向，支持向量得同时把方向和中点这两件事都交代清楚。</p>
+<p>最干净的情形是球状协方差 $\Sigma\propto I$，并且支持向量关于边界对称。取对称的两个支持向量 $a\in$正类、$c\in$负类，此时 $\alpha_a=\alpha_c$，于是</p>
+<p>$$w_{\mathrm{SVM}}=\alpha(a-c)\propto(\mu_1-\mu_2)\propto\Sigma^{-1}(\mu_1-\mu_2)=w_{\mathrm{LDA}}.\tag{12}$$</p>
+<p>方向一致，再套式(5)的中点，SVM 边界便与 LDA、贝叶斯边界重合。这便是线性核 SVM 与 LDA 精确等价的情形。</p>
+<p>可一旦协方差各向异性（$\Sigma$ 不再是单位阵的倍数），SVM 的方向就会偏离 LDA。LDA 的法向自带 $\Sigma^{-1}$ 这一步白化，而只有少数支持向量的 SVM 给出的方向只是 $(a-c)\propto(\mu_1-\mu_2)$，白化那一步它拿不到：</p>
+<p>$$w_{\mathrm{SVM}}\propto(\mu_1-\mu_2)\quad\not=\quad\Sigma^{-1}(\mu_1-\mu_2)=w_{\mathrm{LDA}}.\tag{13}$$</p>
+<p>方向因此偏开。除非支持向量足够多（软间隔、海量 SV）把协方差结构集体反映出来，SVM 才近似等于 LDA。所以"一般同协方差高斯下就等价"这句话只能当作极限或近似来谈，不能写成严格的代数恒等式。</p>
+<p>Q：为什么非得同协方差高斯，LDA 才跟贝叶斯挂上钩？<br>
+A：因为 LDA 的方向里是 $S_w^{-1}$，而 $S_w$ 在大样本下趋于 $n\Sigma$；若两类协方差不同，$S_w$ 把两个 $\Sigma_1,\Sigma_2$ 的加权平均当成了同一个 $\Sigma$，白化就白错了对象。等先验则让式(9)里那项先验对数消失，边界才正好落在均值中点。这两个条件缺一个，LDA 和贝叶斯线性边界就不完全是一回事。</p>
+<hr>
+<h2 id="sec-3">等价条件</h2>
+<p>把上面的讨论收一下，线性核 SVM 与 LDA 何时等价，可以这么看：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>球状协方差 $\Sigma\propto I$，支持向量对称，线性可分</td>
+<td>LDA 与 SVM 方向和中点都精确相等</td>
+</tr>
+<tr>
+<td>同协方差高斯 + 等先验（含各向异性）</td>
+<td>LDA 精确等于贝叶斯线性边界；SVM 需支持向量充分多才近似相等</td>
+</tr>
+<tr>
+<td>协方差不同、类别不平衡、数据不可分</td>
+<td>两者通常不等价，LDA 看整体散度、SVM 看边界前沿</td>
+</tr>
+</tbody>
+</table>
+<p>这两类模型本质上都是建立在投影线中点上的线性分类器，LDA 用均值定中点、$S_w^{-1}(\mu_1-\mu_2)$ 定方向；当数据来自同协方差、等先验的高斯且线性可分时，LDA 精确还原贝叶斯线性边界，SVM 在球状对称或支持向量充分代表分布时也落回同一条边界，于是二者等价。各向异性情形下两者的方向差着一个 $\Sigma^{-1}$ 白化，这才是它们最根本的分歧所在。</p><nav class="pager"><a href="6.3.html" title="6.3">← 6.3</a><a class="pager-home" href="./">目录</a><a href="6.5.html" title="6.5">6.5 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

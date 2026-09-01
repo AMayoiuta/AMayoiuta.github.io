@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.7">
+  <title>6.7 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.7</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试给出式 (6.52) 的完整 KKT 条件。</p>
+<hr>
+<p>我们直接从 SVR 的原始问题 (6.45)-(6.46) 的拉格朗日函数 (6.46) 出发，把完整 KKT 条件一组一组列清，再说明书上 (6.52) 是如何从其中化出来的。</p>
+<p>SVR 的原始约束有四条不等式：</p>
+<p>$$
+\begin{aligned}
+&amp;f(x_i)-y_i-\epsilon-\xi_i\le 0,\\
+&amp;y_i-f(x_i)-\epsilon-\hat{\xi}_i\le 0,\\
+&amp;\xi_i\ge 0,\quad \hat{\xi}_i\ge 0,
+\end{aligned}
+$$</p>
+<p>前两条的乘子分别为 $\alpha_i,\hat{\alpha}_i\ge 0$，后两条（即 $-\xi_i\le 0,-\hat{\xi}_i\le 0$）的乘子分别为 $\mu_i,\hat{\mu}_i\ge 0$。</p>
+<p>完整的 KKT 由四组构成。</p>
+<p>第一组是驻点条件，来自令 $L$ 对 $w,b,\xi_i,\hat{\xi}_i$ 的偏导为零。其中与松弛变量相关的两条给出</p>
+<p>$$C=\alpha_i+\mu_i,\qquad C=\hat{\alpha}_i+\hat{\mu}_i, \tag{1}$$</p>
+<p>由此得到 $\alpha_i\le C,\ \hat{\alpha}_i\le C$，这条上界在后面反复用到。</p>
+<p>第二组是原始可行性，就是上面四条不等式约束本身。第三组是对偶可行性，四个乘子均非负：</p>
+<p>$$\alpha_i\ge 0,\ \hat{\alpha}_i\ge 0,\ \mu_i\ge 0,\ \hat{\mu}_i\ge 0.$$</p>
+<p>第四组是互补松弛，每条不等式约束对应一项乘积为零：</p>
+<p>$$
+\begin{aligned}
+&amp;\alpha_i\big(f(x_i)-y_i-\epsilon-\xi_i\big)=0,\\
+&amp;\hat{\alpha}_i\big(y_i-f(x_i)-\epsilon-\hat{\xi}_i\big)=0,\\
+&amp;\mu_i\xi_i=0,\\
+&amp;\hat{\mu}_i\hat{\xi}_i=0.
+\end{aligned}
+\tag{2}
+$$</p>
+<p>式 (2) 才是"完整"的互补松弛，一共四项。书上的 (6.52) 之所以看起来少了几行，是因为它把 $\mu_i,\hat{\mu}_i$ 消去了。由 (1) 得到 $\mu_i=C-\alpha_i,\ \hat{\mu}_i=C-\hat{\alpha}_i$，代回 (2) 的后两项，得到</p>
+<p>$$(C-\alpha_i)\xi_i=0,\qquad (C-\hat{\alpha}_i)\hat{\xi}_i=0, \tag{3}$$</p>
+<p>再把 (2) 的前两项与 (3) 拼起来，正是书中的 (6.52)：</p>
+<p>$$
+\begin{cases}
+\alpha_i\big(f(x_i)-y_i-\epsilon-\xi_i\big)=0,\\
+\hat{\alpha}_i\big(y_i-f(x_i)-\epsilon-\hat{\xi}_i\big)=0,\\
+\alpha_i\hat{\alpha}_i=0,\quad \xi_i\hat{\xi}_i=0,\\
+(C-\alpha_i)\xi_i=0,\quad (C-\hat{\alpha}_i)\hat{\xi}_i=0.
+\end{cases}
+\tag{6.52}
+$$</p>
+<p>剩下要解释的是 (6.52) 里多出来的 $\alpha_i\hat{\alpha}_i=0$ 与 $\xi_i\hat{\xi}_i=0$。它们并不是独立的 KKT 条件，而是"同一个样本不能在 $\epsilon$-带上下两侧同时超限"的推论。若 $\xi_i&gt;0$（样本落到带上侧之外），由 $(C-\alpha_i)\xi_i=0$ 推出 $\alpha_i=C$；而此时 $y_i-f(x_i)-\epsilon&lt;0$，第二条互补松弛里 $\hat{\alpha}_i$ 乘上一个负数等于零，只能推出 $\hat{\alpha}_i=0$，进而由 $\hat{\alpha}_i(\cdots)=0$ 那一项可知 $\hat{\xi}_i=0$。于是 $\alpha_i\hat{\alpha}_i=0$ 与 $\xi_i\hat{\xi}_i=0$ 同时成立；$\hat{\xi}_i&gt;0$ 时完全对称。</p>
+<hr>
+<p>还需点明的一点是，$(C-\alpha_i)\xi_i=0$ 这一项本身已经隐含了 $\alpha_i\le C$：它由 $\mu_i=C-\alpha_i\ge 0$ 化来，所以书上 (6.52) 没有单独另列一行 $0\le\alpha_i\le C$。把这条上界补回去，才是题面要的"完整" KKT 条件。</p><nav class="pager"><a href="6.6.html" title="6.6">← 6.6</a><a class="pager-home" href="./">目录</a><a href="6.8.html" title="6.8">6.8 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

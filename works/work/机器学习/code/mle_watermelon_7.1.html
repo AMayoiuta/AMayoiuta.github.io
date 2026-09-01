@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — mle_watermelon_7.1 源码">
+  <title>mle_watermelon_7.1 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>mle_watermelon_7.1</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/mle_watermelon_7.1.py · 80 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">mle_watermelon_7.1.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos"> 1</span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="linenos"> 2</span><span class="sd">&quot;&quot;&quot;用极大似然法估算西瓜数据集 3.0 中前 3 个属性的类条件概率 P(x_i | c)。</span>
+<span class="linenos"> 3</span>
+<span class="linenos"> 4</span><span class="sd">题目（Ch7 习题 7.1）：试使用极大似然法估算西瓜数据集 3.0 中前 3 个属性的类条件概率。</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="sd">思路说明：</span>
+<span class="linenos"> 7</span><span class="sd">- 数据集字段：编号, 色泽, 根蒂, 敲声, 纹理, 脐部, 触感, 密度, 含糖率, 好瓜。</span>
+<span class="linenos"> 8</span><span class="sd">  编号只是样本序号、不参与建模，所以&quot;前 3 个属性&quot;指的是 色泽、根蒂、敲声。</span>
+<span class="linenos"> 9</span><span class="sd">- 这三者全是离散（类别）属性，没有&quot;均值/方差&quot;可言，对应的类条件概率是一个多项</span>
+<span class="linenos">10</span><span class="sd">  （类别）分布：参数 p_j = P(x_i = v_j | c) 表示&quot;在类别 c 中，该属性取第 j 个值的概率&quot;。</span>
+<span class="linenos">11</span><span class="sd">- 极大似然估计对多项分布给出的就是&quot;在类别 c 内部数频率&quot;（周志华式 (7.17)）：</span>
+<span class="linenos">12</span><span class="sd">      频率 p̂_j = |D_{c, v_j}| / |D_c|</span>
+<span class="linenos">13</span><span class="sd">  这里没有任何平滑，纯纯的 MLE。</span>
+<span class="linenos">14</span>
+<span class="linenos">15</span><span class="sd">代码只做一件事：从 csv 读数据，按类别分组数频率，并打印成 markdown 表格，</span>
+<span class="linenos">16</span><span class="sd">方便直接粘进 Obsidian 笔记（避免手数出错）。</span>
+<span class="linenos">17</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span><span class="kn">import</span> <span class="nn">os</span>
+<span class="linenos">20</span>
+<span class="linenos">21</span><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="linenos">22</span>
+<span class="linenos">23</span><span class="c1"># 数据集路径：code/data 下</span>
+<span class="linenos">24</span><span class="n">BASE_DIR</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+<span class="linenos">25</span><span class="n">CSV_PATH</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">BASE_DIR</span><span class="p">,</span> <span class="s2">&quot;data&quot;</span><span class="p">,</span> <span class="s2">&quot;西瓜数据集3.0.csv&quot;</span><span class="p">)</span>
+<span class="linenos">26</span>
+<span class="linenos">27</span><span class="c1"># 目标（类别）列名</span>
+<span class="linenos">28</span><span class="n">TARGET</span> <span class="o">=</span> <span class="s2">&quot;好瓜&quot;</span>
+<span class="linenos">29</span>
+<span class="linenos">30</span><span class="c1"># 前 3 个属性（编号之后的前三列）</span>
+<span class="linenos">31</span><span class="n">FIRST_THREE_ATTRS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;色泽&quot;</span><span class="p">,</span> <span class="s2">&quot;根蒂&quot;</span><span class="p">,</span> <span class="s2">&quot;敲声&quot;</span><span class="p">]</span>
+<span class="linenos">32</span>
+<span class="linenos">33</span>
+<span class="linenos">34</span><span class="k">def</span> <span class="nf">estimate_conditional_tables</span><span class="p">(</span><span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">35</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;对前 3 个属性逐个估算并就地打印类条件概率表。</span>
+<span class="linenos">36</span>
+<span class="linenos">37</span><span class="sd">    对每个属性，我们分别在 好瓜=是 与 好瓜=否 两个类别里统计各取值的出现频次，</span>
+<span class="linenos">38</span><span class="sd">    再除以该类的样本总数，得到极大似然估计。打印时同时给出&quot;分子/分母&quot;与小数，</span>
+<span class="linenos">39</span><span class="sd">    方便在笔记里既写分数又写近似值。</span>
+<span class="linenos">40</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">41</span>    <span class="c1"># 按类别拆成两个子表，并记下各类样本数 n_c = |D_c|</span>
+<span class="linenos">42</span>    <span class="n">class_yes</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="n">TARGET</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;是&quot;</span><span class="p">]</span>
+<span class="linenos">43</span>    <span class="n">class_no</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="n">TARGET</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;否&quot;</span><span class="p">]</span>
+<span class="linenos">44</span>    <span class="n">n_yes</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">class_yes</span><span class="p">)</span>  <span class="c1"># |D_是|：好瓜=是的样本数</span>
+<span class="linenos">45</span>    <span class="n">n_no</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">class_no</span><span class="p">)</span>    <span class="c1"># |D_否|：好瓜=否的样本数</span>
+<span class="linenos">46</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;类别样本数：好瓜=是 共 </span><span class="si">{</span><span class="n">n_yes</span><span class="si">}</span><span class="s2"> 个，好瓜=否 共 </span><span class="si">{</span><span class="n">n_no</span><span class="si">}</span><span class="s2"> 个&quot;</span><span class="p">)</span>
+<span class="linenos">47</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">48</span>
+<span class="linenos">49</span>    <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">FIRST_THREE_ATTRS</span><span class="p">:</span>
+<span class="linenos">50</span>        <span class="c1"># 该类属性在两个类别里各自出现的取值集合（取并集，保证两列对齐）</span>
+<span class="linenos">51</span>        <span class="n">values</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">class_yes</span><span class="p">[</span><span class="n">attr</span><span class="p">])</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">class_no</span><span class="p">[</span><span class="n">attr</span><span class="p">]))</span>
+<span class="linenos">52</span>
+<span class="linenos">53</span>        <span class="c1"># 分别数出 {取值: 出现次数}，即 |D_{c, v_j}|</span>
+<span class="linenos">54</span>        <span class="n">counts_yes</span> <span class="o">=</span> <span class="n">class_yes</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+<span class="linenos">55</span>        <span class="n">counts_no</span> <span class="o">=</span> <span class="n">class_no</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+<span class="linenos">56</span>
+<span class="linenos">57</span>        <span class="c1"># 打印成 markdown 管道表，表头带属性名与所属类别</span>
+<span class="linenos">58</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;### </span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2">（取值：</span><span class="si">{</span><span class="s1">&#39; / &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">}</span><span class="s2">）&quot;</span><span class="p">)</span>
+<span class="linenos">59</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2">取值 | P(</span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2">=v | 好瓜=是) | P(</span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2">=v | 好瓜=否) |&quot;</span><span class="p">)</span>
+<span class="linenos">60</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">61</span>        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+<span class="linenos">62</span>            <span class="c1"># D_{是, v}：好瓜=是 中该取值的数量；除以 n_yes 得 MLE</span>
+<span class="linenos">63</span>            <span class="n">c_yes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">counts_yes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="linenos">64</span>            <span class="c1"># D_{否, v}：好瓜=否 中该取值的数量；除以 n_no 得 MLE</span>
+<span class="linenos">65</span>            <span class="n">c_no</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">counts_no</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="linenos">66</span>            <span class="n">col_yes</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">c_yes</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">n_yes</span><span class="si">}</span><span class="s2"> ≈ </span><span class="si">{</span><span class="n">c_yes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_yes</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="linenos">67</span>            <span class="n">col_no</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">c_no</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">n_no</span><span class="si">}</span><span class="s2"> ≈ </span><span class="si">{</span><span class="n">c_no</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_no</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="linenos">68</span>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">col_yes</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">col_no</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">69</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">70</span>
+<span class="linenos">71</span>
+<span class="linenos">72</span><span class="k">def</span> <span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">73</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;读取数据并触发估算。&quot;&quot;&quot;</span>
+<span class="linenos">74</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">CSV_PATH</span><span class="p">)</span>
+<span class="linenos">75</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;已读取西瓜数据集 3.0：共 </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="si">}</span><span class="s2"> 个样本&quot;</span><span class="p">)</span>
+<span class="linenos">76</span>    <span class="n">estimate_conditional_tables</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<span class="linenos">77</span>
+<span class="linenos">78</span>
+<span class="linenos">79</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">80</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

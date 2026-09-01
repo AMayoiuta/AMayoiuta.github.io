@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — bayes_net_em_7.10 源码">
+  <title>bayes_net_em_7.10 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>bayes_net_em_7.10</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/bayes_net_em_7.10.py · 316 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">bayes_net_em_7.10.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;基于 EM 算法构建贝叶斯网（西瓜书 7.10 习题，脐部为隐变量）。</span>
+<span class="linenos">  2</span>
+<span class="linenos">  3</span><span class="sd">任务：以西瓜数据集 2.0 为训练集，把属性&quot;脐部&quot;当成隐变量（latent），</span>
+<span class="linenos">  4</span><span class="sd">用 EM 算法构建一个贝叶斯网并估计其参数。</span>
+<span class="linenos">  5</span>
+<span class="linenos">  6</span><span class="sd">结构（取自 7.9 用 BIC 学到的网络，让隐变量可被识别）：</span>
+<span class="linenos">  7</span><span class="sd">    色泽（根, 先验）</span>
+<span class="linenos">  8</span><span class="sd">    根蒂（根, 先验）</span>
+<span class="linenos">  9</span><span class="sd">       ├─ 敲声</span>
+<span class="linenos"> 10</span><span class="sd">       └─ 脐部（隐变量）</span>
+<span class="linenos"> 11</span><span class="sd">             ├─ 纹理</span>
+<span class="linenos"> 12</span><span class="sd">             └─ 触感</span>
+<span class="linenos"> 13</span><span class="sd">                   └─&gt; 好瓜</span>
+<span class="linenos"> 14</span>
+<span class="linenos"> 15</span><span class="sd">即：根蒂 → 敲声、根蒂 → 脐部、脐部 → 纹理、脐部 → 触感、纹理 → 好瓜、触感 → 好瓜。</span>
+<span class="linenos"> 16</span><span class="sd">脐部是唯一隐变量，靠其观测子节点（纹理、触感）被数据识别。</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span><span class="sd">EM 机制（对应书式 (7.36)、(7.37)），按上面的结构展开：</span>
+<span class="linenos"> 19</span><span class="sd">    E 步：对每条样本算软归属</span>
+<span class="linenos"> 20</span><span class="sd">          γ_i(k) = P(脐部_i=k | 其余已观测属性, Θ^t)</span>
+<span class="linenos"> 21</span><span class="sd">                 ∝ P(脐部=k|根蒂_i) · P(纹理_i|脐部=k) · P(触感_i|脐部=k)</span>
+<span class="linenos"> 22</span><span class="sd">          （其余只依赖好瓜/根蒂/色泽的因子与 k 无关，在归一化中约去）。</span>
+<span class="linenos"> 23</span><span class="sd">    M 步：用 γ_i(k) 当&quot;软计数&quot;重估所有含隐变量的 CPT：</span>
+<span class="linenos"> 24</span><span class="sd">          P(脐部=k|根蒂=r)  ← Σ_i γ_i(k)·1[根蒂_i=r]      / N_r</span>
+<span class="linenos"> 25</span><span class="sd">          P(纹理=v|脐部=k)  ← Σ_i γ_i(k)·1[纹理_i=v]      / Σ_i γ_i(k)</span>
+<span class="linenos"> 26</span><span class="sd">          P(触感=v|脐部=k)  ← Σ_i γ_i(k)·1[触感_i=v]      / Σ_i γ_i(k)</span>
+<span class="linenos"> 27</span><span class="sd">          其余只依赖已观测变量的 CPT（色泽/根蒂先验、敲声|根蒂、好瓜|纹理,触感）</span>
+<span class="linenos"> 28</span><span class="sd">          在观测数据上直接经验估计，与隐变量无关，故固定不动。</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span><span class="sd">对称锁定说明：若一开始把隐变量相关 CPT 全设成均匀，EM 会停在均匀不动点</span>
+<span class="linenos"> 31</span><span class="sd">（每个方向梯度都为零）。故这里用固定随机种子做非均匀初始化以打破对称。</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span><span class="sd">监控：每轮计算边际对数似然 LL(Θ|X)（书式 (7.35)），EM 保证其单调不减。</span>
+<span class="linenos"> 34</span><span class="sd">最后用收敛后的 γ 做&quot;硬回填&quot;，与数据中真实（被遮蔽的）脐部取值对照。</span>
+<span class="linenos"> 35</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 36</span>
+<span class="linenos"> 37</span><span class="kn">import</span> <span class="nn">math</span>
+<span class="linenos"> 38</span><span class="kn">import</span> <span class="nn">csv</span>
+<span class="linenos"> 39</span><span class="kn">import</span> <span class="nn">random</span>
+<span class="linenos"> 40</span><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="linenos"> 41</span>
+<span class="linenos"> 42</span><span class="n">DATA_PATH</span> <span class="o">=</span> <span class="s2">&quot;code/data/西瓜数据集2.0.csv&quot;</span>
+<span class="linenos"> 43</span>
+<span class="linenos"> 44</span><span class="c1"># 属性下标（去掉编号列后）：</span>
+<span class="linenos"> 45</span><span class="c1"># 0 色泽, 1 根蒂, 2 敲声, 3 纹理, 4 脐部, 5 触感, 6 好瓜</span>
+<span class="linenos"> 46</span><span class="n">LATENT</span> <span class="o">=</span> <span class="mi">4</span>          <span class="c1"># 脐部，隐变量</span>
+<span class="linenos"> 47</span><span class="n">ATTR_NAMES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;色泽&quot;</span><span class="p">,</span> <span class="s2">&quot;根蒂&quot;</span><span class="p">,</span> <span class="s2">&quot;敲声&quot;</span><span class="p">,</span> <span class="s2">&quot;纹理&quot;</span><span class="p">,</span> <span class="s2">&quot;脐部&quot;</span><span class="p">,</span> <span class="s2">&quot;触感&quot;</span><span class="p">,</span> <span class="s2">&quot;好瓜&quot;</span><span class="p">]</span>
+<span class="linenos"> 48</span>
+<span class="linenos"> 49</span><span class="c1"># 父节点结构（DAG，取自 7.9 BIC 学到的网络）</span>
+<span class="linenos"> 50</span><span class="n">PARENTS</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos"> 51</span>    <span class="mi">0</span><span class="p">:</span> <span class="p">[],</span>           <span class="c1"># 色泽：根</span>
+<span class="linenos"> 52</span>    <span class="mi">1</span><span class="p">:</span> <span class="p">[],</span>           <span class="c1"># 根蒂：根</span>
+<span class="linenos"> 53</span>    <span class="mi">2</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span>          <span class="c1"># 敲声 ← 根蒂</span>
+<span class="linenos"> 54</span>    <span class="mi">4</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span>          <span class="c1"># 脐部 ← 根蒂（脐部自身为隐变量）</span>
+<span class="linenos"> 55</span>    <span class="mi">3</span><span class="p">:</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span>          <span class="c1"># 纹理 ← 脐部</span>
+<span class="linenos"> 56</span>    <span class="mi">5</span><span class="p">:</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span>          <span class="c1"># 触感 ← 脐部</span>
+<span class="linenos"> 57</span>    <span class="mi">6</span><span class="p">:</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span>       <span class="c1"># 好瓜 ← 纹理, 触感</span>
+<span class="linenos"> 58</span><span class="p">}</span>
+<span class="linenos"> 59</span>
+<span class="linenos"> 60</span>
+<span class="linenos"> 61</span><span class="k">def</span> <span class="nf">load_data</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="linenos"> 62</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;读取 csv，返回样本列表（每行 7 个属性的取值元组）。&quot;&quot;&quot;</span>
+<span class="linenos"> 63</span>    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 64</span>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="linenos"> 65</span>        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="linenos"> 66</span>        <span class="nb">next</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+<span class="linenos"> 67</span>        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">:</span>
+<span class="linenos"> 68</span>            <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="p">:</span>
+<span class="linenos"> 69</span>                <span class="k">continue</span>
+<span class="linenos"> 70</span>            <span class="n">line</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">line</span><span class="p">]</span>
+<span class="linenos"> 71</span>            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">8</span><span class="p">]))</span>
+<span class="linenos"> 72</span>    <span class="k">return</span> <span class="n">rows</span>
+<span class="linenos"> 73</span>
+<span class="linenos"> 74</span>
+<span class="linenos"> 75</span><span class="k">class</span> <span class="nc">EMBayesNetLatent</span><span class="p">:</span>
+<span class="linenos"> 76</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;给定 DAG 结构、脐部为唯一隐变量的 EM 参数估计（通用因式分解）。&quot;&quot;&quot;</span>
+<span class="linenos"> 77</span>
+<span class="linenos"> 78</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">latent</span><span class="p">,</span> <span class="n">parents</span><span class="p">,</span> <span class="n">attr_names</span><span class="p">,</span> <span class="n">smooth</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="linenos"> 79</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;初始化。</span>
+<span class="linenos"> 80</span>
+<span class="linenos"> 81</span><span class="sd">        参数：</span>
+<span class="linenos"> 82</span><span class="sd">            data (list[tuple]): 训练样本（含真实脐部值，训练时该列被遮蔽）。</span>
+<span class="linenos"> 83</span><span class="sd">            latent (int):       隐变量属性下标。</span>
+<span class="linenos"> 84</span><span class="sd">            parents (dict):     节点 -&gt; 父节点下标列表（定义 DAG）。</span>
+<span class="linenos"> 85</span><span class="sd">            attr_names (list):  属性名（输出用）。</span>
+<span class="linenos"> 86</span><span class="sd">            smooth (float):     拉普拉斯平滑常数。</span>
+<span class="linenos"> 87</span><span class="sd">            seed (int):         随机初始化种子（打破对称锁定）。</span>
+<span class="linenos"> 88</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos"> 89</span>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
+<span class="linenos"> 90</span>        <span class="bp">self</span><span class="o">.</span><span class="n">latent</span> <span class="o">=</span> <span class="n">latent</span>
+<span class="linenos"> 91</span>        <span class="bp">self</span><span class="o">.</span><span class="n">parents</span> <span class="o">=</span> <span class="n">parents</span>
+<span class="linenos"> 92</span>        <span class="bp">self</span><span class="o">.</span><span class="n">attr_names</span> <span class="o">=</span> <span class="n">attr_names</span>
+<span class="linenos"> 93</span>        <span class="bp">self</span><span class="o">.</span><span class="n">smooth</span> <span class="o">=</span> <span class="n">smooth</span>
+<span class="linenos"> 94</span>        <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">seed</span>
+<span class="linenos"> 95</span>        <span class="bp">self</span><span class="o">.</span><span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="linenos"> 96</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n_attr</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">attr_names</span><span class="p">)</span>
+<span class="linenos"> 97</span>        <span class="bp">self</span><span class="o">.</span><span class="n">domains</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 98</span>        <span class="bp">self</span><span class="o">.</span><span class="n">value_index</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 99</span>        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_attr</span><span class="p">):</span>
+<span class="linenos">100</span>            <span class="n">vals</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">row</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">})</span>
+<span class="linenos">101</span>            <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vals</span><span class="p">)</span>
+<span class="linenos">102</span>            <span class="bp">self</span><span class="o">.</span><span class="n">value_index</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vals</span><span class="p">)})</span>
+<span class="linenos">103</span>        <span class="c1"># cpt[node][parent_tuple][val] = 条件概率；根节点 parent_tuple = ()</span>
+<span class="linenos">104</span>        <span class="bp">self</span><span class="o">.</span><span class="n">cpt</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_attr</span><span class="p">)}</span>
+<span class="linenos">105</span>        <span class="c1"># 哪些节点的 CPT 依赖隐变量（需随机初始化 + EM 更新）</span>
+<span class="linenos">106</span>        <span class="bp">self</span><span class="o">.</span><span class="n">latent_dep</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_attr</span><span class="p">)</span>
+<span class="linenos">107</span>                           <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="n">latent</span> <span class="ow">or</span> <span class="n">latent</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">n</span><span class="p">]]</span>
+<span class="linenos">108</span>
+<span class="linenos">109</span>    <span class="k">def</span> <span class="nf">_parent_tuple</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+<span class="linenos">110</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;返回节点 n 的父取值元组；父是隐变量时代入 k。&quot;&quot;&quot;</span>
+<span class="linenos">111</span>        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">k</span> <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent</span> <span class="k">else</span> <span class="n">row</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">n</span><span class="p">])</span>
+<span class="linenos">112</span>
+<span class="linenos">113</span>    <span class="k">def</span> <span class="nf">_fit_observed_only_cpts</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">114</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;不依赖隐变量的 CPT：在观测数据上直接做拉普拉斯经验估计。&quot;&quot;&quot;</span>
+<span class="linenos">115</span>        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_attr</span><span class="p">):</span>
+<span class="linenos">116</span>            <span class="k">if</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent_dep</span><span class="p">:</span>
+<span class="linenos">117</span>                <span class="k">continue</span>
+<span class="linenos">118</span>            <span class="n">joint</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>   <span class="c1"># (parent_tuple, val) -&gt; 计数</span>
+<span class="linenos">119</span>            <span class="n">marg</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>    <span class="c1"># parent_tuple -&gt; 计数</span>
+<span class="linenos">120</span>            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
+<span class="linenos">121</span>                <span class="n">pt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parent_tuple</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="linenos">122</span>                <span class="n">joint</span><span class="p">[(</span><span class="n">pt</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="n">n</span><span class="p">])]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">123</span>                <span class="n">marg</span><span class="p">[</span><span class="n">pt</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">124</span>            <span class="k">for</span> <span class="n">pt</span> <span class="ow">in</span> <span class="n">marg</span><span class="p">:</span>
+<span class="linenos">125</span>                <span class="n">den</span> <span class="o">=</span> <span class="n">marg</span><span class="p">[</span><span class="n">pt</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">smooth</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">n</span><span class="p">])</span>
+<span class="linenos">126</span>                <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">n</span><span class="p">]:</span>
+<span class="linenos">127</span>                    <span class="bp">self</span><span class="o">.</span><span class="n">cpt</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">pt</span><span class="p">][</span><span class="n">val</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">joint</span><span class="p">[(</span><span class="n">pt</span><span class="p">,</span> <span class="n">val</span><span class="p">)]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">smooth</span><span class="p">)</span> <span class="o">/</span> <span class="n">den</span>
+<span class="linenos">128</span>
+<span class="linenos">129</span>    <span class="k">def</span> <span class="nf">_init_latent_cpts</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">130</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;依赖隐变量的 CPT：非均匀随机初始化，打破对称锁定。&quot;&quot;&quot;</span>
+<span class="linenos">131</span>        <span class="n">rng</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+<span class="linenos">132</span>        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent_dep</span><span class="p">:</span>
+<span class="linenos">133</span>            <span class="c1"># 枚举所有父取值组合（隐变量父代入其每个取值 k）</span>
+<span class="linenos">134</span>            <span class="n">parent_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
+<span class="linenos">135</span>            <span class="k">if</span> <span class="ow">not</span> <span class="n">parent_list</span><span class="p">:</span>
+<span class="linenos">136</span>                <span class="n">pt_options</span> <span class="o">=</span> <span class="p">[()]</span>
+<span class="linenos">137</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">138</span>                <span class="c1"># 收集每个父的取值域；隐变量父用其域，其余用训练域</span>
+<span class="linenos">139</span>                <span class="n">domains_per_parent</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">140</span>                <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parent_list</span><span class="p">:</span>
+<span class="linenos">141</span>                    <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">:</span>
+<span class="linenos">142</span>                        <span class="n">domains_per_parent</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">])</span>
+<span class="linenos">143</span>                    <span class="k">else</span><span class="p">:</span>
+<span class="linenos">144</span>                        <span class="n">domains_per_parent</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">p</span><span class="p">])</span>
+<span class="linenos">145</span>                <span class="kn">import</span> <span class="nn">itertools</span>
+<span class="linenos">146</span>                <span class="n">pt_options</span> <span class="o">=</span> <span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="n">combo</span><span class="p">)</span> <span class="k">for</span> <span class="n">combo</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="o">*</span><span class="n">domains_per_parent</span><span class="p">)]</span>
+<span class="linenos">147</span>            <span class="k">for</span> <span class="n">pt</span> <span class="ow">in</span> <span class="n">pt_options</span><span class="p">:</span>
+<span class="linenos">148</span>                <span class="c1"># 随机 simplex 作为初始分布</span>
+<span class="linenos">149</span>                <span class="n">raw</span> <span class="o">=</span> <span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">n</span><span class="p">]]</span>
+<span class="linenos">150</span>                <span class="n">s</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="linenos">151</span>                <span class="k">for</span> <span class="n">vi</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">n</span><span class="p">]):</span>
+<span class="linenos">152</span>                    <span class="bp">self</span><span class="o">.</span><span class="n">cpt</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">pt</span><span class="p">][</span><span class="n">val</span><span class="p">]</span> <span class="o">=</span> <span class="n">raw</span><span class="p">[</span><span class="n">vi</span><span class="p">]</span> <span class="o">/</span> <span class="n">s</span>
+<span class="linenos">153</span>
+<span class="linenos">154</span>    <span class="k">def</span> <span class="nf">_factor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+<span class="linenos">155</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;给定&quot;脐部=k&quot;时整条样本（含已观测属性）的联合概率（未归一化）。&quot;&quot;&quot;</span>
+<span class="linenos">156</span>        <span class="n">prod</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="linenos">157</span>        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_attr</span><span class="p">):</span>
+<span class="linenos">158</span>            <span class="n">val</span> <span class="o">=</span> <span class="n">k</span> <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent</span> <span class="k">else</span> <span class="n">row</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
+<span class="linenos">159</span>            <span class="n">pt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parent_tuple</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+<span class="linenos">160</span>            <span class="n">prod</span> <span class="o">*=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cpt</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">pt</span><span class="p">][</span><span class="n">val</span><span class="p">]</span>
+<span class="linenos">161</span>        <span class="k">return</span> <span class="n">prod</span>
+<span class="linenos">162</span>
+<span class="linenos">163</span>    <span class="k">def</span> <span class="nf">_e_step</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">164</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;E 步：对每条样本算隐变量软归属 γ_i(k)。&quot;&quot;&quot;</span>
+<span class="linenos">165</span>        <span class="n">gammas</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">166</span>        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
+<span class="linenos">167</span>            <span class="n">unnorm</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factor</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">]}</span>
+<span class="linenos">168</span>            <span class="n">z</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">unnorm</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="linenos">169</span>            <span class="k">if</span> <span class="n">z</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos">170</span>                <span class="n">gammas</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">unnorm</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">unnorm</span><span class="p">})</span>
+<span class="linenos">171</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">172</span>                <span class="n">gammas</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="o">/</span> <span class="n">z</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">unnorm</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="linenos">173</span>        <span class="k">return</span> <span class="n">gammas</span>
+<span class="linenos">174</span>
+<span class="linenos">175</span>    <span class="k">def</span> <span class="nf">_m_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gammas</span><span class="p">):</span>
+<span class="linenos">176</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;M 步：用软计数重估所有含隐变量的 CPT。</span>
+<span class="linenos">177</span>
+<span class="linenos">178</span><span class="sd">        关键：每条 CPT 项只取&quot;与其父槽位对应&quot;的那个隐变量取值 κ 作权重，</span>
+<span class="linenos">179</span><span class="sd">        而不是对 γ 的所有 κ 求和——后者会令隐变量信息流失、条件概率塌成边际。</span>
+<span class="linenos">180</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">181</span>        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent_dep</span><span class="p">:</span>
+<span class="linenos">182</span>            <span class="n">parent_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
+<span class="linenos">183</span>            <span class="c1"># 收集所有父取值组合（隐变量父代入其每个取值）</span>
+<span class="linenos">184</span>            <span class="k">if</span> <span class="ow">not</span> <span class="n">parent_list</span><span class="p">:</span>
+<span class="linenos">185</span>                <span class="n">pt_options</span> <span class="o">=</span> <span class="p">[()]</span>
+<span class="linenos">186</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">187</span>                <span class="n">domains_per_parent</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">188</span>                <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parent_list</span><span class="p">:</span>
+<span class="linenos">189</span>                    <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">:</span>
+<span class="linenos">190</span>                        <span class="n">domains_per_parent</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">])</span>
+<span class="linenos">191</span>                    <span class="k">else</span><span class="p">:</span>
+<span class="linenos">192</span>                        <span class="n">domains_per_parent</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">p</span><span class="p">])</span>
+<span class="linenos">193</span>                <span class="kn">import</span> <span class="nn">itertools</span>
+<span class="linenos">194</span>                <span class="n">pt_options</span> <span class="o">=</span> <span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="n">combo</span><span class="p">)</span> <span class="k">for</span> <span class="n">combo</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="o">*</span><span class="n">domains_per_parent</span><span class="p">)]</span>
+<span class="linenos">195</span>            <span class="k">for</span> <span class="n">pt</span> <span class="ow">in</span> <span class="n">pt_options</span><span class="p">:</span>
+<span class="linenos">196</span>                <span class="c1"># 找到父列表中隐变量所在槽位（用于该 CPT 项对应的 κ）</span>
+<span class="linenos">197</span>                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent</span> <span class="ow">in</span> <span class="n">parent_list</span> <span class="ow">and</span> <span class="n">n</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">:</span>
+<span class="linenos">198</span>                    <span class="n">latent_pos</span> <span class="o">=</span> <span class="n">parent_list</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">)</span>
+<span class="linenos">199</span>                <span class="n">exp_joint</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="linenos">200</span>                <span class="n">exp_marg</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="linenos">201</span>                <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">gamma</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">gammas</span><span class="p">):</span>
+<span class="linenos">202</span>                    <span class="c1"># 校验非隐变量父是否与 pt 匹配</span>
+<span class="linenos">203</span>                    <span class="n">ok</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">==</span> <span class="n">pt</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+<span class="linenos">204</span>                             <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">parent_list</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">)</span>
+<span class="linenos">205</span>                    <span class="k">if</span> <span class="ow">not</span> <span class="n">ok</span><span class="p">:</span>
+<span class="linenos">206</span>                        <span class="k">continue</span>
+<span class="linenos">207</span>                    <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">:</span>
+<span class="linenos">208</span>                        <span class="c1"># 节点本身是隐变量：CPT 项 (父=pt, 取值=val) 的权重即 γ_i(val)</span>
+<span class="linenos">209</span>                        <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">n</span><span class="p">]:</span>
+<span class="linenos">210</span>                            <span class="n">w</span> <span class="o">=</span> <span class="n">gamma</span><span class="p">[</span><span class="n">val</span><span class="p">]</span>
+<span class="linenos">211</span>                            <span class="n">exp_marg</span> <span class="o">+=</span> <span class="n">w</span>
+<span class="linenos">212</span>                            <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">==</span> <span class="n">val</span><span class="p">:</span>
+<span class="linenos">213</span>                                <span class="n">exp_joint</span><span class="p">[</span><span class="n">val</span><span class="p">]</span> <span class="o">+=</span> <span class="n">w</span>
+<span class="linenos">214</span>                    <span class="k">else</span><span class="p">:</span>
+<span class="linenos">215</span>                        <span class="c1"># 节点以隐变量为父：该父槽位固定为 κ=pt[latent_pos]，权重 γ_i(κ)</span>
+<span class="linenos">216</span>                        <span class="n">k_for_entry</span> <span class="o">=</span> <span class="n">pt</span><span class="p">[</span><span class="n">latent_pos</span><span class="p">]</span>
+<span class="linenos">217</span>                        <span class="n">w</span> <span class="o">=</span> <span class="n">gamma</span><span class="p">[</span><span class="n">k_for_entry</span><span class="p">]</span>
+<span class="linenos">218</span>                        <span class="n">exp_marg</span> <span class="o">+=</span> <span class="n">w</span>
+<span class="linenos">219</span>                        <span class="n">exp_joint</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">n</span><span class="p">]]</span> <span class="o">+=</span> <span class="n">w</span>
+<span class="linenos">220</span>                <span class="n">den</span> <span class="o">=</span> <span class="n">exp_marg</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">smooth</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">n</span><span class="p">])</span>
+<span class="linenos">221</span>                <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">n</span><span class="p">]:</span>
+<span class="linenos">222</span>                    <span class="n">num</span> <span class="o">=</span> <span class="n">exp_joint</span><span class="p">[</span><span class="n">val</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">smooth</span>
+<span class="linenos">223</span>                    <span class="bp">self</span><span class="o">.</span><span class="n">cpt</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">pt</span><span class="p">][</span><span class="n">val</span><span class="p">]</span> <span class="o">=</span> <span class="n">num</span> <span class="o">/</span> <span class="n">den</span>
+<span class="linenos">224</span>
+<span class="linenos">225</span>    <span class="k">def</span> <span class="nf">_marginal_loglik</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">226</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;边际对数似然 LL(Θ|X)（书式 (7.35)）。&quot;&quot;&quot;</span>
+<span class="linenos">227</span>        <span class="n">ll</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="linenos">228</span>        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
+<span class="linenos">229</span>            <span class="n">inner</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_factor</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">latent</span><span class="p">])</span>
+<span class="linenos">230</span>            <span class="n">ll</span> <span class="o">+=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">inner</span><span class="p">)</span>
+<span class="linenos">231</span>        <span class="k">return</span> <span class="n">ll</span>
+<span class="linenos">232</span>
+<span class="linenos">233</span>    <span class="k">def</span> <span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">):</span>
+<span class="linenos">234</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;完整 EM 迭代。&quot;&quot;&quot;</span>
+<span class="linenos">235</span>        <span class="bp">self</span><span class="o">.</span><span class="n">_fit_observed_only_cpts</span><span class="p">()</span>
+<span class="linenos">236</span>        <span class="bp">self</span><span class="o">.</span><span class="n">_init_latent_cpts</span><span class="p">()</span>
+<span class="linenos">237</span>        <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">238</span>        <span class="n">prev_ll</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">239</span>        <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_iter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos">240</span>            <span class="n">gammas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_e_step</span><span class="p">()</span>
+<span class="linenos">241</span>            <span class="bp">self</span><span class="o">.</span><span class="n">_m_step</span><span class="p">(</span><span class="n">gammas</span><span class="p">)</span>
+<span class="linenos">242</span>            <span class="n">ll</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_marginal_loglik</span><span class="p">()</span>
+<span class="linenos">243</span>            <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">it</span><span class="p">,</span> <span class="n">ll</span><span class="p">))</span>
+<span class="linenos">244</span>            <span class="k">if</span> <span class="n">prev_ll</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">ll</span> <span class="o">-</span> <span class="n">prev_ll</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
+<span class="linenos">245</span>                <span class="k">break</span>
+<span class="linenos">246</span>            <span class="n">prev_ll</span> <span class="o">=</span> <span class="n">ll</span>
+<span class="linenos">247</span>        <span class="n">gammas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_e_step</span><span class="p">()</span>
+<span class="linenos">248</span>        <span class="n">imputed</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">249</span>        <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">gamma</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">gammas</span><span class="p">):</span>
+<span class="linenos">250</span>            <span class="n">best_k</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">gamma</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">gamma</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+<span class="linenos">251</span>            <span class="n">imputed</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">row</span><span class="p">,</span> <span class="n">best_k</span><span class="p">,</span> <span class="n">gamma</span><span class="p">))</span>
+<span class="linenos">252</span>        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;history&quot;</span><span class="p">:</span> <span class="n">history</span><span class="p">,</span> <span class="s2">&quot;imputed&quot;</span><span class="p">:</span> <span class="n">imputed</span><span class="p">}</span>
+<span class="linenos">253</span>
+<span class="linenos">254</span>
+<span class="linenos">255</span><span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+<span class="linenos">256</span>    <span class="n">data</span> <span class="o">=</span> <span class="n">load_data</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">)</span>
+<span class="linenos">257</span>    <span class="n">model</span> <span class="o">=</span> <span class="n">EMBayesNetLatent</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">LATENT</span><span class="p">,</span> <span class="n">PARENTS</span><span class="p">,</span> <span class="n">ATTR_NAMES</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">258</span>    <span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="linenos">259</span>    <span class="n">history</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;history&quot;</span><span class="p">]</span>
+<span class="linenos">260</span>    <span class="n">imputed</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;imputed&quot;</span><span class="p">]</span>
+<span class="linenos">261</span>
+<span class="linenos">262</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;# 基于 EM 的贝叶斯网（脐部为隐变量，西瓜数据集 2.0）&quot;</span><span class="p">)</span>
+<span class="linenos">263</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">264</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;结构：根蒂 → {敲声, 脐部}，脐部 → {纹理, 触感}，纹理 &amp; 触感 → 好瓜；色泽、根蒂为根。&quot;</span><span class="p">)</span>
+<span class="linenos">265</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;脐部是唯一隐变量，靠其观测子节点（纹理、触感）被识别。&quot;</span><span class="p">)</span>
+<span class="linenos">266</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;样本数 m = </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">m</span><span class="si">}</span><span class="s2">，脐部取值域 </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">LATENT</span><span class="p">]</span><span class="si">}</span><span class="s2">；随机初始化 seed=</span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">seed</span><span class="si">}</span><span class="s2">。&quot;</span><span class="p">)</span>
+<span class="linenos">267</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">268</span>
+<span class="linenos">269</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## EM 收敛轨迹：边际对数似然 LL(Θ|X)（书式 (7.35)）&quot;</span><span class="p">)</span>
+<span class="linenos">270</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">271</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 迭代 | 边际对数似然 |&quot;</span><span class="p">)</span>
+<span class="linenos">272</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">273</span>    <span class="k">for</span> <span class="n">it</span><span class="p">,</span> <span class="n">ll</span> <span class="ow">in</span> <span class="n">history</span><span class="p">:</span>
+<span class="linenos">274</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">ll</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">275</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">276</span>
+<span class="linenos">277</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 收敛后含隐变量的 CPT&quot;</span><span class="p">)</span>
+<span class="linenos">278</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">279</span>    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">latent_dep</span><span class="p">:</span>
+<span class="linenos">280</span>        <span class="n">pnames</span> <span class="o">=</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">attr_names</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">n</span><span class="p">])</span> <span class="ow">or</span> <span class="s2">&quot;（无父）&quot;</span>
+<span class="linenos">281</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;### P(</span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">attr_names</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">pnames</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+<span class="linenos">282</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">283</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 父取值 | 本节点取值 | P̂ |&quot;</span><span class="p">)</span>
+<span class="linenos">284</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">285</span>        <span class="k">for</span> <span class="n">pt</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">self_cpt_keys</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cpt</span><span class="p">[</span><span class="n">n</span><span class="p">])):</span>
+<span class="linenos">286</span>            <span class="n">pt_str</span> <span class="o">=</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">pt</span><span class="p">)</span> <span class="k">if</span> <span class="n">pt</span> <span class="k">else</span> <span class="s2">&quot;（无父）&quot;</span>
+<span class="linenos">287</span>            <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">n</span><span class="p">]:</span>
+<span class="linenos">288</span>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">pt_str</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">val</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">cpt</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">pt</span><span class="p">][</span><span class="n">val</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">289</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">290</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">291</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">292</span>
+<span class="linenos">293</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 软回填脐部 与 真实脐部 对照&quot;</span><span class="p">)</span>
+<span class="linenos">294</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">295</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 样本 | 真实脐部 | 回填脐部 | 置信度 |&quot;</span><span class="p">)</span>
+<span class="linenos">296</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">297</span>    <span class="n">correct</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">298</span>    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">best_k</span><span class="p">,</span> <span class="n">gamma</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">imputed</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="linenos">299</span>        <span class="n">true_k</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">LATENT</span><span class="p">]</span>
+<span class="linenos">300</span>        <span class="n">conf</span> <span class="o">=</span> <span class="n">gamma</span><span class="p">[</span><span class="n">best_k</span><span class="p">]</span>
+<span class="linenos">301</span>        <span class="k">if</span> <span class="n">best_k</span> <span class="o">==</span> <span class="n">true_k</span><span class="p">:</span>
+<span class="linenos">302</span>            <span class="n">correct</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">303</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">true_k</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">best_k</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">conf</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">304</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">305</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;硬回填与真实一致率：</span><span class="si">{</span><span class="n">correct</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">imputed</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">correct</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">imputed</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">306</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">307</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;（一致率不是泛化指标，只是看 EM 把被遮蔽的脐部恢复到了什么程度。）&quot;</span><span class="p">)</span>
+<span class="linenos">308</span>
+<span class="linenos">309</span>
+<span class="linenos">310</span><span class="k">def</span> <span class="nf">self_cpt_keys</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+<span class="linenos">311</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;返回 cpt 某节点的父元组键集合（按字符串排序以便稳定输出）。&quot;&quot;&quot;</span>
+<span class="linenos">312</span>    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">keys</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">t</span><span class="p">])</span>
+<span class="linenos">313</span>
+<span class="linenos">314</span>
+<span class="linenos">315</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">316</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

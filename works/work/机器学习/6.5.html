@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.5">
+  <title>6.5 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.5</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试述高斯核 SVM 与 RBF 神经网络之间的联系。</p>
+<hr>
+<p>要回答高斯核 SVM 与 RBF 神经网络有什么联系，最直接的办法是先看这两个模型的数学形式。RBF 网络的输出层通常写成</p>
+<p>$$f(x)=\sum_{j=1}^{m}w_j\exp\!\left(-\frac{\|x-c_j\|^2}{2\sigma_j^2}\right)+b_0,\tag{1}$$</p>
+<p>其中每个隐层神经元是一个以 $c_j$ 为中心、$\sigma_j$ 为宽度的高斯钟形，输出层把这些钟形线性加权。RBF 之所以称作"径向基"，正因为它只看 $\|x-c_j\|$ 这个到中心的距离，和坐标轴的朝向无关。</p>
+<p>高斯核 SVM 的决策函数则是</p>
+<p>$$f(x)=\sum_{i\in\mathrm{SV}}\alpha_i y_i\exp(-\gamma\|x-x_i\|^2)+b.\tag{2}$$</p>
+<p>把 $\sigma^2=1/(2\gamma)$ 对齐，式(2)和式(1)其实是一个模子刻出来的：都是"以若干锚点为中心的高斯钟形的加权和"。式(1)的权重叫 $w_j$，中心是人为挑出来的 $m$ 个 $c_j$；式(2)的权重是 $\alpha_i y_i$，中心落在支持向量 $x_i$ 上。所以从函数表达看，高斯核 SVM 就是一个中心只由支持向量决定、宽度由单一 $\gamma$ 统一掌管、权重来自间隔优化的 RBF 网络。</p>
+<hr>
+<p>这个联系在学 RBF 网络时容易被"圆"的直觉盖住，所以我把中心结构单独画了一张图。每个 RBF 单元在二维里俯视都是一圈圈同心圆：中间最亮，越远越暗；中心 $c_j$ 就是圆心，$\sigma_j$ 决定这个"亮圈"扩散得多快。几个单元叠在一起，真正的分类边界并不是其中某个圆，而是它们加权和的等值线 $f=0$。</p>
+<p><img src="assets/img/ch6_6.5_RBF%E5%8D%95%E5%85%83%E9%AB%98%E6%96%AF%E5%BD%B1%E5%93%8D%E5%9F%9F.png" alt="ch6_6.5_RBF单元高斯影响域"></p>
+<p>高斯核 SVM 的边界也是同样的等值线。它每个支持向量都贡献一个以自己为中心的高斯钟形，把这些钟形按 $\alpha_i y_i$ 加权求和，再取 $f=0$ 就得到决策边界。所以 SVM 的"中心"不是隐层单元，而是支持向量本身。</p>
+<hr>
+<p>下面这张图是在经典的 XOR 数据上演算的。XOR 里对角两个点属于同一类，四个角分别有两类，线性不可分。左图是用 RBF 网络得到的：k-means 自动找到 4 个中心（黑三角），每个中心给一个高斯单元，再岭回归学出输出权重；右图是高斯核 SVM，只用到 4 个支持向量（金星）。两边的决策边界几乎一样，都是把对角两类分开的曲线——它们都靠高斯映射把原始空间的非线性问题抬到高维特征空间，在那里做线性组合，再投影回原空间，于是表现为曲线边界。</p>
+<p><img src="assets/img/ch6_6.5_XOR_RBF_vs_SVM.png" alt="ch6_6.5_XOR_RBF_vs_SVM"></p>
+<hr>
+<p>叙述到这里，区别也就跟着出来了。这两个模型的数学形式虽然一样，但有几个根本分歧。</p>
+<p>特征空间的维度。RBF 网络抬到的维度等于你设的中心数 $m$，是人为给定的有限维；高斯核 SVM 借助核技巧，抬到的是无限维特征空间，高斯核对应的特征映射维度是无限的。这是两者最硬的差异。</p>
+<p>训练在优化什么。RBF 网络通常直接最小二乘求权重，目标是把训练误差压下去，属于经验风险最小化；高斯核 SVM 优化的是间隔，带 hinge 损失加正则，属于结构风险最小化，还顺带得到了泛化界的保证。</p>
+<p>稀疏性。SVM 解出来绝大多数 $\alpha_i=0$，模型只由支持向量决定，天然稀疏；传统 RBF 网络一般不稀疏，选出来的中心基本全留着，除非额外做剪枝。</p>
+<p>中心从哪来。RBF 的中心 $c_j$ 要另外选取（随机抽、k-means、正交最小二乘等）；SVM 的中心就是训练样本本身，只是最后只有支持向量那几个的权重非零。</p>
+<hr>
+<p>Q: 那是不是意味着，只要我把 RBF 网络的中心也只设在支持向量位置、宽度统一、并且用间隔来训练权重，它就变成高斯核 SVM 了？<br>
+A: 方向对，但还差一步——高斯核 SVM 对应的那个 RBF 特征空间是无限维的，你没法真的用有限个中心去凑出无限维，核技巧正是绕开了显式映射才做到这一点的。所以更严谨的说法是：高斯核 SVM 是一个"隐层无限宽、中心铺满全体样本、仅支持向量存活"的特殊 RBF 网络，而不是反过来用 RBF 网络去逼近它就等价。</p><nav class="pager"><a href="6.4.html" title="6.4">← 6.4</a><a class="pager-home" href="./">目录</a><a href="6.6.html" title="6.6">6.6 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

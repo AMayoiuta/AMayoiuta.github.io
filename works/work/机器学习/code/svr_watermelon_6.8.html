@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — svr_watermelon_6.8 源码">
+  <title>svr_watermelon_6.8 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>svr_watermelon_6.8</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/svr_watermelon_6.8.py · 230 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">svr_watermelon_6.8.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="linenos">  2</span><span class="sd">&quot;&quot;&quot;使用 LIBSVM 在西瓜数据集 3.0α 上以「密度」为输入、「含糖率」为输出训练 SVR。</span>
+<span class="linenos">  3</span>
+<span class="linenos">  4</span><span class="sd">数据集：code/data/西瓜数据集3.0α.csv</span>
+<span class="linenos">  5</span><span class="sd">输入 x：密度（1 维特征）</span>
+<span class="linenos">  6</span><span class="sd">输出 y：含糖率（连续值，回归目标）</span>
+<span class="linenos">  7</span>
+<span class="linenos">  8</span><span class="sd">代码约定（与笔记、6.2 一致）：</span>
+<span class="linenos">  9</span><span class="sd">- 每个类/函数都有 docstring；关键参数在公式中的含义用行内注释说明。</span>
+<span class="linenos"> 10</span><span class="sd">- 不直接 print 结论性对比（对比写进笔记），只输出可复现的事实数字与保存图片。</span>
+<span class="linenos"> 11</span><span class="sd">- LIBSVM 使用流程：特征缩放 → 训练(svm_train) → 预测(svm_predict)。</span>
+<span class="linenos"> 12</span><span class="sd">  回归任务里输入和输出都要缩放，否则 LIBSVM 的数值条件会恶劣、解退化；</span>
+<span class="linenos"> 13</span><span class="sd">  预测值再反缩放回原始含糖率空间绘图。</span>
+<span class="linenos"> 14</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 15</span>
+<span class="linenos"> 16</span><span class="kn">import</span> <span class="nn">csv</span>
+<span class="linenos"> 17</span><span class="kn">import</span> <span class="nn">os</span>
+<span class="linenos"> 18</span>
+<span class="linenos"> 19</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="linenos"> 20</span><span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="linenos"> 21</span><span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;Agg&quot;</span><span class="p">)</span>  <span class="c1"># 无显示环境，使用 Agg 后端仅用于保存图片</span>
+<span class="linenos"> 22</span><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="linenos"> 23</span><span class="kn">import</span> <span class="nn">matplotlib.font_manager</span> <span class="k">as</span> <span class="nn">fm</span>
+<span class="linenos"> 24</span>
+<span class="linenos"> 25</span><span class="kn">from</span> <span class="nn">libsvm</span> <span class="kn">import</span> <span class="n">svm</span><span class="p">,</span> <span class="n">svmutil</span>
+<span class="linenos"> 26</span>
+<span class="linenos"> 27</span><span class="c1"># ---- 路径配置 ----</span>
+<span class="linenos"> 28</span><span class="n">HERE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+<span class="linenos"> 29</span><span class="n">DATA_PATH</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">HERE</span><span class="p">,</span> <span class="s2">&quot;data&quot;</span><span class="p">,</span> <span class="s2">&quot;西瓜数据集3.0α.csv&quot;</span><span class="p">)</span>
+<span class="linenos"> 30</span><span class="c1"># images/ 位于仓库根目录（code/ 的上一级）</span>
+<span class="linenos"> 31</span><span class="n">IMG_DIR</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">HERE</span><span class="p">,</span> <span class="s2">&quot;..&quot;</span><span class="p">,</span> <span class="s2">&quot;images&quot;</span><span class="p">))</span>
+<span class="linenos"> 32</span><span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">IMG_DIR</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="linenos"> 33</span>
+<span class="linenos"> 34</span><span class="c1"># ---- 全局超参数（SVR 公平性：RBF 与线性核用同一组 C/ε）----</span>
+<span class="linenos"> 35</span><span class="n">C</span> <span class="o">=</span> <span class="mf">10.0</span>        <span class="c1"># 惩罚因子 C（LIBSVM 选项 -c），调和模型复杂度与拟合</span>
+<span class="linenos"> 36</span><span class="n">GAMMA</span> <span class="o">=</span> <span class="mf">1.0</span>     <span class="c1"># 高斯核参数 γ（LIBSVM 选项 -g），控制单个样本影响半径</span>
+<span class="linenos"> 37</span><span class="n">EPS</span> <span class="o">=</span> <span class="mf">0.1</span>       <span class="c1"># ε-不敏感带宽度（LIBSVM 选项 -p），在缩放后的输出空间度量</span>
+<span class="linenos"> 38</span>
+<span class="linenos"> 39</span><span class="c1"># 注册系统中文字体（SimHei），使图中的中文标签、图例正常显示</span>
+<span class="linenos"> 40</span><span class="n">_FONT_PATH</span> <span class="o">=</span> <span class="s2">&quot;C:/Windows/Fonts/simhei.ttf&quot;</span>
+<span class="linenos"> 41</span><span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">_FONT_PATH</span><span class="p">):</span>
+<span class="linenos"> 42</span>    <span class="n">fm</span><span class="o">.</span><span class="n">fontManager</span><span class="o">.</span><span class="n">addfont</span><span class="p">(</span><span class="n">_FONT_PATH</span><span class="p">)</span>
+<span class="linenos"> 43</span>    <span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;font.sans-serif&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;SimHei&quot;</span><span class="p">,</span> <span class="s2">&quot;DejaVu Sans&quot;</span><span class="p">]</span>
+<span class="linenos"> 44</span>    <span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;font.family&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;sans-serif&quot;</span>
+<span class="linenos"> 45</span><span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;axes.unicode_minus&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># 让负号正常显示</span>
+<span class="linenos"> 46</span>
+<span class="linenos"> 47</span>
+<span class="linenos"> 48</span><span class="k">class</span> <span class="nc">WatermelonSVRLoader</span><span class="p">:</span>
+<span class="linenos"> 49</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;读取西瓜数据集 3.0α，提取「密度 → 含糖率」的回归样本对。&quot;&quot;&quot;</span>
+<span class="linenos"> 50</span>
+<span class="linenos"> 51</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">csv_path</span><span class="p">):</span>
+<span class="linenos"> 52</span>        <span class="bp">self</span><span class="o">.</span><span class="n">csv_path</span> <span class="o">=</span> <span class="n">csv_path</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span>    <span class="k">def</span> <span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 55</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;读取 CSV，返回 (x, y) 两个一维数组。</span>
+<span class="linenos"> 56</span>
+<span class="linenos"> 57</span><span class="sd">        x : ndarray(float) 密度，作为 SVR 的单一输入特征</span>
+<span class="linenos"> 58</span><span class="sd">        y : ndarray(float) 含糖率，作为 SVR 的连续回归目标</span>
+<span class="linenos"> 59</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos"> 60</span>        <span class="n">xs</span><span class="p">,</span> <span class="n">ys</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+<span class="linenos"> 61</span>        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">csv_path</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="linenos"> 62</span>            <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="linenos"> 63</span>            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">:</span>
+<span class="linenos"> 64</span>                <span class="n">xs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;密度&quot;</span><span class="p">]))</span>      <span class="c1"># x：密度（输入）</span>
+<span class="linenos"> 65</span>                <span class="n">ys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">&quot;含糖率&quot;</span><span class="p">]))</span>     <span class="c1"># y：含糖率（输出）</span>
+<span class="linenos"> 66</span>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">ys</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<span class="linenos"> 67</span>
+<span class="linenos"> 68</span>
+<span class="linenos"> 69</span><span class="k">class</span> <span class="nc">MinMaxScaler1D</span><span class="p">:</span>
+<span class="linenos"> 70</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;一维 min-max 缩放，把输入或输出都映射到 [0,1]。</span>
+<span class="linenos"> 71</span>
+<span class="linenos"> 72</span><span class="sd">    回归里输入与输出都要缩放；预测值再用同一组上下界反变换回原始空间。</span>
+<span class="linenos"> 73</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 74</span>
+<span class="linenos"> 75</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arr</span><span class="p">):</span>
+<span class="linenos"> 76</span>        <span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">hi</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">arr</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">arr</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+<span class="linenos"> 77</span>
+<span class="linenos"> 78</span>    <span class="k">def</span> <span class="nf">to_scaled</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+<span class="linenos"> 79</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;&quot;原始值 → 缩放值（LIBSVM 特征下标从 1 开始，故用键 1）。&quot;&quot;&quot;</span>
+<span class="linenos"> 80</span>        <span class="k">return</span> <span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hi</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">)</span>
+<span class="linenos"> 81</span>
+<span class="linenos"> 82</span>    <span class="k">def</span> <span class="nf">to_raw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+<span class="linenos"> 83</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;缩放值 → 原始值，用于把预测含糖率还原到可读单位。&quot;&quot;&quot;</span>
+<span class="linenos"> 84</span>        <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hi</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">lo</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">lo</span>
+<span class="linenos"> 85</span>
+<span class="linenos"> 86</span>    <span class="k">def</span> <span class="nf">transform_list</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arr</span><span class="p">):</span>
+<span class="linenos"> 87</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;批量：数组 → list[dict]（LIBSVM 稀疏格式，键 1 即第 1 维特征）。&quot;&quot;&quot;</span>
+<span class="linenos"> 88</span>        <span class="k">return</span> <span class="p">[{</span><span class="mi">1</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_scaled</span><span class="p">(</span><span class="n">v</span><span class="p">)}</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">arr</span><span class="p">]</span>
+<span class="linenos"> 89</span>
+<span class="linenos"> 90</span>
+<span class="linenos"> 91</span><span class="k">def</span> <span class="nf">train_svr</span><span class="p">(</span><span class="n">X_scaled</span><span class="p">,</span> <span class="n">Y_scaled</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">0.1</span><span class="p">):</span>
+<span class="linenos"> 92</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;用 LIBSVM 训练一个 ε-SVR（选项 -s 3）。</span>
+<span class="linenos"> 93</span>
+<span class="linenos"> 94</span><span class="sd">    参数</span>
+<span class="linenos"> 95</span><span class="sd">    ----</span>
+<span class="linenos"> 96</span><span class="sd">    X_scaled : list[dict]  缩放后的输入特征（1 维）</span>
+<span class="linenos"> 97</span><span class="sd">    Y_scaled : list[float] 缩放后的目标值</span>
+<span class="linenos"> 98</span><span class="sd">    kernel   : int         核类型，-t 0=线性核，-t 2=高斯(RBF)核</span>
+<span class="linenos"> 99</span><span class="sd">    C        : float       惩罚因子（软间隔，选项 -c）</span>
+<span class="linenos">100</span><span class="sd">    gamma    : float|None  RBF 核的 γ（选项 -g）；线性核忽略</span>
+<span class="linenos">101</span><span class="sd">    eps      : float       ε-不敏感带宽度（选项 -p）</span>
+<span class="linenos">102</span>
+<span class="linenos">103</span><span class="sd">    返回</span>
+<span class="linenos">104</span><span class="sd">    ----</span>
+<span class="linenos">105</span><span class="sd">    model : LIBSVM 模型对象（含支持向量、系数、rho、核参数等）</span>
+<span class="linenos">106</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">107</span>    <span class="c1"># 参数串：-s 3 指定 ε-SVR；-q 安静模式（不打印迭代过程）</span>
+<span class="linenos">108</span>    <span class="k">if</span> <span class="n">kernel</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+<span class="linenos">109</span>        <span class="n">opt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;-s 3 -t 2 -c </span><span class="si">{</span><span class="n">C</span><span class="si">}</span><span class="s2"> -g </span><span class="si">{</span><span class="n">gamma</span><span class="si">}</span><span class="s2"> -p </span><span class="si">{</span><span class="n">eps</span><span class="si">}</span><span class="s2"> -q&quot;</span>
+<span class="linenos">110</span>    <span class="k">else</span><span class="p">:</span>
+<span class="linenos">111</span>        <span class="n">opt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;-s 3 -t 0 -c </span><span class="si">{</span><span class="n">C</span><span class="si">}</span><span class="s2"> -p </span><span class="si">{</span><span class="n">eps</span><span class="si">}</span><span class="s2"> -q&quot;</span>
+<span class="linenos">112</span>    <span class="c1"># svm_train(y, X, 选项串)：回归时 y 为连续目标值而非类别标签</span>
+<span class="linenos">113</span>    <span class="n">model</span> <span class="o">=</span> <span class="n">svmutil</span><span class="o">.</span><span class="n">svm_train</span><span class="p">(</span><span class="n">Y_scaled</span><span class="p">,</span> <span class="n">X_scaled</span><span class="p">,</span> <span class="n">opt</span><span class="p">)</span>
+<span class="linenos">114</span>    <span class="k">return</span> <span class="n">model</span>
+<span class="linenos">115</span>
+<span class="linenos">116</span>
+<span class="linenos">117</span><span class="k">def</span> <span class="nf">sv_raw_x</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x_scaler</span><span class="p">):</span>
+<span class="linenos">118</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;提取支持向量对应的原始密度坐标（用于高亮上机点与绘图）。</span>
+<span class="linenos">119</span>
+<span class="linenos">120</span><span class="sd">    model.get_SV() 给出缩放空间下的支持向量，键 1 即密度；</span>
+<span class="linenos">121</span><span class="sd">    用输入缩放器反变换回原始密度。</span>
+<span class="linenos">122</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">123</span>    <span class="n">sv</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">get_SV</span><span class="p">()</span>  <span class="c1"># list[dict]，每个 dict 形如 {1: 缩放后密度}</span>
+<span class="linenos">124</span>    <span class="k">return</span> <span class="p">[</span><span class="n">x_scaler</span><span class="o">.</span><span class="n">to_raw</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sv</span><span class="p">]</span>
+<span class="linenos">125</span>
+<span class="linenos">126</span>
+<span class="linenos">127</span><span class="k">def</span> <span class="nf">report_metrics</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X_scaled</span><span class="p">,</span> <span class="n">raw_y</span><span class="p">,</span> <span class="n">y_scaler</span><span class="p">,</span> <span class="n">kernel_name</span><span class="p">):</span>
+<span class="linenos">128</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;在原始含糖率空间计算训练集 MSE 与 R²，并汇总支持向量数。</span>
+<span class="linenos">129</span>
+<span class="linenos">130</span><span class="sd">    预测时先得到缩放空间下的含糖率，再反变换到原始空间，使指标有物理单位。</span>
+<span class="linenos">131</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">132</span>    <span class="c1"># 用真实目标占位（仅用于让 svm_predict 走回归分支）</span>
+<span class="linenos">133</span>    <span class="n">y_dummy</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">raw_y</span><span class="p">)</span>
+<span class="linenos">134</span>    <span class="n">pred_scaled</span><span class="p">,</span> <span class="n">acc</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">svmutil</span><span class="o">.</span><span class="n">svm_predict</span><span class="p">(</span><span class="n">y_dummy</span><span class="p">,</span> <span class="n">X_scaled</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="s2">&quot;-q&quot;</span><span class="p">)</span>
+<span class="linenos">135</span>    <span class="n">pred_raw</span> <span class="o">=</span> <span class="n">y_scaler</span><span class="o">.</span><span class="n">to_raw</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pred_scaled</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+<span class="linenos">136</span>
+<span class="linenos">137</span>    <span class="n">mse</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">pred_raw</span> <span class="o">-</span> <span class="n">raw_y</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+<span class="linenos">138</span>    <span class="n">ss_res</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">raw_y</span> <span class="o">-</span> <span class="n">pred_raw</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+<span class="linenos">139</span>    <span class="n">ss_tot</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">raw_y</span> <span class="o">-</span> <span class="n">raw_y</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+<span class="linenos">140</span>    <span class="n">r2</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">ss_res</span> <span class="o">/</span> <span class="n">ss_tot</span> <span class="k">if</span> <span class="n">ss_tot</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+<span class="linenos">141</span>
+<span class="linenos">142</span>    <span class="n">info</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos">143</span>        <span class="s2">&quot;kernel&quot;</span><span class="p">:</span> <span class="n">kernel_name</span><span class="p">,</span>
+<span class="linenos">144</span>        <span class="s2">&quot;nSV&quot;</span><span class="p">:</span> <span class="n">model</span><span class="o">.</span><span class="n">get_nr_sv</span><span class="p">(),</span>          <span class="c1"># 支持向量总数</span>
+<span class="linenos">145</span>        <span class="s2">&quot;mse&quot;</span><span class="p">:</span> <span class="n">mse</span><span class="p">,</span>                        <span class="c1"># 原始空间均方误差</span>
+<span class="linenos">146</span>        <span class="s2">&quot;r2&quot;</span><span class="p">:</span> <span class="n">r2</span><span class="p">,</span>                          <span class="c1"># 决定系数</span>
+<span class="linenos">147</span>        <span class="s2">&quot;rho&quot;</span><span class="p">:</span> <span class="n">model</span><span class="o">.</span><span class="n">rho</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>               <span class="c1"># 偏置相关量：f(x)=ΣαK−ρ</span>
+<span class="linenos">148</span>    <span class="p">}</span>
+<span class="linenos">149</span>    <span class="k">return</span> <span class="n">info</span>
+<span class="linenos">150</span>
+<span class="linenos">151</span>
+<span class="linenos">152</span><span class="k">def</span> <span class="nf">plot_svr</span><span class="p">(</span><span class="n">x_raw</span><span class="p">,</span> <span class="n">y_raw</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">x_scaler</span><span class="p">,</span> <span class="n">y_scaler</span><span class="p">,</span> <span class="n">info</span><span class="p">,</span> <span class="n">fname</span><span class="p">):</span>
+<span class="linenos">153</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;绘制 SVR 回归曲线、ε-不敏感带、原始样本与高亮的支持向量。&quot;&quot;&quot;</span>
+<span class="linenos">154</span>    <span class="c1"># 在原始密度轴上铺 200 个网格点，转缩放空间预测后再反变换回原始含糖率</span>
+<span class="linenos">155</span>    <span class="n">x_grid_raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">x_raw</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">x_raw</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="mi">200</span><span class="p">)</span>
+<span class="linenos">156</span>    <span class="n">X_grid_scaled</span> <span class="o">=</span> <span class="n">x_scaler</span><span class="o">.</span><span class="n">transform_list</span><span class="p">(</span><span class="n">x_grid_raw</span><span class="p">)</span>
+<span class="linenos">157</span>    <span class="n">y_dummy</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">X_grid_scaled</span><span class="p">)</span>  <span class="c1"># 仅占位，不参与回归预测</span>
+<span class="linenos">158</span>    <span class="n">pred_scaled</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">svmutil</span><span class="o">.</span><span class="n">svm_predict</span><span class="p">(</span><span class="n">y_dummy</span><span class="p">,</span> <span class="n">X_grid_scaled</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="s2">&quot;-q&quot;</span><span class="p">)</span>
+<span class="linenos">159</span>    <span class="n">y_curve</span> <span class="o">=</span> <span class="n">y_scaler</span><span class="o">.</span><span class="n">to_raw</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pred_scaled</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
+<span class="linenos">160</span>
+<span class="linenos">161</span>    <span class="c1"># ε-不敏感带：在缩放空间加 ±eps 再反变换，得到原始空间下的带半宽</span>
+<span class="linenos">162</span>    <span class="n">eps_raw</span> <span class="o">=</span> <span class="n">EPS</span> <span class="o">*</span> <span class="p">(</span><span class="n">y_scaler</span><span class="o">.</span><span class="n">hi</span> <span class="o">-</span> <span class="n">y_scaler</span><span class="o">.</span><span class="n">lo</span><span class="p">)</span>
+<span class="linenos">163</span>
+<span class="linenos">164</span>    <span class="c1"># 支持向量原始密度坐标（用于高亮落在带边缘/带外的上机点）</span>
+<span class="linenos">165</span>    <span class="n">sv_x</span> <span class="o">=</span> <span class="n">sv_raw_x</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x_scaler</span><span class="p">)</span>
+<span class="linenos">166</span>    <span class="n">sv_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">any</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">xx</span> <span class="o">-</span> <span class="n">s</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sv_x</span><span class="p">)</span> <span class="k">for</span> <span class="n">xx</span> <span class="ow">in</span> <span class="n">x_raw</span><span class="p">])</span>
+<span class="linenos">167</span>
+<span class="linenos">168</span>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">7.6</span><span class="p">,</span> <span class="mf">5.4</span><span class="p">))</span>
+<span class="linenos">169</span>    <span class="c1"># ε-不敏感带（浅色填充）：曲线上下各 ±eps_raw</span>
+<span class="linenos">170</span>    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">x_grid_raw</span><span class="p">,</span> <span class="n">y_curve</span> <span class="o">-</span> <span class="n">eps_raw</span><span class="p">,</span> <span class="n">y_curve</span> <span class="o">+</span> <span class="n">eps_raw</span><span class="p">,</span>
+<span class="linenos">171</span>                    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#cfe8ff&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.55</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;ε-不敏感带 (±</span><span class="si">{</span><span class="n">eps_raw</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+<span class="linenos">172</span>    <span class="c1"># 原始样本散点</span>
+<span class="linenos">173</span>    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x_raw</span><span class="p">,</span> <span class="n">y_raw</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">&quot;#222222&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;样本 (密度, 含糖率)&quot;</span><span class="p">)</span>
+<span class="linenos">174</span>    <span class="c1"># 支持向量高亮（金圈）</span>
+<span class="linenos">175</span>    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x_raw</span><span class="p">[</span><span class="n">sv_mask</span><span class="p">],</span> <span class="n">y_raw</span><span class="p">[</span><span class="n">sv_mask</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">facecolors</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span>
+<span class="linenos">176</span>               <span class="n">edgecolors</span><span class="o">=</span><span class="s2">&quot;#f0a500&quot;</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mf">2.2</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<span class="linenos">177</span>               <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;支持向量 (n=</span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;nSV&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+<span class="linenos">178</span>    <span class="c1"># 回归曲线</span>
+<span class="linenos">179</span>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_grid_raw</span><span class="p">,</span> <span class="n">y_curve</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#b2182b&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">2.4</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<span class="linenos">180</span>            <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;kernel&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> SVR 拟合&quot;</span><span class="p">)</span>
+<span class="linenos">181</span>
+<span class="linenos">182</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">info</span><span class="p">[</span><span class="s1">&#39;kernel&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> SVR  (密度 → 含糖率)</span><span class="se">\n</span><span class="s2">&quot;</span>
+<span class="linenos">183</span>                 <span class="sa">f</span><span class="s2">&quot;C=</span><span class="si">{</span><span class="n">C</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">&quot;, γ=</span><span class="si">{</span><span class="n">GAMMA</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="n">info</span><span class="p">[</span><span class="s2">&quot;kernel&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">&quot;线性核&quot;</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">184</span>                 <span class="o">+</span> <span class="sa">f</span><span class="s2">&quot;, ε=</span><span class="si">{</span><span class="n">EPS</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+<span class="linenos">185</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;密度&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+<span class="linenos">186</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;含糖率&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+<span class="linenos">187</span>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper right&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="linenos">188</span>    <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="linenos">189</span>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">IMG_DIR</span><span class="p">,</span> <span class="n">fname</span><span class="p">),</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="linenos">190</span>    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+<span class="linenos">191</span>
+<span class="linenos">192</span>
+<span class="linenos">193</span><span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+<span class="linenos">194</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;主流程：加载 → 缩放 → 训练 RBF 与线性 SVR → 出图 → 输出事实性汇总。&quot;&quot;&quot;</span>
+<span class="linenos">195</span>    <span class="n">x_raw</span><span class="p">,</span> <span class="n">y_raw</span> <span class="o">=</span> <span class="n">WatermelonSVRLoader</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">)</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>
+<span class="linenos">196</span>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x_raw</span><span class="p">)</span>
+<span class="linenos">197</span>
+<span class="linenos">198</span>    <span class="n">x_scaler</span> <span class="o">=</span> <span class="n">MinMaxScaler1D</span><span class="p">(</span><span class="n">x_raw</span><span class="p">)</span>   <span class="c1"># 输入（密度）缩放器</span>
+<span class="linenos">199</span>    <span class="n">y_scaler</span> <span class="o">=</span> <span class="n">MinMaxScaler1D</span><span class="p">(</span><span class="n">y_raw</span><span class="p">)</span>   <span class="c1"># 输出（含糖率）缩放器</span>
+<span class="linenos">200</span>    <span class="n">X_scaled</span> <span class="o">=</span> <span class="n">x_scaler</span><span class="o">.</span><span class="n">transform_list</span><span class="p">(</span><span class="n">x_raw</span><span class="p">)</span>
+<span class="linenos">201</span>    <span class="n">Y_scaled</span> <span class="o">=</span> <span class="p">[</span><span class="n">y_scaler</span><span class="o">.</span><span class="n">to_scaled</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">y_raw</span><span class="p">]</span>
+<span class="linenos">202</span>
+<span class="linenos">203</span>    <span class="c1"># 高斯核 ε-SVR</span>
+<span class="linenos">204</span>    <span class="n">model_rbf</span> <span class="o">=</span> <span class="n">train_svr</span><span class="p">(</span><span class="n">X_scaled</span><span class="p">,</span> <span class="n">Y_scaled</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="n">C</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="n">GAMMA</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="n">EPS</span><span class="p">)</span>
+<span class="linenos">205</span>    <span class="c1"># 线性核 ε-SVR（同 C/ε，公平对比）</span>
+<span class="linenos">206</span>    <span class="n">model_lin</span> <span class="o">=</span> <span class="n">train_svr</span><span class="p">(</span><span class="n">X_scaled</span><span class="p">,</span> <span class="n">Y_scaled</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="n">C</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="n">EPS</span><span class="p">)</span>
+<span class="linenos">207</span>
+<span class="linenos">208</span>    <span class="n">info_rbf</span> <span class="o">=</span> <span class="n">report_metrics</span><span class="p">(</span><span class="n">model_rbf</span><span class="p">,</span> <span class="n">X_scaled</span><span class="p">,</span> <span class="n">y_raw</span><span class="p">,</span> <span class="n">y_scaler</span><span class="p">,</span> <span class="s2">&quot;高斯核(RBF)&quot;</span><span class="p">)</span>
+<span class="linenos">209</span>    <span class="n">info_lin</span> <span class="o">=</span> <span class="n">report_metrics</span><span class="p">(</span><span class="n">model_lin</span><span class="p">,</span> <span class="n">X_scaled</span><span class="p">,</span> <span class="n">y_raw</span><span class="p">,</span> <span class="n">y_scaler</span><span class="p">,</span> <span class="s2">&quot;线性核&quot;</span><span class="p">)</span>
+<span class="linenos">210</span>
+<span class="linenos">211</span>    <span class="n">plot_svr</span><span class="p">(</span><span class="n">x_raw</span><span class="p">,</span> <span class="n">y_raw</span><span class="p">,</span> <span class="n">model_rbf</span><span class="p">,</span> <span class="n">x_scaler</span><span class="p">,</span> <span class="n">y_scaler</span><span class="p">,</span> <span class="n">info_rbf</span><span class="p">,</span> <span class="s2">&quot;ch6_6.8_RBF_SVR.png&quot;</span><span class="p">)</span>
+<span class="linenos">212</span>    <span class="n">plot_svr</span><span class="p">(</span><span class="n">x_raw</span><span class="p">,</span> <span class="n">y_raw</span><span class="p">,</span> <span class="n">model_lin</span><span class="p">,</span> <span class="n">x_scaler</span><span class="p">,</span> <span class="n">y_scaler</span><span class="p">,</span> <span class="n">info_lin</span><span class="p">,</span> <span class="s2">&quot;ch6_6.8_线性_SVR.png&quot;</span><span class="p">)</span>
+<span class="linenos">213</span>
+<span class="linenos">214</span>    <span class="c1"># 输出可复现的事实数字（结论性对比写入笔记，不在此 print）</span>
+<span class="linenos">215</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 项 | 高斯核(RBF) | 线性核 |&quot;</span><span class="p">)</span>
+<span class="linenos">216</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">217</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 模型 | ε-SVR (-s 3 -t 2) | ε-SVR (-s 3 -t 0) |&quot;</span><span class="p">)</span>
+<span class="linenos">218</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 参数 | C=</span><span class="si">{</span><span class="n">C</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, γ=</span><span class="si">{</span><span class="n">GAMMA</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, ε=</span><span class="si">{</span><span class="n">EPS</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> | C=</span><span class="si">{</span><span class="n">C</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, ε=</span><span class="si">{</span><span class="n">EPS</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">219</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 支持向量数 nSV | </span><span class="si">{</span><span class="n">info_rbf</span><span class="p">[</span><span class="s1">&#39;nSV&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">info_lin</span><span class="p">[</span><span class="s1">&#39;nSV&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">220</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 支持向量占比 | </span><span class="si">{</span><span class="n">info_rbf</span><span class="p">[</span><span class="s1">&#39;nSV&#39;</span><span class="p">]</span><span class="o">/</span><span class="n">n</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">info_lin</span><span class="p">[</span><span class="s1">&#39;nSV&#39;</span><span class="p">]</span><span class="o">/</span><span class="n">n</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">221</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 训练集 MSE(原始空间) | </span><span class="si">{</span><span class="n">info_rbf</span><span class="p">[</span><span class="s1">&#39;mse&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">info_lin</span><span class="p">[</span><span class="s1">&#39;mse&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">222</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| 训练集 R² | </span><span class="si">{</span><span class="n">info_rbf</span><span class="p">[</span><span class="s1">&#39;r2&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">info_lin</span><span class="p">[</span><span class="s1">&#39;r2&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">223</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| rho | </span><span class="si">{</span><span class="n">info_rbf</span><span class="p">[</span><span class="s1">&#39;rho&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">info_lin</span><span class="p">[</span><span class="s1">&#39;rho&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">224</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;总样本 </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">（密度∈[</span><span class="si">{</span><span class="n">x_raw</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">x_raw</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">]，&quot;</span>
+<span class="linenos">225</span>          <span class="sa">f</span><span class="s2">&quot;含糖率∈[</span><span class="si">{</span><span class="n">y_raw</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">y_raw</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">]）&quot;</span><span class="p">)</span>
+<span class="linenos">226</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;注：输入与输出均做 min-max 缩放到 [0,1]；ε-带在缩放空间设定后反变换回原始含糖率。&quot;</span><span class="p">)</span>
+<span class="linenos">227</span>
+<span class="linenos">228</span>
+<span class="linenos">229</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">230</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

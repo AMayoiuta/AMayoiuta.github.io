@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.10">
+  <title>6.10 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.10</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试设计一个能显著减少 SVM 中支持向量的数目而不显著降低泛化性能的方法。</p>
+<hr>
+<p>Refer <a class="wikilink pdf-link" href="assets/pdf/Fast%20pruning%20superfluous%20support%20vectors%20in%20SVMs.pdf" target="_blank" rel="noopener">Fast pruning superfluous support vectors in SVMs.pdf</a>.</p>
+<p>最干净的一种设计，是在 SVM 训练完成之后做精确剪枝：把那些在特征空间里与其他支持向量线性相关的冗余支持向量删掉，并把它们的系数摊回其余支持向量。删完之后决策函数逐点不变，所以泛化性能不是"降低得很少"，而是严格地一点没变。这些冗余支持向量，正是直觉里说的"伪支持向量"——它们出现在支持向量集合里，却并没有携带超出他人的新信息。</p>
+<p>我们先把标准 SVM 决策函数写出来。设训练后得到 $r$ 个支持向量 $x_1,\dots,x_r$，对应的拉格朗日乘子为 $\alpha_i$、类标记为 $y_i\in\{-1,+1\}$，则</p>
+<p>$$f(x)=\sum_{i=1}^{r}\alpha_i y_i K(x,x_i)+b. \tag{1}$$</p>
+<p>所谓"冗余"，是指某个支持向量 $x_k$ 在特征空间（也就是在核函数张成的行空间）里能被其余支持向量线性表出，即存在一个与 $x_k$ 无关的系数组 $c_i$，使得对一切 $x$ 都有</p>
+<p>$$K(x,x_k)=\sum_{i\neq k}c_i\,K(x,x_i). \tag{2}$$</p>
+<p>把式(2) 代回式(1) 里 $x_k$ 那一项，有</p>
+<p>$$\alpha_k y_k K(x,x_k)=\sum_{i\neq k}\bigl(\alpha_k y_k c_i\bigr)\,K(x,x_i). \tag{3}$$</p>
+<p>这一项原本是 $\alpha_k y_k K(x,x_k)$，现在被拆成了其余支持向量对应项的线性组合。把它并入式(1) 已有的系数里，得到新的乘子</p>
+<p>$$\tilde\alpha_i=\alpha_i+\alpha_k c_i\,(y_k y_i),\qquad i\neq k, \tag{4}$$</p>
+<p>而 $x_k$ 这一项整个消失。于是决策函数改写成</p>
+<p>$$f(x)=\sum_{i\neq k}\tilde\alpha_i y_i K(x,x_i)+b, \tag{5}$$</p>
+<p>与式(1) 完全相等。注意式(4) 里 $y_k y_i\in\{-1,+1\}$，所以新系数只是原系数加了一个整数符号修正，没有任何近似。</p>
+<p>实践中怎么找出这样的 $x_k$？看支持向量之间的核矩阵 $G$，其元素 $G_{ij}=K(x_i,x_j)$。式(2) 等价于说第 $k$ 行是其余各行的线性组合：$G_{k\cdot}=\sum_{i\neq k}c_i G_{i\cdot}$。于是"冗余支持向量"的判定，就变成核矩阵行向量之间的线性相关性检测，可以用行最简形或最小二乘一次性把所有冗余行挑出来。Liang 提出的 fast pruning 正是把过去"逐个删"的做法改成"一批解"，速度上比反复重训快得多。</p>
+<p>这件事在真实模型里相当普遍。Downs 等人早就指出，标准训练算法给出的支持向量往往比真正必需的多；Liang 在 LibSVM 上跑了三千组实验，剪掉 42% 的支持向量时平均精度只掉了 0.7%，某些情形下剪掉 90% 以上精度损失也不到 0.1%，而且确有成批支持向量可以被删得一丝不差。换句话说，"显著减少支持向量数"在实际里是唾手可得的，难点从来不在减得够不够多，而在减的时候别动了解。</p>
+<p>回到题目那句"不显著降低泛化性能"。我们把"显著减少"交给了"支持向量集合本就冗余"这一经验事实，把"不显著降低"交给了式(5) 的严格相等——这不是近似压缩（像 Burges 的 reduced set 那样用更少基向量去逼近原决策函数、会牺牲一点点精度），而是等价改写，所以泛化性能按构造就是零损失的。题目里那个星号，大概就是提醒我们：它要的是"设计"，而最站得住的设计往往不是去造新东西，而是认出已有的冗余。</p>
+<hr>
+<p>Q：删掉一个支持向量之后，其余的 $\alpha$ 按式(4) 重新分配，会不会把 KKT 条件搞坏？</p>
+<p>A：不会。KKT 条件只依赖决策函数 $f(x)$ 和样本标记，而式(5) 告诉我们 $f(x)$ 逐点不变，于是预测、间隔、对错样本的判定全部原样保留。我们并没有改动解，只是把同一份解换了一组更稀疏的等价表示，所以最优性条件自然仍满足。</p>
+<p>Q：既然冗余支持向量这么多，训练算法当初为什么要把它们都留着？</p>
+<p>A：SMO 这类算法只保证找到对偶的一个最优解，并不以"支持向量最少"为目标。对偶在最优面上往往存在许多稀疏度不同的等价乘子组，求解器不会特意去挑支持向量最少的那一组。所以冗余支持向量不是算法算错了，而是解空间里本来就带着这些多余维度，等我们事后去收掉。</p><nav class="pager"><a href="6.9.html" title="6.9">← 6.9</a><a class="pager-home" href="./">目录</a><a href="7.1.html" title="7.1">7.1 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — nb_optimality_7.2 源码">
+  <title>nb_optimality_7.2 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>nb_optimality_7.2</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/nb_optimality_7.2.py · 133 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">nb_optimality_7.2.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="linenos">  2</span><span class="sd">&quot;&quot;&quot;习题 7.2 的配套数值例子：条件独立性不成立时，朴素贝叶斯仍可能等于最优贝叶斯分类器。</span>
+<span class="linenos">  3</span>
+<span class="linenos">  4</span><span class="sd">题目（Ch7 习题 7.2）：试证明：条件独立性假设不成立时，朴素贝叶斯分类器仍有可能产生</span>
+<span class="linenos">  5</span><span class="sd">最优贝叶斯分类器。</span>
+<span class="linenos">  6</span>
+<span class="linenos">  7</span><span class="sd">这个脚本要推翻一个直觉：&quot;朴素贝叶斯依赖属性条件独立假设，那假设一旦不成立，它就该失效&quot;。</span>
+<span class="linenos">  8</span><span class="sd">我们构造一个两类、两属性、属性**强烈相关**（条件独立被彻底破坏）的分布，然后分别算出</span>
+<span class="linenos">  9</span><span class="sd">(1) 真实最优贝叶斯分类器的后验 argmax，与 (2) 朴素贝叶斯用边缘概率算出的 argmax，</span>
+<span class="linenos"> 10</span><span class="sd">看它们是否在每个样本点上都一致。若一致，就证明&quot;即使假设错了，决策仍可能对&quot;。</span>
+<span class="linenos"> 11</span>
+<span class="linenos"> 12</span><span class="sd">编码约定：两个二值属性 x1, x2 ∈ {0,1}，把 (x1,x2) 压成一维下标</span>
+<span class="linenos"> 13</span><span class="sd">    0 -&gt; (0,0),  1 -&gt; (0,1),  2 -&gt; (1,0),  3 -&gt; (1,1)</span>
+<span class="linenos"> 14</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 15</span>
+<span class="linenos"> 16</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span><span class="c1"># 类别先验：两类等可能</span>
+<span class="linenos"> 19</span><span class="n">PRIOR</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;c1&quot;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">&quot;c0&quot;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
+<span class="linenos"> 20</span>
+<span class="linenos"> 21</span><span class="c1"># 类条件*联合*分布 P(x1, x2 | c)。故意让 x1 与 x2 高度相关，破坏条件独立：</span>
+<span class="linenos"> 22</span><span class="c1">#   c1 把概率质量压在 (1,1) 与 (0,0) 两角，并把 (0,1) 质量略多于 (1,0)；</span>
+<span class="linenos"> 23</span><span class="c1">#   c0 反过来，把质量压在 (0,0) 与 (1,1)，并让 (1,0) 质量略多于 (0,1)。</span>
+<span class="linenos"> 24</span><span class="c1"># 这样四个点上真实后与 NB 后验都取严格胜者、无平局，且条件独立被破坏。</span>
+<span class="linenos"> 25</span><span class="c1"># 下标顺序对应 (0,0),(0,1),(1,0),(1,1)</span>
+<span class="linenos"> 26</span><span class="n">P_JOINT</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos"> 27</span>    <span class="s2">&quot;c1&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.80</span><span class="p">]),</span>
+<span class="linenos"> 28</span>    <span class="s2">&quot;c0&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.80</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.12</span><span class="p">]),</span>
+<span class="linenos"> 29</span><span class="p">}</span>
+<span class="linenos"> 30</span>
+<span class="linenos"> 31</span>
+<span class="linenos"> 32</span><span class="k">def</span> <span class="nf">decode</span><span class="p">(</span><span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="linenos"> 33</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;把一维下标还原成 (x1, x2)。&quot;&quot;&quot;</span>
+<span class="linenos"> 34</span>    <span class="k">return</span> <span class="p">(</span><span class="n">idx</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span><span class="p">,</span> <span class="n">idx</span> <span class="o">%</span> <span class="mi">2</span>
+<span class="linenos"> 35</span>
+<span class="linenos"> 36</span>
+<span class="linenos"> 37</span><span class="k">def</span> <span class="nf">marginals</span><span class="p">(</span><span class="n">class_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="linenos"> 38</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;从类条件联合分布算出每个属性的边缘分布 P(x_k | c)。</span>
+<span class="linenos"> 39</span>
+<span class="linenos"> 40</span><span class="sd">    朴素贝叶斯只能用边缘概率，它拿不到真正的联合 P(x1,x2|c)，</span>
+<span class="linenos"> 41</span><span class="sd">    而是假装 P(x1,x2|c) = P(x1|c) * P(x2|c)。我们这里先把边缘算出来，</span>
+<span class="linenos"> 42</span><span class="sd">    后续由这些边缘重建&quot;它以为的&quot;分布。</span>
+<span class="linenos"> 43</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 44</span>    <span class="n">joint</span> <span class="o">=</span> <span class="n">P_JOINT</span><span class="p">[</span><span class="n">class_name</span><span class="p">]</span>
+<span class="linenos"> 45</span>    <span class="c1"># x1 的边缘：下标 2,3 对应 x1=1</span>
+<span class="linenos"> 46</span>    <span class="n">p_x1_1</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">joint</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">joint</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+<span class="linenos"> 47</span>    <span class="c1"># x2 的边缘：下标 1,3 对应 x2=1</span>
+<span class="linenos"> 48</span>    <span class="n">p_x2_1</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">joint</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">joint</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+<span class="linenos"> 49</span>    <span class="k">return</span> <span class="p">{</span>
+<span class="linenos"> 50</span>        <span class="s2">&quot;x1&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">p_x1_1</span><span class="p">,</span> <span class="n">p_x1_1</span><span class="p">),</span>  <span class="c1"># (P(x1=0|c), P(x1=1|c))</span>
+<span class="linenos"> 51</span>        <span class="s2">&quot;x2&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">p_x2_1</span><span class="p">,</span> <span class="n">p_x2_1</span><span class="p">),</span>
+<span class="linenos"> 52</span>    <span class="p">}</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span>
+<span class="linenos"> 55</span><span class="k">def</span> <span class="nf">true_posterior</span><span class="p">(</span><span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="linenos"> 56</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;真实最优贝叶斯：后验正比于 先验 × 真实联合 P(x1,x2|c)。&quot;&quot;&quot;</span>
+<span class="linenos"> 57</span>    <span class="n">scores</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">PRIOR</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">*</span> <span class="n">P_JOINT</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="n">idx</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">PRIOR</span><span class="p">}</span>
+<span class="linenos"> 58</span>    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="linenos"> 59</span>    <span class="n">post</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">s</span> <span class="o">/</span> <span class="n">total</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="linenos"> 60</span>    <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">post</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+<span class="linenos"> 61</span>    <span class="k">return</span> <span class="n">post</span><span class="p">,</span> <span class="n">best</span>
+<span class="linenos"> 62</span>
+<span class="linenos"> 63</span>
+<span class="linenos"> 64</span><span class="k">def</span> <span class="nf">nb_posterior</span><span class="p">(</span><span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">marg_cache</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="linenos"> 65</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;朴素贝叶斯：它并不知道真实联合，只用边缘重建</span>
+<span class="linenos"> 66</span><span class="sd">        P̂(x1,x2|c) = P(x1|c) * P(x2|c)，</span>
+<span class="linenos"> 67</span><span class="sd">    再算后验 argmax_c 先验(c) * P̂(x1|c) * P̂(x2|c)。&quot;&quot;&quot;</span>
+<span class="linenos"> 68</span>    <span class="n">x1</span><span class="p">,</span> <span class="n">x2</span> <span class="o">=</span> <span class="n">decode</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+<span class="linenos"> 69</span>    <span class="n">scores</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos"> 70</span>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">PRIOR</span><span class="p">:</span>
+<span class="linenos"> 71</span>        <span class="n">mx</span> <span class="o">=</span> <span class="n">marg_cache</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="s2">&quot;x1&quot;</span><span class="p">]</span>
+<span class="linenos"> 72</span>        <span class="n">my</span> <span class="o">=</span> <span class="n">marg_cache</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="s2">&quot;x2&quot;</span><span class="p">]</span>
+<span class="linenos"> 73</span>        <span class="c1"># 用边缘概率相乘，假装条件独立</span>
+<span class="linenos"> 74</span>        <span class="n">p_x1</span> <span class="o">=</span> <span class="n">mx</span><span class="p">[</span><span class="n">x1</span><span class="p">]</span>
+<span class="linenos"> 75</span>        <span class="n">p_x2</span> <span class="o">=</span> <span class="n">my</span><span class="p">[</span><span class="n">x2</span><span class="p">]</span>
+<span class="linenos"> 76</span>        <span class="n">scores</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">PRIOR</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">*</span> <span class="n">p_x1</span> <span class="o">*</span> <span class="n">p_x2</span>
+<span class="linenos"> 77</span>    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="linenos"> 78</span>    <span class="n">post</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">s</span> <span class="o">/</span> <span class="n">total</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="linenos"> 79</span>    <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">post</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+<span class="linenos"> 80</span>    <span class="k">return</span> <span class="n">post</span><span class="p">,</span> <span class="n">best</span>
+<span class="linenos"> 81</span>
+<span class="linenos"> 82</span>
+<span class="linenos"> 83</span><span class="k">def</span> <span class="nf">check_independence</span><span class="p">(</span><span class="n">class_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos"> 84</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;检查该类的条件独立是否成立：P(1,1|c) 是否等于 P(x1=1|c)P(x2=1|c)。&quot;&quot;&quot;</span>
+<span class="linenos"> 85</span>    <span class="n">joint</span> <span class="o">=</span> <span class="n">P_JOINT</span><span class="p">[</span><span class="n">class_name</span><span class="p">]</span>
+<span class="linenos"> 86</span>    <span class="n">mx</span> <span class="o">=</span> <span class="n">marginals</span><span class="p">(</span><span class="n">class_name</span><span class="p">)[</span><span class="s2">&quot;x1&quot;</span><span class="p">]</span>
+<span class="linenos"> 87</span>    <span class="n">my</span> <span class="o">=</span> <span class="n">marginals</span><span class="p">(</span><span class="n">class_name</span><span class="p">)[</span><span class="s2">&quot;x2&quot;</span><span class="p">]</span>
+<span class="linenos"> 88</span>    <span class="n">p11_true</span> <span class="o">=</span> <span class="n">joint</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="linenos"> 89</span>    <span class="n">p11_factored</span> <span class="o">=</span> <span class="n">mx</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">my</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="linenos"> 90</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  [</span><span class="si">{</span><span class="n">class_name</span><span class="si">}</span><span class="s2">] P(1,1|c)=</span><span class="si">{</span><span class="n">p11_true</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">，&quot;</span>
+<span class="linenos"> 91</span>          <span class="sa">f</span><span class="s2">&quot;P(x1=1|c)P(x2=1|c)=</span><span class="si">{</span><span class="n">p11_factored</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="linenos"> 92</span>          <span class="sa">f</span><span class="s2">&quot; -&gt; </span><span class="si">{</span><span class="s1">&#39;独立&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">p11_true</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p11_factored</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-9</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;不独立(被破坏)&#39;</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos"> 93</span>
+<span class="linenos"> 94</span>
+<span class="linenos"> 95</span><span class="k">def</span> <span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos"> 96</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;第一步：确认条件独立假设确实被破坏了&quot;</span><span class="p">)</span>
+<span class="linenos"> 97</span>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">PRIOR</span><span class="p">:</span>
+<span class="linenos"> 98</span>        <span class="n">check_independence</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<span class="linenos"> 99</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">100</span>
+<span class="linenos">101</span>    <span class="n">marg_cache</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">marginals</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">PRIOR</span><span class="p">}</span>
+<span class="linenos">102</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;朴素贝叶斯用到的边缘概率：&quot;</span><span class="p">)</span>
+<span class="linenos">103</span>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">PRIOR</span><span class="p">:</span>
+<span class="linenos">104</span>        <span class="n">mx</span> <span class="o">=</span> <span class="n">marg_cache</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="s2">&quot;x1&quot;</span><span class="p">]</span>
+<span class="linenos">105</span>        <span class="n">my</span> <span class="o">=</span> <span class="n">marg_cache</span><span class="p">[</span><span class="n">c</span><span class="p">][</span><span class="s2">&quot;x2&quot;</span><span class="p">]</span>
+<span class="linenos">106</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  [</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">] P(x1=1|c)=</span><span class="si">{</span><span class="n">mx</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, P(x2=1|c)=</span><span class="si">{</span><span class="n">my</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">107</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">108</span>
+<span class="linenos">109</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;第二步：在四个样本点上比较 真实最优贝叶斯 vs 朴素贝叶斯&quot;</span><span class="p">)</span>
+<span class="linenos">110</span>    <span class="n">all_match</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">111</span>    <span class="n">header</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;| (x1,x2) | 真实后验 c1 / c0 | 真实判类 | NB后验 c1 / c0 | NB判类 | 一致 |&quot;</span>
+<span class="linenos">112</span>    <span class="nb">print</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
+<span class="linenos">113</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- | --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">114</span>    <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+<span class="linenos">115</span>        <span class="n">x1</span><span class="p">,</span> <span class="n">x2</span> <span class="o">=</span> <span class="n">decode</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+<span class="linenos">116</span>        <span class="n">true_post</span><span class="p">,</span> <span class="n">true_best</span> <span class="o">=</span> <span class="n">true_posterior</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+<span class="linenos">117</span>        <span class="n">nb_post</span><span class="p">,</span> <span class="n">nb_best</span> <span class="o">=</span> <span class="n">nb_posterior</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="n">marg_cache</span><span class="p">)</span>
+<span class="linenos">118</span>        <span class="n">match</span> <span class="o">=</span> <span class="p">(</span><span class="n">true_best</span> <span class="o">==</span> <span class="n">nb_best</span><span class="p">)</span>
+<span class="linenos">119</span>        <span class="n">all_match</span> <span class="o">=</span> <span class="n">all_match</span> <span class="ow">and</span> <span class="n">match</span>
+<span class="linenos">120</span>        <span class="n">row</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| (</span><span class="si">{</span><span class="n">x1</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">x2</span><span class="si">}</span><span class="s2">) | &quot;</span>
+<span class="linenos">121</span>               <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">true_post</span><span class="p">[</span><span class="s1">&#39;c1&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">true_post</span><span class="p">[</span><span class="s1">&#39;c0&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> | &quot;</span>
+<span class="linenos">122</span>               <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">true_best</span><span class="si">}</span><span class="s2"> | &quot;</span>
+<span class="linenos">123</span>               <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">nb_post</span><span class="p">[</span><span class="s1">&#39;c1&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">nb_post</span><span class="p">[</span><span class="s1">&#39;c0&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> | &quot;</span>
+<span class="linenos">124</span>               <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">nb_best</span><span class="si">}</span><span class="s2"> | &quot;</span>
+<span class="linenos">125</span>               <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;是&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">match</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;否&#39;</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">126</span>        <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+<span class="linenos">127</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">128</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;结论：四个点上两者判类</span><span class="si">{</span><span class="s1">&#39;全部一致&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">all_match</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;存在分歧&#39;</span><span class="si">}</span><span class="s2">&quot;</span>
+<span class="linenos">129</span>          <span class="sa">f</span><span class="s2">&quot;——条件独立被破坏，朴素贝叶斯却仍等于最优贝叶斯分类器。&quot;</span><span class="p">)</span>
+<span class="linenos">130</span>
+<span class="linenos">131</span>
+<span class="linenos">132</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">133</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

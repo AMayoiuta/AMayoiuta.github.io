@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.8">
+  <title>6.8 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.8</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>以 <a class="wikilink" href="%E8%A5%BF%E7%93%9C%E6%95%B0%E6%8D%AE%E9%9B%863.0%CE%B1.html">西瓜数据集3.0α</a> 的“密度”为输入，“含糖率”为输出，试使用 LIBSVM 训练一个 SVR。</p>
+<hr>
+<p>我们用一个一维回归任务来体会 SVR 的用法。输入只有密度，输出是含糖率；LIBSVM 在这里采用 ε-SVR（选项 <code>-s 3</code>），核函数分别尝试了线性核与 RBF 核，便于观察在同一 ε-带宽度下曲线能弯曲到什么程度。</p>
+<p>数据先做了 min-max 缩放：密度和含糖率都映射到 [0,1]。SVR 的 ε-带是在缩放后的含糖率空间设定的，预测值再反变换回原始含糖率空间绘图。不缩放的话，LIBSVM 的数值条件会恶化，解出来的支持向量分布也不稳定。</p>
+<p>参数选取 C=10、ε=0.1；RBF 核额外选取 γ=1。代码见 <code>code/svr_watermelon_6.8.py</code>，结果如下：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>高斯核(RBF)</th>
+<th>线性核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td>ε-SVR (-s 3 -t 2)</td>
+<td>ε-SVR (-s 3 -t 0)</td>
+</tr>
+<tr>
+<td>参数</td>
+<td>C=10, γ=1, ε=0.1</td>
+<td>C=10, ε=0.1</td>
+</tr>
+<tr>
+<td>支持向量数 nSV</td>
+<td>13</td>
+<td>14</td>
+</tr>
+<tr>
+<td>支持向量占比</td>
+<td>76.47%</td>
+<td>82.35%</td>
+</tr>
+<tr>
+<td>训练集 MSE（原始空间）</td>
+<td>0.01257</td>
+<td>0.01325</td>
+</tr>
+<tr>
+<td>训练集 R²</td>
+<td>0.0710</td>
+<td>0.0207</td>
+</tr>
+</tbody>
+</table>
+<p>从图上看，RBF 核拟合出一条先向下再向上的曲线，线性核则是一条斜率很小的直线。ε-不敏感带（图中浅蓝色区域）表示 ±0.042 的容忍区间；落在带上或带外的样本被记为支持向量，用金色圆圈标出。</p>
+<p><img src="assets/img/ch6_6.8_RBF_SVR.png" alt="ch6_6.8_RBF_SVR"></p>
+<p><img src="assets/img/ch6_6.8_%E7%BA%BF%E6%80%A7_SVR.png" alt="ch6_6.8_线性_SVR"></p>
+<p>R² 都很低，这说明单凭密度解释不了含糖率的波动，西瓜好坏还受别的因素影响。不过这正是 SVR 有意思的地方：它并不追求穿过每个点，而是只在 ε-带之外的误差上付出代价，所以曲线看起来比最小二乘回归更克制。RBF 核比线性核稍微灵活一点，但在这个只有 17 个样本的一维问题上，两者差别不大，支持向量几乎覆盖了全部样本。</p>
+<hr>
+<p>Q：为什么训练集 R² 这么低，是不是参数没调好？</p>
+<p>A：R² 低主要不是参数问题，而是密度和含糖率在这个数据集里本身就没有强的函数关系。把 C 或 γ 增大，曲线会变得更弯曲、更贴合样本，但泛化风险也会上升。这里我们关注的是演示 LIBSVM 的 SVR 流程和 ε-带的几何意义，而不是把密度当成含糖率的强预测因子。</p><nav class="pager"><a href="6.7.html" title="6.7">← 6.7</a><a class="pager-home" href="./">目录</a><a href="6.9.html" title="6.9">6.9 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

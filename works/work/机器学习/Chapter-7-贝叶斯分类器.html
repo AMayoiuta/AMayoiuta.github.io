@@ -95,7 +95,8 @@ LL(\theta_c)&amp;=\log P(D_c\mid\theta_c) \\&amp;=\sum_{x\in D_c}\log P(x\mid\th
 <p>需要注意的是，这种参数化的方法虽能使类条件概率估计变得相对简单，但估计结果的准确性严重依赖于所假设的概率分布形式是否符合潜在的真实数据分布。在现实应用中，欲做出能较好地接近潜在真实分布的假设，往往需在一定程度上利用关于应用任务本身的经验知识，否则若仅凭“猜测”来假设概率分布形式，很可能产生误导性的结果。</p>
 <p>这部分，我想学过数理统计的读者应该觉得没有什么再讲的必要，由于严谨性的要求，周志华老师在这里的公式可能略显晦涩，但读者不难理解其意义。</p>
 <h2 id="sec-3">朴素贝叶斯分类器</h2>
-<p>不难发现，基于贝叶斯公式（7.8）来估计后验概率 $P(c\mid x)$ 的主要困难在于类条件概率 $P(x\mid c)$ 是所有属性上的联合概率，难以从有限的训练样本直接估计而得，例如  $P(浊响\mid 好瓜)$，我们难以从训练样本中直接得到 $P(浊响、暗绿、含糖量高\mid 好瓜)$。为避开这个障碍，朴素贝叶斯分类器（naïve Bayes classifier）采用了属性条件独立性假设）（attribute conditional independence assumption）：对于已知类别，假设所有属性相互独立。换言之，假设每个属性独立地对分类结果发生影响，即认为 $P(浊响、暗绿、含糖量高\mid 好瓜)=P(浊响\mid 好瓜) \cdot P(暗绿\mid 好瓜) \cdot P(含糖量高\mid 好瓜)$。</p>
+<p>不难发现，基于贝叶斯公式（7.8）来估计后验概率 $P(c\mid x)$ 的主要困难在于类条件概率 $P(x\mid c)$ 是所有属性上的联合概率，难以从有限的训练样本直接估计而得，例如  $P(浊响\mid 好瓜)$，我们难以从训练样本中直接得到 $P(浊响、暗绿、含糖量高\mid 好瓜)$。为避开这个障碍，朴素贝叶斯分类器（naïve Bayes classifier）采用了属性条件独立性假设）（attribute conditional independence assumption）：对于已知类别，假设所有属性相互独立。换言之，假设每个属性独立地对分类结果发生影响，即认为 </p>
+<p>$$P(浊响、暗绿、含糖量高\mid 好瓜)=P(浊响\mid 好瓜) \cdot P(暗绿\mid 好瓜) \cdot P(含糖量高\mid 好瓜)$$</p>
 <p>基于属性条件独立性假设，式 (7.8) 可重写为</p>
 <p>$$P(c\mid\boldsymbol{x})=\frac{P(c)\,P(\boldsymbol{x}\mid c)}{P(\boldsymbol{x})}=\frac{P(c)}{P(\boldsymbol{x})}\prod_{i=1}^d P(x_i\mid c), \tag{7.14}$$</p>
 <p>其中 $d$ 为属性数目，$x_i$ 为 $\boldsymbol{x}$ 在第 $i$ 个属性上的取值。</p>
@@ -353,16 +354,16 @@ $$</p>
 <p>事实上，隐变量估计问题也可通过梯度下降等优化算法求解，但由于求和的项数将随着隐变量的数目以指数级上升，会给梯度计算带来麻烦；而 EM 算法则可看作一种非梯度优化方法。</p>
 <p>以上是书中对于EM算法的描述，在理论推导上足够详尽，我们用一个两硬币的例子，进一步阐述EM算法如何进行<a class="wikilink" href="eg.7.1-EM%E4%B8%A4%E7%A1%AC%E5%B8%81%E7%A4%BA%E4%BE%8B.html">eg.7.1 EM两硬币示例</a>。代码部分可以找到对应的代码示例 <code>EM_two_coins.py</code>。</p>
 <h2 id="sec-7">习题.Chapter 7</h2>
-<p><span class="wikilink-missing">7.1</span> 试使用极大似然法估算西瓜数据集 3.0 中前 3 个属性的类条件概率.<br>
-<span class="wikilink-missing">7.2</span>* 试证明：条件独立性假设不成立时，朴素贝叶斯分类器仍有可能产生最优贝叶斯分类器.<br>
-<span class="wikilink-missing">7.3</span> 试编程实现拉普拉斯修正的朴素贝叶斯分类器，并以西瓜数据集 3.0 为训练集，对 p.151 “测 1”样本进行判别.<br>
-<span class="wikilink-missing">7.4</span> 实践中使用式(7.15)决定分类类别时，若数据的维数非常高，则概率连乘 $\prod_{i=1}^{d}P(x_i \mid c)$ 的结果通常会非常接近于 0 从而导致下溢. 试述防止下溢的可能方案.<br>
-<span class="wikilink-missing">7.5</span> 试证明：二分类任务中两类数据满足高斯分布且方差相同时，线性判别分析产生贝叶斯最优分类器.<br>
-<span class="wikilink-missing">7.6</span> 试编程实现 AODE 分类器，并以西瓜数据集 3.0 为训练集，对 p.151 的“测 1”样本进行判别.<br>
-<span class="wikilink-missing">7.7</span> 给定 $d$ 个二值属性的二分类任务，假设对于任何先验概率项的估算至少需 30 个样例，则在朴素贝叶斯分类器式(7.15)中估算先验概率项 $P(c)$ 需 $30 \times 2 = 60$ 个样例. 试估计在 AODE 式(7.23)中估算先验概率项 $P(c,x_i)$ 所需的样例数（分别考虑最好和最坏情形）.<br>
-<span class="wikilink-missing">7.8</span> 考虑图 7.3，试证明：在同父结构中，若 $x_1$ 的取值未知，则 $x_3 \perp x_4$ 不成立；在顺序结构中，$y \perp z \mid x$，但 $y \perp z$ 不成立.<br>
-<span class="wikilink-missing">7.9</span> 以西瓜数据集 2.0 为训练集，试基于 BIC 准则构建一个贝叶斯网.<br>
-<span class="wikilink-missing">7.10</span> 以西瓜数据集 2.0 中属性“脐部”为隐变量，试基于 EM 算法构建一个贝叶斯网.</p><nav class="pager"><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html" title="Chapter 6 支持向量机">← Chapter 6 支持向量机</a><a class="pager-home" href="./">目录</a><a href="3.4.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.1 为什么">3.4.1 为什么 →</a></nav>
+<p><a class="wikilink" href="7.1.html">7.1</a> 试使用极大似然法估算西瓜数据集 3.0 中前 3 个属性的类条件概率.</p>
+<p><a class="wikilink" href="7.2.html">7.2</a>* 试证明：条件独立性假设不成立时，朴素贝叶斯分类器仍有可能产生最优贝叶斯分类器.</p>
+<p><a class="wikilink" href="7.3.html">7.3</a> 试编程实现拉普拉斯修正的朴素贝叶斯分类器，并以西瓜数据集 3.0 为训练集，对 p.151 “测 1”样本进行判别.</p>
+<p><a class="wikilink" href="7.4.html">7.4</a> 实践中使用式(7.15)决定分类类别时，若数据的维数非常高，则概率连乘 $\prod_{i=1}^{d}P(x_i \mid c)$ 的结果通常会非常接近于 0 从而导致下溢. 试述防止下溢的可能方案.</p>
+<p><a class="wikilink" href="7.5.html">7.5</a> 试证明：二分类任务中两类数据满足高斯分布且方差相同时，线性判别分析产生贝叶斯最优分类器.</p>
+<p><a class="wikilink" href="7.6.html">7.6</a> 试编程实现 AODE 分类器，并以西瓜数据集 3.0 为训练集，对 p.151 的“测 1”样本进行判别.</p>
+<p><a class="wikilink" href="7.7.html">7.7</a> 给定 $d$ 个二值属性的二分类任务，假设对于任何先验概率项的估算至少需 30 个样例，则在朴素贝叶斯分类器式(7.15)中估算先验概率项 $P(c)$ 需 $30 \times 2 = 60$ 个样例. 试估计在 AODE 式(7.23)中估算先验概率项 $P(c,x_i)$ 所需的样例数（分别考虑最好和最坏情形）.</p>
+<p><a class="wikilink" href="7.8.html">7.8</a> 考虑图 7.3，试证明：在同父结构中，若 $x_1$ 的取值未知，则 $x_3 \perp x_4$ 不成立；在顺序结构中，$y \perp z \mid x$，但 $y \perp z$ 不成立.</p>
+<p><a class="wikilink" href="7.9.html">7.9</a> 以西瓜数据集 2.0 为训练集，试基于 BIC 准则构建一个贝叶斯网.</p>
+<p><a class="wikilink" href="7.10.html">7.10</a> 以西瓜数据集 2.0 中属性“脐部”为隐变量，试基于 EM 算法构建一个贝叶斯网.</p><nav class="pager"><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html" title="Chapter 6 支持向量机">← Chapter 6 支持向量机</a><a class="pager-home" href="./">目录</a><a href="3.4.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html" title="3.4.1 为什么">3.4.1 为什么 →</a></nav>
     </article>
 
   </div>

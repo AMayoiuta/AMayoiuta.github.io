@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.9">
+  <title>7.9 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.9</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>以<a class="wikilink" href="%E8%A5%BF%E7%93%9C%E6%95%B0%E6%8D%AE%E9%9B%862.0.html">西瓜数据集2.0</a>为训练集，试基于 BIC 准则构建一个贝叶斯网.</p>
+<hr>
+<p>习题要我们以西瓜数据集 2.0 为训练集，用 BIC 评分挑出一张结构最优的贝叶斯网。数据共十七个样本、七个离散属性（色泽、根蒂、敲声、纹理、脐部、触感、好瓜），样本不多，正好适合把结构学习这件事从头做一遍。脚本见 <code>code/bayes_net_bic_7.9.py</code>。</p>
+<h2 id="sec-1">BIC 评分与贪心搜索</h2>
+<p>给定一张结构 $G$ 和参数 $\Theta$，BIC 评分写作（书式 (7.31)）</p>
+<p>$$\mathrm{BIC}(B\mid D)=\frac{\log m}{2}\,|B|-LL(B\mid D), \tag{7.31}$$</p>
+<p>我们要最大化它，等价于在"拟合优度 $LL$"和"复杂度 $|B|$"之间权衡。其中对数似然是把每个节点的经验条件概率表代回式 (7.29) 累加</p>
+<p>$$LL(B\mid D)=\sum_{i=1}^m\log P_B(\boldsymbol x_i), \tag{7.29}$$</p>
+<p>而参数个数 $|B|=\sum_i (N_i-1)\prod_{p\in\pi_i}N_p$，即每个节点 $(取值数-1)\times(父节点取值数之积)$ 的总和。书式 (7.32) 已经告诉我们，结构固定时参数用经验频率填就达到最优，所以真正要搜的只是结构。</p>
+<p>结构学习走贪心爬山：从空图出发，每一步枚举三种算子——加一条边、删一条边、反转一条边，要求新图仍然是有向无环图（用可达性检查防环），选能让 BIC 提升最多的那一步；当没有任何算子还能提升时停止。从空图到收敛只走了六步，评分从 $-125.1891$ 一路升到 $-119.3600$。</p>
+<table>
+<thead>
+<tr>
+<th>迭代</th>
+<th>BIC 评分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0（空图）</td>
+<td>$-125.1891$</td>
+</tr>
+<tr>
+<td>1</td>
+<td>$-123.5376$</td>
+</tr>
+<tr>
+<td>2</td>
+<td>$-122.3464$</td>
+</tr>
+<tr>
+<td>3</td>
+<td>$-121.2364$</td>
+</tr>
+<tr>
+<td>4</td>
+<td>$-120.4524$</td>
+</tr>
+<tr>
+<td>5</td>
+<td>$-119.8939$</td>
+</tr>
+<tr>
+<td>6（收敛）</td>
+<td>$-119.3600$</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-2">学到的结构</h2>
+<p>最终保留下来六条边：</p>
+<ul>
+<li>根蒂 → 敲声</li>
+<li>根蒂 → 脐部</li>
+<li>脐部 → 纹理</li>
+<li>脐部 → 触感</li>
+<li>纹理 → 好瓜</li>
+<li>触感 → 好瓜</li>
+</ul>
+<p>色泽在这个数据里既无父也无子，成了孤立节点。把这张图画出来，是一条"根蒂分出敲声和脐部，脐部再分出纹理和触感，纹理与触感汇向好瓜"的链状结构。既然好瓜直接挂在纹理和触感之下，而纹理、触感又都挂在脐部之下，那么脐部就成了连接根蒂与好瓜的一个关键中介——这一点在后面 <a class="wikilink" href="7.10.html">7.10</a>里会直接用到。</p>
+<p>举一个学到的条件概率表，脐部对根蒂的依赖：</p>
+<table>
+<thead>
+<tr>
+<th>根蒂</th>
+<th>脐部取值</th>
+<th>$\hat P$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>硬挺</td>
+<td>平坦</td>
+<td>$1.0000$</td>
+</tr>
+<tr>
+<td>稍蜷</td>
+<td>稍凹</td>
+<td>$0.7143$</td>
+</tr>
+<tr>
+<td>蜷缩</td>
+<td>凹陷</td>
+<td>$0.6250$</td>
+</tr>
+</tbody>
+</table>
+<p>其余节点（含好瓜对纹理、触感的联合条件概率）都已由脚本算好，数值较长，这里不一一罗列，需要核对时直接看脚本输出的条件概率表即可。</p>
+<hr>
+<p>Q：贪心爬到的这张网，是不是"最优"贝叶斯网？<br>
+A：不一定是全局最优。从所有可能的网络结构里搜最优本身就是 NP 难问题，书里也说了要用贪心或加约束来近似。贪心只保证"走一步比不走强"，容易停在局部最优；本例从空图出发得到的就是其中一个局部最优点，换不同的初始结构或允许更丰富的算子（比如一次加两条边），结果完全可能不同。这不影响我们把 BIC 这套"评分—搜索"的框架演示清楚。</p>
+<p>Q：BIC 里那一项 $(\log m)/2\,|B|$ 到底在罚什么？<br>
+A：它在罚模型的参数总量。样本数 $m$ 越大，这一项对参数个数的惩罚越重，于是越倾向于更稀疏的结构；样本很少时惩罚轻，模型可以更敢用参数去拟合。这正是最小描述长度（MDL）思想的体现：用更短编码描述数据才是好模型。</p><nav class="pager"><a href="7.8.html" title="7.8">← 7.8</a><a class="pager-home" href="./">目录</a><a href="7.10.html" title="7.10">7.10 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="7.10.html">7.10</a></li>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

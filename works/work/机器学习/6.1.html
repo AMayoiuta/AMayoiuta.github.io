@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.1">
+  <title>6.1 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.1</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试证明样本空间中任意点 $x$ 到超平面 $(w,b)$ 的距离为式(6.2)。</p>
+<blockquote>
+<p>样本空间中任意点 $x$ 到超平面 $(w,b)$ 的距离可写为<br>
+</p>
+</blockquote>
+<p>$$r=\frac{|w^{\mathrm{T}}x+b|}{\|w\|}.\tag{6.2}$$</p>
+<hr>
+<p><img src="assets/img/ch6_%E7%82%B9%E5%88%B0%E8%B6%85%E5%B9%B3%E9%9D%A2%E8%B7%9D%E7%A6%BB.svg" alt="ch6_点到超平面距离"></p>
+<p>我们从一个朴素的观察入手：把 $x$ 代进超平面方程，得到的 $w^{\mathrm{T}}x+b$ 其实是一个带符号的代数距离，它和真实欧氏距离之间只差了法向量长度 $\|w\|$ 这一个缩放因子，所以最后除以 $\|w\|$ 就把它校正回了几何距离。下面把这件事从"为什么 $w$ 是法向量"开始推一遍。</p>
+<p>超平面的定义是</p>
+<p>$$w^{\mathrm{T}}x+b=0.\tag{1}$$</p>
+<p>我们在平面上任取两点 $x_1,x_2$，它们都满足 $w^{\mathrm{T}}x_1+b=0$ 与 $w^{\mathrm{T}}x_2+b=0$，两式相减得</p>
+<p>$$w^{\mathrm{T}}(x_1-x_2)=0.\tag{2}$$</p>
+<p>$(x_1-x_2)$ 是平面内的任一方向向量，它和 $w$ 点积为 0，说明 $w$ 与平面内所有方向都正交，故 $w$ 垂直于整个平面，即为法向量。</p>
+<p>从 $x$ 到平面的最短连线必沿法向：否则由勾股定理会多出一段横向分量，它的平方只会让总长更大，不可能是最短。取平面上任一点 $x_0$ 满足 $w^{\mathrm{T}}x_0+b=0$，向量 $(x-x_0)$ 连接 $x$ 与 $x_0$，它投影到单位法向量 $w/\|w\|$ 上的有向长度就是</p>
+<p>$$(x-x_0)^{\mathrm{T}}\frac{w}{\|w\|}=\frac{w^{\mathrm{T}}(x-x_0)}{\|w\|}.\tag{3}$$</p>
+<p>距离取绝对值，并化简分子：</p>
+<p>$$w^{\mathrm{T}}(x-x_0)=w^{\mathrm{T}}x-w^{\mathrm{T}}x_0=w^{\mathrm{T}}x-(-b)=w^{\mathrm{T}}x+b.\tag{4}$$</p>
+<p>合起来即得式(6.2)：</p>
+<p>$$r=\frac{|w^{\mathrm{T}}x+b|}{\|w\|}.\tag{6.2}$$</p>
+<hr>
+<p>用图上那组真实数字验算一遍。超平面取 $w=[3,4]^{\mathrm{T}},\ b=-10$，即直线 $3x_1+4x_2=10$；点取 $x=(0,0)$。代入：</p>
+<p>$$|w^{\mathrm{T}}x+b|=|0+0-10|=10,\qquad \|w\|=\sqrt{3^2+4^2}=5,$$</p>
+<p>故 $r=10/5=2$。垂足也能直接算出来：</p>
+<p>$$x_0=x-\frac{w^{\mathrm{T}}x+b}{\|w\|^2}w=(0,0)-\frac{-10}{25}[3,4]=(1.2,1.6).\tag{5}$$</p>
+<p>验证 $(1.2,1.6)$ 落在直线上：$3\times1.2+4\times1.6=3.6+6.4=10$，成立；且 $\|x-x_0\|=\sqrt{1.2^2+1.6^2}=2$，与式(6.2)一致。这里红段 $x\to x_0$ 恰好沿 $w$ 方向（因为 $x_0-x=0.4w$），正说明最短距离的方向就是法向。</p><nav class="pager"><a href="5.10.html" title="5.10">← 5.10</a><a class="pager-home" href="./">目录</a><a href="6.2.html" title="6.2">6.2 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

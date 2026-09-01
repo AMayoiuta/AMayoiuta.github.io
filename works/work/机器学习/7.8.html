@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.8">
+  <title>7.8 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.8</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>考虑图 7.3，试证明：在同父结构中，若 $x_1$ 的取值未知，则 $x_3 \perp x_4$ 不成立；在顺序结构中，$y \perp z \mid x$，但 $y \perp z$ 不成立.</p>
+<hr>
+<p>我们先把图 7.3 里两种结构的联合分布写出来。式 (7.26) 告诉我们，给定父结点后每个变量只与父结点有关，所以同父结构 $x_1\to x_3$、$x_1\to x_4$ 下</p>
+<p>$$P(x_1,x_3,x_4)=P(x_1)\,P(x_3\mid x_1)\,P(x_4\mid x_1), \tag{1}$$</p>
+<p>顺序结构 $y\to x\to z$ 下</p>
+<p>$$P(y,x,z)=P(y)\,P(x\mid y)\,P(z\mid x). \tag{2}$$</p>
+<p>同父结构：边际不独立</p>
+<p>把 $x_1$ 边缘化，得到 $x_3$ 与 $x_4$ 的边际联合</p>
+<p>$$P(x_3,x_4)=\sum_{x_1}P(x_1)\,P(x_3\mid x_1)\,P(x_4\mid x_1). \tag{3}$$</p>
+<p>这个和式一般不能拆成 $P(x_3)P(x_4)$ 的乘积，因为求和项里 $P(x_3\mid x_1)$ 与 $P(x_4\mid x_1)$ 依赖于同一个 $x_1$，两个因子被 $x_1$ 绑定在一起，求和后它们之间仍可能留下依赖。给定 $x_1$ 时情形不同</p>
+<p>$$P(x_3,x_4\mid x_1)=\frac{P(x_1,x_3,x_4)}{P(x_1)}=P(x_3\mid x_1)\,P(x_4\mid x_1), \tag{4}$$</p>
+<p>即 $x_3\perp x_4\mid x_1$ 成立；一旦 $x_1$ 未知、不再固定，$x_3$ 与 $x_4$ 通过它们共同的父结点 $x_1$ 关联起来。</p>
+<p>要说明"不成立"是可能的，构造一个反例。令 $x_1,x_3,x_4$ 均取 $\{0,1\}$，设</p>
+<table>
+<thead>
+<tr>
+<th>$x_1$</th>
+<th>$P(x_1)$</th>
+<th>$P(x_3{=}1\mid x_1)$</th>
+<th>$P(x_4{=}1\mid x_1)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.5</td>
+<td>0.9</td>
+<td>0.9</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.5</td>
+<td>0.1</td>
+<td>0.1</td>
+</tr>
+</tbody>
+</table>
+<p>由式 (3) 算得</p>
+<p>$$P(x_3{=}1)=\sum_{x_1}P(x_1)P(x_3{=}1\mid x_1)=0.5\times0.9+0.5\times0.1=0.5,$$</p>
+<p>同理 $P(x_4{=}1)=0.5$，而</p>
+<p>$$P(x_3{=}1,x_4{=}1)=\sum_{x_1}P(x_1)P(x_3{=}1\mid x_1)P(x_4{=}1\mid x_1)
+=0.5\times0.9^2+0.5\times0.1^2=0.41.$$</p>
+<p>若 $x_3\perp x_4$ 成立，应有 $P(x_3{=}1,x_4{=}1)=P(x_3{=}1)P(x_4{=}1)=0.25$，而实际是 $0.41\neq0.25$，故 $x_3\perp x_4$ 不成立。这说明 $x_1$ 的取值一旦未知，同父结构下两个子结点便不再独立。</p>
+<p>顺序结构：条件独立成立，边际不独立</p>
+<p>给定 $x$ 时，</p>
+<p>$$P(y,z\mid x)=\frac{P(y,x,z)}{P(x)}
+=\frac{P(y)\,P(x\mid y)\,P(z\mid x)}{P(x)}
+=P(y\mid x)\,P(z\mid x), \tag{5}$$</p>
+<p>即 $y\perp z\mid x$ 成立。$x$ 把 $y$ 到 $z$ 的路径截断，两端在已知中间变量后互不牵扯。</p>
+<p>把 $x$ 边缘化则得到</p>
+<p>$$P(y,z)=\sum_{x}P(y,x,z)
+=\sum_{x}P(y)\,P(x\mid y)\,P(z\mid x)
+=P(y)\sum_{x}P(x\mid y)\,P(z\mid x). \tag{6}$$</p>
+<p>括号里的和一般不等于 $P(z)$（它仍以 $y$ 为条件），故 $P(y,z)$ 一般不等于 $P(y)P(z)$，即 $y$ 与 $z$ 边际独立 $y\perp\!\!\!\perp z$ 不成立。</p>
+<p>同样构造反例。令 $y,x,z$ 均取 $\{0,1\}$，设</p>
+<table>
+<thead>
+<tr>
+<th>条件概率</th>
+<th>取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$P(y{=}1)$</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>$P(x{=}1\mid y{=}1),\ P(x{=}1\mid y{=}0)$</td>
+<td>0.9, 0.1</td>
+</tr>
+<tr>
+<td>$P(z{=}1\mid x{=}1),\ P(z{=}1\mid x{=}0)$</td>
+<td>0.9, 0.1</td>
+</tr>
+</tbody>
+</table>
+<p>先算 $P(x{=}1)=0.5\times0.9+0.5\times0.1=0.5$，进而 $P(z{=}1)=0.5\times0.9+0.5\times0.1=0.5$。再由式 (6)</p>
+<p>$$P(y{=}1,z{=}1)=P(y{=}1)\sum_x P(x\mid y{=}1)P(z{=}1\mid x)
+=0.5\times(0.9\times0.9+0.1\times0.1)=0.41.$$</p>
+<p>若边际独立应有 $P(y{=}1)P(z{=}1)=0.25$，而 $0.41\neq0.25$，故 $y\perp\!\!\!\perp z$ 不成立。</p>
+<blockquote>
+<p>两类结构里，条件独立都成立、边际独立却不成立，症结都在"被边缘化的那个变量"：同父结构里 $x_1$ 是 $x_3,x_4$ 的共同原因，顺序结构里 $x$ 是 $y,z$ 之间的桥梁；已知它时就掐断了关联，未知时关联便经由它保留下来。这与图 7.2 道德图里"用 $\boldsymbol z$ 把 $x,y$ 分开"的 D-分离判据是一回事。</p>
+</blockquote>
+<p>Q：两个反例的数值为什么恰好都是 0.41 对 0.25？</p>
+<p>A：两个反例的图结构在反例设定下是对称的：同父结构里 $x_3,x_4\mid x_1$ 各以 0.9/0.1 挂在同一父上，顺序结构里 $x\mid y$ 与 $z\mid x$ 也各以 0.9/0.1 相连，于是独立假设下的乘积都是 $0.5\times0.5=0.25$，而联合都是 $0.5\times(0.9^2+0.1^2)=0.41$。数值相同只是设定对称的结果，并非必然；要证"不成立"，任意一个使联合不等于乘积的例子都够用。</p><nav class="pager"><a href="7.7.html" title="7.7">← 7.7</a><a class="pager-home" href="./">目录</a><a href="7.9.html" title="7.9">7.9 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

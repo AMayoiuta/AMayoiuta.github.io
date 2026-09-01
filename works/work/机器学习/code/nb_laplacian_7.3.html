@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — nb_laplacian_7.3 源码">
+  <title>nb_laplacian_7.3 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>nb_laplacian_7.3</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/nb_laplacian_7.3.py · 242 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">nb_laplacian_7.3.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="linenos">  2</span><span class="sd">&quot;&quot;&quot;拉普拉斯修正的朴素贝叶斯分类器（习题 7.3）。</span>
+<span class="linenos">  3</span>
+<span class="linenos">  4</span><span class="sd">以西瓜数据集 3.0 为训练集，对 p.151 的&quot;测 1&quot;样本做判别。</span>
+<span class="linenos">  5</span>
+<span class="linenos">  6</span><span class="sd">核心公式（周志华《机器学习》第 7 章）：</span>
+<span class="linenos">  7</span><span class="sd">  - 类先验（式 7.19，拉普拉斯修正）：  P̂(c)   = (|D_c| + α) / (|D| + α·N)</span>
+<span class="linenos">  8</span><span class="sd">  - 离散条件概率（式 7.20）：           P̂(x_i|c) = (|D_{c,x_i}| + α) / (|D_c| + α·N_i)</span>
+<span class="linenos">  9</span><span class="sd">  - 连续条件概率（式 7.18，正态密度）：  p(x_i|c) = 1/(√(2π)·σ_{c,i})·exp(-(x_i-μ_{c,i})²/(2σ_{c,i}²))</span>
+<span class="linenos"> 10</span><span class="sd">  - 判别（式 7.15）：                    h(x) = argmax_c P̂(c)·∏_i P̂(x_i|c)</span>
+<span class="linenos"> 11</span>
+<span class="linenos"> 12</span><span class="sd">其中 N 是类别数，N_i 是第 i 个属性的取值种数；α=1 即书里的拉普拉斯修正，</span>
+<span class="linenos"> 13</span><span class="sd">α=0 退化为无平滑的极大似然版本（式 7.16/7.17），留作对照。</span>
+<span class="linenos"> 14</span>
+<span class="linenos"> 15</span><span class="sd">约定：连续属性的方差取样本方差（ddof=1），与书 p.151 的示例数值一致；</span>
+<span class="linenos"> 16</span><span class="sd">拉普拉斯修正针对的是离散概率表与先验，连续属性用正态密度本身不会取到 0，</span>
+<span class="linenos"> 17</span><span class="sd">故不做平滑。</span>
+<span class="linenos"> 18</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 19</span>
+<span class="linenos"> 20</span><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="linenos"> 21</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="linenos"> 22</span><span class="kn">from</span> <span class="nn">math</span> <span class="kn">import</span> <span class="n">sqrt</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">exp</span><span class="p">,</span> <span class="n">log</span>
+<span class="linenos"> 23</span>
+<span class="linenos"> 24</span>
+<span class="linenos"> 25</span><span class="k">class</span> <span class="nc">LaplacianNaiveBayes</span><span class="p">:</span>
+<span class="linenos"> 26</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;拉普拉斯修正朴素贝叶斯分类器。</span>
+<span class="linenos"> 27</span>
+<span class="linenos"> 28</span><span class="sd">    训练阶段只做&quot;计数&quot;：统计每类的先验、每个离散属性的取值计数、每个连续属性</span>
+<span class="linenos"> 29</span><span class="sd">    的均值与（样本）方差；预测阶段把需要的量取出来，在 log 空间相加以避免连乘下溢。</span>
+<span class="linenos"> 30</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 31</span>
+<span class="linenos"> 32</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">discrete_attrs</span><span class="p">,</span> <span class="n">continuous_attrs</span><span class="p">,</span> <span class="n">label_col</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+<span class="linenos"> 33</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;初始化分类器。</span>
+<span class="linenos"> 34</span>
+<span class="linenos"> 35</span><span class="sd">        Parameters</span>
+<span class="linenos"> 36</span><span class="sd">        ----------</span>
+<span class="linenos"> 37</span><span class="sd">        discrete_attrs : list[str]</span>
+<span class="linenos"> 38</span><span class="sd">            离散（类别型）属性列名，其条件概率走式 (7.20) 拉普拉斯平滑。</span>
+<span class="linenos"> 39</span><span class="sd">        continuous_attrs : list[str]</span>
+<span class="linenos"> 40</span><span class="sd">            连续属性列名，其条件概率走式 (7.18) 正态密度。</span>
+<span class="linenos"> 41</span><span class="sd">        label_col : str</span>
+<span class="linenos"> 42</span><span class="sd">            类别标记列名（如&quot;好瓜&quot;）。</span>
+<span class="linenos"> 43</span><span class="sd">        alpha : float</span>
+<span class="linenos"> 44</span><span class="sd">            拉普拉斯平滑系数；α=1 为书中修正，α=0 为无平滑对照。</span>
+<span class="linenos"> 45</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos"> 46</span>        <span class="bp">self</span><span class="o">.</span><span class="n">discrete_attrs</span> <span class="o">=</span> <span class="n">discrete_attrs</span>
+<span class="linenos"> 47</span>        <span class="bp">self</span><span class="o">.</span><span class="n">continuous_attrs</span> <span class="o">=</span> <span class="n">continuous_attrs</span>
+<span class="linenos"> 48</span>        <span class="bp">self</span><span class="o">.</span><span class="n">label_col</span> <span class="o">=</span> <span class="n">label_col</span>
+<span class="linenos"> 49</span>        <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">=</span> <span class="n">alpha</span>
+<span class="linenos"> 50</span>        <span class="c1"># 下列字典在 fit 中填充</span>
+<span class="linenos"> 51</span>        <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span> <span class="o">=</span> <span class="kc">None</span>          <span class="c1"># 类别集合</span>
+<span class="linenos"> 52</span>        <span class="bp">self</span><span class="o">.</span><span class="n">prior_</span> <span class="o">=</span> <span class="p">{}</span>              <span class="c1"># P̂(c)：每类的（修正后）先验</span>
+<span class="linenos"> 53</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n_classes_</span> <span class="o">=</span> <span class="kc">None</span>        <span class="c1"># N：类别数</span>
+<span class="linenos"> 54</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n_total_</span> <span class="o">=</span> <span class="kc">None</span>          <span class="c1"># |D|：训练样本总数</span>
+<span class="linenos"> 55</span>        <span class="bp">self</span><span class="o">.</span><span class="n">disc_count_</span> <span class="o">=</span> <span class="p">{}</span>         <span class="c1"># 离散计数：attr -&gt; {class -&gt; {value: count}}</span>
+<span class="linenos"> 56</span>        <span class="bp">self</span><span class="o">.</span><span class="n">disc_nvalues_</span> <span class="o">=</span> <span class="p">{}</span>       <span class="c1"># N_i：每个离散属性的取值种数</span>
+<span class="linenos"> 57</span>        <span class="bp">self</span><span class="o">.</span><span class="n">cont_stat_</span> <span class="o">=</span> <span class="p">{}</span>          <span class="c1"># 连续统计：attr -&gt; {class -&gt; (μ, σ)}</span>
+<span class="linenos"> 58</span>
+<span class="linenos"> 59</span>    <span class="k">def</span> <span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">):</span>
+<span class="linenos"> 60</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;在训练集 df 上估计全部概率/参数。</span>
+<span class="linenos"> 61</span>
+<span class="linenos"> 62</span><span class="sd">        Parameters</span>
+<span class="linenos"> 63</span><span class="sd">        ----------</span>
+<span class="linenos"> 64</span><span class="sd">        df : pandas.DataFrame</span>
+<span class="linenos"> 65</span><span class="sd">            训练数据，须含 discrete_attrs、continuous_attrs 与 label_col 列。</span>
+<span class="linenos"> 66</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos"> 67</span>        <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">label_col</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+<span class="linenos"> 68</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n_classes_</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span>
+<span class="linenos"> 69</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n_total_</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<span class="linenos"> 70</span>
+<span class="linenos"> 71</span>        <span class="c1"># 1) 类先验：式 (7.19) 的推广形式</span>
+<span class="linenos"> 72</span>        <span class="c1">#    P̂(c) = (|D_c| + α) / (|D| + α·N)</span>
+<span class="linenos"> 73</span>        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos"> 74</span>            <span class="n">n_c</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">df</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">label_col</span><span class="p">]</span> <span class="o">==</span> <span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>     <span class="c1"># |D_c|：类 c 的样本数</span>
+<span class="linenos"> 75</span>            <span class="bp">self</span><span class="o">.</span><span class="n">prior_</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">n_c</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_total_</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_classes_</span><span class="p">)</span>
+<span class="linenos"> 76</span>
+<span class="linenos"> 77</span>        <span class="c1"># 2) 离散属性：按 (属性, 类, 取值) 计数，N_i 取自训练集出现过的取值种数</span>
+<span class="linenos"> 78</span>        <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_attrs</span><span class="p">:</span>
+<span class="linenos"> 79</span>            <span class="bp">self</span><span class="o">.</span><span class="n">disc_count_</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="p">{}</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">}</span>
+<span class="linenos"> 80</span>            <span class="n">n_values</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>                  <span class="c1"># N_i：该属性取值种数</span>
+<span class="linenos"> 81</span>            <span class="bp">self</span><span class="o">.</span><span class="n">disc_nvalues_</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">n_values</span>
+<span class="linenos"> 82</span>            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos"> 83</span>                <span class="n">sub</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">label_col</span><span class="p">]</span> <span class="o">==</span> <span class="n">c</span><span class="p">]</span>          <span class="c1"># D_c：类 c 的子集</span>
+<span class="linenos"> 84</span>                <span class="n">counts</span> <span class="o">=</span> <span class="n">sub</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+<span class="linenos"> 85</span>                <span class="bp">self</span><span class="o">.</span><span class="n">disc_count_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span>
+<span class="linenos"> 86</span>
+<span class="linenos"> 87</span>        <span class="c1"># 3) 连续属性：每类估计均值 μ 与样本标准差 σ（ddof=1，与书 p.151 一致）</span>
+<span class="linenos"> 88</span>        <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">continuous_attrs</span><span class="p">:</span>
+<span class="linenos"> 89</span>            <span class="bp">self</span><span class="o">.</span><span class="n">cont_stat_</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos"> 90</span>            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos"> 91</span>                <span class="n">sub</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">label_col</span><span class="p">]</span> <span class="o">==</span> <span class="n">c</span><span class="p">][</span><span class="n">attr</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="linenos"> 92</span>                <span class="n">mu</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>                            <span class="c1"># 式 (7.12) 的均值</span>
+<span class="linenos"> 93</span>                <span class="n">sigma</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>                    <span class="c1"># 样本标准差（书示例约定）</span>
+<span class="linenos"> 94</span>                <span class="bp">self</span><span class="o">.</span><span class="n">cont_stat_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">)</span>
+<span class="linenos"> 95</span>        <span class="k">return</span> <span class="bp">self</span>
+<span class="linenos"> 96</span>
+<span class="linenos"> 97</span>    <span class="nd">@staticmethod</span>
+<span class="linenos"> 98</span>    <span class="k">def</span> <span class="nf">_gaussian</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">):</span>
+<span class="linenos"> 99</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;式 (7.18)：正态条件概率密度。</span>
+<span class="linenos">100</span>
+<span class="linenos">101</span><span class="sd">        Parameters</span>
+<span class="linenos">102</span><span class="sd">        ----------</span>
+<span class="linenos">103</span><span class="sd">        x : float</span>
+<span class="linenos">104</span><span class="sd">            连续属性的取值。</span>
+<span class="linenos">105</span><span class="sd">        mu : float</span>
+<span class="linenos">106</span><span class="sd">            该类该属性的均值 μ_{c,i}。</span>
+<span class="linenos">107</span><span class="sd">        sigma : float</span>
+<span class="linenos">108</span><span class="sd">            该类该属性的（样本）标准差 σ_{c,i}。</span>
+<span class="linenos">109</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">110</span>        <span class="n">coeff</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">pi</span><span class="p">)</span> <span class="o">*</span> <span class="n">sigma</span><span class="p">)</span>
+<span class="linenos">111</span>        <span class="n">exponent</span> <span class="o">=</span> <span class="o">-</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<span class="linenos">112</span>        <span class="k">return</span> <span class="n">coeff</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="n">exponent</span><span class="p">)</span>
+<span class="linenos">113</span>
+<span class="linenos">114</span>    <span class="k">def</span> <span class="nf">_log_prior</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+<span class="linenos">115</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;log P̂(c)。&quot;&quot;&quot;</span>
+<span class="linenos">116</span>        <span class="k">return</span> <span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prior_</span><span class="p">[</span><span class="n">c</span><span class="p">])</span>
+<span class="linenos">117</span>
+<span class="linenos">118</span>    <span class="k">def</span> <span class="nf">_log_disc_cond</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+<span class="linenos">119</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;式 (7.20) 的 log 版本：log P̂(value | c)。</span>
+<span class="linenos">120</span>
+<span class="linenos">121</span><span class="sd">        计数 lookup 计不到的取值按 0 处理，于是 (0 + α)/(|D_c| + α·N_i) 仍为正。</span>
+<span class="linenos">122</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">123</span>        <span class="n">n_c</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">disc_count_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>      <span class="c1"># |D_c|</span>
+<span class="linenos">124</span>        <span class="n">cnt</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">disc_count_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>      <span class="c1"># |D_{c, value}|</span>
+<span class="linenos">125</span>        <span class="n">n_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">disc_nvalues_</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span>                     <span class="c1"># N_i</span>
+<span class="linenos">126</span>        <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">cnt</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_c</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">n_i</span><span class="p">)</span>
+<span class="linenos">127</span>        <span class="k">return</span> <span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+<span class="linenos">128</span>
+<span class="linenos">129</span>    <span class="k">def</span> <span class="nf">_log_cont_cond</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+<span class="linenos">130</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;式 (7.18) 的 log 版本：log p(value | c)。&quot;&quot;&quot;</span>
+<span class="linenos">131</span>        <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cont_stat_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span>
+<span class="linenos">132</span>        <span class="k">return</span> <span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_gaussian</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">))</span>
+<span class="linenos">133</span>
+<span class="linenos">134</span>    <span class="k">def</span> <span class="nf">predict_proba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="linenos">135</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;对单个样本 x 输出每个类的未归一化 log 后验（式 7.15 的 log 形式）。</span>
+<span class="linenos">136</span>
+<span class="linenos">137</span><span class="sd">        Parameters</span>
+<span class="linenos">138</span><span class="sd">        ----------</span>
+<span class="linenos">139</span><span class="sd">        x : dict</span>
+<span class="linenos">140</span><span class="sd">            属性名 -&gt; 取值；离散给字符串，连续给 float。</span>
+<span class="linenos">141</span>
+<span class="linenos">142</span><span class="sd">        Returns</span>
+<span class="linenos">143</span><span class="sd">        -------</span>
+<span class="linenos">144</span><span class="sd">        dict</span>
+<span class="linenos">145</span><span class="sd">            类别 -&gt; 未归一化对数得分 log P̂(c) + Σ_i log P̂(x_i | c)。</span>
+<span class="linenos">146</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">147</span>        <span class="n">scores</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos">148</span>        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos">149</span>            <span class="n">s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_prior</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>                         <span class="c1"># log P̂(c)</span>
+<span class="linenos">150</span>            <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_attrs</span><span class="p">:</span>
+<span class="linenos">151</span>                <span class="n">s</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_disc_cond</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="n">attr</span><span class="p">],</span> <span class="n">c</span><span class="p">)</span>
+<span class="linenos">152</span>            <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">continuous_attrs</span><span class="p">:</span>
+<span class="linenos">153</span>                <span class="n">s</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_cont_cond</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="n">attr</span><span class="p">],</span> <span class="n">c</span><span class="p">)</span>
+<span class="linenos">154</span>            <span class="n">scores</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span>
+<span class="linenos">155</span>        <span class="k">return</span> <span class="n">scores</span>
+<span class="linenos">156</span>
+<span class="linenos">157</span>    <span class="k">def</span> <span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="linenos">158</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;对单个样本做判别，返回 argmax 类别。&quot;&quot;&quot;</span>
+<span class="linenos">159</span>        <span class="n">scores</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="linenos">160</span>        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">scores</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+<span class="linenos">161</span>
+<span class="linenos">162</span>
+<span class="linenos">163</span><span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+<span class="linenos">164</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;训练两个版本并判别测 1，把结果打印成 markdown 友好表格。&quot;&quot;&quot;</span>
+<span class="linenos">165</span>    <span class="n">csv_path</span> <span class="o">=</span> <span class="s2">&quot;code/data/西瓜数据集3.0.csv&quot;</span>
+<span class="linenos">166</span>    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">csv_path</span><span class="p">)</span>
+<span class="linenos">167</span>
+<span class="linenos">168</span>    <span class="n">discrete_attrs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;色泽&quot;</span><span class="p">,</span> <span class="s2">&quot;根蒂&quot;</span><span class="p">,</span> <span class="s2">&quot;敲声&quot;</span><span class="p">,</span> <span class="s2">&quot;纹理&quot;</span><span class="p">,</span> <span class="s2">&quot;脐部&quot;</span><span class="p">,</span> <span class="s2">&quot;触感&quot;</span><span class="p">]</span>
+<span class="linenos">169</span>    <span class="n">continuous_attrs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;密度&quot;</span><span class="p">,</span> <span class="s2">&quot;含糖率&quot;</span><span class="p">]</span>
+<span class="linenos">170</span>    <span class="n">label_col</span> <span class="o">=</span> <span class="s2">&quot;好瓜&quot;</span>
+<span class="linenos">171</span>
+<span class="linenos">172</span>    <span class="c1"># 测 1（p.151）：青绿,蜷缩,浊响,清晰,凹陷,硬滑,0.697,0.460</span>
+<span class="linenos">173</span>    <span class="n">x_test</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos">174</span>        <span class="s2">&quot;色泽&quot;</span><span class="p">:</span> <span class="s2">&quot;青绿&quot;</span><span class="p">,</span> <span class="s2">&quot;根蒂&quot;</span><span class="p">:</span> <span class="s2">&quot;蜷缩&quot;</span><span class="p">,</span> <span class="s2">&quot;敲声&quot;</span><span class="p">:</span> <span class="s2">&quot;浊响&quot;</span><span class="p">,</span>
+<span class="linenos">175</span>        <span class="s2">&quot;纹理&quot;</span><span class="p">:</span> <span class="s2">&quot;清晰&quot;</span><span class="p">,</span> <span class="s2">&quot;脐部&quot;</span><span class="p">:</span> <span class="s2">&quot;凹陷&quot;</span><span class="p">,</span> <span class="s2">&quot;触感&quot;</span><span class="p">:</span> <span class="s2">&quot;硬滑&quot;</span><span class="p">,</span>
+<span class="linenos">176</span>        <span class="s2">&quot;密度&quot;</span><span class="p">:</span> <span class="mf">0.697</span><span class="p">,</span> <span class="s2">&quot;含糖率&quot;</span><span class="p">:</span> <span class="mf">0.460</span><span class="p">,</span>
+<span class="linenos">177</span>    <span class="p">}</span>
+<span class="linenos">178</span>
+<span class="linenos">179</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 类先验（式 7.19，α=1 拉普拉斯修正）&quot;</span><span class="p">)</span>
+<span class="linenos">180</span>    <span class="n">nb</span> <span class="o">=</span> <span class="n">LaplacianNaiveBayes</span><span class="p">(</span><span class="n">discrete_attrs</span><span class="p">,</span> <span class="n">continuous_attrs</span><span class="p">,</span> <span class="n">label_col</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<span class="linenos">181</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 类别 | P̂(c) |&quot;</span><span class="p">)</span>
+<span class="linenos">182</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">183</span>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nb</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos">184</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">nb</span><span class="o">.</span><span class="n">prior_</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">185</span>
+<span class="linenos">186</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">187</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 离散属性条件概率 P̂(x_i | c)（α=1）&quot;</span><span class="p">)</span>
+<span class="linenos">188</span>    <span class="c1"># 表头跟随 classes_ 实际顺序（按 Unicode 排序为 否、是），避免列与数值错位</span>
+<span class="linenos">189</span>    <span class="n">header</span> <span class="o">=</span> <span class="s2">&quot;| 属性 | 取值 | &quot;</span> <span class="o">+</span> <span class="s2">&quot; | &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;P̂(·|好瓜=</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">)&quot;</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nb</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot; |&quot;</span>
+<span class="linenos">190</span>    <span class="n">sep</span> <span class="o">=</span> <span class="s2">&quot;| --- | --- | &quot;</span> <span class="o">+</span> <span class="s2">&quot; | &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="s2">&quot;---&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">nb</span><span class="o">.</span><span class="n">classes_</span><span class="p">))</span> <span class="o">+</span> <span class="s2">&quot; |&quot;</span>
+<span class="linenos">191</span>    <span class="nb">print</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
+<span class="linenos">192</span>    <span class="nb">print</span><span class="p">(</span><span class="n">sep</span><span class="p">)</span>
+<span class="linenos">193</span>    <span class="c1"># 按属性聚合，每个取值一行、按类别顺序并排打印</span>
+<span class="linenos">194</span>    <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">discrete_attrs</span><span class="p">:</span>
+<span class="linenos">195</span>        <span class="n">n_i</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">disc_nvalues_</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span>
+<span class="linenos">196</span>        <span class="c1"># 收集该属性出现过的全部取值</span>
+<span class="linenos">197</span>        <span class="n">values</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="linenos">198</span>        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nb</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos">199</span>            <span class="n">values</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">nb</span><span class="o">.</span><span class="n">disc_count_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+<span class="linenos">200</span>        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+<span class="linenos">201</span>            <span class="n">row</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">202</span>            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nb</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos">203</span>                <span class="n">n_c</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">nb</span><span class="o">.</span><span class="n">disc_count_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="linenos">204</span>                <span class="n">cnt</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">disc_count_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="linenos">205</span>                <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">cnt</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_c</span> <span class="o">+</span> <span class="n">n_i</span><span class="p">)</span>
+<span class="linenos">206</span>                <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+<span class="linenos">207</span>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> | &quot;</span> <span class="o">+</span> <span class="s2">&quot; | &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot; |&quot;</span><span class="p">)</span>
+<span class="linenos">208</span>
+<span class="linenos">209</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">210</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 连续属性参数（正态密度，式 7.18）&quot;</span><span class="p">)</span>
+<span class="linenos">211</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 属性 | 类别 | μ | σ |&quot;</span><span class="p">)</span>
+<span class="linenos">212</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">213</span>    <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">continuous_attrs</span><span class="p">:</span>
+<span class="linenos">214</span>        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nb</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos">215</span>            <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">cont_stat_</span><span class="p">[</span><span class="n">attr</span><span class="p">][</span><span class="n">c</span><span class="p">]</span>
+<span class="linenos">216</span>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">mu</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">sigma</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">217</span>
+<span class="linenos">218</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">219</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">220</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">221</span>
+<span class="linenos">222</span>    <span class="c1"># 判别测 1：分别用拉普拉斯版 (α=1) 与无平滑对照版 (α=0)</span>
+<span class="linenos">223</span>    <span class="n">nb_lap</span> <span class="o">=</span> <span class="n">LaplacianNaiveBayes</span><span class="p">(</span><span class="n">discrete_attrs</span><span class="p">,</span> <span class="n">continuous_attrs</span><span class="p">,</span> <span class="n">label_col</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<span class="linenos">224</span>    <span class="n">nb_raw</span> <span class="o">=</span> <span class="n">LaplacianNaiveBayes</span><span class="p">(</span><span class="n">discrete_attrs</span><span class="p">,</span> <span class="n">continuous_attrs</span><span class="p">,</span> <span class="n">label_col</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<span class="linenos">225</span>
+<span class="linenos">226</span>    <span class="n">scores_lap</span> <span class="o">=</span> <span class="n">nb_lap</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span>
+<span class="linenos">227</span>    <span class="n">scores_raw</span> <span class="o">=</span> <span class="n">nb_raw</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span>
+<span class="linenos">228</span>
+<span class="linenos">229</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 测 1 判别（log 空间得分，值越大越好）&quot;</span><span class="p">)</span>
+<span class="linenos">230</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 类别 | 拉普拉斯 (α=1) log 得分 | 无平滑 (α=0) log 得分 | 拉普拉斯决策 |&quot;</span><span class="p">)</span>
+<span class="linenos">231</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">232</span>    <span class="n">pred_lap</span> <span class="o">=</span> <span class="n">nb_lap</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span>
+<span class="linenos">233</span>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nb_lap</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos">234</span>        <span class="n">mark</span> <span class="o">=</span> <span class="s2">&quot;← 选中&quot;</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="n">pred_lap</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+<span class="linenos">235</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">scores_lap</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">scores_raw</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">mark</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">236</span>
+<span class="linenos">237</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">238</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;结论：拉普拉斯修正朴素贝叶斯将测 1 判别为 **好瓜=</span><span class="si">{</span><span class="n">pred_lap</span><span class="si">}</span><span class="s2">**。&quot;</span><span class="p">)</span>
+<span class="linenos">239</span>
+<span class="linenos">240</span>
+<span class="linenos">241</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">242</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

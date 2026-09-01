@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.6">
+  <title>7.6 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.6</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试编程实现 AODE 分类器，并以<a class="wikilink" href="%E8%A5%BF%E7%93%9C%E6%95%B0%E6%8D%AE%E9%9B%863.0.html">西瓜数据集3.0</a>为训练集，对 p.151 的“测 1”样本进行判别.</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>色泽</th>
+<th>根蒂</th>
+<th>敲声</th>
+<th>纹理</th>
+<th>脐部</th>
+<th>触感</th>
+<th>密度</th>
+<th>含糖率</th>
+<th>好瓜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>测 1</td>
+<td>青绿</td>
+<td>蜷缩</td>
+<td>浊响</td>
+<td>清晰</td>
+<td>凹陷</td>
+<td>硬滑</td>
+<td>0.697</td>
+<td>0.460</td>
+<td>?</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p>习题要求我们把 AODE（Averaged One-Dependent Estimator）写成可运行的程序，用西瓜数据集 3.0 训练，再去判别书里 p.151 的"测 1"样本。AODE 的思路在第七章笔记正文里已经写过：把每一个属性都轮流当"超父"，各建一个 SPODE，再把那些"超父取值在训练集里出现得够多"的 SPODE 集成起来，具体就是书式 (7.23)</p>
+<p>$$P(c\mid\boldsymbol{x})\propto\sum_{\substack{i=1\\|D_{x_i}|\ge m'}}^d P(c,x_i)\prod_{j=1}^d P(x_j\mid c,x_i). \tag{7.23}$$</p>
+<p>其中需要的两项概率走拉普拉斯修正（书式 (7.24)、(7.25)）</p>
+<p>$$\hat P(c,x_i)=\frac{|D_{c,x_i}|+1}{|D|+N_i},\qquad \hat P(x_j\mid c,x_i)=\frac{|D_{c,x_i,x_j}|+1}{|D_{c,x_i}|+N_j}. \tag{7.24、7.25}$$</p>
+<h2 id="sec-1">实现上的一点取舍</h2>
+<p>西瓜数据集 3.0 的八个属性里，色泽、根蒂、敲声、纹理、脐部、触感这六个是离散类别属性，密度、含糖率两个是连续属性。式 (7.23)–(7.25) 完全是按离散属性定义的，连续属性塞进 $P(x_j\mid c,x_i)$ 需要另立一套高斯估计，已经超出本节公式的范围。所以这份实现只在六个离散属性上做 AODE，连续属性留作扩展，脚本见 <code>code/aode_watermelon_7.6.py</code>。</p>
+<p>另一个值得说明的地方是 $m'$。西瓜 3.0 只有十七个样本，只要给一个正的阈值，就会把绝大多数的超父候选剔除，集成退化成空；这里取 $m'=0$，也就是"超父取值只要在训练集里出现过就纳入集成"。连乘 $\prod_j P(x_j\mid c,x_i)$ 在六个属性上仍是连乘，所以判别时用对数空间相加，既避开了下溢，也免得为了归一化去算那个麻烦的配分常数。</p>
+<h2 id="sec-2">"测 1"的判别结果</h2>
+<p>"测 1"的六个离散属性取值为 青绿、蜷缩、浊响、清晰、凹陷、硬滑，跑出来的未归一化对数得分如下</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>AODE 对数得分 $\log\sum_i w_{c,i}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>好瓜=是</td>
+<td>$-2.3335$</td>
+</tr>
+<tr>
+<td>好瓜=否</td>
+<td>$-5.7234$</td>
+</tr>
+</tbody>
+</table>
+<p>得分是未归一化的，但两类比大小就够了：是类远高于否类，于是 AODE 把"测 1"判为<strong>好瓜</strong>。</p>
+<p>和 <a class="wikilink" href="7.3.html">7.3</a> 的拉普拉斯朴素贝叶斯对照，朴素贝叶斯（同样只在六个离散属性、同样走对数空间）给出 是 $-4.0982$、否 $-6.9391$，判类一致，也是好瓜。两张表的差距在于：朴素贝叶斯强制所有属性条件独立，AODE 通过独依赖把属性间的两两条件相关也估计了进来，于是"是"与"否"的得分差从 $2.84$ 拉到了 $3.39$，边界更分明一些。这正应了正文说的，AODE 无需模型选择、又能拿到比朴素贝叶斯更好的泛化。</p>
+<hr>
+<blockquote>
+<p>关于连续属性，严格讲有两种常见的补法：一是把密度、含糖率按分位数离散化后并入式 (7.23)，二是把 $P(x_j\mid c,x_i)$ 对连续属性改作高斯密度（均值、方差在给定超父取值时按样本估计）。前者最贴近书上的离散框架，后者改动较大，本练习未采用，留作你自己扩写时参考。</p>
+</blockquote>
+<p>Q：AODE 和朴素贝叶斯比，到底多算了什么？<br>
+A：朴素贝叶斯把 $P(\boldsymbol x\mid c)$ 拆成属性间的连乘，等于默认所有属性在给定类别后相互独立；AODE 只假设"每个属性最多依赖一个父属性"，于是条件概率写成了 $P(x_j\mid c,x_i)$，多估了一层父子联合。代价是多估了 $\mathcal O(d^2)$ 量级的条件概率表，好处是放开了朴素贝叶斯那个过强的独立假设。</p><nav class="pager"><a href="7.5.html" title="7.5">← 7.5</a><a class="pager-home" href="./">目录</a><a href="7.7.html" title="7.7">7.7 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

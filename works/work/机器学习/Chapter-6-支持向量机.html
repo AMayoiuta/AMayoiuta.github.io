@@ -128,7 +128,7 @@ $$</p>
 <p>$$y_s\Big(\sum_{i\in S}\alpha_iy_ix_i^{\mathrm{T}}x_s+b\Big)=1,\tag{6.17}$$</p>
 <p>其中 $S=\{i\mid \alpha_i&gt;0,\ i=1,2,\dots,m\}$ 为所有支持向量的下标集。理论上，可选取任意支持向量并通过求解式(6.17)获得 $b$，但现实任务中常采用一种更鲁棒的做法：使用所有支持向量求解的平均值</p>
 <p>$$b=\frac{1}{|S|}\sum_{s\in S}\Big(y_s-\sum_{i\in S}\alpha_iy_ix_i^{\mathrm{T}}x_s\Big).\tag{6.18}$$</p>
-<p>对这部分的两个小注，其一是关于“违反KKT条件”，最优解必然是需要满足KKT条件的，若参数违反了KKT条件，必然说明它仍未达到驻点状态，因此仍然具有改进空间，违反KKT条件的程度越大，说明其改良空间越好，因此SMO会根据KKT条件和相对的变量进行一次序列最小优化，这样可以使得每次优化都取得较好的在对偶方向上的上升，又及对primal问题的下降。其二是为什么 $b$ 使用的是支持向量的平均值，因为这样更robust，SVM本身就因为只吃支持向量决策而十分的噪声敏感，因此一切改进都要考虑robust的能力。</p>
+<p>对这部分的两个小注，其一是关于“违反KKT条件”，最优解必然是需要满足KKT条件的，若参数违反了KKT条件，必然说明它仍未达到驻点状态，因此仍然具有改进空间，违反KKT条件的程度越大，说明其改良空间越好，因此SMO会根据KKT条件和相对的变量进行一次序列最小优化，这样可以使得每次优化都取得较好的在对偶方向上的上升，又及对primal问题的下降。其二是为什么 $b$ 使用的是支持向量的平均值，因为这样更robust，SVM本身就因为只吃支持向量决策而十分的噪声敏感，详见 <a class="wikilink" href="6.6.html">6.6</a>，因此一切改进都要考虑robust的能力。</p>
 <h2 id="sec-3">核函数</h2>
 <p>在前面的讨论中，我们假设训练样本是线性可分的，但是这显然没有那么简单，也许原始样本空间根本不存在一个能够正确划分两类样本的超平面，例如异或问题，见下图。</p>
 <p><img src="assets/img/ch6_%E5%BC%82%E6%88%96%E9%97%AE%E9%A2%98%E4%B8%8E%E9%9D%9E%E7%BA%BF%E6%80%A7%E6%98%A0%E5%B0%84.png" alt="ch6_异或问题与非线性映射"><br>
@@ -383,40 +383,14 @@ $$</p>
 <p>Q：为什么有一组 $\alpha_i$ 和 $\hat{\alpha_i}$？（$\xi_i$ 等类似）<br>
 A：先从SVR想要得到的结果说起——SVR没有办法做到像简单的线性回归那样，用函数组合拟合数据，使得数据均匀分布在回归曲线附近，因此它使用的策略是对于这种理论上的回归曲线，引入一个 $\epsilon$-不敏感区，即按道理来说成功表示出的训练样本都应该处于这个距离回归曲线较近的大约区间之内，而在这外面的就是支持向量。而支持向量如何影响SVM呢？通过乘子计算，选择究竟是“正例”（在回归曲线不敏感界上方）还是“负例”（在回归曲线不敏感界下方）导致了这个问题，然后通过几何距离计算拖拽的距离，通过SMO等算法进行求解更新相应的乘子。一组 $\alpha_i$ 和 $\hat{\alpha_i}$ 就代表了一个样本点究竟是在不敏感界里面还是外面，在外面的话偏向于哪一侧。</p>
 <p>Q：式6.52（KKT条件）如何得来？<br>
-A：把 (6.46) 的四条约束和对应乘子列出来：</p>
-<table>
-<thead>
-<tr>
-<th>约束</th>
-<th>乘子</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>$f(x_i)-y_i-\epsilon-\xi_i\le 0$</td>
-<td>$\alpha_i\ge 0$</td>
-</tr>
-<tr>
-<td>$y_i-f(x_i)-\epsilon-\hat{\xi}_i\le 0$</td>
-<td>$\hat{\alpha}_i\ge 0$</td>
-</tr>
-<tr>
-<td>$\xi_i\ge 0$（即 $-\xi_i\le 0$）</td>
-<td>$\mu_i\ge 0$</td>
-</tr>
-<tr>
-<td>$\hat{\xi}_i\ge 0$</td>
-<td>$\hat{\mu}_i\ge 0$</td>
-</tr>
-</tbody>
-</table>
-<p>对前两条约束直接写互补松弛，就得到 (6.52) 的头两行：</p>
-<p>$$\alpha_i\big(f(x_i)-y_i-\epsilon-\xi_i\big)=0,\qquad \hat{\alpha}_i\big(y_i-f(x_i)-\epsilon-\hat{\xi}_i\big)=0.$$</p>
-<p>后两条约束的互补松弛本应是 $\mu_i\xi_i=0$ 与 $\hat{\mu}_i\hat{\xi}_i=0$。但偏导为零给了你 $C=\alpha_i+\mu_i$ 和 $C=\hat{\alpha}_i+\hat{\mu}_i$（即 (6.49)(6.50)），于是把 $\mu_i$ 消去：</p>
-<p>$$\mu_i=C-\alpha_i\quad\Rightarrow\quad (C-\alpha_i)\xi_i=0,$$</p>
-<p>$$\hat{\mu}_i=C-\hat{\alpha}_i\quad\Rightarrow\quad (C-\hat{\alpha}_i)\hat{\xi}_i=0,$$</p>
-<p>这就是 (6.52) 最后两行。</p>
-<p>剩下 $\alpha_i\hat{\alpha}_i=0$ 和 $\xi_i\hat{\xi}_i=0$ 不是独立的，而是"同一样本不能同时在带子上下两侧超限"的推论。理由：若 $\xi_i&gt;0$（上侧超了），由 $(C-\alpha_i)\xi_i=0$ 得 $\alpha_i=C$；同时上侧超意味着 $y_i-f(x_i)-\epsilon&lt;0$，第二条互补松弛里 $\hat{\alpha}_i(\text{负数})=0$ 强制 $\hat{\alpha}_i=0$，且 $\hat{\xi}_i=0$。于是 $\alpha_i\hat{\alpha}_i=0$、$\xi_i\hat{\xi}_i=0$ 同时成立。反过来 $\hat{\xi}_i&gt;0$ 时对称。</p>
+A：我们直接从 SVR 的拉格朗日函数 (6.46) 出发。它有四条不等式约束：前两条 $f(x_i)-y_i-\epsilon-\xi_i\le 0$ 与 $y_i-f(x_i)-\epsilon-\hat{\xi}_i\le 0$ 的乘子是 $\alpha_i,\hat{\alpha}_i\ge 0$，后两条 $\xi_i\ge 0,\hat{\xi}_i\ge 0$ 的乘子是 $\mu_i,\hat{\mu}_i\ge 0$。</p>
+<p>完整的 KKT 由四组构成。第一组驻点条件里，对 $\xi_i,\hat{\xi}_i$ 求偏导为零给出</p>
+<p>$$C=\alpha_i+\mu_i,\qquad C=\hat{\alpha}_i+\hat{\mu}_i$$</p>
+<p>（即书中 (6.49)(6.50)），由此得到 $\alpha_i\le C,\ \hat{\alpha}_i\le C$。第二组是原始可行性（四条约束本身），第三组是对偶可行性（四个乘子非负），第四组是互补松弛，每条约束对应一项：</p>
+<p>$$\alpha_i\big(f(x_i)-y_i-\epsilon-\xi_i\big)=0,\quad \hat{\alpha}_i\big(y_i-f(x_i)-\epsilon-\hat{\xi}_i\big)=0,$$</p>
+<p>$$\mu_i\xi_i=0,\quad \hat{\mu}_i\hat{\xi}_i=0.$$</p>
+<p>书上的 (6.52) 之所以看起来"少"，是因为把 $\mu_i,\hat{\mu}_i$ 消去了：由 (6.49)(6.50) 得到 $\mu_i=C-\alpha_i,\ \hat{\mu}_i=C-\hat{\alpha}_i$，代回后两条互补松弛，得到 $(C-\alpha_i)\xi_i=0$ 与 $(C-\hat{\alpha}_i)\hat{\xi}_i=0$，这正好是 (6.52) 的最后两行；头两行则是上面互补松弛的前两项。换句话说，(6.52) 是"消去 $\mu$ 之后"的 KKT，而 $\alpha_i\le C$ 这条上界被吸收进了 $(C-\alpha_i)\xi_i=0$ 的非负隐含之中。</p>
+<p>(6.52) 里多出的 $\alpha_i\hat{\alpha}_i=0$ 与 $\xi_i\hat{\xi}_i=0$ 不是独立条件，而是同一个样本不能在 $\epsilon$-带上下两侧同时超限的推论。若 $\xi_i&gt;0$（落到带上侧之外），由 $(C-\alpha_i)\xi_i=0$ 推出 $\alpha_i=C$，而此时 $y_i-f(x_i)-\epsilon&lt;0$，第二条互补松弛里 $\hat{\alpha}_i$ 乘上一个负数等于零，只能推出 $\hat{\alpha}_i=0$，进而 $\hat{\xi}_i=0$。于是 $\alpha_i\hat{\alpha}_i=0$ 与 $\xi_i\hat{\xi}_i=0$ 同时成立；$\hat{\xi}_i&gt;0$ 时对称。</p>
 <p>Q：为什么SVR仍然有 $\frac12\|w\|^2$ 这一项？<br>
 A：这就要说这一项的意义了，这一项的含义是“平展性”（flatness），即确保最终得到的这个曲线不要出现剧烈起伏，一维里 $f(x)=w\cdot x+b$ 是一条直线，$|w|$ 就是斜率、是陡峭程度。$|w|$ 小，直线近乎水平，$x$ 挪一点点 $f$ 只变一点点，这就是“平”；$|w|$ 大，直线很陡，$x$ 微动 $f$ 就猛跳。所以最小化 $\tfrac12\|w\|^2$ 等价于逼着函数尽量平缓。平缓的函数对输入扰动不敏感，更不容易过拟合，泛化性能更稳定。其与 $C$ 形成了一组权衡，$C$ 太小，函数太平，连数据趋势都跟不上，即欠拟合；$C$ 太大，平展性被压住，函数开始为管外点剧烈弯腰去追，即过拟合。所以 $\tfrac12\|w\|^2$ 与损失项之间的拉扯，就是偏差—方差权衡在 SVM/SVR 里的具体体现。</p>
 <h2 id="sec-6">核方法</h2>
@@ -453,16 +427,16 @@ $$</p>
 <p>显然，使用线性判别分析求解方法即可得到 $\boldsymbol{\alpha}$，进而可由式 (6.64) 得到投影函数 $h(\boldsymbol{x})$。</p>
 <p>本小节主要说明了在核方法下对LDA的拓展，推导只是更换了线性核为普遍的核函数，不需要额外的解释。</p>
 <h2 id="sec-7">习题.Chapter 6</h2>
-<p><span class="wikilink-missing">6.1</span> 试证明样本空间中任意点 $x$ 到超平面 $(w,b)$ 的距离为式(6.2)。</p>
-<p><span class="wikilink-missing">6.2</span> 试使用 LIBSVM，在西瓜数据集 $3.0\alpha$ 上分别用线性核和高斯核训练一个 SVM，并比较其支持向量的差别。</p>
-<p><span class="wikilink-missing">6.3</span> 选择两个 UCI 数据集，分别用线性核和高斯核训练一个 SVM，并与 BP 神经网络和 C4.5 决策树进行实验比较。</p>
-<p><span class="wikilink-missing">6.4</span> 试讨论线性判别分析与线性核支持向量机在何种条件下等价。</p>
-<p><span class="wikilink-missing">6.5</span> 试述高斯核 SVM 与 RBF 神经网络之间的联系。</p>
-<p><span class="wikilink-missing">6.6</span> 试析 SVM 对噪声敏感的原因。</p>
-<p><span class="wikilink-missing">6.7</span> 试给出式(6.52)的完整 KKT 条件。</p>
-<p><span class="wikilink-missing">6.8</span> 以西瓜数据集 $3.0\alpha$ 的“密度”为输入，“含糖率”为输出，试使用 LIBSVM 训练一个 SVR。</p>
-<p><span class="wikilink-missing">6.9</span> 试使用核技巧推广对率回归，产生“核对率回归”。</p>
-<p><span class="wikilink-missing">6.10</span>* 试设计一个能显著减少 SVM 中支持向量的数目而不显著降低泛化性能的方法。</p><nav class="pager"><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html" title="Chapter 5 神经网络">← Chapter 5 神经网络</a><a class="pager-home" href="./">目录</a><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html" title="Chapter 7 贝叶斯分类器">Chapter 7 贝叶斯分类器 →</a></nav>
+<p><a class="wikilink" href="6.1.html">6.1</a> 试证明样本空间中任意点 $x$ 到超平面 $(w,b)$ 的距离为式(6.2)。</p>
+<p><a class="wikilink" href="6.2.html">6.2</a> 试使用 LIBSVM，在西瓜数据集 $3.0\alpha$ 上分别用线性核和高斯核训练一个 SVM，并比较其支持向量的差别。</p>
+<p><a class="wikilink" href="6.3.html">6.3</a> 选择两个 UCI 数据集，分别用线性核和高斯核训练一个 SVM，并与 BP 神经网络和 C4.5 决策树进行实验比较。</p>
+<p><a class="wikilink" href="6.4.html">6.4</a> 试讨论线性判别分析与线性核支持向量机在何种条件下等价。</p>
+<p><a class="wikilink" href="6.5.html">6.5</a> 试述高斯核 SVM 与 RBF 神经网络之间的联系。</p>
+<p><a class="wikilink" href="6.6.html">6.6</a> 试析 SVM 对噪声敏感的原因。</p>
+<p><a class="wikilink" href="6.7.html">6.7</a> 试给出式(6.52)的完整 KKT 条件。</p>
+<p><a class="wikilink" href="6.8.html">6.8</a> 以西瓜数据集 $3.0\alpha$ 的“密度”为输入，“含糖率”为输出，试使用 LIBSVM 训练一个 SVR。</p>
+<p><a class="wikilink" href="6.9.html">6.9</a> 试使用核技巧推广对率回归，产生“核对率回归”。</p>
+<p><a class="wikilink" href="6.10.html">6.10</a>* 试设计一个能显著减少 SVM 中支持向量的数目而不显著降低泛化性能的方法。</p><nav class="pager"><a href="Chapter-5-%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C.html" title="Chapter 5 神经网络">← Chapter 5 神经网络</a><a class="pager-home" href="./">目录</a><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html" title="Chapter 7 贝叶斯分类器">Chapter 7 贝叶斯分类器 →</a></nav>
     </article>
 
   </div>

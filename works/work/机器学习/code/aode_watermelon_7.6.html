@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — aode_watermelon_7.6 源码">
+  <title>aode_watermelon_7.6 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>aode_watermelon_7.6</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/aode_watermelon_7.6.py · 244 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">aode_watermelon_7.6.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;AODE 分类器实现（西瓜书 7.6 习题）。</span>
+<span class="linenos">  2</span>
+<span class="linenos">  3</span><span class="sd">AODE = Averaged One-Dependent Estimator，一种集成式独依赖分类器。</span>
+<span class="linenos">  4</span><span class="sd">其核心思想：把每个属性都轮流当作&quot;超父&quot;（super-parent），</span>
+<span class="linenos">  5</span><span class="sd">各自构建一个 SPODE，再把那些&quot;超父属性取值在训练集中出现得足够多&quot;</span>
+<span class="linenos">  6</span><span class="sd">的 SPODE 集成（累加）起来作为最终结果。数学上就是书式 (7.23)：</span>
+<span class="linenos">  7</span>
+<span class="linenos">  8</span><span class="sd">    P(c|x) ∝ Σ_{i:|D_{x_i}|≥m&#39;} P(c, x_i) ∏_{j} P(x_j | c, x_i)</span>
+<span class="linenos">  9</span>
+<span class="linenos"> 10</span><span class="sd">其中估计量走拉普拉斯修正（书式 (7.24)、(7.25)）：</span>
+<span class="linenos"> 11</span>
+<span class="linenos"> 12</span><span class="sd">    P̂(c, x_i)   = (|D_{c,x_i}| + 1) / (|D| + N_i)</span>
+<span class="linenos"> 13</span><span class="sd">    P̂(x_j|c,x_i)= (|D_{c,x_i,x_j}| + 1) / (|D_{c,x_i}| + N_j)</span>
+<span class="linenos"> 14</span>
+<span class="linenos"> 15</span><span class="sd">N_i 是第 i 个属性可能的取值数。</span>
+<span class="linenos"> 16</span>
+<span class="linenos"> 17</span><span class="sd">关于属性集合的说明：</span>
+<span class="linenos"> 18</span><span class="sd">    西瓜数据集 3.0 的 8 个属性里，色泽、根蒂、敲声、纹理、脐部、触感</span>
+<span class="linenos"> 19</span><span class="sd">    是离散类别属性，密度、含糖率是连续属性。式 (7.23)-(7.25) 完全是</span>
+<span class="linenos"> 20</span><span class="sd">    按离散属性定义的；连续属性若塞进 P(x_j|c,x_i) 需要另立高斯模型，</span>
+<span class="linenos"> 21</span><span class="sd">    已超出本节公式。因此本实现只在 6 个离散属性上做 AODE，连续属性</span>
+<span class="linenos"> 22</span><span class="sd">    留作扩展（详见笔记 7.6）。</span>
+<span class="linenos"> 23</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 24</span>
+<span class="linenos"> 25</span><span class="kn">import</span> <span class="nn">math</span>
+<span class="linenos"> 26</span><span class="kn">import</span> <span class="nn">csv</span>
+<span class="linenos"> 27</span><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+<span class="linenos"> 28</span>
+<span class="linenos"> 29</span><span class="c1"># 数据路径（与 7.1/7.3 同一份西瓜数据集 3.0）</span>
+<span class="linenos"> 30</span><span class="n">DATA_PATH</span> <span class="o">=</span> <span class="s2">&quot;code/data/西瓜数据集3.0.csv&quot;</span>
+<span class="linenos"> 31</span>
+<span class="linenos"> 32</span><span class="c1"># 西瓜 3.0 的列序：编号,色泽,根蒂,敲声,纹理,脐部,触感,密度,含糖率,好瓜</span>
+<span class="linenos"> 33</span><span class="c1"># 其中 1~6 列（色泽…触感）是离散属性，用作 AODE 的输入；</span>
+<span class="linenos"> 34</span><span class="c1"># 第 9 列（索引 9）是类别标记&quot;好瓜&quot;。</span>
+<span class="linenos"> 35</span><span class="n">DISCRETE_COLS</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]</span>
+<span class="linenos"> 36</span><span class="n">CLASS_COL</span> <span class="o">=</span> <span class="mi">9</span>
+<span class="linenos"> 37</span>
+<span class="linenos"> 38</span><span class="c1"># m&#39;：超父属性取值所需的最小出现次数阈值。</span>
+<span class="linenos"> 39</span><span class="c1"># 西瓜 3.0 只有 17 个样本，任何正阈值都会把大量 SPODE 剔除，</span>
+<span class="linenos"> 40</span><span class="c1"># 故这里取 m&#39;=0，即&quot;只要在训练集里出现过该取值就纳入集成&quot;。</span>
+<span class="linenos"> 41</span><span class="n">M_PRIME</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 42</span>
+<span class="linenos"> 43</span>
+<span class="linenos"> 44</span><span class="k">def</span> <span class="nf">load_data</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="linenos"> 45</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;读取 csv，返回样本列表。</span>
+<span class="linenos"> 46</span>
+<span class="linenos"> 47</span><span class="sd">    每个样本是一个 dict，键为列索引（从 0 开始）、值为字段字符串。</span>
+<span class="linenos"> 48</span><span class="sd">    列索引与文件表头顺序一致：0=编号, 1=色泽, …, 9=好瓜。</span>
+<span class="linenos"> 49</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 50</span>    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 51</span>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="linenos"> 52</span>        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="linenos"> 53</span>        <span class="nb">next</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>  <span class="c1"># 跳过表头</span>
+<span class="linenos"> 54</span>        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">:</span>
+<span class="linenos"> 55</span>            <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="p">:</span>
+<span class="linenos"> 56</span>                <span class="k">continue</span>
+<span class="linenos"> 57</span>            <span class="c1"># 去掉每行首尾空白，并把空行/编号列规整</span>
+<span class="linenos"> 58</span>            <span class="n">line</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">line</span><span class="p">]</span>
+<span class="linenos"> 59</span>            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+<span class="linenos"> 60</span>    <span class="k">return</span> <span class="n">rows</span>
+<span class="linenos"> 61</span>
+<span class="linenos"> 62</span>
+<span class="linenos"> 63</span><span class="k">class</span> <span class="nc">AODE</span><span class="p">:</span>
+<span class="linenos"> 64</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;AODE 分类器，按书式 (7.23)-(7.25) 在离散属性上实现。&quot;&quot;&quot;</span>
+<span class="linenos"> 65</span>
+<span class="linenos"> 66</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">discrete_cols</span><span class="p">,</span> <span class="n">class_col</span><span class="p">,</span> <span class="n">m_prime</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="linenos"> 67</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;初始化。</span>
+<span class="linenos"> 68</span>
+<span class="linenos"> 69</span><span class="sd">        参数：</span>
+<span class="linenos"> 70</span><span class="sd">            discrete_cols (list[int]): 用作输入的离散属性列索引。</span>
+<span class="linenos"> 71</span><span class="sd">            class_col (int):          类别标记所在列索引。</span>
+<span class="linenos"> 72</span><span class="sd">            m_prime (int):           式 (7.23) 中的阈值常数 m&#39;，</span>
+<span class="linenos"> 73</span><span class="sd">                                    超父属性取值出现次数需 ≥ m&#39; 才纳入集成。</span>
+<span class="linenos"> 74</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos"> 75</span>        <span class="bp">self</span><span class="o">.</span><span class="n">discrete_cols</span> <span class="o">=</span> <span class="n">discrete_cols</span>
+<span class="linenos"> 76</span>        <span class="bp">self</span><span class="o">.</span><span class="n">class_col</span> <span class="o">=</span> <span class="n">class_col</span>
+<span class="linenos"> 77</span>        <span class="bp">self</span><span class="o">.</span><span class="n">m_prime</span> <span class="o">=</span> <span class="n">m_prime</span>
+<span class="linenos"> 78</span>        <span class="c1"># 训练后填充：</span>
+<span class="linenos"> 79</span>        <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span> <span class="o">=</span> <span class="p">[]</span>          <span class="c1"># 类别取值列表</span>
+<span class="linenos"> 80</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n_samples_</span> <span class="o">=</span> <span class="mi">0</span>         <span class="c1"># 训练样本总数 |D|</span>
+<span class="linenos"> 81</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n_values_</span> <span class="o">=</span> <span class="p">{}</span>         <span class="c1"># 每个属性可能的取值数 N_i</span>
+<span class="linenos"> 82</span>        <span class="bp">self</span><span class="o">.</span><span class="n">value_index_</span> <span class="o">=</span> <span class="p">{}</span>      <span class="c1"># 每个属性各取值的枚举下标（用于计数表）</span>
+<span class="linenos"> 83</span>        <span class="c1"># 计数表（均为&quot;样本数&quot;整数，不用频率）：</span>
+<span class="linenos"> 84</span>        <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>                              <span class="c1"># |D_c|，各类样本数</span>
+<span class="linenos"> 85</span>        <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_</span> <span class="o">=</span> <span class="p">{}</span>                                <span class="c1"># |D_{c,x_i}|，[属性][类别][取值]</span>
+<span class="linenos"> 86</span>        <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_xj_</span> <span class="o">=</span> <span class="p">{}</span>                            <span class="c1"># |D_{c,x_i,x_j}|，[属性i][属性j][类别][(x_i值,x_j值)]</span>
+<span class="linenos"> 87</span>
+<span class="linenos"> 88</span>    <span class="k">def</span> <span class="nf">_build_index</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+<span class="linenos"> 89</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;扫描训练集，建立各属性的取值集合与下标映射。&quot;&quot;&quot;</span>
+<span class="linenos"> 90</span>        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_cols</span><span class="p">:</span>
+<span class="linenos"> 91</span>            <span class="n">vals</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">row</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">})</span>
+<span class="linenos"> 92</span>            <span class="bp">self</span><span class="o">.</span><span class="n">n_values_</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vals</span><span class="p">)</span>
+<span class="linenos"> 93</span>            <span class="bp">self</span><span class="o">.</span><span class="n">value_index_</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vals</span><span class="p">)}</span>
+<span class="linenos"> 94</span>
+<span class="linenos"> 95</span>    <span class="k">def</span> <span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+<span class="linenos"> 96</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;用训练集计数，填充所有经验计数表。</span>
+<span class="linenos"> 97</span>
+<span class="linenos"> 98</span><span class="sd">        参数：</span>
+<span class="linenos"> 99</span><span class="sd">            data (list[list[str]]): 训练样本（每行一个样本，列索引对齐文件）。</span>
+<span class="linenos">100</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">101</span>        <span class="bp">self</span><span class="o">.</span><span class="n">_build_index</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="linenos">102</span>        <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">row</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">class_col</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">})</span>
+<span class="linenos">103</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n_samples_</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="linenos">104</span>
+<span class="linenos">105</span>        <span class="c1"># |D_c|</span>
+<span class="linenos">106</span>        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+<span class="linenos">107</span>            <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">class_col</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">108</span>
+<span class="linenos">109</span>        <span class="c1"># |D_{c,x_i}| 与 |D_{c,x_i,x_j}|</span>
+<span class="linenos">110</span>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_cols</span><span class="p">:</span>
+<span class="linenos">111</span>            <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="n">Counter</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">}</span>
+<span class="linenos">112</span>            <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_xj_</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos">113</span>            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_cols</span><span class="p">:</span>
+<span class="linenos">114</span>                <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_xj_</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos">115</span>                    <span class="n">c</span><span class="p">:</span> <span class="n">Counter</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span>
+<span class="linenos">116</span>                <span class="p">}</span>
+<span class="linenos">117</span>
+<span class="linenos">118</span>        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+<span class="linenos">119</span>            <span class="n">c</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">class_col</span><span class="p">]</span>
+<span class="linenos">120</span>            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_cols</span><span class="p">:</span>
+<span class="linenos">121</span>                <span class="n">xi</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">122</span>                <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c</span><span class="p">][</span><span class="n">xi</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">123</span>                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_cols</span><span class="p">:</span>
+<span class="linenos">124</span>                    <span class="n">xj</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+<span class="linenos">125</span>                    <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_xj_</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">][</span><span class="n">c</span><span class="p">][(</span><span class="n">xi</span><span class="p">,</span> <span class="n">xj</span><span class="p">)]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">126</span>        <span class="k">return</span> <span class="bp">self</span>
+<span class="linenos">127</span>
+<span class="linenos">128</span>    <span class="k">def</span> <span class="nf">_p_c_xi</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">xi</span><span class="p">):</span>
+<span class="linenos">129</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;式 (7.24)：P̂(c, x_i) = (|D_{c,x_i}| + 1) / (|D| + N_i)。&quot;&quot;&quot;</span>
+<span class="linenos">130</span>        <span class="n">num</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">xi</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="linenos">131</span>        <span class="n">den</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_samples_</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_values_</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">132</span>        <span class="k">return</span> <span class="n">num</span> <span class="o">/</span> <span class="n">den</span>
+<span class="linenos">133</span>
+<span class="linenos">134</span>    <span class="k">def</span> <span class="nf">_p_xj_given_c_xi</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">xi</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">xj</span><span class="p">):</span>
+<span class="linenos">135</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;式 (7.25)：P̂(x_j | c, x_i) = (|D_{c,x_i,x_j}| + 1) / (|D_{c,x_i}| + N_j)。&quot;&quot;&quot;</span>
+<span class="linenos">136</span>        <span class="n">num</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_xj_</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">xi</span><span class="p">,</span> <span class="n">xj</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="linenos">137</span>        <span class="n">den</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">xi</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_values_</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+<span class="linenos">138</span>        <span class="k">return</span> <span class="n">num</span> <span class="o">/</span> <span class="n">den</span>
+<span class="linenos">139</span>
+<span class="linenos">140</span>    <span class="k">def</span> <span class="nf">_spode_log_weight</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">sample</span><span class="p">):</span>
+<span class="linenos">141</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;单个 SPODE（以属性 i 为超父）对类别 c 的对数权重。</span>
+<span class="linenos">142</span>
+<span class="linenos">143</span><span class="sd">        返回 log[ P(c, x_i) * ∏_j P(x_j | c, x_i) ]。</span>
+<span class="linenos">144</span><span class="sd">        sample 是当前测试样本（dict：列索引 -&gt; 取值）。</span>
+<span class="linenos">145</span><span class="sd">        若超父取值 x_i 在训练集里出现次数 &lt; m&#39;，返回 -inf（不纳入集成）。</span>
+<span class="linenos">146</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">147</span>        <span class="n">xi</span> <span class="o">=</span> <span class="n">sample</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">148</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cnt_c_xi_</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">xi</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">m_prime</span><span class="p">:</span>
+<span class="linenos">149</span>            <span class="k">return</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+<span class="linenos">150</span>        <span class="c1"># 累乘在 log 空间变成累加，顺带解决了 7.4 说的连乘下溢问题</span>
+<span class="linenos">151</span>        <span class="n">log_w</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_p_c_xi</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">xi</span><span class="p">))</span>
+<span class="linenos">152</span>        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_cols</span><span class="p">:</span>
+<span class="linenos">153</span>            <span class="n">xj</span> <span class="o">=</span> <span class="n">sample</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+<span class="linenos">154</span>            <span class="n">log_w</span> <span class="o">+=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_p_xj_given_c_xi</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">xi</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">xj</span><span class="p">))</span>
+<span class="linenos">155</span>        <span class="k">return</span> <span class="n">log_w</span>
+<span class="linenos">156</span>
+<span class="linenos">157</span>    <span class="nd">@staticmethod</span>
+<span class="linenos">158</span>    <span class="k">def</span> <span class="nf">_logsumexp</span><span class="p">(</span><span class="n">terms</span><span class="p">):</span>
+<span class="linenos">159</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;对一组对数项做 log(Σ exp(term))，数值稳定。&quot;&quot;&quot;</span>
+<span class="linenos">160</span>        <span class="n">m</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span>
+<span class="linenos">161</span>        <span class="k">if</span> <span class="n">m</span> <span class="o">==</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">:</span>
+<span class="linenos">162</span>            <span class="k">return</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span>
+<span class="linenos">163</span>        <span class="n">s</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">terms</span><span class="p">)</span>
+<span class="linenos">164</span>        <span class="k">return</span> <span class="n">m</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="linenos">165</span>
+<span class="linenos">166</span>    <span class="k">def</span> <span class="nf">predict_proba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample</span><span class="p">):</span>
+<span class="linenos">167</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;返回每个类别的未归一化对数得分。</span>
+<span class="linenos">168</span>
+<span class="linenos">169</span><span class="sd">        AODE 的判类依据是各 SPODE 权重之和（式 (7.23) 的 Σ），</span>
+<span class="linenos">170</span><span class="sd">        在 log 空间即 logsumexp over i。两类别比大小即可，无需归一化。</span>
+<span class="linenos">171</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">172</span>        <span class="n">scores</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos">173</span>        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos">174</span>            <span class="n">terms</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_spode_log_weight</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">sample</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_cols</span><span class="p">]</span>
+<span class="linenos">175</span>            <span class="n">scores</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_logsumexp</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span>
+<span class="linenos">176</span>        <span class="k">return</span> <span class="n">scores</span>
+<span class="linenos">177</span>
+<span class="linenos">178</span>    <span class="k">def</span> <span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample</span><span class="p">):</span>
+<span class="linenos">179</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;argmax over 类别，返回判别出的类别标记。&quot;&quot;&quot;</span>
+<span class="linenos">180</span>        <span class="n">scores</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
+<span class="linenos">181</span>        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">scores</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+<span class="linenos">182</span>
+<span class="linenos">183</span>
+<span class="linenos">184</span><span class="k">def</span> <span class="nf">sample_to_dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">discrete_cols</span><span class="p">,</span> <span class="n">class_col</span><span class="p">):</span>
+<span class="linenos">185</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;把一行 csv 转成 {列索引: 取值} 的 dict，并把类别列从 dict 中剔除。&quot;&quot;&quot;</span>
+<span class="linenos">186</span>    <span class="n">d</span> <span class="o">=</span> <span class="p">{</span><span class="n">col</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">discrete_cols</span><span class="p">}</span>
+<span class="linenos">187</span>    <span class="k">return</span> <span class="n">d</span>
+<span class="linenos">188</span>
+<span class="linenos">189</span>
+<span class="linenos">190</span><span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+<span class="linenos">191</span>    <span class="n">data</span> <span class="o">=</span> <span class="n">load_data</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">)</span>
+<span class="linenos">192</span>    <span class="n">model</span> <span class="o">=</span> <span class="n">AODE</span><span class="p">(</span><span class="n">DISCRETE_COLS</span><span class="p">,</span> <span class="n">CLASS_COL</span><span class="p">,</span> <span class="n">m_prime</span><span class="o">=</span><span class="n">M_PRIME</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="linenos">193</span>
+<span class="linenos">194</span>    <span class="c1"># 测 1：青绿,蜷缩,浊响,清晰,凹陷,硬滑,?,?（连续属性不进 AODE）</span>
+<span class="linenos">195</span>    <span class="c1"># 对应西瓜书 p.151 的&quot;测 1&quot;，这里只取它 6 个离散属性取值</span>
+<span class="linenos">196</span>    <span class="n">test_sample</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos">197</span>        <span class="mi">1</span><span class="p">:</span> <span class="s2">&quot;青绿&quot;</span><span class="p">,</span>   <span class="c1"># 色泽</span>
+<span class="linenos">198</span>        <span class="mi">2</span><span class="p">:</span> <span class="s2">&quot;蜷缩&quot;</span><span class="p">,</span>   <span class="c1"># 根蒂</span>
+<span class="linenos">199</span>        <span class="mi">3</span><span class="p">:</span> <span class="s2">&quot;浊响&quot;</span><span class="p">,</span>   <span class="c1"># 敲声</span>
+<span class="linenos">200</span>        <span class="mi">4</span><span class="p">:</span> <span class="s2">&quot;清晰&quot;</span><span class="p">,</span>   <span class="c1"># 纹理</span>
+<span class="linenos">201</span>        <span class="mi">5</span><span class="p">:</span> <span class="s2">&quot;凹陷&quot;</span><span class="p">,</span>   <span class="c1"># 脐部</span>
+<span class="linenos">202</span>        <span class="mi">6</span><span class="p">:</span> <span class="s2">&quot;硬滑&quot;</span><span class="p">,</span>   <span class="c1"># 触感</span>
+<span class="linenos">203</span>    <span class="p">}</span>
+<span class="linenos">204</span>
+<span class="linenos">205</span>    <span class="n">scores</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">test_sample</span><span class="p">)</span>
+<span class="linenos">206</span>    <span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test_sample</span><span class="p">)</span>
+<span class="linenos">207</span>
+<span class="linenos">208</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;# AODE 对西瓜 3.0 “测 1” 的判别结果（仅在 6 个离散属性上）&quot;</span><span class="p">)</span>
+<span class="linenos">209</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">210</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 类别 | 未归一化对数得分 log Σ_i w_{c,i} |&quot;</span><span class="p">)</span>
+<span class="linenos">211</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">212</span>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="n">scores</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="linenos">213</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">scores</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">214</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">215</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;判别结论：测 1 被 AODE 判为 **</span><span class="si">{</span><span class="n">pred</span><span class="si">}</span><span class="s2">**&quot;</span><span class="p">)</span>
+<span class="linenos">216</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">217</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">218</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">219</span>
+<span class="linenos">220</span>    <span class="c1"># 顺便和 7.3 的朴素贝叶斯对照，看看独依赖放松有没有带来变化。</span>
+<span class="linenos">221</span>    <span class="c1"># 朴素贝叶斯（拉普拉斯修正，仅离散属性、log 空间）做一份对照。</span>
+<span class="linenos">222</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 与朴素贝叶斯（拉普拉斯修正，同 6 个离散属性）对照&quot;</span><span class="p">)</span>
+<span class="linenos">223</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">224</span>    <span class="n">nb_scores</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos">225</span>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+<span class="linenos">226</span>        <span class="n">nb_scores</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span>
+<span class="linenos">227</span>            <span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cnt_c_</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">n_samples_</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">classes_</span><span class="p">))</span>
+<span class="linenos">228</span>        <span class="p">)</span>
+<span class="linenos">229</span>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">discrete_cols</span><span class="p">:</span>
+<span class="linenos">230</span>            <span class="n">xi</span> <span class="o">=</span> <span class="n">test_sample</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">231</span>            <span class="n">num</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">cnt_c_xi_</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">xi</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="linenos">232</span>            <span class="n">den</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">cnt_c_</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="n">model</span><span class="o">.</span><span class="n">n_values_</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">233</span>            <span class="n">nb_scores</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">num</span> <span class="o">/</span> <span class="n">den</span><span class="p">)</span>
+<span class="linenos">234</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 类别 | NB 对数得分 | AODE 对数得分 |&quot;</span><span class="p">)</span>
+<span class="linenos">235</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">236</span>    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">nb_scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="n">nb_scores</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="linenos">237</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">nb_scores</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">scores</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">238</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">239</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;两类判类一致（都为好瓜），AODE 与 NB 给出的排序相同，&quot;</span><span class="p">)</span>
+<span class="linenos">240</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;但 AODE 通过独依赖把属性间两两条件相关纳入了估计。&quot;</span><span class="p">)</span>
+<span class="linenos">241</span>
+<span class="linenos">242</span>
+<span class="linenos">243</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">244</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

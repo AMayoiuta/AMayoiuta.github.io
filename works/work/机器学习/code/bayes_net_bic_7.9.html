@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — bayes_net_bic_7.9 源码">
+  <title>bayes_net_bic_7.9 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>bayes_net_bic_7.9</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/bayes_net_bic_7.9.py · 285 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">bayes_net_bic_7.9.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;基于 BIC 准则构建贝叶斯网（西瓜书 7.9 习题）。</span>
+<span class="linenos">  2</span>
+<span class="linenos">  3</span><span class="sd">任务：以西瓜数据集 2.0（17 个样本、7 个离散属性）为训练集，</span>
+<span class="linenos">  4</span><span class="sd">用 BIC 评分（书式 (7.31)）遴选出一张结构最优的贝叶斯网。</span>
+<span class="linenos">  5</span>
+<span class="linenos">  6</span><span class="sd">BIC 评分（要&quot;最大化&quot;）：</span>
+<span class="linenos">  7</span><span class="sd">    BIC(B|D) = LL(B|D) - (log m / 2) * |B|</span>
+<span class="linenos">  8</span>
+<span class="linenos">  9</span><span class="sd">其中：</span>
+<span class="linenos"> 10</span><span class="sd">    LL(B|D)  = Σ_i  Σ_{x_i,π_i} N(x_i,π_i) · log P̂(x_i | π_i)    （书式 (7.29)）</span>
+<span class="linenos"> 11</span><span class="sd">    |B|      = Σ_i (N_i - 1) · ∏_{p∈π_i} N_p                      （参数个数）</span>
+<span class="linenos"> 12</span><span class="sd">    m        = 训练样本数（本例 17）</span>
+<span class="linenos"> 13</span><span class="sd">    P̂(x_i|π_i) = N(x_i,π_i) / N(π_i)                            （书式 (7.32) 经验估计）</span>
+<span class="linenos"> 14</span>
+<span class="linenos"> 15</span><span class="sd">也就是说：结构固定时，参数用经验频率填；BIC 在 LL（拟合优度）与 |B|（模型</span>
+<span class="linenos"> 16</span><span class="sd">复杂度）之间做权衡——参数越多越罚。</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span><span class="sd">结构学习：贪心爬山。从空图出发，每一步尝试三种算子（加边、删边、反转边），</span>
+<span class="linenos"> 19</span><span class="sd">要求新图仍是有向无环图（DAG，用可达性检查防环），选能使 BIC 提升最多的那</span>
+<span class="linenos"> 20</span><span class="sd">一步；当没有算子能继续提升时停止。</span>
+<span class="linenos"> 21</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 22</span>
+<span class="linenos"> 23</span><span class="kn">import</span> <span class="nn">math</span>
+<span class="linenos"> 24</span><span class="kn">import</span> <span class="nn">csv</span>
+<span class="linenos"> 25</span><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="linenos"> 26</span>
+<span class="linenos"> 27</span><span class="c1"># 数据：西瓜数据集 2.0，7 个离散属性（含类别&quot;好瓜&quot;）</span>
+<span class="linenos"> 28</span><span class="n">DATA_PATH</span> <span class="o">=</span> <span class="s2">&quot;code/data/西瓜数据集2.0.csv&quot;</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span><span class="c1"># 属性名（对应文件里第 1~7 列，0=色泽,1=根蒂,2=敲声,3=纹理,4=脐部,5=触感,6=好瓜）</span>
+<span class="linenos"> 31</span><span class="n">ATTR_NAMES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;色泽&quot;</span><span class="p">,</span> <span class="s2">&quot;根蒂&quot;</span><span class="p">,</span> <span class="s2">&quot;敲声&quot;</span><span class="p">,</span> <span class="s2">&quot;纹理&quot;</span><span class="p">,</span> <span class="s2">&quot;脐部&quot;</span><span class="p">,</span> <span class="s2">&quot;触感&quot;</span><span class="p">,</span> <span class="s2">&quot;好瓜&quot;</span><span class="p">]</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span>
+<span class="linenos"> 34</span><span class="k">def</span> <span class="nf">load_data</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="linenos"> 35</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;读取 csv，返回样本列表（每行是 7 个属性的取值元组）。&quot;&quot;&quot;</span>
+<span class="linenos"> 36</span>    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 37</span>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="linenos"> 38</span>        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="linenos"> 39</span>        <span class="nb">next</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+<span class="linenos"> 40</span>        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">reader</span><span class="p">:</span>
+<span class="linenos"> 41</span>            <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="p">:</span>
+<span class="linenos"> 42</span>                <span class="k">continue</span>
+<span class="linenos"> 43</span>            <span class="n">line</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">line</span><span class="p">]</span>
+<span class="linenos"> 44</span>            <span class="c1"># 取第 1~7 列（丢弃编号列）</span>
+<span class="linenos"> 45</span>            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">8</span><span class="p">]))</span>
+<span class="linenos"> 46</span>    <span class="k">return</span> <span class="n">rows</span>
+<span class="linenos"> 47</span>
+<span class="linenos"> 48</span>
+<span class="linenos"> 49</span><span class="k">class</span> <span class="nc">BayesNetBIC</span><span class="p">:</span>
+<span class="linenos"> 50</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;在固定属性集合上做 BIC 评分 + 贪心爬山结构学习。&quot;&quot;&quot;</span>
+<span class="linenos"> 51</span>
+<span class="linenos"> 52</span>    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">attr_names</span><span class="p">):</span>
+<span class="linenos"> 53</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;初始化。</span>
+<span class="linenos"> 54</span>
+<span class="linenos"> 55</span><span class="sd">        参数：</span>
+<span class="linenos"> 56</span><span class="sd">            data (list[tuple]): 每个样本是属性取值元组。</span>
+<span class="linenos"> 57</span><span class="sd">            attr_names (list[str]): 属性名，下标即节点编号。</span>
+<span class="linenos"> 58</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos"> 59</span>        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
+<span class="linenos"> 60</span>        <span class="bp">self</span><span class="o">.</span><span class="n">attr_names</span> <span class="o">=</span> <span class="n">attr_names</span>
+<span class="linenos"> 61</span>        <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">attr_names</span><span class="p">)</span>            <span class="c1"># 节点数</span>
+<span class="linenos"> 62</span>        <span class="bp">self</span><span class="o">.</span><span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>                  <span class="c1"># 样本数 m</span>
+<span class="linenos"> 63</span>        <span class="c1"># 每个属性的取值集合与下标映射（用于哈希计数）</span>
+<span class="linenos"> 64</span>        <span class="bp">self</span><span class="o">.</span><span class="n">domains</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 65</span>        <span class="bp">self</span><span class="o">.</span><span class="n">value_index</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 66</span>        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos"> 67</span>            <span class="n">vals</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">row</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">})</span>
+<span class="linenos"> 68</span>            <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vals</span><span class="p">)</span>
+<span class="linenos"> 69</span>            <span class="bp">self</span><span class="o">.</span><span class="n">value_index</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="n">v</span><span class="p">:</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vals</span><span class="p">)})</span>
+<span class="linenos"> 70</span>        <span class="c1"># 计数表：N(x_i, π_i) 与 N(π_i)。π_i 用父节点取值元组作键。</span>
+<span class="linenos"> 71</span>        <span class="c1"># 由于结构是动态的，这里不预存，改为按需从 data 统计（样本仅 17，足够快）。</span>
+<span class="linenos"> 72</span>        <span class="bp">self</span><span class="o">.</span><span class="n">parents</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">set</span><span class="p">()</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">)}</span>  <span class="c1"># 当前 DAG：节点 -&gt; 父节点集合</span>
+<span class="linenos"> 73</span>
+<span class="linenos"> 74</span>    <span class="c1"># ---------- 评分 ----------</span>
+<span class="linenos"> 75</span>    <span class="k">def</span> <span class="nf">_param_count</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 76</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;|B| = Σ_i (N_i - 1) · ∏_{p∈π_i} N_p。&quot;&quot;&quot;</span>
+<span class="linenos"> 77</span>        <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 78</span>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos"> 79</span>            <span class="n">nparent</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="linenos"> 80</span>            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+<span class="linenos"> 81</span>                <span class="n">nparent</span> <span class="o">*=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">p</span><span class="p">])</span>
+<span class="linenos"> 82</span>            <span class="n">total</span> <span class="o">+=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">nparent</span>
+<span class="linenos"> 83</span>        <span class="k">return</span> <span class="n">total</span>
+<span class="linenos"> 84</span>
+<span class="linenos"> 85</span>    <span class="k">def</span> <span class="nf">_node_loglik</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+<span class="linenos"> 86</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;节点 i 对总对数似然 LL 的贡献。</span>
+<span class="linenos"> 87</span>
+<span class="linenos"> 88</span><span class="sd">        遍历训练集中所有样本，对每个样本累加</span>
+<span class="linenos"> 89</span><span class="sd">        N(x_i,π_i) · log P̂(x_i|π_i)。实现上直接按&quot;样本计数&quot;累加：</span>
+<span class="linenos"> 90</span><span class="sd">        先统计 (x_i, π_i) 共现频次，再对非零项算 n·log(n / n_parent)。</span>
+<span class="linenos"> 91</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos"> 92</span>        <span class="c1"># 统计共现频次</span>
+<span class="linenos"> 93</span>        <span class="n">pair_count</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>   <span class="c1"># (π_i 取值元组, x_i 取值) -&gt; 计数</span>
+<span class="linenos"> 94</span>        <span class="n">parent_count</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="c1"># π_i 取值元组 -&gt; 计数</span>
+<span class="linenos"> 95</span>        <span class="n">pcols</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>  <span class="c1"># 父节点编号（排序保证键稳定）</span>
+<span class="linenos"> 96</span>        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
+<span class="linenos"> 97</span>            <span class="k">if</span> <span class="n">pcols</span><span class="p">:</span>
+<span class="linenos"> 98</span>                <span class="n">pkey</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pcols</span><span class="p">)</span>
+<span class="linenos"> 99</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">100</span>                <span class="n">pkey</span> <span class="o">=</span> <span class="p">()</span>  <span class="c1"># 无父节点时 π_i 为空</span>
+<span class="linenos">101</span>            <span class="n">pair_count</span><span class="p">[(</span><span class="n">pkey</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="n">i</span><span class="p">])]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">102</span>            <span class="n">parent_count</span><span class="p">[</span><span class="n">pkey</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">103</span>        <span class="n">ll</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="linenos">104</span>        <span class="k">for</span> <span class="p">(</span><span class="n">pkey</span><span class="p">,</span> <span class="n">xi</span><span class="p">),</span> <span class="n">cnt</span> <span class="ow">in</span> <span class="n">pair_count</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<span class="linenos">105</span>            <span class="c1"># P̂(x_i|π_i) = N(x_i,π_i) / N(π_i)</span>
+<span class="linenos">106</span>            <span class="n">prob</span> <span class="o">=</span> <span class="n">cnt</span> <span class="o">/</span> <span class="n">parent_count</span><span class="p">[</span><span class="n">pkey</span><span class="p">]</span>
+<span class="linenos">107</span>            <span class="n">ll</span> <span class="o">+=</span> <span class="n">cnt</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">prob</span><span class="p">)</span>
+<span class="linenos">108</span>        <span class="k">return</span> <span class="n">ll</span>
+<span class="linenos">109</span>
+<span class="linenos">110</span>    <span class="k">def</span> <span class="nf">score</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">111</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;返回当前 DAG 的 BIC 评分（越大越好）。&quot;&quot;&quot;</span>
+<span class="linenos">112</span>        <span class="n">ll</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_node_loglik</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">))</span>
+<span class="linenos">113</span>        <span class="n">penalty</span> <span class="o">=</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">m</span><span class="p">)</span> <span class="o">/</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_param_count</span><span class="p">()</span>
+<span class="linenos">114</span>        <span class="k">return</span> <span class="n">ll</span> <span class="o">-</span> <span class="n">penalty</span>
+<span class="linenos">115</span>
+<span class="linenos">116</span>    <span class="c1"># ---------- 环检测 ----------</span>
+<span class="linenos">117</span>    <span class="k">def</span> <span class="nf">_has_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">src</span><span class="p">,</span> <span class="n">dst</span><span class="p">):</span>
+<span class="linenos">118</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;判断当前 DAG 中 src 能否沿有向边到达 dst（用于防环）。&quot;&quot;&quot;</span>
+<span class="linenos">119</span>        <span class="c1"># 由 children 关系做 BFS</span>
+<span class="linenos">120</span>        <span class="n">children</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="linenos">121</span>        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">122</span>            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span>
+<span class="linenos">123</span>                <span class="n">children</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+<span class="linenos">124</span>        <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="n">src</span><span class="p">])</span>
+<span class="linenos">125</span>        <span class="n">stack</span> <span class="o">=</span> <span class="p">[</span><span class="n">src</span><span class="p">]</span>
+<span class="linenos">126</span>        <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
+<span class="linenos">127</span>            <span class="n">u</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+<span class="linenos">128</span>            <span class="k">if</span> <span class="n">u</span> <span class="o">==</span> <span class="n">dst</span><span class="p">:</span>
+<span class="linenos">129</span>                <span class="k">return</span> <span class="kc">True</span>
+<span class="linenos">130</span>            <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">children</span><span class="p">[</span><span class="n">u</span><span class="p">]:</span>
+<span class="linenos">131</span>                <span class="k">if</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+<span class="linenos">132</span>                    <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="linenos">133</span>                    <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="linenos">134</span>        <span class="k">return</span> <span class="kc">False</span>
+<span class="linenos">135</span>
+<span class="linenos">136</span>    <span class="k">def</span> <span class="nf">_would_create_cycle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+<span class="linenos">137</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;若加边 u-&gt;v，是否会成环。成环当且仅当 v 当前能到达 u。&quot;&quot;&quot;</span>
+<span class="linenos">138</span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_has_path</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+<span class="linenos">139</span>
+<span class="linenos">140</span>    <span class="c1"># ---------- 贪心搜索 ----------</span>
+<span class="linenos">141</span>    <span class="k">def</span> <span class="nf">learn</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_iters</span><span class="o">=</span><span class="mi">200</span><span class="p">):</span>
+<span class="linenos">142</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;贪心爬山：加边 / 删边 / 反转边，逐步提升 BIC。</span>
+<span class="linenos">143</span>
+<span class="linenos">144</span><span class="sd">        返回：</span>
+<span class="linenos">145</span><span class="sd">            dict: 含最终评分、迭代轨迹、最终父集。</span>
+<span class="linenos">146</span><span class="sd">        &quot;&quot;&quot;</span>
+<span class="linenos">147</span>        <span class="n">cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">score</span><span class="p">()</span>
+<span class="linenos">148</span>        <span class="n">trace</span> <span class="o">=</span> <span class="p">[</span><span class="n">cur</span><span class="p">]</span>
+<span class="linenos">149</span>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iters</span><span class="p">):</span>
+<span class="linenos">150</span>            <span class="n">best_gain</span> <span class="o">=</span> <span class="mf">1e-9</span>
+<span class="linenos">151</span>            <span class="n">best_move</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># (&#39;add&#39;|&#39;remove&#39;|&#39;reverse&#39;, u, v)</span>
+<span class="linenos">152</span>            <span class="c1"># 枚举三种算子</span>
+<span class="linenos">153</span>            <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">154</span>                <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">155</span>                    <span class="k">if</span> <span class="n">u</span> <span class="o">==</span> <span class="n">v</span><span class="p">:</span>
+<span class="linenos">156</span>                        <span class="k">continue</span>
+<span class="linenos">157</span>                    <span class="c1"># 加边 u-&gt;v：仅当该边尚不存在，避免把已存在的边误删</span>
+<span class="linenos">158</span>                    <span class="k">if</span> <span class="n">u</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_would_create_cycle</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+<span class="linenos">159</span>                        <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">160</span>                        <span class="n">s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">score</span><span class="p">()</span>
+<span class="linenos">161</span>                        <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">162</span>                        <span class="k">if</span> <span class="n">s</span> <span class="o">-</span> <span class="n">cur</span> <span class="o">&gt;</span> <span class="n">best_gain</span><span class="p">:</span>
+<span class="linenos">163</span>                            <span class="n">best_gain</span> <span class="o">=</span> <span class="n">s</span> <span class="o">-</span> <span class="n">cur</span>
+<span class="linenos">164</span>                            <span class="n">best_move</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;add&quot;</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+<span class="linenos">165</span>                    <span class="c1"># 删边 u-&gt;v（仅当边存在）</span>
+<span class="linenos">166</span>                    <span class="k">if</span> <span class="n">u</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span>
+<span class="linenos">167</span>                        <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">168</span>                        <span class="n">s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">score</span><span class="p">()</span>
+<span class="linenos">169</span>                        <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">170</span>                        <span class="k">if</span> <span class="n">s</span> <span class="o">-</span> <span class="n">cur</span> <span class="o">&gt;</span> <span class="n">best_gain</span><span class="p">:</span>
+<span class="linenos">171</span>                            <span class="n">best_gain</span> <span class="o">=</span> <span class="n">s</span> <span class="o">-</span> <span class="n">cur</span>
+<span class="linenos">172</span>                            <span class="n">best_move</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;remove&quot;</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+<span class="linenos">173</span>                    <span class="c1"># 反转 u-&gt;v（仅当边存在，且反转后不成环）</span>
+<span class="linenos">174</span>                    <span class="k">if</span> <span class="n">u</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]:</span>
+<span class="linenos">175</span>                        <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">176</span>                        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_would_create_cycle</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+<span class="linenos">177</span>                            <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+<span class="linenos">178</span>                            <span class="n">s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">score</span><span class="p">()</span>
+<span class="linenos">179</span>                            <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+<span class="linenos">180</span>                            <span class="k">if</span> <span class="n">s</span> <span class="o">-</span> <span class="n">cur</span> <span class="o">&gt;</span> <span class="n">best_gain</span><span class="p">:</span>
+<span class="linenos">181</span>                                <span class="n">best_gain</span> <span class="o">=</span> <span class="n">s</span> <span class="o">-</span> <span class="n">cur</span>
+<span class="linenos">182</span>                                <span class="n">best_move</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;reverse&quot;</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+<span class="linenos">183</span>                        <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">184</span>            <span class="k">if</span> <span class="n">best_move</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">185</span>                <span class="k">break</span>
+<span class="linenos">186</span>            <span class="n">kind</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">best_move</span>
+<span class="linenos">187</span>            <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;add&quot;</span><span class="p">:</span>
+<span class="linenos">188</span>                <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">189</span>            <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;remove&quot;</span><span class="p">:</span>
+<span class="linenos">190</span>                <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">191</span>            <span class="k">else</span><span class="p">:</span>  <span class="c1"># reverse</span>
+<span class="linenos">192</span>                <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+<span class="linenos">193</span>                <span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+<span class="linenos">194</span>            <span class="n">cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">score</span><span class="p">()</span>
+<span class="linenos">195</span>            <span class="n">trace</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+<span class="linenos">196</span>        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;score&quot;</span><span class="p">:</span> <span class="n">cur</span><span class="p">,</span> <span class="s2">&quot;trace&quot;</span><span class="p">:</span> <span class="n">trace</span><span class="p">}</span>
+<span class="linenos">197</span>
+<span class="linenos">198</span>    <span class="c1"># ---------- 输出 CPT ----------</span>
+<span class="linenos">199</span>    <span class="k">def</span> <span class="nf">cpt_table</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+<span class="linenos">200</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;输出节点 i 的条件概率表（经验估计）。&quot;&quot;&quot;</span>
+<span class="linenos">201</span>        <span class="n">pcols</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<span class="linenos">202</span>        <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">203</span>        <span class="k">if</span> <span class="n">pcols</span><span class="p">:</span>
+<span class="linenos">204</span>            <span class="c1"># 枚举所有父节点取值组合</span>
+<span class="linenos">205</span>            <span class="kn">import</span> <span class="nn">itertools</span>
+<span class="linenos">206</span>            <span class="n">parent_domains</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pcols</span><span class="p">]</span>
+<span class="linenos">207</span>            <span class="k">for</span> <span class="n">combo</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="o">*</span><span class="n">parent_domains</span><span class="p">):</span>
+<span class="linenos">208</span>                <span class="n">pkey</span> <span class="o">=</span> <span class="p">{</span><span class="n">pcols</span><span class="p">[</span><span class="n">k</span><span class="p">]:</span> <span class="n">combo</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pcols</span><span class="p">))}</span>
+<span class="linenos">209</span>                <span class="c1"># 统计 N(π_i) 与每个 x_i 的 N(x_i,π_i)</span>
+<span class="linenos">210</span>                <span class="n">parent_total</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">211</span>                <span class="n">xi_counts</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="linenos">212</span>                <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
+<span class="linenos">213</span>                    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">==</span> <span class="n">pkey</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pcols</span><span class="p">):</span>
+<span class="linenos">214</span>                        <span class="n">parent_total</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">215</span>                        <span class="n">xi_counts</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">216</span>                <span class="k">for</span> <span class="n">xi</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+<span class="linenos">217</span>                    <span class="n">prob</span> <span class="o">=</span> <span class="n">xi_counts</span><span class="p">[</span><span class="n">xi</span><span class="p">]</span> <span class="o">/</span> <span class="n">parent_total</span> <span class="k">if</span> <span class="n">parent_total</span> <span class="k">else</span> <span class="mf">0.0</span>
+<span class="linenos">218</span>                    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">tuple</span><span class="p">(</span><span class="n">combo</span><span class="p">),</span> <span class="n">xi</span><span class="p">,</span> <span class="n">prob</span><span class="p">))</span>
+<span class="linenos">219</span>        <span class="k">else</span><span class="p">:</span>
+<span class="linenos">220</span>            <span class="n">total</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+<span class="linenos">221</span>            <span class="n">xi_counts</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="linenos">222</span>            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span>
+<span class="linenos">223</span>                <span class="n">xi_counts</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">224</span>            <span class="k">for</span> <span class="n">xi</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">domains</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+<span class="linenos">225</span>                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(((),</span> <span class="n">xi</span><span class="p">,</span> <span class="n">xi_counts</span><span class="p">[</span><span class="n">xi</span><span class="p">]</span> <span class="o">/</span> <span class="n">total</span><span class="p">))</span>
+<span class="linenos">226</span>        <span class="k">return</span> <span class="n">rows</span>
+<span class="linenos">227</span>
+<span class="linenos">228</span>
+<span class="linenos">229</span><span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+<span class="linenos">230</span>    <span class="n">data</span> <span class="o">=</span> <span class="n">load_data</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">)</span>
+<span class="linenos">231</span>    <span class="n">net</span> <span class="o">=</span> <span class="n">BayesNetBIC</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">ATTR_NAMES</span><span class="p">)</span>
+<span class="linenos">232</span>    <span class="n">result</span> <span class="o">=</span> <span class="n">net</span><span class="o">.</span><span class="n">learn</span><span class="p">()</span>
+<span class="linenos">233</span>    <span class="n">score</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;score&quot;</span><span class="p">]</span>
+<span class="linenos">234</span>    <span class="n">trace</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;trace&quot;</span><span class="p">]</span>
+<span class="linenos">235</span>
+<span class="linenos">236</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;# 基于 BIC 的贝叶斯网结构学习（西瓜数据集 2.0）&quot;</span><span class="p">)</span>
+<span class="linenos">237</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">238</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;样本数 m = </span><span class="si">{</span><span class="n">net</span><span class="o">.</span><span class="n">m</span><span class="si">}</span><span class="s2">，属性数 = </span><span class="si">{</span><span class="n">net</span><span class="o">.</span><span class="n">n</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">239</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;最终 BIC 评分 = </span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">240</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">241</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 学到的结构（每条边 u → v 表示 u 是 v 的父节点）&quot;</span><span class="p">)</span>
+<span class="linenos">242</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">243</span>    <span class="n">edges</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">244</span>    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">245</span>        <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">v</span><span class="p">]):</span>
+<span class="linenos">246</span>            <span class="n">edges</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ATTR_NAMES</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="n">ATTR_NAMES</span><span class="p">[</span><span class="n">v</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">247</span>    <span class="k">if</span> <span class="ow">not</span> <span class="n">edges</span><span class="p">:</span>
+<span class="linenos">248</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;（空图：BIC 认为加任何边都不划算）&quot;</span><span class="p">)</span>
+<span class="linenos">249</span>    <span class="k">else</span><span class="p">:</span>
+<span class="linenos">250</span>        <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+<span class="linenos">251</span>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;- </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">252</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">253</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">254</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">255</span>
+<span class="linenos">256</span>    <span class="c1"># 打印每个节点的 CPT（经验条件概率）</span>
+<span class="linenos">257</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## 各节点条件概率表（经验估计，式 (7.32)）&quot;</span><span class="p">)</span>
+<span class="linenos">258</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">259</span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">260</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;### 节点 `</span><span class="si">{</span><span class="n">ATTR_NAMES</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">`（父：</span><span class="si">{</span><span class="w"> </span><span class="p">[</span><span class="n">ATTR_NAMES</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">sorted</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="n">i</span><span class="p">])]</span><span class="w"> </span><span class="si">}</span><span class="s2">）&quot;</span><span class="p">)</span>
+<span class="linenos">261</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">262</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 父节点取值 | 本节点取值 | P̂ |&quot;</span><span class="p">)</span>
+<span class="linenos">263</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">264</span>        <span class="k">for</span> <span class="n">combo</span><span class="p">,</span> <span class="n">xi</span><span class="p">,</span> <span class="n">prob</span> <span class="ow">in</span> <span class="n">net</span><span class="o">.</span><span class="n">cpt_table</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+<span class="linenos">265</span>            <span class="n">combo_str</span> <span class="o">=</span> <span class="s2">&quot;,&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">combo</span><span class="p">)</span> <span class="k">if</span> <span class="n">combo</span> <span class="k">else</span> <span class="s2">&quot;（无父）&quot;</span>
+<span class="linenos">266</span>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">combo_str</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">xi</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">prob</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">267</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">268</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;___&quot;</span><span class="p">)</span>
+<span class="linenos">269</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">270</span>
+<span class="linenos">271</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;## BIC 评分随迭代变化（贪心爬山的收敛轨迹）&quot;</span><span class="p">)</span>
+<span class="linenos">272</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">273</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| 迭代 | BIC 评分 | 备注 |&quot;</span><span class="p">)</span>
+<span class="linenos">274</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;| --- | --- | --- |&quot;</span><span class="p">)</span>
+<span class="linenos">275</span>    <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">trace</span><span class="p">):</span>
+<span class="linenos">276</span>        <span class="n">note</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+<span class="linenos">277</span>        <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos">278</span>            <span class="n">note</span> <span class="o">=</span> <span class="s2">&quot;空图起点&quot;</span>
+<span class="linenos">279</span>        <span class="k">elif</span> <span class="n">t</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">trace</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+<span class="linenos">280</span>            <span class="n">note</span> <span class="o">=</span> <span class="s2">&quot;收敛（无更优算子）&quot;</span>
+<span class="linenos">281</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;| </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">s</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">note</span><span class="si">}</span><span class="s2"> |&quot;</span><span class="p">)</span>
+<span class="linenos">282</span>
+<span class="linenos">283</span>
+<span class="linenos">284</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">285</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

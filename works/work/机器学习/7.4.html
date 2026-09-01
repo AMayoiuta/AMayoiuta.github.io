@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 7.4">
+  <title>7.4 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>7.4</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>实践中使用式(7.15)决定分类类别时，若数据的维数非常高，则概率连乘 $\prod_{i=1}^{d}P(x_i \mid c)$ 的结果通常会非常接近于 0 从而导致下溢. 试述防止下溢的可能方案.</p>
+<hr>
+<p>式 (7.15) 给出的判别式为</p>
+<p>$$c^{\ast}=\arg\max_{c}\hat P(c)\prod_{i=1}^{d}\hat P(x_i\mid c), \tag{7.15}$$</p>
+<p>其中每个因子 $\hat P(x_i\mid c)$ 都落在 $(0,1)$ 区间内。当属性维数 $d$ 很大时，大量小于 1 的数连乘，结果会随维度指数级衰减，很容易跌到浮点下溢阈值以下而被置为 0，使判别式失效。下面给出几种应对办法。</p>
+<p>第一种办法是在对数空间中计算。对式 (7.15) 两边取对数，连乘变为连加：</p>
+<p>$$c^{\ast}=\arg\max_{c}\Bigl(\log\hat P(c)+\sum_{i=1}^{d}\log\hat P(x_i\mid c)\Bigr). \tag{1}$$</p>
+<p>由于对数函数是单调递增的，取对数不改变各类后验的相对大小，因此 $\arg\max$ 的结果保持不变。而 $\log\hat P(x_i\mid c)$ 对每一项而言都是一个有限的负数，将它们相加既不会像连乘那样塌缩为 0，也不会出现指数级下溢。这一处理在书里并非首次出现：式 (7.9) 到式 (7.10) 计算极大似然估计时，已经使用了对数似然</p>
+<p>$$LL(\theta_c)=\log P(D_c\mid\theta_c)=\sum_{x\in D_c}\log P(x\mid\theta_c). \tag{7.10}$$</p>
+<p>连乘变连加、下溢随之消除，思路是一脉相承的。</p>
+<p>第二种办法针对"必须保留概率值本身"的情形，此时可以采用拉普拉斯修正。式 (7.19)(7.20) 将每个概率估计加上平滑项：</p>
+<p>$$\hat P(x_i\mid c)=\frac{|D_{c,x_i}|+1}{|D_c|+N_i}. \tag{7.20}$$</p>
+<p>拉普拉斯修正主要解决的是连乘中出现硬 0 的问题：若某个属性取值在训练集中从未与某类同时出现，按式 (7.17) 会估计为 0，进而把整条式 (7.15) 的乘积拉成 0——书中所举"敲声=清脆"在好瓜=是类中估为 0、从而把一个本应判为好瓜的样本误判为否，便是这种情形。修正之后，即便是最冷门的取值也得到一个温和小概率而非死 0，这一失败模式被消除；同时每个条件概率不再无限趋小，下溢也被缓解。不过需要说明，拉普拉斯修正的本质是把下界从 0 抬高到 $1/(|D_c|+N_i)$，它并没有从根本上消除"大量小于 1 的因子连乘仍会趋零"这一事实。当维度极高时，平滑后的乘积依然可能下溢。因此，若要彻底规避下溢、且目的只是排序判别，第一种对数空间的办法最为可靠；拉普拉斯修正的价值在于它仍停留在概率度量本身，并堵住了硬 0 这条更隐蔽的失败路径。</p>
+<blockquote>
+<p>下溢（数值小到被置 0）与连乘硬 0（因子本身为 0）是两件不同的事。前者是"太小算不动"，后者是"有一个因子直接为 0 把整条判死"。对数空间解决前者，拉普拉斯修正确切解决后者，并缓解前者。</p>
+</blockquote>
+<p>第三种办法用于既要保留对数空间下的数值稳定、又要还原出真实后验概率的情形，即 log-sum-exp 技巧。设式 (1) 中各类得分为 $s_c$，则</p>
+<p>$$P(c\mid x)=\frac{\exp(s_c)}{\sum_{k}\exp(s_k)}. \tag{2}$$</p>
+<p>若直接对 $s_c$ 取指数仍可能溢出，故先减去最大值 $m=\max_k s_k$：</p>
+<p>$$P(c\mid x)=\frac{\exp(s_c-m)}{\sum_{k}\exp(s_k-m)}. \tag{3}$$</p>
+<p>减去同一个常数不改变比值，而此时被减项最大仅为 0，每一项都 $\le 1$，指数运算既不会溢出也不会下溢。这就是在 log 空间完成排序之后，再用式 (3) 反算概率的稳妥做法。</p>
+<p>Q：把拉普拉斯修正视作"防止下溢"的标准答案是否恰当？<br>
+A：只说对了一半。它标准地消除了"因子为 0 导致整条归零"这一更致命的失败，也通过抬高下界使下溢更难发生；但对于高维下"乘积仍指数趋零"这一事实本身，它只是缓解而非根治。书中把对数似然与拉普拉斯修正分置两处，恰好对应"保判别"与"保概率值"两种诉求；真正无懈可击的下溢解，是第一种对数空间，必要时再配合第三种 log-sum-exp 还原概率。</p><nav class="pager"><a href="7.3.html" title="7.3">← 7.3</a><a class="pager-home" href="./">目录</a><a href="7.5.html" title="7.5">7.5 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-7-%E8%B4%9D%E5%8F%B6%E6%96%AF%E5%88%86%E7%B1%BB%E5%99%A8.html">Chapter 7 贝叶斯分类器</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

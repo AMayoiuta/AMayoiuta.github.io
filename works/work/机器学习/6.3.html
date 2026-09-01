@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.3">
+  <title>6.3 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.3</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">数据集</a></li>
+          <li><a href="#sec-2">四种方法各是什么</a></li>
+          <li><a href="#sec-3">实验怎么做的</a></li>
+          <li><a href="#sec-4">结果</a></li>
+          <li><a href="#sec-5">结果图</a></li>
+          <li><a href="#sec-6">比较</a></li>
+  </ol>
+</nav>
+<p>选择两个 UCI 数据集，分别用线性核和高斯核训练一个 SVM，并与 BP 神经网络和 C4.5 决策树进行实验比较。</p>
+<hr>
+<h2 id="sec-1">数据集</h2>
+<p>我们挑两个二分类 UCI 数据集，把线性核 SVM、高斯核 SVM、BP 神经网络、信息增益决策树这四样摆到同一张桌子上比一比。两个数据集都能用本仓库 <code>code/DecisionTreeUCI.py</code> 自带的加载器直接读，不用另找。</p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th>样本数</th>
+<th>特征数</th>
+<th>正类 / 负类</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WDBC</td>
+<td>569</td>
+<td>30</td>
+<td>212 / 357</td>
+<td>威斯康星乳腺肿瘤，连续特征；正类=恶性，负类=良性</td>
+</tr>
+<tr>
+<td>Cleveland</td>
+<td>297</td>
+<td>13</td>
+<td>137 / 160</td>
+<td>克利夫兰心脏病，含若干离散特征；剔除了 6 个含缺失值样本</td>
+</tr>
+</tbody>
+</table>
+<p>两类都是二分类，标签统一编成 1（正类）和 0（负类）送进各算法，LIBSVM 内部再翻成它习惯的 +1 / -1。选这两个集的用意是：WDBC 特征多、近似线性可分，适合看 SVM 和 BP 发挥；Cleveland 特征少还混着离散属性，适合看决策树这种不在乎尺度的模型相对表现如何。</p>
+<hr>
+<h2 id="sec-2">四种方法各是什么</h2>
+<p>线性核与高斯核 SVM 沿用习题 6.2 的那套 LIBSVM 流程：解对偶、用 SMO 迭代出支持向量，再借核函数把样本送进高维。线性核对应式(6.13)那样的超平面，高斯核（RBF）对应式(6.24)的 $k(x_i,x_j)=\exp(-\gamma\|x_i-x_j\|^2)$，能把原本线性不可分的数据升维掰开。这里再印证一次 6.2 的教训：LIBSVM 训练前必须做特征缩放，不然原始量纲下求解会病态退化。</p>
+<p>BP 神经网络用的是单隐层前馈网络（即西瓜书第 5 章的 standard BP）：输入层 $d$ 个神经元接隐层 $q$ 个再接一个 sigmoid 输出神经元，误差逆传播用梯度下降逐样本改权重。二分类下输出层一个神经元，以 0.5 为门槛判正负。</p>
+<p>信息增益决策树就是题面里 C4.5 的核心分裂准则（西瓜书 4.2 节）：每次选使"划分后熵下降最多"的属性递归划分。它和 SVM、BP 不同，对特征尺度不敏感，而且天生给出一棵能看懂的树。</p>
+<hr>
+<h2 id="sec-3">实验怎么做的</h2>
+<p>我们统一用 10 折分层交叉验证（stratified k-fold），保证每一折里正负类比例和全集一致，最后报测试准确率的均值和标准差。所有特征做 z-score 标准化 $x'=(x-\mu)/\sigma$，缩放器只在训练折上拟合均值和标准差，测试折套用训练折的统计量，免得数据泄露。SVM 必须缩放、BP 对尺度敏感，决策树虽然对单调变换无所谓，我们也统一喂标准化后的数据，好让各方法输入一致。</p>
+<p>各方法的参数摆在这里：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性核 SVM</td>
+<td><code>-t 0 -c 1</code>（LIBSVM 选项）</td>
+</tr>
+<tr>
+<td>高斯核 SVM</td>
+<td><code>-t 2 -g 1/d -c 1</code>（$\gamma$ 取特征数倒数，即 LIBSVM 默认尺度）</td>
+</tr>
+<tr>
+<td>BP 神经网络</td>
+<td>单隐层 15 神经元，学习率 $\eta=0.3$，最多 250 轮，累积误差低于 $10^{-2}$ 即停，sigmoid 输出、阈值 0.5</td>
+</tr>
+<tr>
+<td>信息增益决策树</td>
+<td>以信息增益为分裂标准，不剪枝，最大深度 20</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="sec-4">结果</h2>
+<p>10 折分层交叉验证的均值 ± 标准差如下。</p>
+<p>WDBC 数据集：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>10 折准确率均值 ± 标准差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性核 SVM</td>
+<td>97.7% ± 2.7%</td>
+</tr>
+<tr>
+<td>高斯核 SVM</td>
+<td>97.7% ± 2.6%</td>
+</tr>
+<tr>
+<td>BP 神经网络</td>
+<td>96.5% ± 2.2%</td>
+</tr>
+<tr>
+<td>信息增益决策树</td>
+<td>93.5% ± 2.1%</td>
+</tr>
+</tbody>
+</table>
+<p>Cleveland 数据集：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>10 折准确率均值 ± 标准差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性核 SVM</td>
+<td>82.8% ± 9.1%</td>
+</tr>
+<tr>
+<td>高斯核 SVM</td>
+<td>83.8% ± 7.5%</td>
+</tr>
+<tr>
+<td>BP 神经网络</td>
+<td>78.8% ± 9.0%</td>
+</tr>
+<tr>
+<td>信息增益决策树</td>
+<td>74.1% ± 6.4%</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="sec-5">结果图</h2>
+<p><img src="assets/img/ch6_6.3_%E5%AF%B9%E6%AF%94.png" alt="ch6_6.3_对比"></p>
+<hr>
+<h2 id="sec-6">比较</h2>
+<p>从 WDBC 看，线性核与高斯核 SVM 几乎没差（97.7% ± 2.7% 对 97.7% ± 2.6%），说明 30 维连续特征下的乳腺癌数据近似线性可分，RBF 升维带来的额外灵活没处使。BP 神经网络 96.5% ± 2.2% 紧随其后，单隐层已经够拟合这个相对规整的分布；信息增益决策树 93.5% ± 2.1% 虽垫底，但方差小、稳。这里没有复杂模型碾压简单模型的戏码，几者差距都在 4 个百分点上下。</p>
+<p>Cleveland 则是另一番光景：四类全掉到 74–84%，标准差也明显变大。高斯核 SVM 以 83.8% ± 7.5% 居首，线性核 82.8% ± 9.1% 贴得很近；BP 78.8% ± 9.0% 居中；信息增益决策树 74.1% ± 6.4% 最末。两个原因：一是 Cleveland 只有约 300 个样本，特征虽少却含离散属性，决策面不连续；二是样本量比 WDBC 小一半，决策树不剪枝时容易因划分不稳定而晃，BP 对初始化和小样本更挑。SVM 在高维特征空间里按最大间隔划，对少量噪声和波动相对扛造，所以更占优。</p>
+<p>把两个集并起来看，核怎么选高度依赖数据结构：WDBC 上线性核已够用，Cleveland 上高斯核略好；SVM 在两个任务都排前二，BP 在特征连续、样本足时跟 SVM 几乎并驾，但小样本混特征时劣势放大；信息增益决策树解释性虽强，在这两个 UCI 集上的预测精度不占优，尤其不剪枝、数据量偏小时，方差和偏差都不好看。复现代码在 <code>code/compare_6.3.py</code>，柱状图由 <code>code/make_6.3_fig.py</code> 根据 <code>run63.log</code> 的数字画出来，图文件是 <code>images/ch6_6.3_对比.png</code>。</p><nav class="pager"><a href="6.2.html" title="6.2">← 6.2</a><a class="pager-home" href="./">目录</a><a href="6.4.html" title="6.4">6.4 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

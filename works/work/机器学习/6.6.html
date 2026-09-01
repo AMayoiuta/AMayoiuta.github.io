@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.6">
+  <title>6.6 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.6</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<p>试析 SVM 对噪声敏感的原因。</p>
+<hr>
+<p>我们从一个看似矛盾的现象说起：SVM 的高效，恰恰是用脆弱换来的。这一节我们把"高效"和"脆弱"两条线拆开看，会发现它们本是同一件事的两面。</p>
+<p>先说设计概念。SVM 求的是最大间隔超平面，而最终决策边界只由支持向量决定，其余样本对模型毫无贡献。间隔的宽度又等于所有支持向量里离分界面最近那个的距离，本质上是个取最小值的过程。于是只要混进一个落在间隔内、甚至越过边界的异常点，它就会变成支持向量，而边界是"被最紧的那个支持向量卡着"的，这一个坏点就足以把间隔挤没、将分界面推向错误的一侧。这与训练集有几万样本无关：一万个点里只要有一个这样的噪声点，模型就被它拖走。支持向量越少、模型越"高效"，反而意味着它能倚仗的样本越少，对那少数几个点的质量要求越高。</p>
+<p>我们再来看优化层面，用对偶和 KKT 条件把上面的直觉坐实。软间隔 SVM 的对偶变量满足 KKT 条件，其中与噪声直接相关的是：样本若被正确划分且落在间隔之外，则 $\alpha_i=0$；恰好落在间隔边界上，则 $0&lt;\alpha_i&lt;C$；一旦落进间隔之内甚至被错分，即满足 $y_i f(x_i)\le 1$，则 $\alpha_i$ 必须顶到上界 $C$，成为一个有界支持向量。问题在于，噪声点、错标点往往正是最后这一类。这说明不是 SMO 算法把噪声点"错代"进了模型，而是 KKT 最优性条件逼着它合法地进入那个唯一决定边界的集合。SMO 每轮挑选违反 KKT 程度最大的变量进行更新，噪声点会持续被选中，直到它的 $\alpha_i$ 饱和到 $C$ 才罢休，于是整个迭代结果都偏向它。设计概念里"只由支持向量决定"这句话，在优化层面找到了落点：噪声 $\to$ $\alpha_i$ 饱和到 $C$ $\to$ 进入支持向量集合 $\to$ 拿到决定边界的全部权重。</p>
+<p>参数 $C$ 在这里扮演的角色，是把"模型复杂度"和"训练准确率"这两件事调和在一起。$C$ 越大，目标函数越不容忍训练误差，间隔被压得越窄，异常点越容易把 $\alpha_i$ 顶到 $C$、对模型造成越大破坏；$C$ 越小，间隔越宽，模型越能容忍个别噪声，代价是拟合变松。硬间隔相当于 $C$ 取无穷大，此时一个噪声点就会直接导致问题不可行，是敏感程度最高的一端。</p>
+<p>把两层合起来看，无论审视设计概念、审视数据，还是审视最后的优化迭代，SVM 的每一步都倾向于被少数点主导，而噪声点偏偏最擅长混进那少数点里。这就是它对噪声敏感的根本原因。</p><nav class="pager"><a href="6.5.html" title="6.5">← 6.5</a><a class="pager-home" href="./">目录</a><a href="6.7.html" title="6.7">6.7 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

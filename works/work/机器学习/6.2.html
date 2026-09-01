@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — 6.2">
+  <title>6.2 · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>6.2</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">LIBSVM 做了什么</a></li>
+          <li><a href="#sec-2">实验设置</a></li>
+          <li><a href="#sec-3">结果图</a></li>
+          <li><a href="#sec-4">支持向量的差别</a></li>
+  </ol>
+</nav>
+<p>试使用 LIBSVM，在<a class="wikilink" href="%E8%A5%BF%E7%93%9C%E6%95%B0%E6%8D%AE%E9%9B%863.0%CE%B1.html">西瓜数据集3.0α</a>上分别用线性核和高斯核训练一个 SVM，并比较其支持向量的差别。</p>
+<hr>
+<h2 id="sec-1">LIBSVM 做了什么</h2>
+<p>LIBSVM 解的是 C-支持向量分类器（C-SVC）的对偶问题，并不直接去优化原始的 $w$ 和 $b$：</p>
+<p>$$\max_{\alpha}\ \sum_{i=1}^{m}\alpha_i-\frac{1}{2}\sum_{i=1}^{m}\sum_{j=1}^{m}\alpha_i\alpha_jy_iy_jK(x_i,x_j),\tag{1}$$</p>
+<p>约束为</p>
+<p>$$\sum_{i=1}^{m}\alpha_iy_i=0,\qquad 0\le\alpha_i\le C.\tag{2}$$</p>
+<p>它用 SMO 算法每次只动一对 $(\alpha_i,\alpha_j)$，把这个二次规划一点点逼出来。解完之后，样本按 $\alpha_i$ 的值分成三档：$\alpha_i=0$ 的点远离间隔，不进最终模型；$0&lt;\alpha_i&lt;C$ 的点恰好落在间隔边界上，满足 $|f(x_i)|=1$；$\alpha_i=C$ 的点则要么被误分、要么挤进了间隔里头。所有 $\alpha_i&gt;0$ 的样本合起来就是支持向量，决策函数只由它们撑着：</p>
+<p>$$f(x)=\sum_{x_i\in SV}\alpha_iy_iK(x_i,x)+b.\tag{3}$$</p>
+<p>核函数 $K$ 负责把 $x$ 隐式地映射到某个高维空间，再在那里面找线性超平面。线性核直接保留原空间的内积：</p>
+<p>$$K(x,z)=x^{\mathrm{T}}z;\tag{4}$$</p>
+<p>高斯核（RBF）则改算样本之间的相似度：</p>
+<p>$$K(x,z)=\exp(-\gamma\|x-z\|^2).\tag{5}$$</p>
+<p>$\gamma$ 越大，单个样本管得越窄，边界越弯。</p>
+<p>一个绕不开的细节是：LIBSVM 训练前必须做特征缩放（官方自带的工具叫 svm-scale）。西瓜数据集 3.0α 的密度和含糖率本来就在 0–1 附近，量级接近，但放任不缩放的话，线性核会直接退化成"全判负类"（训练精度只剩 52.9%），这是数值条件太差导致的。下面所有结果都先做了 min-max 缩放到 $[0,1]$ 再喂进去。代码在 <code>code/svm_watermelon_3.0a.py</code>。</p>
+<hr>
+<h2 id="sec-2">实验设置</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>线性核</th>
+<th>高斯核(RBF)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数</td>
+<td>C=10</td>
+<td>C=10, γ=2</td>
+</tr>
+<tr>
+<td>训练精度</td>
+<td>82.4%</td>
+<td>100.0%</td>
+</tr>
+<tr>
+<td>支持向量总数 nSV</td>
+<td>13</td>
+<td>9</td>
+</tr>
+<tr>
+<td>其中 好瓜(+)</td>
+<td>6</td>
+<td>5</td>
+</tr>
+<tr>
+<td>其中 坏瓜(-)</td>
+<td>7</td>
+<td>4</td>
+</tr>
+<tr>
+<td>支持向量占比</td>
+<td>76.47%</td>
+<td>52.94%</td>
+</tr>
+<tr>
+<td>rho (偏置相关)</td>
+<td>1.5266</td>
+<td>2.5716</td>
+</tr>
+<tr>
+<td>非支持向量样本编号</td>
+<td>1, 2, 11, 16</td>
+<td>1, 4, 8, 9, 10, 11, 16, 17</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="sec-3">结果图</h2>
+<p>图中黑色实线为决策边界（超平面，f=0），深红色虚线为间隔边界（支持平面，f=±1）；金色大圈标出支持向量。</p>
+<p><img src="assets/img/ch6_6.2_%E7%BA%BF%E6%80%A7%E6%A0%B8SVM.png" alt="ch6_6.2_线性核SVM"><br>
+<img src="assets/img/ch6_6.2_%E9%AB%98%E6%96%AF%E6%A0%B8SVM.png" alt="ch6_6.2_高斯核SVM"></p>
+<hr>
+<h2 id="sec-4">支持向量的差别</h2>
+<p>从表和图里能读出两件事。</p>
+<p>一是支持向量的数量和分布不一样。线性核在 C=10 时拉出 13 个支持向量（占 76.47%），边界是一条直线，两侧各拖一条平行虚线表示间隔 $f(x)=\pm1$；支持向量紧贴直线，其中有几个线性核怎么也分不开——图里落在对方颜色区域的红点、蓝点就是误分样本。高斯核在同样的 C=10、γ=2 下只用了 9 个支持向量（占 52.94%），但决策边界弯成一圈，把 6、5、3、7 这几个"中间地带"的好瓜裹进去，外围的坏瓜挡在外面。高斯核把数据映射到了更高维，训练集在那里变得可分，于是它不需要那么多"将就"的点来撑模型。</p>
+<p>二是决定超平面的样本集合本身换了。线性核的非支持向量是 {1, 2, 11, 16}，高斯核的是 {1, 4, 8, 9, 10, 11, 16, 17}，两边重叠的只有 1、11、16。也就是说换一个核，真正"话事"的样本就变了：线性核只看原始空间里靠近某条直线的点，高斯核看的是决定那圈弯曲形状的关键点。</p>
+<hr>
+<p>最后说一个反直觉的点：RBF 核更复杂，支持向量反而更少。根子在西瓜数据集 3.0α 原始 2D 空间里两类严重重叠，线性模型只能靠大量软间隔支持向量将就；RBF 把点升维之后重叠被拉开，模型反而只要少量边界点就能把训练集完美分开。代价是这条曲线可能过拟合——17 个样本上验证得好，并不代表泛化也好，这正是西瓜书反复念叨核函数与参数选择重要性的原因。</p><nav class="pager"><a href="6.1.html" title="6.1">← 6.1</a><a class="pager-home" href="./">目录</a><a href="6.3.html" title="6.3">6.3 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Chapter-6-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA.html">Chapter 6 支持向量机</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

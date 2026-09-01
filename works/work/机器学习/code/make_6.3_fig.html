@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的机器学习笔记 — make_6.3_fig 源码">
+  <title>make_6.3_fig · Lantern 的机器学习笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>make_6.3_fig</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/make_6.3_fig.py · 78 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">make_6.3_fig.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos"> 1</span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="linenos"> 2</span><span class="sd">&quot;&quot;&quot;习题 6.3 对比柱状图：用 compare_6.3.py 跑出的 10 折 CV 结果绘制。</span>
+<span class="linenos"> 3</span>
+<span class="linenos"> 4</span><span class="sd">结果数字取自 code/run63.log（compare_6.3.py 的标准输出，单位 %）。</span>
+<span class="linenos"> 5</span><span class="sd">绘制两组数据集（WDBC、Cleveland）下四种分类器的均值 ± 标准差柱状图。</span>
+<span class="linenos"> 6</span><span class="sd">独立成脚本是为了在不重跑耗时 BP 训练的前提下直接出图；compare_6.3.py</span>
+<span class="linenos"> 7</span><span class="sd">本身已修复绘图 bug，重跑也能得到同一张图。</span>
+<span class="linenos"> 8</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 9</span>
+<span class="linenos">10</span><span class="kn">import</span> <span class="nn">os</span>
+<span class="linenos">11</span>
+<span class="linenos">12</span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="linenos">13</span><span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="linenos">14</span><span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;Agg&quot;</span><span class="p">)</span>  <span class="c1"># 无显示环境，仅用于保存图片</span>
+<span class="linenos">15</span><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="linenos">16</span><span class="kn">import</span> <span class="nn">matplotlib.font_manager</span> <span class="k">as</span> <span class="nn">fm</span>
+<span class="linenos">17</span>
+<span class="linenos">18</span><span class="n">HERE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+<span class="linenos">19</span>
+<span class="linenos">20</span><span class="c1"># 注册中文字体（SimHei），使图里中文正常显示</span>
+<span class="linenos">21</span><span class="n">_FONT</span> <span class="o">=</span> <span class="s2">&quot;C:/Windows/Fonts/simhei.ttf&quot;</span>
+<span class="linenos">22</span><span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">_FONT</span><span class="p">):</span>
+<span class="linenos">23</span>    <span class="n">fm</span><span class="o">.</span><span class="n">fontManager</span><span class="o">.</span><span class="n">addfont</span><span class="p">(</span><span class="n">_FONT</span><span class="p">)</span>
+<span class="linenos">24</span>    <span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;font.sans-serif&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;SimHei&quot;</span><span class="p">,</span> <span class="s2">&quot;DejaVu Sans&quot;</span><span class="p">]</span>
+<span class="linenos">25</span>    <span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;font.family&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;sans-serif&quot;</span>
+<span class="linenos">26</span><span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;axes.unicode_minus&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">27</span>
+<span class="linenos">28</span><span class="c1"># 四种方法（顺序与 compare_6.3.py 中 methods 一致）</span>
+<span class="linenos">29</span><span class="n">METHODS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;线性核 SVM&quot;</span><span class="p">,</span> <span class="s2">&quot;高斯核 SVM&quot;</span><span class="p">,</span> <span class="s2">&quot;BP 神经网络&quot;</span><span class="p">,</span> <span class="s2">&quot;信息增益决策树&quot;</span><span class="p">]</span>
+<span class="linenos">30</span><span class="n">COLORS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;#377eb8&quot;</span><span class="p">,</span> <span class="s2">&quot;#e41a1c&quot;</span><span class="p">,</span> <span class="s2">&quot;#984ea3&quot;</span><span class="p">,</span> <span class="s2">&quot;#4daf4a&quot;</span><span class="p">]</span>
+<span class="linenos">31</span>
+<span class="linenos">32</span><span class="c1"># 结果（均值、标准差，单位 %），来自 run63.log</span>
+<span class="linenos">33</span><span class="c1"># WDBC：569 样本 / 30 特征；Cleveland：剔除缺失值后 297 样本 / 13 特征</span>
+<span class="linenos">34</span><span class="n">DATA</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos">35</span>    <span class="s2">&quot;WDBC (乳腺癌)&quot;</span><span class="p">:</span> <span class="p">{</span>
+<span class="linenos">36</span>        <span class="s2">&quot;means&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mf">97.7</span><span class="p">,</span> <span class="mf">97.7</span><span class="p">,</span> <span class="mf">96.5</span><span class="p">,</span> <span class="mf">93.5</span><span class="p">],</span>
+<span class="linenos">37</span>        <span class="s2">&quot;stds&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mf">2.7</span><span class="p">,</span> <span class="mf">2.6</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">,</span> <span class="mf">2.1</span><span class="p">],</span>
+<span class="linenos">38</span>    <span class="p">},</span>
+<span class="linenos">39</span>    <span class="s2">&quot;Cleveland (心脏病)&quot;</span><span class="p">:</span> <span class="p">{</span>
+<span class="linenos">40</span>        <span class="s2">&quot;means&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mf">82.8</span><span class="p">,</span> <span class="mf">83.8</span><span class="p">,</span> <span class="mf">78.8</span><span class="p">,</span> <span class="mf">74.1</span><span class="p">],</span>
+<span class="linenos">41</span>        <span class="s2">&quot;stds&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mf">9.1</span><span class="p">,</span> <span class="mf">7.5</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">6.4</span><span class="p">],</span>
+<span class="linenos">42</span>    <span class="p">},</span>
+<span class="linenos">43</span><span class="p">}</span>
+<span class="linenos">44</span>
+<span class="linenos">45</span>
+<span class="linenos">46</span><span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+<span class="linenos">47</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;绘制两组数据集下四种分类器的对比柱状图。&quot;&quot;&quot;</span>
+<span class="linenos">48</span>    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">DATA</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+<span class="linenos">49</span>    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">))</span>
+<span class="linenos">50</span>    <span class="n">width</span> <span class="o">=</span> <span class="mf">0.2</span>  <span class="c1"># 每组 4 根柱，总宽约 0.8，留少量间隙</span>
+<span class="linenos">51</span>
+<span class="linenos">52</span>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">8.2</span><span class="p">,</span> <span class="mf">5.2</span><span class="p">))</span>
+<span class="linenos">53</span>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">METHODS</span><span class="p">):</span>
+<span class="linenos">54</span>        <span class="c1"># 取第 i 个方法在两个数据集上的均值与标准差</span>
+<span class="linenos">55</span>        <span class="n">means</span> <span class="o">=</span> <span class="p">[</span><span class="n">DATA</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="s2">&quot;means&quot;</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]</span>
+<span class="linenos">56</span>        <span class="n">stds</span> <span class="o">=</span> <span class="p">[</span><span class="n">DATA</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="s2">&quot;stds&quot;</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]</span>
+<span class="linenos">57</span>        <span class="c1"># (i - 1.5) 使 4 根柱以组中心对称排布</span>
+<span class="linenos">58</span>        <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mf">1.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">width</span><span class="p">,</span> <span class="n">means</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">yerr</span><span class="o">=</span><span class="n">stds</span><span class="p">,</span>
+<span class="linenos">59</span>               <span class="n">capsize</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">m</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">COLORS</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="linenos">60</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="linenos">61</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+<span class="linenos">62</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;10 折交叉验证准确率 (%)&quot;</span><span class="p">)</span>
+<span class="linenos">63</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;习题 6.3：两 UCI 数据集上四种分类器对比&quot;</span><span class="p">)</span>
+<span class="linenos">64</span>    <span class="c1"># y 轴下限取所有均值的最小值减 15，便于看出差异；上限固定 100</span>
+<span class="linenos">65</span>    <span class="n">all_means</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">DATA</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="s2">&quot;means&quot;</span><span class="p">]]</span>
+<span class="linenos">66</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">all_means</span><span class="p">)</span> <span class="o">-</span> <span class="mi">15</span><span class="p">),</span> <span class="mi">100</span><span class="p">)</span>
+<span class="linenos">67</span>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower right&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="linenos">68</span>    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s2">&quot;y&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="linenos">69</span>    <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="linenos">70</span>    <span class="n">img_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">normpath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">HERE</span><span class="p">,</span> <span class="s2">&quot;..&quot;</span><span class="p">,</span> <span class="s2">&quot;images&quot;</span><span class="p">,</span> <span class="s2">&quot;ch6_6.3_对比.png&quot;</span><span class="p">))</span>
+<span class="linenos">71</span>    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">img_path</span><span class="p">),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="linenos">72</span>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="linenos">73</span>    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+<span class="linenos">74</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;柱状图已保存至 </span><span class="si">{</span><span class="n">img_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">75</span>
+<span class="linenos">76</span>
+<span class="linenos">77</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="linenos">78</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>
