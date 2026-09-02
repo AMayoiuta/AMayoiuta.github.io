@@ -50,7 +50,7 @@
 <h3>信息增益（Information gain）</h3>
 <p>信息熵（information entropy）是度量样本集合纯度最常用的一种指标，假定当前样本集合 $D$ 中第 $k$ 类样本所占的比例是 $p_k$ $(k=1,2,...,|\mathcal{Y}|)$ ，则 $D$ 的信息熵定义为</p>
 <p>$$\mathrm{Ent}(D) = -\sum_{k=1}^{|\mathcal{Y}|} p_k \log_2 p_k.\tag{4.1}$$</p>
-<p>$\mathrm{Ent}(D)$ 的值越小，则 $D$ 的纯度越高<a class="wikilink" href="4.2.1-%E4%B8%BA%E4%BB%80%E4%B9%88.html">4.2.1 为什么</a>。</p>
+<p>$\mathrm{Ent}(D)$ 的值越小，则 $D$ 的纯度越高。</p>
 <p>假定离散属性 $a$ 有 $V$ 个可能的取值 $\{a^1, a^2, \ldots, a^V\}$，若使用 $a$ 来对样本集 $D$ 进行划分，则会产生 $V$ 个分支结点，其中第 $v$ 个分支结点包含了 $D$ 中所有在属性 $a$ 上取值为 $a^v$ 的样本，记为 $D^v$。我们可根据式(4.1)计算出 $D^v$ 的信息熵，再考虑到不同的分支结点所包含的样本数不同，给分支结点赋予权重 $|D^v|/|D|$，即样本数越多的分支结点的影响越大，于是可计算出用属性 $a$ 对样本集 $D$ 进行划分所获得的”信息增益“(information gain)</p>
 <p>$$\mathrm{Gain}(D, a) = \mathrm{Ent}(D) - \sum_{v=1}^{V} \frac{|D^v|}{|D|} \mathrm{Ent}(D^v).\tag{4.2}$$</p>
 <p>一般而言，信息增益越大，则意味着使用属性 $a$ 来进行划分所获得的"纯度提升"越大。因此，我们可用信息增益来进行决策树的划分属性选择，即在图 4.2 算法第 8 行选择属性 $a_* = \arg\max_{a \in A} \mathrm{Gain}(D, a)$。著名的<a href="https://zhuanlan.zhihu.com/p/133846252">ID3 决策树学习算法</a>就是以信息增益为准则来选择划分属性<a class="wikilink" href="eg.4.2.1.html">eg.4.2.1</a>。</p>
