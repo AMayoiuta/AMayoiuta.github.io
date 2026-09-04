@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的实分析笔记 — 绪论">
+  <title>绪论 · Lantern 的实分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>绪论</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定义自然数</a></li>
+          <li><a href="#sec-2">定义整数</a></li>
+          <li><a href="#sec-3">有理数 $\mathbb Q$</a></li>
+          <li><a href="#sec-4">实数 $\mathbb R$</a></li>
+  </ol>
+</nav>
+<p>本笔记适用于陈闯老师的课程，例如<a href="https://www.bilibili.com/video/BV1GY4y1V7P8/">实变函数 陈闯老师 1080p高清修复（完结）</a>.</p>
+<hr>
+<p>从 17 世纪到 19 世纪，由 Newton、Leibniz 初次提出流数、微分之概念，聊启微积分之序幕。而后达朗贝尔、Lagrange、Abel 等人的不断努力，Cauchy 终于提出了对闭区间上连续函数的概念。Dirichlet 提出 Dirichlet 函数。而后 Riemann 改良了 Cauchy 积分，数学分析之定积分，应运而至。</p>
+<p>在实变函数（实分析）中，我们便进一步，按照本质的顺序，自实数至函数，而非如历史中自函数至实数的推广开来。改良 Riemann 积分。</p>
+<p>逻辑出发点：实数 $\xleftarrow{\text{推广}}$ 有理数 $\xleftarrow{\text{四则运算}}$ 自然数。</p>
+<h2 id="sec-1">定义自然数</h2>
+<p>那么，由欧几里得所定义的几何五大公理，我们如何定义自然数？</p>
+<p>cf. 公理</p>
+<ol>
+<li>两点确定一条线段。</li>
+<li>自线段两端点向两侧延伸为直线。</li>
+<li>两点以一点为圆心，有且仅有一条轨迹过另一点。</li>
+<li>凡直角皆相等。</li>
+<li>平行公理。</li>
+</ol>
+<p>如此，我们尝试定义自然数：</p>
+<p>Def.（Peano Axiom）（皮亚诺公理，本章中出现的Axiom均指皮亚诺公理，Axiom V指第五条归纳原理（数学归纳法））<br>
+1. 零（$0$）是自然数。<br>
+2. 自然数的增长（后继）仍为自然数（记为 $++$）。（推不出 $3\neq 0$，有第三条）<br>
+3. 零不是任何自然数的增长。（推不出 $1\neq 2$，有第四条）<br>
+4. 不同的自然数有不同的增长。（此时能否证明 $\{1,2,\dots\}=\mathbb{N}$？需要第五条）<br>
+5. 归纳原理（数学归纳法）。</p>
+<p><strong>Q.</strong> 如何证明 $0+n$ 的和唯一确定？（如何定义集合上的加法？）</p>
+<p><strong>Proof.</strong> 引入函数的概念及递增的概念（一一对应）。<br>
+则假设 $a_0 \coloneqq c$，不妨 $a_k$ 唯一确定，则 $a_{k+1} = f(a_k)$ 唯一确定。<br>
+由 Th.5（归纳原理）证毕。<br>
+因此 $0+n$ 唯一确定。由此我们利用递归定义，就可以在集合上定义加法：</p>
+<p>$$
+0 + (m^{++}) = (0+m)^{++}. \tag{1}
+$$</p>
+<p>$$
+1 + (m^{++}) = (0^{++}) + (m^{++}) = ((0+m)^{++})^{++}. \tag{2}
+$$</p>
+<p><strong>Q.</strong> 证明加法交换律（的两个引理），即定义中的</p>
+<p>$$
+\begin{aligned}
+&amp; 若\quad m + 0 = m, n + (m^{++}) = (n+m)^{++} \quad 成立, \\
+&amp; 那么\quad 0 + m = m, (m^{++}) + n = (m+n)^{++} \quad 是否成立？
+\end{aligned}
+$$</p>
+<p>（$++$ 读作“后继”）.</p>
+<p><strong>Proof.</strong> 首先 $0+0=0$（Def）（$m+0=m$）。<br>
+其次，假设 $k+0=k$，则 $(k++)+0 \stackrel{\text{Def}}{=} (k+0)++ \stackrel{\text{假设}}{=} k++$。<br>
+由公理 5，命题成立。（即与 $0$ 相加满足加法交换律。）</p>
+<p><strong>Q.</strong> 证明其普遍性，即证 $n+(m++) = (n+m)++$。</p>
+<p><strong>Proof.</strong> 首先 $0+(m++) = m++ = (0+m)++$。固定 $m$，对 $n$ 归纳。<br>
+其次，假设 $k+(m++) = (k+m)++$，则</p>
+<p>$$
+(k++)+(m++) \stackrel{\text{Def}}{=} (k+(m++))++ \stackrel{\text{假设}}{=} ((k+m)++)++ = ((k++)+m)++.
+$$</p>
+<p>从而由公理 5，命题成立。（此式对 $n$ 成立，而由 $m$ 的任意性，命题对所有 $m,n$ 成立（more strictly））。</p>
+<hr>
+<p><strong>习题 1</strong></p>
+<p>Prove the commutative, associative, and cancellation laws on the operation of addition.（证明加法运算的交换律、结合律和消去律。）</p>
+<p><strong>Proof.</strong> 先建立两个引理：</p>
+<ul>
+<li>Lemma 1：$0+m=m$。</li>
+<li>Lemma 2：$(m++)+n = (m+n)++$。</li>
+</ul>
+<p>先证明 $a+b=b+a$。</p>
+<p>固定 $b$，对 $a$ 归纳。首先，$a=0$ 时，由 $l_1$：$0+b = b = b+0$（Def）。</p>
+<p>其次，假设 $a=k$ 时成立，即 $k+b = b+k$；则 $a=k++$ 时，</p>
+<p>$$
+(k++)+b \stackrel{l_2}{=} (k+b)++ \stackrel{\text{假设}}{=} (b+k)++ \stackrel{\text{Def}}{=} b+(k++).
+$$</p>
+<p>由此有 $(k++)+b = b+(k++)$。由归纳原理及 $a,b$ 的任意性，加法交换律成立。</p>
+<hr>
+<p><strong>Proof.</strong> 加法结合律：$(a+b)+c = a+(b+c)$。</p>
+<p>由于 $a,b,c$ 对称，不妨 $b,c$ 固定，对 $a$ 归纳。</p>
+<p>首先，$a=0$ 时：</p>
+<p>$$
+(0+b)+c \stackrel{l_1}{=} b+c \stackrel{l_1}{=} 0+(b+c),
+$$</p>
+<p>成立。</p>
+<p>其次，不妨设 $a=k$ 时成立，即 $(k+b)+c = k+(b+c)$。当 $a=k++$ 时，</p>
+<p>$$
+\begin{aligned}
+((k++)+b)+c &amp;\stackrel{l_2}{=} ((k+b)++)+c \\
+&amp;\stackrel{l_2}{=} ((k+b)+c)++ \\
+&amp;\stackrel{\text{假设}}{=} (k+(b+c))++ \\
+&amp;\stackrel{l_2}{=} (k++)+(b+c).
+\end{aligned}
+$$</p>
+<p>故由归纳假设与 $b,c$ 的任意性，加法结合律成立。</p>
+<hr>
+<p><strong>Proof.</strong> 加法消去律：$a+b = a+c \Rightarrow b=c$。</p>
+<p>固定 $b,c$，对 $a$ 归纳。</p>
+<p>首先，$a=0$ 时：</p>
+<p>$$
+0+b \stackrel{l_1}{=} b = 0+c \stackrel{l_1}{=} c,
+$$</p>
+<p>故 $b=c$。</p>
+<p>其次，不妨设 $a=k$ 时成立，即 $k+b=k+c \Rightarrow b=c$。当 $a=k++$ 时，</p>
+<p>$$
+(k++)+b \stackrel{l_2}{=} (k+b)++ \stackrel{\text{假设}}{=} (k+c)++ \stackrel{l_2}{=} (k++)+c.
+$$</p>
+<p>而由 Axiom IV，不同的自然数有不同的增长，故 $k+b=k+c$。由假设，有 $b=c$。</p>
+<p>故由 Axiom V（归纳原理），证得加法消去律。</p>
+<hr>
+<p><strong>顺序的基本性质</strong></p>
+<p>i) $a \ge a$。</p>
+<p>ii) if $a \ge b$ \&amp; $b \ge c$, then $a \ge c$。</p>
+<p>iii) if $a \ge b$ \&amp; $b \ge a$, then $a=b$。</p>
+<p>iv) $a \ge b$ if \&amp; only if $a+c \ge b+c$。</p>
+<p>v) $a &lt; b$ if \&amp; only if $a++ \le b$</p>
+<p>（三歧性）$a,b \in \mathbb{N}$：$a &gt; b$、$a=b$、$a &lt; b$ 中有且仅有一个正确。</p>
+<p><strong>Proof.</strong> 固定 $b$，对 $a$ 归纳。</p>
+<p>首先，$a=0$ 时：$b \ge 0$。即 $b=0$ 或 $b&gt;0$。</p>
+<p>其次，假设 $a=k$ 时：$b &gt; k$ 或 $b=k$ 或 $b &lt; k$。当 $a=k+1$ 时，</p>
+<ul>
+<li>if $b &gt; k$，则 $b \ge k+1$，从而 $b=k+1$ 或 $b&gt;k+1$；</li>
+<li>if $b = k$，则 $b &lt; k+1$；</li>
+<li>if $b &lt; k$，则 $b &lt; k+1$。</li>
+</ul>
+<p>故由公理 5，归纳得命题成立。（“无复不漏”，证明要不重复，不遗漏。）</p>
+<p>例如证明命题 $A\to B$，有四种方法：<br>
+1. 引理证明链 $A\to C\to D\to E\to B$<br>
+2. 正向证明链 $B \leftarrow E \leftarrow D\leftarrow C \leftarrow A$<br>
+3. 逆命题证明 $非B\to 非A$ <br>
+4. 反证法 $非B\to A$ 矛盾！</p>
+<hr>
+<h2 id="sec-2">定义整数</h2>
+<p>借由自然数之定义，我们定义整数（以二元有序数对形式）。</p>
+<p>$$A \smile B \quad / \quad (A, B). \quad \text{即整数}$$</p>
+<p>加法：</p>
+<p>$$A \smile B + C \smile D = A+C \smile B+D$$</p>
+<p>*smile 相当于减号</p>
+<p>$$(A,B) + (C,D) = (A+C, B+D).$$</p>
+<p>乘法：</p>
+<p>$$(A \smile B) \times (C \smile D) = (AC+BD) \smile (AD+BC).$$</p>
+<p>相等公理：</p>
+<ol>
+<li>反身性 $(A \smile B) = (A \smile B)$.</li>
+<li>对称性 $(A \smile B) = (C \smile D) \Leftrightarrow (C \smile D) = (A \smile B)$.</li>
+<li>传递性 $(A \smile B) = (C \smile D),\ (C \smile D) = (E \smile F) \Rightarrow (A \smile B) = (E \smile F)$.</li>
+<li>代入公理：若 $x = x'$，则 $x + y = x' + y$（运算结果唯一性）.</li>
+</ol>
+<p>建立整数与自然数保持运算（同态）且一一对应之关系，即同构。</p>
+<p>① $n \smile 0 = m \smile 0 \iff m = n$<br>
+② $(n \smile 0) + (m \smile 0) = (n+m) \smile 0$<br>
+③ $(n \smile 0) \times (m \smile 0) = (n \times m) \smile 0$</p>
+<blockquote>
+<p>$a \sim a \smile 0$，建立集合间同构。</p>
+</blockquote>
+<p>负数：$b \smile a$ 为 $a \smile b$ 的负数。</p>
+<p>整数之三歧性：$a \smile b = 0$，或 $a \smile b$ 为正自然数，或 $a \smile b$ 为负自然数。</p>
+<blockquote>
+<p>证明 $x + (-y) = x \smile y$：</p>
+</blockquote>
+<p>$$x - y = x + (-y) = (x \smile 0) + (0 \smile y) = (x+0) \smile (0+y) = x \smile y.$$</p>
+<blockquote>
+<p>于是 "$\smile$" 即等同于 "$-$"。 Q.E.D.</p>
+</blockquote>
+<p>现在我们将减法加入了整数集。</p>
+<p>其余如序之定义与自然数基本一致；但不同于有界之 $N$，$Z$ 不能如 $N$ 般运用数学归纳法，因而另使用整数公理证明。</p>
+<hr>
+<p><strong>整数集是一个完备的交换环</strong></p>
+<p>环：若集合 $X$ 配有两种运算 “$+$” 与 “$\cdot$”，并满足</p>
+<ol>
+<li>加法为 Abel 群：意味着其加法满足交换律、结合律，有单位元（$0$），每个元素都有逆元（相反数）；</li>
+<li>乘法满足结合律，即 $(ab)c = a(bc)$；</li>
+<li>满足分配律：乘法对加法有分配作用，即 $a(b+c) = a\cdot b + a\cdot c$；</li>
+</ol>
+<p>则称 $X$ 为一个环（Ring）。</p>
+<p>$\mathbb{Z}$（整数集）不仅是环，还是</p>
+<ol>
+<li>交换环：$a \cdot b = b \cdot a$；</li>
+<li>含幺环：有一个乘法单位元 $1$；</li>
+<li>无零因子：若 $a\cdot b = 0$，$a$ 或 $b$ 必有一个为 0，可消去律。</li>
+</ol>
+<hr>
+<p><strong>习题 2</strong></p>
+<p>Prove the commutative, distributive, associative and cancellation laws on the operation of multiplication for natural numbers.（证明自然数乘法运算的交换律、分配律、结合律和消去律。）</p>
+<p>乘法之定义：</p>
+<ol>
+<li>$m \times 0 = 0$。</li>
+<li>$m \times (n++) = (m \times n) + m$。</li>
+</ol>
+<p>先证2条引理：</p>
+<ol>
+<li>$l_1: 0\times m=0$</li>
+<li>$l_2: (m++)\times n=(m\times n)+n$</li>
+</ol>
+<p><strong>Proof.</strong></p>
+<p>$$
+l_1:
+\begin{cases}
+&amp; 0\times 0 = 0\quad (\text{Def})\\
+&amp; 0\times k = 0\quad (\text{Assume})\\
+&amp; 0\times(k++) = 0\times k + 0 = 0\quad (\text{Def \&amp; Assume})
+\end{cases}
+\qquad \text{Q.E.D. by Axiom V}
+$$</p>
+<p>$$
+l_2:
+\begin{cases}
+&amp; (m++)\times 0 = 0 = (m\times 0)+0\quad (\text{Def})\\
+&amp; (m++)\times k = (m\times k)+k\quad (\text{Assume})\\
+&amp; \begin{aligned}
+(m++)\times(k++) &amp; = ((m++)\times k) + (m++)\quad (\text{Def})\\
+&amp; =(m\times k)+ k+(m++)\quad (\text{Assume})\\
+&amp; =(m\times k)+m+(k++)\quad (\text{Def}+)\\
+&amp; =m\times (k++)+(k++)\quad (\text{Def}\times)
+  \end{aligned}
+\end{cases}
+\qquad \text{Q.E.D. by Axiom V}
+$$</p>
+<hr>
+<p><strong>Proof.</strong> </p>
+<p>$$
+a \times b = b \times a.
+\begin{cases}
+
+0 \times b = 0 = b \times 0\quad(l_1\&amp;\text{Def}) \\
+
+k \times b = b \times k \quad(\text{Assume}) \\
+
+(k+1) \times b = (k \times b) + b = (b \times k) + b = b \times (k+1) \quad(l_2、\text{Assume \&amp; Def})
+
+\end{cases}$$</p>
+<p>$\text{Q.E.D. by Axiom V}$</p>
+<hr>
+<p><strong>Proof.</strong> 分配律. $a \times (b+c) = a \times b + a \times c.\quad a,b$ fixed, $c$ inductive steps.</p>
+<p>$$\begin{cases}
+
+a \times (b+0) \stackrel{\text{Def}+}{=} a \times b \stackrel{\text{Def}+}{=} a \times b + 0 \stackrel{\text{Def}\times}{=} a \times b + a \times 0, \\
+
+a \times (b+k) \stackrel{\text{Assume}}{=} a \times b + a \times k, \\
+\begin{aligned}
+a \times (b+(k+1)) &amp;\stackrel{\text{Def}+}{=} a \times ((b+k)+1) \\ &amp;\stackrel{\text{Def}\times}{=} (a \times (b+k)) + a \\ 
+&amp; \stackrel{\text{Assume}}{=} (a \times b + a \times k) + a \\
+&amp; \stackrel{\text{Def}\times}{=} a \times b + a \times (k+1).
+\end{aligned}
+\end{cases}$$</p>
+<p>$\text{Q.E.D. by Axiom V}$</p>
+<hr>
+<p><strong>Chain.</strong> 消去律 $\leftarrow$ 单调性 $\leftarrow$ 两个正自然数之积为正自然数（序）.</p>
+<p><strong>Proof.</strong> if $c,k \in \mathbb{N}^*$, then $c \times k \in \mathbb{N}^*$.</p>
+<p>$c=1$：$1 \times k = (0++) \times k = k &gt; 0$.<br>
+$c=n$ 时：$n \times k \stackrel{\text{Assume}}{&gt;} 0$, $n\times k \in \mathbb{N}^*$.<br>
+$c=n+1$：$(n+1) \times k \stackrel{\text{Def}}{=} (n \times k) + k \stackrel{\text{Assume}}{&gt;} 0$, $(n\times k)+k \in \mathbb{N}^*\quad(k \in \mathbb{N}^*, n\times k \in \mathbb{N}^*)$.</p>
+<p>$\text{Q.E.D. by Axiom V}$</p>
+<hr>
+<p><strong>Proof.</strong> $a&gt;0,\ b&gt;0 \Rightarrow a+b&gt;0.\quad a,b \in \mathbb{N}^*$.</p>
+<p>$$\begin{cases}
+
+a=1:\quad 1+b = (0++)+b = (0+b)++ = b++ &gt; b &gt; 0, \\
+
+a=k:\quad k+b \stackrel{\text{Assume}}{&gt;} 0, \\
+
+a=k+1:\quad (k++)+b = (k+b)++ &gt; 0.
+
+\end{cases}$$</p>
+<p>$\text{Q.E.D. by Axiom V}$</p>
+<hr>
+<p><strong>Proof（单调性）.</strong> $a&gt;b \Rightarrow a \times c &gt; b \times c.\quad a,b,c \in \mathbb{N},\ c \neq 0$.</p>
+<p>$a&gt;b.\ \exists k \in \mathbb{N}^*,\ a = b+k.\quad a \times c = (b+k) \times c = b \times c + k \times c &gt; b \times c.\quad \text{Q.E.D.}$</p>
+<hr>
+<p><strong>Proof（消去律）.</strong> $a \times c = b \times c,\ c \neq 0 \Rightarrow a=b$.</p>
+<p>若 $a&gt;b$，由单调性矛盾；$a&lt;b$ 同理。由三歧性，$a=b$.    $\text{Q.E.D.}$</p>
+<hr>
+<p><strong>习题 3</strong></p>
+<p>Prove that the concepts of equality, addition, multiplication, negation, and reciprocal of rational numbers are well-defined.（证明有理数的相等、加法、乘法、负元（取反）以及倒数的概念是良定义（well-defined）的。）</p>
+<p><strong>良定义</strong>：若 $\frac{a}{b} = \frac{a'}{b'}$，则其参与的任何运算结果唯一（$\frac12$ 和 $\frac24$ 运算等价）。</p>
+<p><strong>Proof.</strong> $\frac{a}{b} = \frac{c}{d},\ \frac{c}{d} = \frac{e}{f} \Rightarrow \frac{a}{b} = \frac{e}{f}$.</p>
+<ol>
+<li>$ad = bc$；</li>
+<li>$cf = ed$ $\Rightarrow ad \cdot cf = bc \cdot ed$，消去得 $af = be$。比值即证（讨论0）。</li>
+</ol>
+<hr>
+<p><strong>Proof.</strong> $\frac{a}{b} = \frac{a'}{b'}$。证明 $\frac{a}{b} + \frac{c}{d}= \frac{ad+bc}{bd} = \frac{a'd+b'c}{b'd} = \frac{a'}{b'} + \frac{c}{d}$。</p>
+<p>$$\Rightarrow (ad+bc)b'd = (a'd+b'c)bd \Rightarrow ab'd + bb'c = a'bd + bb'c \Rightarrow ab' = a'b.$$</p>
+<hr>
+<p><strong>Proof.</strong> $\frac{a}{b} = \frac{a'}{b'}$。证明 $\frac{a}{b} \times \frac{c}{d} = \frac{a'}{b'} \times \frac{c}{d}$。</p>
+<p>$$\Rightarrow acb'd = a'cbd.\quad \text{Q.E.D.}$$</p>
+<hr>
+<p><strong>Proof.</strong> $\frac{a}{b} = \frac{a'}{b'}$。证明 $-\frac{a}{b} = -\frac{a'}{b'}$；证明 $\frac{b}{a} = \frac{b'}{a'}$。显然。Q.E.D.</p>
+<p>*条件为 $ab' = a'b$，得此式即证毕。由分母不可为 $0$，消去及乘步均有效。</p>
+<hr>
+<p>自然数命题的证明主要由归纳原理得到。而整数、有理数则由其二元数对定义转为自然数，或利用三歧性讨论证明。</p>
+<h2 id="sec-3">有理数 $\mathbb Q$</h2>
+<p>Def. $a,b\in\mathbb Z,\ b\neq 0.\quad a/\!/b$。</p>
+<p>加法：$a/\!/b + c/\!/d = (ad+bc)/\!/(bd)$。<br>
+倒数：$a,b\neq 0,\ a,b\in\mathbb Z,\ a/\!/b = x,\ x^{-1} = b/\!/a$。<br>
+除法：$x/y = x\cdot y^{-1},\ y\neq 0$。</p>
+<p>Proof. $a/b = a\times b^{-1} = (a/\!/1)\cdot(1/\!/b)=a/\!/b$</p>
+<hr>
+<p>有理数基本命题</p>
+<blockquote>
+<p><strong>Proposition. (Laws of algebra for rational numbers)</strong> Let $x,y,z\in\mathbb Q$. Then we have</p>
+<ul>
+<li>$x+y=y+x$,</li>
+<li>$(x+y)+z=x+(y+z)$,</li>
+<li>$x+0=0+x=x$,</li>
+<li>$x+(-x)=(-x)+x=0$,</li>
+<li>$xy=yx$,</li>
+<li>$(xy)z=x(yz)$,</li>
+<li>$x\cdot 1=1\cdot x=x$,</li>
+<li>$x(y+z)=xy+xz$,</li>
+<li>$(y+z)x=yx+zx$.</li>
+</ul>
+</blockquote>
+<p>若组成 $\mathbb{Z},\mathbb{Q}$ 中两个 $\mathbb{N}$ 都是正的，则称 $\mathbb{Z},\mathbb{Q}$ 为正；若可写为一个正 $\mathbb{Z}, \mathbb{Q}$ 的负数，则称为负$\mathbb{Z},\mathbb{Q}$。由此我们借三歧性引入序的概念。</p>
+<p>$$a&gt;b \Longrightarrow a-b&gt;0.$$</p>
+<p>至此，引入除法运算后，对于有理数——一个域，我们仍然发现对于一个点列，纵使收敛，也不一定收敛到 $\mathbb Q$ 中去。无限是必然涉及到的道路，因而我们来到了实数。</p>
+<blockquote>
+<p>自然数到序/三歧性 → 整数的三歧性（由 Def） → 有理数的三歧性。</p>
+<p>一些由定义显然的命题多涉及绝对值、距离的性质。证明则由三歧性向整数转化即可（$\text{Abs} \xrightarrow{三歧性} \mathbb Q  \xrightarrow{二元} \mathbb Z \xrightarrow{二元} \mathbb N$）。</p>
+</blockquote>
+<hr>
+<p>绝对值与有理数的距离</p>
+<blockquote>
+<p>Absolute value and distance of rational numbers</p>
+<p><strong>Definition.</strong> (Absolute value) Let $x\in\mathbb Q$. The absolute value of $x$ (denoted by $|x|$) is defined as follows:</p>
+<p>(i) If $x$ is zero, then $|x|=0$.<br>
+(ii) If $x$ is positive, then $|x|=x$.<br>
+(iii) If $x$ is negative, then $|x|=-x$.</p>
+<p><strong>Remark.</strong> It is clear that $0\le |x|$ for every $x\in\mathbb Q$.</p>
+<p><strong>Definition. (Distance)</strong> Let $x,y\in\mathbb Q$. The quantity $|x-y|$ is called the distance between $x$ and $y$. We also write $d(x,y)=|x-y|$ for convenience.</p>
+<p><strong>Proposition.</strong> <strong>(Basic properties of absolute value)</strong> Let $x,y,z\in\mathbb Q$. The following statements hold.</p>
+<p>(i) (Non-degeneracy.) $0\le |x|$. Also, $|x|=0$ if and only if $x=0$.<br>
+(ii) (Triangle inequality.) $|x+y|\le |x|+|y|$.<br>
+(iii) $-y\le x\le y$ if and only if $|x|\le y$.<br>
+(iv) $|xy|=|x||y|$. In particular, $|-x|=|x|$.</p>
+<p><strong>Proposition.</strong> (Basic properties of distance) Let $x,y,z\in\mathbb Q$. The following statements hold.</p>
+<p>(i) (Non-degeneracy.) $0\le d(x,y)$. Also, $d(x,y)=0$ if and only if $x=y$.<br>
+(ii) (Symmetry.) $d(x,y)=d(y,x)$.<br>
+(iii) (Triangle inequality.) $d(x,z)\le d(x,y)+d(y,z)$.</p>
+<p>Finally, it is necessary to point out that</p>
+<p><strong>Proposition.</strong> Let $x\in\mathbb Q$. Then there is a unique $n\in\mathbb Z$ such that $n\le x&lt;n+1$.</p>
+</blockquote>
+<hr>
+<p>证明任意有理数都可以夹在一个唯一的整数对 $(n,n+1)$ 中间</p>
+<blockquote>
+<p>Proposition. Let $x\in\mathbb Q$. Then there is a unique $n\in\mathbb Z$ such that $n\le x&lt;n+1$.</p>
+</blockquote>
+<p><strong>Analyse:</strong> $n\le x \iff x-n\ge 0 \iff a/\!/b+(-n)/\!/1\ge 0 \iff (a+(-n)b)/\!/b\ge 0$.</p>
+<p>*不妨 $x=a/\!/b,\ b&gt;0$。由三歧性，此时 $x$ 的三歧性由 $a$ / $-a$ 控制即可。</p>
+<p>由 Def：$x\ge 0$ 即 $x=a/\!/b,\ a\ge 0$ 且 $b&gt;0$。故 $a-nb\ge 0,\ nb\le a$。</p>
+<p>而由 $x&lt;n+1$，我们得到 $a&lt;(n+1)b$。即</p>
+<p>$$nb\le a&lt;(n+1)b,\qquad 0\le a-nb&lt;b.$$</p>
+<hr>
+<p><strong>Proof.</strong> 不妨 $x=a/\!/b,\ b&gt;0$。</p>
+<ol>
+<li>$a=0$ 时，$n=0$ 即可。</li>
+<li>$a&gt;0$ 时，由欧几里得算法即证。</li>
+</ol>
+<p>$$a=nb+r,\qquad n\ge 0,\ 0\le r&lt;b.$$</p>
+<ol start="3">
+<li>$a&lt;0$ 时，取 $-a$，此时由 2. 易得存在唯一 $n\in\mathbb Z,\ \text{s.t.}$</li>
+</ol>
+<p>$$nb\le -a&lt;(n+1)b.$$</p>
+<p>于是有 $-(n+1)b&lt;a\le -nb$。两端同加 $1$，由序与欧几里得除数之概念，应有</p>
+<p>$$-(n+1)b+1\le a&lt;-nb.$$</p>
+<p>（因 $1$ 为最小正因于 $\mathbb{Z}$，加上不会影响 Euclidear 式的性质，而只影响两端取等的情形。）</p>
+<hr>
+<p><strong>$\varepsilon$ 二分法</strong></p>
+<p>Cauchy 序列 $\{a_n\}_{n=1}^\infty,\ a_n\in\mathbb Q$。</p>
+<p>Def. $\forall \varepsilon&gt;0,\ \varepsilon\in\mathbb Q,\ \exists N\in\mathbb N,\ \text{s.t.}\ m,n\in\mathbb N,\ m,n&gt;N$ 时，</p>
+<p>$$|a_m-a_n|&lt;\varepsilon.$$</p>
+<hr>
+<p><strong>Proof.</strong> $\{a_n\}_{n=1}^\infty$ 有界。</p>
+<p>$\forall \varepsilon&gt;0,\ \varepsilon\in\mathbb Q,\ \exists N\in\mathbb N,\ \text{s.t.}\ m,n\in\mathbb N,\ m,n&gt;N$ 时，</p>
+<p>$$|a_m|=|a_m-a_N+a_N|\le|a_m-a_N|+|a_N|&lt;\varepsilon+|a_N|.$$</p>
+<p>由此 $\forall m&gt;N,\ |a_m|&lt;\varepsilon+|a_N|$。即后无穷项可控制，而前有限 $N$ 项必然 $\le\max\{|a_i|\}_{i=1}^N$，因此 $|a_n|\le\max\{\{|a_i|\}_{i=1}^N,\{\varepsilon+|a_N|\}\}$， 故 $\{a_n\}_{n=1}^\infty$ 有界。</p>
+<hr>
+<p><strong>Proof.</strong> $\{a_n\}_{n=1}^\infty$ 的任一子列是否为柯西列。（反证易得，略。）</p>
+<hr>
+<p><strong>Proof.</strong> $\{a_n\}_{n=1}^\infty,\ \{b_n\}_{n=1}^\infty$ 有界，则 $\{a_n+b_n\}_{n=1}^\infty$ 有界。</p>
+<p>$\forall \varepsilon, \varepsilon_0=\frac{\varepsilon}{2},\ \exists N\in\mathbb N,\ m,n&gt;N,\ m,n\in\mathbb Q,\ \text{s.t.}$</p>
+<p>$$|(a_m+b_m)-(a_n+b_n)|\le|a_m-a_n|+|b_m-b_n|\stackrel{Def}{&lt;}2\varepsilon_0=\varepsilon.$$</p>
+<p>因此无限项的上界受 $\varepsilon$ 控制。后略证。</p>
+<hr>
+<p><strong>Proof.</strong> $\{a_n\}_{n=1}^\infty,\ \{b_n\}_{n=1}^\infty$ 有界，则 $\{a_nb_n\}_{n=1}^\infty$ 有界。</p>
+<p>$$|a_mb_m-a_nb_n|=|a_mb_m-a_nb_m+a_nb_m-a_nb_n|\le|a_n||b_m-b_n|+|b_m||a_m-a_n|.$$</p>
+<p>由定义，$m,n$ 充分大时，有 $\max\{|a_m-a_n|,|b_m-b_n|\}\le\frac{\varepsilon}{2M}$，$M=\max\{|a_n|,|b_m|\},m,n\in \mathbb{N}$. 则结合定义可证得题设。</p>
+<hr>
+<h2 id="sec-4">实数 $\mathbb R$</h2>
+<p>Def. 称一个柯西序列为一个实数，并定义两个等价的 Cauchy 序列为相等的实数。</p>
+<p>（2 个 Cauchy 列等价：$|a_n-b_n|&lt;\varepsilon$ when $n$ is large.）</p>
+<p>$$a+b:=\{a_n+b_n\}_{n=1}^\infty,\qquad ab:=\{a_nb_n\}_{n=1}^\infty,\qquad -a:=\{-1\}_{n=1}^\infty\times\{a_n\}_{n=1}^\infty=\{-a_n\}_{n=1}^\infty$$</p>
+<p>加法与乘法的封闭性已由 $\varepsilon-\delta$ 证明。由绝对值、自然取负运算封闭，因而减法封闭。</p>
+<p>关于除法，每个实数都可以用不同的 Cauchy 序列表示，而每项都非 $0$ 的 Cauchy 序列称为非退化的 Cauchy 序列。所有非零实数都有非退化的 Cauchy 序列。其逆为 $\{a_n^{-1}\}_{n=1}^\infty$。<br>
+因而除法定义为</p>
+<p>$$a/b:=\{a_nb_n^{-1}\}_{n=1}^\infty,\qquad \{b_n\}\text{ 为非退化的 Cauchy 序列}.$$</p>
+<blockquote>
+<p>注：$1$ 可表为 $\{1,\ 1,\ 1,\dots, 1\}$，$\{\frac{1}{n}+1\}_{n=1}^\infty$，$\{0,1,0,1,1,1,0,1,1,\dots,1\}$。<br>
+其中，前两个为非退化的 Cauchy 序列，最后一个不是非退化的 Cauchy 序列，若最后一个 Cauchy 表示的是 $1$，则其最多有有限个 $0$ 项。</p>
+</blockquote>
+<hr>
+<p>事实上，对于实数的运算 $(+,-,\times,\div,|\cdot|)$，我们都可以以（非退化）Cauchy 列，用有理数的规律来解决。</p>
+<p><strong>Proof.</strong> 有理数的稠密性，即 $a,b\in\mathbb R,\ a&lt;b,\ \exists r\in\mathbb Q,\ a&lt;r&lt;b$。</p>
+<p><strong>Analyse.</strong> ① $r&lt;b \iff b-r&gt;0 \iff \exists c&gt;0,\ c\in\mathbb Q,\ \text{s.t.}\ b_n-r\ge c$。</p>
+<p>分析 $b_n-r$。而由 Cauchy 列定义，$\forall\varepsilon&gt;0,\ \exists N\in\mathbb N\ \text{s.t.}\ |b_n-b_N|&lt;\varepsilon$（$n&gt;N$）。所以</p>
+<p>$b_n-r=b_n-b_N+b_N-r&gt;-\varepsilon+b_N-r$，故 $r&lt;b_N-\varepsilon$ 即 $b_n-r&gt;0$。</p>
+<p>② 取 $r=b_N-2\varepsilon$。讨论以取确定的 $\varepsilon$。</p>
+<p>$$r-a&gt;0 \iff \exists c&gt;0,\ c\in\mathbb Q,\ \text{s.t.}\ r-a_n\ge c.$$</p>
+<p>而</p>
+<p>$$r-a_n=b_N-2\varepsilon-a_n=b_N-2\varepsilon-a_N+a_N-a_n&gt;c-3\varepsilon&gt;0.$$</p>
+<p>（$b_N-a_N\ge c$, $a_N-a_n\le \varepsilon$）</p>
+<p>即 $\varepsilon&lt;c/3$。</p>
+<p>因此可取 $\varepsilon=c/4$。</p>
+<hr>
+<p>由分析过程，<strong>proof.</strong> 由 $a&lt;b$，知 $\exists c&gt;0,\ c\in\mathbb Q,\ \text{s.t.}\ b-a\ge c$。</p>
+<p>对 $\varepsilon=c/4&gt;0$，由 $\{a_n\},\{b_n\}$ 均为 Cauchy 列，$\exists N_1,N_2\in\mathbb N,\ \text{s.t.}$</p>
+<p>$$|a_n-a_{N_1}|&lt;\varepsilon,\qquad |b_n-b_{N_2}|&lt;\varepsilon,\qquad n&gt;N,\qquad N=\max\{N_1,N_2\}.$$</p>
+<p>则 $r=b_N-\dfrac{c}{2}$，有</p>
+<p>$$b_n-r=b_n-b_N+\frac{c}{2}&gt;-\frac{c}{4}+\frac{c}{2}=\frac{c}{4}=\varepsilon&gt;0,\qquad n\ge N,$$</p>
+<p>从而 $b&gt;r$。</p>
+<p>同理，</p>
+<p>$$r-a=b_N-\frac{c}{2}-a_n=b_N-a_N-\frac{c}{2}+a_N-a_n&gt;c-\frac{c}{2}-\frac{c}{4}=\frac{c}{4}=\varepsilon&gt;0,$$</p>
+<p>即 $r&gt;a$。</p>
+<p>故</p>
+<p>$$a&lt;r&lt;b,\qquad r\in\mathbb Q.\quad \text{Q.E.D.}$$</p>
+<hr>
+<p><strong>Thm.</strong> 设 $\{a_n\}_{n=1}^\infty\subseteq\mathbb R$，则 $\{a_n\}$ 收敛 $\iff \forall\varepsilon&gt;0,\ \varepsilon\in\mathbb R,\ \exists N\in\mathbb N,\ m,n&gt;N,\ |a_m-a_n|&lt;\varepsilon$。</p>
+<p><strong>Analyse.</strong>  “$\Rightarrow$”  设 $\lim\limits_{n\to\infty}a_n=a\in\mathbb R$，则</p>
+<p>$$|a_m-a_n|=|a_m-a+a-a_n|\le|a_m-a|+|a_n-a|\le 2\varepsilon.$$</p>
+<p>$m,n$ 足够大，可简证其由 $\varepsilon$ 控制。</p>
+<p>“$\Leftarrow$ ” $|a_m-a_n|&lt;\varepsilon$ 成立，推导 $\lim\limits_{n\to\infty}a_n=a$。对于 $a_n\in\mathbb R$，可表示为 Cauchy 级数</p>
+<p>$$a_m=\{a_m^k\}_{k=1}^\infty,\qquad a_m^k\in\mathbb Q$$</p>
+<p>对于 $a_n, a_n+\frac1n$，由有理数的稠密性，$\exists x_n\in\mathbb Q\ , \quad \text{s.t.}$</p>
+<p>$$a_n^k&lt;x_n&lt;a_n^k+\frac{1}{n}\Rightarrow \{a_n^k\}_{k=1}^\infty&lt;\{x_n\}_{k=1}^\infty&lt;\{a_n^k+\frac1n\}_{k=1}^\infty \tag{1}$$</p>
+<p>成立。当 $n$ 取遍 $\mathbb N$ 时，得到一个有理数数列 $\{x_n\}_{n=1}^\infty$。这是否是实数 $a$ 呢？进一步证明。</p>
+<p>① 证明 $\{x_n\}_{n=1}^\infty=a\in\mathbb R$。（即证明 $\{x_n\}_{n=1}^\infty$ 为 Cauchy 列。）</p>
+<p>即证 $\forall r&gt;0,\ r\in\mathbb Q,\ \exists N\in\mathbb N,\ \forall m,n&gt;N,\ |x_m-x_n|&lt;r$。</p>
+<p>$$|x_m-x_n|=|x_m-a_m^k+a_m^k-a_n^k+a_n^k-x_n|\le|x_m-a_m^k|+|a_m^k-a_n^k|+|x_n-a_n^k|$$</p>
+<p>$$\le\frac{1}{m}+\varepsilon+\frac{1}{n}.$$</p>
+<p>（两端由式（1），中间由 Cauchy 列 Def。）</p>
+<p>可由 $\varepsilon$ 控制（$m,n$ 足够大）。也就证明了 $\{x_n\}_{n=1}^\infty$ 为 Cauchy 列。</p>
+<p>② $\lim\limits_{n\to\infty}a_n=a$。</p>
+<p>即证 $\forall\varepsilon&gt;0,\ \varepsilon\in\mathbb Q,\ \exists N\in\mathbb N,\ n&gt;N,\ |a_n-a|&lt;\varepsilon$。</p>
+<p>$$
+\begin{aligned}
+|a_n-a|&amp;=|\{a_n^k\}_{k=1}^\infty-\{x_k\}_{k=1}^\infty|\\
+&amp;=|\{a_n^k\}_{k=1}^\infty-\{x_n\}_{k=1}^\infty+\{x_n\}_{k=1}^\infty-\{x_k\}_{k=1}^\infty|\\
+&amp;\le\{|a_n^k-x_n|\}_{k=1}^\infty+\{|x_n-x_k|\}_{k=1}^\infty \\
+&amp;\le\frac{1}{n}+\varepsilon.
+\end{aligned}
+$$</p>
+<p>（前由①，后由 Cauchy 列 Def。）</p>
+<p>由此，证得 $\forall\varepsilon&gt;0,\ \varepsilon\in\mathbb Q,\ \exists N\in\mathbb N,\ n&gt;N,\ |a_n-a|&lt;\varepsilon$。而由 $\varepsilon$ 的任意性，自然易构造无穷多个非退化的有理数 Cauchy 列 $\{\varepsilon_n^k\}_{k=1}^\infty$ 与 $\mathbb R$ 中 "$\forall \varepsilon$" 一一对应。故在实数定义上，证明了 Cauchy 收敛准则的成立。由此可证得实数的完备性。</p>
+<hr>
+<p>实分析是许许多多人类群星用尽毕生心血铸造的不朽蓝图，雄关漫道真如铁，而今迈步从头越。就让我们为这壮丽的英雄史诗，书写下开篇的一笔吧。</p>
+<div style="text-align:right;">绪论    完</div><nav class="pager"><a class="pager-home" href="./">目录</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>
