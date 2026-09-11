@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — Lecture 9">
+  <title>Lecture 9 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>Lecture 9</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">二叉树排序</a></li>
+          <li><a href="#sec-2">与快速排序的同一批比较</a></li>
+          <li><a href="#sec-3">结点深度</a></li>
+          <li><a href="#sec-4">平均深度约束不了树高</a></li>
+          <li><a href="#sec-5">凸函数与凸性引理</a></li>
+          <li><a href="#sec-6">Jensen 不等式</a></li>
+          <li><a href="#sec-7">指数高度</a></li>
+          <li><a href="#sec-8">用代换法求解</a></li>
+          <li><a href="#sec-9">收尾</a></li>
+          <li><a href="#sec-10">Post mortem</a></li>
+  </ol>
+</nav>
+<h1>随机二叉搜索树</h1>
+<p>上一讲（<a class="wikilink" href="Lecture-8.html">Lecture 8</a>）在处理散列表，讨论的是怎么用随机化挡住对手构造出来的坏输入。这一讲重新回到树，看一个更早见过的问题，用二叉搜索树（binary search tree）给 $n$ 个元素排序要花多久。结论会与 <a class="wikilink" href="Lecture-4.html">Lecture 4</a> 的随机化快速排序重合，二叉树排序与快速排序做的是同一批比较，只是次序不同。真正费笔墨的地方在树高的分析，那里要用到一条凸性引理与 Jensen 不等式，还要把树高取成指数之后才能得到一个能够闭合的递归式。</p>
+<hr>
+<h2 id="sec-1">二叉树排序</h2>
+<p>做一次二叉树排序（binary-search-tree sort）很简单。先把 $T$ 置为空树，把 $n$ 个元素逐个用 TREE-INSERT 插进去，最后对 $T$ 做一次中序遍历（inorder tree walk），输出的序列就是排好序的。遍历本身只要 $O(n)$，因为每个结点恰好访问一次。全部重量都落在建树这一步上，插入的代价取决于元素之间的比较，而这些比较由树在插入过程中的形状决定（讲义第 2 页）。</p>
+<p>讲义第 2 页以 $A=[3,1,8,2,6,7,5]$ 为例。我们把每次插入走一遍。$3$ 第一个进来，成为根。$1$ 比 $3$ 小，落到根的左孩子。$8$ 比 $3$ 大，落到根的右孩子。$2$ 从根出发先向左到底，比 $1$ 大，成为 $1$ 的右孩子。$6$ 先比 $3$ 大、再比 $8$ 小，成为 $8$ 的左孩子。$7$ 比 $8$ 小、比 $6$ 大，成为 $6$ 的右孩子。$5$ 比 $8$ 小、比 $6$ 小，成为 $6$ 的左孩子。建成的树里，$3$ 的深度是 $0$，$1$ 与 $8$ 是 $1$，$2$ 与 $6$ 是 $2$，$5$ 与 $7$ 是 $3$，树高是 $3$。</p>
+<h2 id="sec-2">与快速排序的同一批比较</h2>
+<p>讲义第 3 页点出一件容易被忽略的事，二叉树排序做的比较与快速排序（quicksort）完全一样，只是顺序不同。道理落在根上。第一个插入的元素成为根，它把剩下的元素分成两堆，比它小的落到左子树，比它大的落到右子树，这正是快排里轴（pivot）把数组一分为二的动作。整个建树过程因此可以看成快排划分的一次展开，只是元素按输入顺序逐个进来。把这一层对应关系确定下来，建树的期望时间与快排的运行时间同阶，都是 $O(n\lg n)$。讲义第 3 页把一棵递归树与一棵二叉搜索树并排画了出来，两棵树的根都是 $3$，左右两侧装的分别是 $1,2$ 与 $8,6,7,5$，对照一眼就能看出划分与建树是同一件事。</p>
+<h2 id="sec-3">结点深度</h2>
+<p>一个结点的深度（depth）等于 TREE-INSERT 插入它时做过的比较次数，因为比较沿着从根到插入位置的那条路径逐层进行，每压下一层消耗一次。假设输入的 $n!$ 个排列等可能，平均结点深度就是</p>
+<p>$$\text{Average node depth} = \frac1n \operatorname{E}\left[\sum_{i=1}^n (\#\text{ comparisons to insert node } i)\right] = \frac1n O(n\lg n) = O(\lg n) \tag{1}$$</p>
+<p>括号里的求和对全部 $n$ 个结点的插入比较次数求和，也就是建树的总代价，它正是快排的分析给出的 $O(n\lg n)$。除以 $n$ 是因为要在 $n$ 个结点上取平均，平均深度因此落在 $O(\lg n)$。</p>
+<p>这个结果可以拿完全平衡的情形交叉验证。树若完全平衡，$n$ 个结点的深度分布在 $0$ 到 $\lg n$ 之间铺得相当均匀，平均值就是 $\lg n$ 减去一个常数，正好是 $O(\lg n)$。随机建成的树并不平衡，可是平均到每个结点上，深度与完全平衡时同阶。</p>
+<h2 id="sec-4">平均深度约束不了树高</h2>
+<p>看到平均深度是 $O(\lg n)$，很容易顺势以为树高也是 $O(\lg n)$。这个推论不成立，讲义第 5 页给了一个反例把它卡住。<strong>平均深度是 $O(\lg n)$ 并不能推出树高也是 $O(\lg n)$</strong>，两件事的量级可以差得很远。</p>
+<p>反例的形状是这样的。树的上半部分是一棵相当平衡的二叉树，在它那 $\lg n$ 层里装下了几乎全部结点，每个结点的深度都不超过 $\lg n$。从这里往下接一条长长的链，链上再挂 $\sqrt n$ 个结点，每个结点只有唯一的孩子，一层层排下去。整棵树的高度由这条链决定，等于 $\sqrt n$。再看平均深度，上半部分的结点贡献至多 $n\cdot\lg n$ 的深度总和，链上那 $\sqrt n$ 个结点的深度从 $\lg n$ 一路增加到 $\sqrt n$ 附近，用等差数列求和估算，总和大约是 $\sqrt n\cdot\sqrt n/2=n/2$，两项合起来再除以结点总数 $n$，</p>
+<p>$$\text{Average depth} \le \frac1n\left(n\cdot\lg n + \frac{\sqrt n\cdot\sqrt n}{2}\right) = O(\lg n) \tag{2}$$</p>
+<p>分母里的 $n$ 是结点总数，两项分别来自上半部分与那条链。$n$ 个结点把链上那 $n/2$ 的深度总和摊薄了，只留下一个与 $n$ 无关的常数项，平均深度因而还是 $O(\lg n)$，而树高已经是 $\sqrt n$，比 $\lg n$ 大了整整一个量级（讲义第 5 页）。</p>
+<p>这个反例说明了什么。平均深度把所有结点的深度摊平，$\sqrt n$ 个深结点被 $n$ 个结点稀释之后几乎不留下痕迹，它于是看不见树高。想真正控制树高，就得抓住最深的那条路径，而那条路径的代价没法被平均值摊平。直接对树高写递归式会卡住，讲义因此绕了一条路，先把树高取成指数再分析，最后用 Jensen 不等式把指数还原回来。这一讲余下的部分都在铺这条路。讲义第 6 页把它列成三件事，证明 Jensen 不等式、分析指数高度 $Y_n=2^{X_n}$、再由 $2^{\operatorname{E}[X_n]}\le\operatorname{E}[Y_n]=O(n^3)$ 推出 $\operatorname{E}[X_n]=O(\lg n)$。</p>
+<h2 id="sec-5">凸函数与凸性引理</h2>
+<p>先给凸函数（convex function）的定义。函数 $f:\mathbb R\to\mathbb R$ 称为凸的，如果对任意 $\alpha,\beta\ge0$ 且 $\alpha+\beta=1$，以及任意实数 $x,y$，都有</p>
+<p>$$f(\alpha x+\beta y)\le\alpha f(x)+\beta f(y) \tag{3}$$</p>
+<p>几何上这条不等式说的是，割线落在函数图像的上方。自变量在 $x$ 与 $y$ 之间取一个加权平均，函数值至多是两端函数值的同一个加权平均（讲义第 7 页）。</p>
+<p>凸性引理（convexity lemma）把这条不等式从两个点推广到任意多个点。设 $f$ 是凸函数，$\alpha_1,\dots,\alpha_n$ 是非负实数且 $\sum_k\alpha_k=1$，则对任意实数 $x_1,\dots,x_n$ 有</p>
+<p>$$f\left(\sum_{k=1}^n\alpha_kx_k\right)\le\sum_{k=1}^n\alpha_kf(x_k) \tag{4}$$</p>
+<p>证明用对 $n$ 的归纳。$n=1$ 时 $\alpha_1=1$，两端都是 $f(x_1)$。归纳步要把第 $n$ 项与前面 $n-1$ 项凑成定义里 $\alpha x+\beta y$ 的形状。记 $\beta=1-\alpha_n$，把前 $n-1$ 项的权重按比例归一化，写成 $\sum_{k=1}^{n-1}\frac{\alpha_k}{1-\alpha_n}x_k$，它的权重之和恰好是 $1$。加权和于是变成 $\alpha_nx_n+(1-\alpha_n)\cdot(\text{归一化后的和})$，正是两点 $x_n$ 与那个归一化和的加权平均。取 $\alpha=\alpha_n$、$\beta=1-\alpha_n$ 就能套用第 (3) 式，把 $f$ 拆成 $\alpha_nf(x_n)+(1-\alpha_n)f(\cdot)$，再对括号里的 $n-1$ 项用归纳假设，最后把 $(1-\alpha_n)$ 与归一化时除掉的分母约掉，收回 $\sum_k\alpha_kf(x_k)$。逐步的代数归并写在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-9.1-%E5%87%B8%E6%80%A7%E5%BC%95%E7%90%86%E4%B8%8E-Jensen-%E4%B8%8D%E7%AD%89%E5%BC%8F.html">证明过程 9.1 凸性引理与 Jensen 不等式</a>。</p>
+<p>引理还有无限情形。$\alpha_1,\alpha_2,\dots$ 是可数多个非负权重，总和为 $1$，把第 (4) 式的 $n$ 换成无穷，结论照样成立，</p>
+<p>$$f\left(\sum_{k=1}^\infty\alpha_kx_k\right)\le\sum_{k=1}^\infty\alpha_kf(x_k) \tag{5}$$</p>
+<p>前提是这两个级数都收敛。证明的路子是对有限情形取极限。对每个有限的 $n$，把权重 $\alpha_1,\dots,\alpha_n$ 按它们的总和归一化之后套用第 (4) 式，得到一列有限的不等式，再让 $n\to\infty$。凸函数在 $\mathbb R$ 上连续，左端的自变量收敛到 $\sum_k\alpha_kx_k$，右端收敛到 $\sum_k\alpha_kf(x_k)$，而不等式不是严格的，取极限之后不等号保持。讲义第 13 到第 15 页把这段极限写了出来，细节同样放在证明文件里。</p>
+<h2 id="sec-6">Jensen 不等式</h2>
+<p>把凸性引理用在随机变量 $X$ 的分布上，就得到 Jensen 不等式（Jensen's inequality）。设 $f$ 是凸函数，$X$ 是随机变量，则</p>
+<p>$$f(\operatorname{E}[X])\le\operatorname{E}[f(X)] \tag{6}$$</p>
+<p>证明只是把引理里的权重换成概率。按期望的定义 $\operatorname{E}[X]=\sum_k k\cdot\Pr\{X=k\}$，取 $\alpha_k=\Pr\{X=k\}$、$x_k=k$，这组权重非负且总和为 $1$，正是引理所要求的。代进去，左端的 $f(\operatorname{E}[X])$ 就是 $f\left(\sum_k\alpha_kx_k\right)$，右端的 $\sum_k\alpha_kf(x_k)$ 就是 $\sum_kf(k)\cdot\Pr\{X=k\}$，按定义等于 $\operatorname{E}[f(X)]$，第 (6) 式成立。这里 $k$ 的取值范围是可数的，用的正是引理的无限情形。讲义第 18 页对这一处特意标了一句，说这一步有些绕但确实成立。</p>
+<h2 id="sec-7">指数高度</h2>
+<p>现在处理树高。设 $X_n$ 是 $n$ 个结点随机建成的二叉搜索树的高，$Y_n=2^{X_n}$ 是它的指数高度（exponential height）。引入 $Y_n$ 是为了让后面的递归式能够闭合，理由留到 post mortem 再交代。</p>
+<p>先写 $X_n$ 的递归式。根在排序意义下有一个秩（rank），也就是它在全部 $n$ 个键里排第几。设根的秩是 $k$，那么左子树装着比根小的 $k-1$ 个键，右子树装着比根大的 $n-k$ 个键。这两棵子树各自也是随机建成的，因为它们的键的相对次序与整体一样等可能。树高由较高的那棵子树决定，再加上根自己占的那一层，</p>
+<p>$$X_n = 1+\max\{X_{k-1}, X_{n-k}\} \tag{7}$$</p>
+<p>两端取 $2$ 的幂，用 $2^{1+\max\{a,b\}}=2\cdot2^{\max\{a,b\}}=2\max\{2^a,2^b\}$，得到</p>
+<p>$$Y_n = 2\max\{Y_{k-1}, Y_{n-k}\} \tag{8}$$</p>
+<p>这一步把最大值从指数上转移到底数上，$2$ 的因子则来自根多占的那一层。</p>
+<p>秩 $k$ 本身是随机的。定义指示随机变量（indicator random variable）$Z_{nk}$，根的秩是 $k$ 时取 $1$，否则取 $0$。秩在 $1$ 到 $n$ 之间均匀分布，于是 $\Pr\{Z_{nk}=1\}=\operatorname{E}[Z_{nk}]=1/n$，这一步与 <a class="wikilink" href="Lecture-4.html">Lecture 4</a> 里随机快排挑到某个轴的概率是同一件事。把第 (8) 式按秩的各种取值摊开，</p>
+<p>$$Y_n = \sum_{k=1}^n Z_{nk}\left(2\max\{Y_{k-1}, Y_{n-k}\}\right) \tag{9}$$</p>
+<p>秩恰好是 $k$ 的那一项被 $Z_{nk}$ 选中，别的项都被 $0$ 抹掉，求和之后还原成 $2\max\{Y_{k-1},Y_{n-k}\}$。</p>
+<p>两端取期望，用期望的线性性把求和与期望交换，再用 $Z_{nk}$ 与子树内部的秩相互独立，把 $\operatorname{E}[Z_{nk}\cdot(\cdots)]$ 拆成 $\operatorname{E}[Z_{nk}]\cdot\operatorname{E}[\cdots]$。独立性在这里成立，是因为 $Z_{nk}$ 只说明根的秩是多少，而左右子树内部怎么生长，由各自的那批键独立决定，与根的秩无关。代入 $\operatorname{E}[Z_{nk}]=1/n$，再用两个非负数中的最大者不超过它们之和这个事实，把 $\max\{Y_{k-1},Y_{n-k}\}$ 放大成 $Y_{k-1}+Y_{n-k}$，然后把求和重新指标化，</p>
+<p>$$\begin{aligned}
+\operatorname{E}[Y_n] &amp;= \frac2n\sum_{k=1}^n\operatorname{E}\left[\max\{Y_{k-1},Y_{n-k}\}\right]\\
+&amp;\le \frac2n\sum_{k=1}^n\operatorname{E}[Y_{k-1}+Y_{n-k}]\\
+&amp;= \frac4n\sum_{k=0}^{n-1}\operatorname{E}[Y_k]
+\end{aligned} \tag{10}$$</p>
+<p>第二行到第三行用的是 $\sum_{k=1}^n\operatorname{E}[Y_{k-1}]$ 与 $\sum_{k=1}^n\operatorname{E}[Y_{n-k}]$ 扫过同一批下标，前者里 $k-1$ 从 $0$ 走到 $n-1$，后者里 $n-k$ 也从 $0$ 走到 $n-1$，两个求和合并成 $2\sum_{k=0}^{n-1}\operatorname{E}[Y_k]$，外面再乘上第一行留下的 $2/n$。</p>
+<p>系数 $4$ 是两个因子叠出来的。一个 $2$ 来自第 (9) 式括号里的常数，它就是 $2^{1+\max}$ 拆出的因子 $2$，也就是根多占那一层换算到底数上的结果。另一个 $2$ 来自求和的重排，$Y_{k-1}$ 与 $Y_{n-k}$ 各自把下标从 $0$ 走到 $n-1$ 一遍，同一批 $\operatorname{E}[Y_k]$ 被计入两次。两个 $2$ 相乘才是 $4$，中间任何一步漏掉都会把这个系数算错。</p>
+<h2 id="sec-8">用代换法求解</h2>
+<p>有了第 (10) 式，用代换法（substitution method）证明 $\operatorname{E}[Y_n]\le cn^3$，其中 $c$ 是正常数，取得足够大以便覆盖初始条件。把归纳假设 $\operatorname{E}[Y_k]\le ck^3$ 代进求和，</p>
+<p>$$\operatorname{E}[Y_n]\le\frac4n\sum_{k=0}^{n-1}ck^3\le\frac{4c}{n}\int_0^n x^3\,dx=\frac{4c}{n}\cdot\frac{n^4}{4}=cn^3 \tag{11}$$</p>
+<p>中间的积分为什么能把求和夹住，要看两边的形状。求和 $\sum_{k=0}^{n-1}ck^3$ 是 $n$ 块矩形面积之和，第 $k$ 块的高度是 $ck^3$、底宽是 $1$，铺在 $[0,n]$ 上从左端起依次摆放。$x^3$ 单调增加，每块矩形的高度都不超过它上方曲线 $y=cx^3$ 的取值，于是每块矩形的面积不超过曲线在对应那段区间上的积分，累加起来，求和不超过 $\int_0^n cx^3\,dx$。这个定积分算出来是 $cn^4/4$，乘上前面的系数 $4/n$，恰好收回 $cn^3$，与归纳假设要求的形状一致。$c$ 只要取得足够大，让 $n$ 很小时的不等式也能成立，归纳就闭合了（讲义第 26 到第 30 页）。</p>
+<h2 id="sec-9">收尾</h2>
+<p>把两块拼起来。Jensen 不等式用在 $f(x)=2^x$ 上，这个函数是凸的，取 $X=X_n$，得到 $2^{\operatorname{E}[X_n]}\le\operatorname{E}[2^{X_n}]$。右端按定义就是 $\operatorname{E}[Y_n]$，再由第 (11) 式不超过 $cn^3$，串起来是</p>
+<p>$$2^{\operatorname{E}[X_n]}\le\operatorname{E}[2^{X_n}]=\operatorname{E}[Y_n]\le cn^3 \tag{12}$$</p>
+<p>两端取以 $2$ 为底的对数，$cn^3$ 的对数是 $3\lg n+\lg c$，其中 $\lg c$ 是常数，于是 $\operatorname{E}[X_n]\le3\lg n+O(1)=O(\lg n)$。这正是要证的结果。随机建成的二叉搜索树，树高期望与完全平衡时的 $\lg n$ 同阶。讲义第 31 到第 34 页把这几步串在一起，称作 grand finale。</p>
+<h2 id="sec-10">Post mortem</h2>
+<p>讲义第 35 到第 37 页留了一段 post mortem，回答一个自然会问的问题，为什么不直接对 $X_n=1+\max\{X_{k-1},X_{n-k}\}$ 做递归，而要绕道指数高度。</p>
+<p>症结在那个 $\max$。直接对 $X_n$ 取期望，一定要用某个不等式把 $\max$ 处理掉，手边现成的是</p>
+<p>$$\max\{a,b\}\le a+b \tag{13}$$</p>
+<p>用它试一下。把第 (7) 式放大成 $X_n\le1+X_{k-1}+X_{n-k}$，取期望之后求和重排，得到 $\operatorname{E}[X_n]\le1+\frac2n\sum_{k}\operatorname{E}[X_k]$，再用代换法猜测 $\operatorname{E}[X_n]\le cn$，代入之后右端是 $1+c(n-1)$，压不回 $cn$ 里的严格上界，只得到一个线性的界。线性的界比想要的 $O(\lg n)$ 弱得多，这条路走不通。</p>
+<p>第 (13) 式这个上界太松，用一对具体的数看比较清楚。设 $a=10$、$b=4$，左端是 $10$，右端是 $14$，右端比左端高出四成。换成指数再看同一个差值 $6$，$2^{10}=1024$、$2^4=16$，左端是 $1024$，右端是 $1040$，只高出约 $1.6\%$，两种放缩的相对误差差了二十多倍。</p>
+<p>差距从哪儿来，把两端之比写开就清楚了。设 $a\ge b$，第 (13) 式的右端比左端多出的部分是 $b/a$，它随差值 $a-b$ 增大只是缓缓降低，要降到很小，得让 $a$ 与 $b$ 的差距大到与 $a$ 本身相当。而</p>
+<p>$$\max\{2^a,2^b\}\le2^a+2^b \tag{14}$$</p>
+<p>多出的部分是 $2^b/2^a=2^{-(a-b)}$，差值每增加 $1$ 它就减半，稍大一点就压到可以忽略。同样的差值，线性放缩留下的空隙按 $b/a$ 慢慢收，指数放缩留下的空隙按 $2^{-(a-b)}$ 迅速收。讲义第 36 页的原话是，$\max\{2^a,2^b\}\le2^a+2^b$ 让右端随 $|a-b|$ 增大而逼近左端的速度远远快于前一个不等式。</p>
+<p>换成指数之后还有第二重好处。$f(x)=2^x$ 是凸函数，对指数和可以动用 Jensen 不等式，把 $\operatorname{E}[2^{X_n}]$ 与 $2^{\operatorname{E}[X_n]}$ 连起来，指数高度的分析结果因此能还原成树高的结果。第 (11) 式里那个 $cn^3$ 之所以够用，也是因为最后一步取了对数，$n^3$ 里的指数 $3$ 变成 $\lg n$ 前面的系数。</p>
+<blockquote>
+<p>讲义第 37 页在思考题里留了一句自谦，作者说这串论证比书上写的稍微简单一些，"I hope it's correct!"，也就是"希望它是对的"。读者若对某一步不放心，可以回过去把 $\max$ 那两处放缩逐项核对一遍。讲义还留了另外两道题，一道是动手试试直接对 $X_n$ 做分析会走到哪一步，一道是想想换成二次的放缩行不行。</p>
+</blockquote>
+<p>到这里这一讲就结束了。随机二叉搜索树把 <a class="wikilink" href="Lecture-4.html">Lecture 4</a> 的随机化思路搬到了树上，多出来的麻烦全在树高，因为树高对应最深的那条路径，压不进平均值里。指数高度与 Jensen 不等式合起来，才把这条路径的期望长度收进了 $O(\lg n)$。</p>
+<p class="pdf-embed"><a class="wikilink pdf-link" href="assets/pdf/lec9.pdf" target="_blank" rel="noopener">讲义原件 lec9.pdf</a></p><nav class="pager"><a href="Lecture-8.html" title="Lecture 8">← Lecture 8</a><a class="pager-home" href="./">目录</a><a href="Lecture-10.html" title="Lecture 10">Lecture 10 →</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

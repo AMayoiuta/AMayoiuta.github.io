@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — Lecture 1">
+  <title>Lecture 1 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>Lecture 1</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">插入排序</a></li>
+          <li><a href="#sec-2">运行时间随输入而变</a></li>
+          <li><a href="#sec-3">归并排序</a></li>
+  </ol>
+</nav>
+<h1>算法分析</h1>
+<p>本课是 MIT 在 2005 年秋开源的《Introduction to Algorithms》，课程序号 6.046J，大纲、讲义与习题都能在课程主页上找到，链接见 <a href="https://ocw.mit.edu/courses/6-046j-introduction-to-algorithms-sma-5503-fall-2005/pages/syllabus/">Syllabus | Introduction to Algorithms (SMA 5503)</a>。讲义放在主页的 Lecture Notes 一栏，本讲是第 1 讲，共 52 页。</p>
+<p>笔记的前两讲是用英文写的。写完发现，逐句斟酌英文比推导本身更耗神，花掉的时间没有回到算法上，于是从第三讲起全部改用中文，前两讲也一并改写过来。术语在首次出现时保留英文原词，方便回头与讲义对照。</p>
+<p>还有一条约定要在这里交代。用 LaTeX 排伪代码，要处理缩进、循环标记与赋值箭头，写起来比推导本身还费事，收益却只是一个排版效果。所以伪代码一律不排，改用文字把做法说清楚，或者直接给出页码。讲义里凡是同一段动画占了好几页的，也合并成一次叙述并注明页数，免得翻页时误以为是多个不同的例子。</p>
+<hr>
+<h2 id="sec-1">插入排序</h2>
+<p>讲义第 3 到第 5 页先交代为什么要学算法，再把排序问题本身说清楚。排序的输入是一个序列 $\langle a_1,a_2,\dots,a_n\rangle$，输出是它的一个重排 $\langle a'_1,a'_2,\dots,a'_n\rangle$，要求满足 $a'_1\le a'_2\le\cdots\le a'_n$。"给定输入、给出满足条件的输出"这种描述方式以后每一讲都会用到。</p>
+<p>插入排序（insertion sort）的做法在讲义第 6 与第 7 页给出，第 7 页那一份是完整的。对 $j$ 从 $2$ 到 $n$，把 $A[j]$ 记作 $\mathrm{key}$，令 $i=j-1$，只要 $i&gt;0$ 且 $A[i]&gt;\mathrm{key}$ 就把 $A[i]$ 向右挪一格并把 $i$ 减小一，循环退出之后把 $\mathrm{key}$ 放进 $A[i+1]$。</p>
+<p>名字里的"插入"就是它的全部做法。数组被看成两段，左边已经排好序，右边还没有处理。开始的时候左边只有 $A[1]$ 一个元素，落单的元素自己就是有序的，这个起点不需要任何操作。每一轮把右边第一个元素取出来，从右往左在左边那段里找它该待的位置，把沿途挡路的元素依次往右推开一格，再把空出来的位置填上。</p>
+<p>讲义第 8 到第 18 页是同一个例子的逐帧演示，十一页画的是同一趟排序的十一个瞬间，翻页时不要误以为是十一种不同的做法。把 $\langle 8,2,4,9,3,6\rangle$ 从头走一遍。</p>
+<p>$j=2$ 时 $\mathrm{key}=2$，$i=1$。$A[1]=8&gt;2$，于是 $A[2]$ 被写成 $8$，$i$ 减到 $0$。此时内层循环的条件里 $i&gt;0$ 不再成立，循环退出，$A[1]$ 写成 $2$。数组成为 $\langle 2,8\mid 4,9,3,6\rangle$，竖线左边是有序段。</p>
+<p>$j=3$ 时 $\mathrm{key}=4$，$i=2$。$A[2]=8&gt;4$，$A[3]$ 被写成 $8$，$i$ 减到 $1$；此时 $A[1]=2&lt;4$，条件不成立而退出，$A[2]$ 写成 $4$。数组成为 $\langle 2,4,8\mid 9,3,6\rangle$。</p>
+<p>$j=4$ 时 $\mathrm{key}=9$，$i=3$，而 $A[3]=8&lt;9$，内层循环一次都不执行，$A[4]$ 直接写成 $9$。数组成为 $\langle 2,4,8,9\mid 3,6\rangle$。这一轮说明了为什么输入已经有序时插入排序特别快，每个元素只要与左边那一个比一次就够了。</p>
+<p>$j=5$ 时 $\mathrm{key}=3$，这一轮要挪三次。$A[4]=9&gt;3$ 让 $A[5]$ 写成 $9$；$i$ 减到 $3$ 后 $A[3]=8&gt;3$ 让 $A[4]$ 写成 $8$；$i$ 减到 $2$ 后 $A[2]=4&gt;3$ 让 $A[3]$ 写成 $4$；$i$ 减到 $1$ 时 $A[1]=2&lt;3$ 退出，$A[2]$ 写成 $3$。数组成为 $\langle 2,3,4,8,9\mid 6\rangle$。</p>
+<p>$j=6$ 时 $\mathrm{key}=6$，$A[5]=9&gt;6$ 让 $A[6]$ 写成 $9$，$i$ 减到 $4$ 后 $A[4]=8&gt;6$ 让 $A[5]$ 写成 $8$，$i$ 减到 $3$ 时 $A[3]=4&lt;6$ 退出，$A[4]$ 写成 $6$。数组成为 $\langle 2,3,4,6,8,9\rangle$，排序结束。</p>
+<p>内层循环条件里那个 $i&gt;0$ 不是装饰。它管的是越界，$i$ 一路减到 $0$ 的时候 $A[i]$ 已经不存在，再往下比较就会读到数组外面去。这类边界条件另有一种写法，在数组左端放一个负无穷大的哨兵，让 $A[0]$ 永远挡住循环，省掉每轮都要判断一次 $i&gt;0$ 的开销。等讲到归并排序的合并与堆的调整时，会看到同样的技巧反复出现。</p>
+<h2 id="sec-2">运行时间随输入而变</h2>
+<p>同一个算法在不同数据集上花的时间并不一样（讲义第 19 页）。仍然拿插入排序说，输入已经排好序时每一轮内层循环一次都不执行，总代价与 $n$ 成正比；输入逆序时每一轮都要把左边那段整个推开，第 $j$ 轮要挪 $j-1$ 次，加起来是 $1+2+\cdots+(n-1)$，与 $n^2$ 成正比。两个输入的规模相同，时间却差了一个数量级。</p>
+<p>那该谈哪一种。讲义第 20 页把可选的分析归成三类。最坏情形分析（worst-case）给出算法在任何规模为 $n$ 的输入上所需的最大时间。平均情形分析（average-case）给出在所有规模为 $n$ 的输入上的期望时间，代价是必须对输入的统计分布作一个假设，而这个假设往往说不清楚。最好情形分析（best-case）讲义直接标了一句 bogus，理由值得记住，一个慢算法只要在某个特定的输入上侥幸很快，就能拿最好情形来粉饰自己，这个数字本身说明不了任何问题。所以往后除非特意说明，谈到运行时间指的都是最坏情形。</p>
+<p>要在不同的机器之间比较算法，还得把机器因素摘出去。讲义第 21 页的做法是选一个抽象的计算模型，把一次基本操作（一次算术运算、一次比较、一次赋值）当作一个时间单位，用它来数操作次数，得到的就是与机器无关的时间度量。这个度量当然不精确，同一类操作在真实机器上的耗时本来就不同，但它抓住了随规模增长的那部分，而那一部分才是算法分析真正要谈的对象。</p>
+<p>有了这个度量就可以谈 $\Theta$ 记号了（讲义第 22 页）。$\Theta(g(n))$ 表示 $f(n)$ 与 $g(n)$ 的复杂度同阶，含义是存在两个正常数 $c_1$ 与 $c_2$，使得当 $n$ 足够大时 $f(n)$ 的曲线被夹在 $c_1g(n)$ 与 $c_2g(n)$ 之间。讲义第 23 页把这套记号称作渐近性能（asymptotic performance），强调它刻画的是增长趋势而不是具体常数。这套记号在 <a class="wikilink" href="Lecture-2.html">Lecture 2</a> 里会被拆成 $O$、$\Omega$、$\Theta$ 三个各自独立的定义，这里先按"同阶"这个直觉用着。</p>
+<p>照这个度量，插入排序的最坏情形是 $\Theta(n^2)$（讲义第 24 页）。这个结果当然可以直接从上面那串挪动次数加出来，但更省事的做法是等下一讲的主方法，到时候连归并排序的 $\Theta(n\lg n)$ 一起算。</p>
+<h2 id="sec-3">归并排序</h2>
+<p>讲义第 25 页起的后半部分讲归并排序（merge sort），分治（divide and conquer）这个设计范式在这里第一次出场。分治的三件事是划分、递归求解、合并。归并排序把数组从中间切成两半，递归地把两半各自排好，再把两个有序的一半合并成一个有序的整体。</p>
+<p>合并是三步里唯一需要设计的动作，能不能做线性时间决定了整个算法的成败。讲义第 26 到第 38 页是同一个合并过程的逐帧演示，十三页画的是同一次合并的十三个瞬间。做法是拿两个指针分别指向两个有序数组的头部，每次比较两个指针所指元素的大小，把较小的那个取出来放进结果，并把对应的指针往前推一格；一个数组被取空之后，把另一个剩下的部分整个接上去。两个数组一共 $n$ 个元素，每个元素被取走一次，所以合并的代价是 $\Theta(n)$。</p>
+<p>归并排序的递归式随之写出来，</p>
+<p>$$T(n) = 2T(n/2) + \Theta(n) \tag{1}$$</p>
+<p>三项各有来历。系数 $2$ 是子问题的个数，划分之后左右两半各要递归排序一次，是两次递归而不是一次。$n/2$ 是子问题的规模，也就是每一半的长度。$\Theta(n)$ 是划分与合并的总代价，其中划分只是计算一次中点，算作 $\Theta(1)$，合并要扫描一遍，算作 $\Theta(n)$，两者相加之后 $\Theta(1)$ 被 $\Theta(n)$ 吸收。讲义第 39 页把这个式子称为归并排序的递归式（recurrence），第 40 到第 51 页用递归树（recursion tree）解它，得到 $T(n)=\Theta(n\lg n)$。</p>
+<blockquote>
+<p>这一讲的后半段其实还铺开了渐近分析、递归树与递归式的解法，但读完后面几讲就明白，这些内容在第二讲与第三讲里会讲得比这里细得多，归并排序本身也是到那里才被真正用起来。所以这里只走一遍轮廓，细节交给 <a class="wikilink" href="Lecture-2.html">Lecture 2</a>。第一讲真正值得花笔墨的，是插入排序那一次完整的跟踪，以及"运行时间随输入而变"这个认识。</p>
+</blockquote>
+<hr>
+<p>回看这一讲，拿到的东西只有两样。一样是插入排序这一个具体算法，它简单到可以手算全过程，代价是 $\Theta(n^2)$。另一样是分析算法的基本态度，同一个算法在不同输入上表现不同，所以先要说清楚谈的是哪一种情形；要跨机器比较，就得把时间换成与机器无关的操作计数；最后用渐近记号把随规模增长的那部分抽出来。后面每一讲都在这两样东西上加工具，加到能拿 $\Theta(n\lg n)$ 的排序、线性时间的选择、常数时间的查找。</p>
+<p class="pdf-embed"><a class="wikilink pdf-link" href="assets/pdf/lec1.pdf" target="_blank" rel="noopener">讲义原件 lec1.pdf</a></p><nav class="pager"><a class="pager-home" href="./">目录</a><a href="Lecture-2.html" title="Lecture 2">Lecture 2 →</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

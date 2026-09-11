@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — 证明过程 4.1 求和式 Σk lg k 的二次上界">
+  <title>证明过程 4.1 求和式 Σk lg k 的二次上界 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 4.1 求和式 Σk lg k 的二次上界</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">一、为什么需要这个形状</a></li>
+          <li><a href="#sec-2">二、用积分夹住求和</a></li>
+          <li><a href="#sec-3">三、算出这个积分</a></li>
+          <li><a href="#sec-4">四、把常数对到 $1/8$ 上</a></li>
+          <li><a href="#sec-5">五、回代</a></li>
+  </ol>
+</nav>
+<h1>证明过程 4.1 求和式 $\sum k\lg k$ 的二次上界</h1>
+<p>本证明对应 <a class="wikilink" href="Lecture-4.html">Lecture 4</a> 里随机化快速排序的期望时间分析。那一步卡在要给下面这个求和找一个二次上界，</p>
+<p>$$\sum_{k=2}^{n-1}k\lg k \;\le\; \tfrac12 n^2\lg n - \tfrac18 n^2 \tag{1}$$</p>
+<p>讲义第 42 页把它留作练习，只给了结论。这里把它的来历补上，顺便说明为什么结论里要写成"$\tfrac12 n^2\lg n$ 减去一个正的二次项"这个形状。</p>
+<hr>
+<h2 id="sec-1">一、为什么需要这个形状</h2>
+<p>回到 <a class="wikilink" href="Lecture-4.html">Lecture 4</a> 的第 (15) 式，代入归纳假设之后是</p>
+<p>$$\operatorname{E}[T(n)] \;\le\; \frac{2}{n}\sum_{k=2}^{n-1}ak\lg k + \Theta(n) \tag{2}$$</p>
+<p>我们希望化简之后得到 $an\lg n$ 减去一个正的余项。注意外面挂着系数 $2a/n$，所以求和式里的每一部分在被乘过之后会发生什么，是可以预先算出来的。</p>
+<p>如果求和式的主项是 $\tfrac12 n^2\lg n$，那么 $\frac{2a}{n}\cdot\tfrac12n^2\lg n = an\lg n$，正好与想要的 desired 项对齐。如果求和式里还带着一个 $-\tfrac18n^2$，那么 $\frac{2a}{n}\cdot\left(-\tfrac18n^2\right) = -\tfrac{an}{4}$，这部分就变成了 residual。所以形状是被 desired 减 residual 这个格式倒推出来的，分母为什么是 $2$、常数为什么落在 $8$ 上，都由这个对齐关系决定。</p>
+<h2 id="sec-2">二、用积分夹住求和</h2>
+<p>设 $f(x)=x\lg x$。当 $x\ge 1/2$ 时 $\lg x$ 非负且单调增，$f$ 也随之单调增。对每个整数 $k\ge1$，在区间 $[k,k+1]$ 上有 $f(k)\le f(x)$，把这个不等式在区间上积分就得到</p>
+<p>$$f(k) = \int_k^{k+1}f(k)\,dx \;\le\; \int_k^{k+1}f(x)\,dx \tag{3}$$</p>
+<p>把 $k$ 从 $1$ 到 $n-1$ 累加起来，右端的区间首尾相接，正好拼成 $[1,n]$，</p>
+<p>$$\sum_{k=1}^{n-1}f(k) \;\le\; \int_1^n f(x)\,dx \tag{4}$$</p>
+<p>左边比我们要的求和式多了一项 $f(1)=1\cdot\lg1=0$，加零不影响，于是</p>
+<p>$$\sum_{k=2}^{n-1}k\lg k \;\le\; \int_1^n x\lg x\,dx \tag{5}$$</p>
+<h2 id="sec-3">三、算出这个积分</h2>
+<p>先做变量替换，把以 $2$ 为底的对数换成自然对数，$\lg x=\dfrac{\ln x}{\ln 2}$，于是</p>
+<p>$$\int x\lg x\,dx = \frac{1}{\ln 2}\int x\ln x\,dx \tag{6}$$</p>
+<p>而 $\int x\ln x\,dx$ 用分部积分可以求出。取 $u=\ln x$、$dv=x\,dx$，则 $du=dx/x$、$v=x^2/2$，</p>
+<p>$$\begin{aligned}
+\int x\ln x\,dx &amp;= \frac{x^2}{2}\ln x - \int \frac{x^2}{2}\cdot\frac{1}{x}\,dx\\
+&amp;= \frac{x^2}{2}\ln x - \frac{x^2}{4}
+\end{aligned} \tag{7}$$</p>
+<p>代入上下限，</p>
+<p>$$\begin{aligned}
+\int_1^n x\lg x\,dx &amp;= \frac{1}{\ln 2}\left[\frac{x^2}{2}\ln x - \frac{x^2}{4}\right]_1^n\\
+&amp;= \frac{1}{\ln 2}\left(\frac{n^2}{2}\ln n - \frac{n^2}{4} + \frac14\right)\\
+&amp;= \tfrac12 n^2\lg n - \frac{n^2}{4\ln 2} + \frac{1}{4\ln 2}
+\end{aligned} \tag{8}$$</p>
+<h2 id="sec-4">四、把常数对到 $1/8$ 上</h2>
+<p>现在只剩数值比较。查一下 $\dfrac{1}{4\ln 2}$ 的量级，$\ln2\approx0.6931$，所以</p>
+<p>$$\frac{1}{4\ln 2} \approx 0.3607 \tag{9}$$</p>
+<p>于是第 (8) 式可以写成</p>
+<p>$$\int_1^n x\lg x\,dx = \tfrac12 n^2\lg n - 0.3607\,n^2 + 0.3607 \tag{10}$$</p>
+<p>要让它不超过 $\tfrac12n^2\lg n-\tfrac18n^2$，只需要</p>
+<p>$$0.3607 - 0.3607\,n^2 \;\le\; -0.125\,n^2 \tag{11}$$</p>
+<p>也就是</p>
+<p>$$0.3607 \;\le\; 0.2357\,n^2 \tag{12}$$</p>
+<p>解得 $n^2\ge1.53$，即 $n\ge1.24$。凡 $n\ge2$ 都成立，把第 (5) 式与第 (10) 式接起来，第 (1) 式得证。</p>
+<blockquote>
+<p>这里的 $1/8$ 并没有取到最紧。真实的主项修正大约是 $0.3607\,n^2$，写成 $1/8=0.125$ 是故意留了余量。留余量的理由在归纳的最后一步。那里要求 $an/4$ 压过 $\Theta(n)$，而 residual 越大，$a$ 就越容易取得足够大，归纳越容易闭合。用 $1/8$ 换来的宽松，代价只是让 $a$ 再大一点，而 $a$ 是任取的正常数，不吃亏。</p>
+</blockquote>
+<hr>
+<h2 id="sec-5">五、回代</h2>
+<p>把第 (1) 式代回 <a class="wikilink" href="Lecture-4.html">Lecture 4</a> 的第 (15) 式，得到</p>
+<p>$$\begin{aligned}
+\operatorname{E}[T(n)] &amp;\le \frac{2a}{n}\left(\tfrac12n^2\lg n-\tfrac18n^2\right)+\Theta(n)\\
+&amp;= an\lg n - \left(\frac{an}{4}-\Theta(n)\right)
+\end{aligned} \tag{13}$$</p>
+<p>只要常数 $a$ 满足 $a\ge4c$，其中 $c$ 是 $\Theta(n)$ 里的那个常数，括号内的量就非负，于是 $\operatorname{E}[T(n)]\le an\lg n$，归纳闭合。</p>
+<p>最后补一句。这个求和式的上界也可以用更粗糙的办法得到，例如把每一项都放大成 $n\lg n$ 再乘以项数，但那样只能得到 $n^2\lg n$ 的量级，乘上 $2/n$ 之后恰好停在 $n\lg n$ 上，没有可以减去的余项，归纳就闭合不了。二次项的精确数值在这里不是装饰，它是让代换法能够收尾的关键。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.2-Strassen-%E4%B8%83%E6%AC%A1%E4%B9%98%E6%B3%95%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%80%A7.html" title="证明过程 3.2 Strassen 七次乘法的正确性">← 证明过程 3.2 Strassen 七次乘法的正确性</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.1-%E5%88%A4%E5%AE%9A%E6%A0%91%E4%B8%8B%E7%95%8C-%CE%A9%28n-lg-n%29-%E7%9A%84%E5%BE%97%E6%9D%A5.html" title="证明过程 5.1 判定树下界 Ω(n lg n) 的得来">证明过程 5.1 判定树下界 Ω(n lg n) 的得来 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Lecture-4.html">Lecture 4</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

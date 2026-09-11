@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — Lecture 8">
+  <title>Lecture 8 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>Lecture 8</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">固定散列函数的弱点</a></li>
+          <li><a href="#sec-2">全域散列的定义</a></li>
+          <li><a href="#sec-3">全域性好在哪里</a></li>
+          <li><a href="#sec-4">构造全域族</a></li>
+          <li><a href="#sec-5">完全散列</a></li>
+  </ol>
+</nav>
+<h1>散列 II</h1>
+<p><a class="wikilink" href="Lecture-7.html">Lecture 7</a> 把符号表的三种操作压到散列上，链接法与开放寻址各给出一条路线，代价最后都收到装载因子 $\alpha$ 上。不过那两条路线的分析底下都压着一个假设，简单均匀散列也好，一致散列也好，说的都是键大致被均匀撒开。假设本身没有回答一件事，万一这些键不是随便来的，而是有人照着你的散列函数挑选出来的，会怎么样。这一讲从这个问题出发，先造出一族能在概率上顶住任意键的散列函数，也就是全域散列（universal hashing），再把它用到静态的键集合上，得到一种最坏情形也很短的方案，完全散列（perfect hashing）。</p>
+<hr>
+<h2 id="sec-1">固定散列函数的弱点</h2>
+<p>散列表的表现取决于散列函数把键铺得匀不匀，而这件事不由表自己决定。只要散列函数是固定的、公开的，挑选键的人就能反过来利用它。对任何一个固定的 $h$，取一个槽 $i$，把键全都从集合 $\{k\in U : h(k)=i\}$ 里挑选，这 $n$ 个键会一个不落地撞在槽 $i$ 上（讲义第 2 页）。链接法此时退化成一条长度 $n$ 的链表，一次访问要把整条链表走完，代价是 $\Theta(n)$。这不是小概率的巧合，而是一组可以照着 $h$ 计算出来的键，只要 $h$ 已知就构造得出。</p>
+<p>对策是把选择权从对手那里收回来，在插入之前随机地挑选一个散列函数，而且在挑选的时候与键无关（讲义第 2 页）。这样即便对手能读到你的代码，他也拿不准这一次实际会选中哪一个函数，也就给不出一组必然变坏的键。这里随机化的是函数，不是键的输入顺序，这是它与随机化快速排序最容易混淆的地方。</p>
+<h2 id="sec-2">全域散列的定义</h2>
+<p>要让"随机挑选函数"这句话真正有力，需要给这一族函数加一条性质。设 $U$ 是键域，$H$ 是一族有限的散列函数，每一个都把 $U$ 映到 $\{0,1,\dots,m-1\}$。若对任意两个不同的键 $x\ne y$ 都有（讲义第 3 页）</p>
+<p>$$|\{h\in H : h(x)=h(y)\}| = \frac{|H|}{m} \tag{1}$$</p>
+<p>就称 $H$ 是全域的（universal）。等号左端数的是族里让 $x$ 与 $y$ 撞在一起的函数个数，右端是族的总大小除以槽数，两边相等的意思是这一族里恰好有 $1/m$ 的比例会把这一对键映到同一个槽。换成概率来说，从 $H$ 里均匀随机地取一个 $h$，</p>
+<p>$$\Pr\{h(x)=h(y)\} = \frac1m \tag{2}$$</p>
+<p>这里要停一下，把 $x$ 与 $y$ 的身份看清楚。定义里的 $x$ 与 $y$ 是<strong>任意</strong>两个不同的键，不是随机取的键，也不是对键取平均。定义要求这条性质对每一对键都成立，哪怕这一对是专挑出来的。上一节的对手正是靠选取特殊的键来发难，如果定义只保证"随机取两个键时冲突的概率是 $1/m$"，对手只要专挑那些坏键对，概率保证就落空了。正因为定义管住了任意一对键，无论表里最后放进哪 $n$ 个键，每一对冲突的概率都不会超过 $1/m$，随机化散列函数才真的把上一节的对手挡在门外。这条定义还隐含 $m$ 整除 $|H|$，否则右端不是整数，后面构造出的族正好满足这一点。</p>
+<h2 id="sec-3">全域性好在哪里</h2>
+<p>现在把这条性质兑现成一条关于访问代价的定理。从全域族 $H$ 里均匀随机地取一个 $h$，把 $n$ 个任意的键散列到 $m$ 个槽里，$T$ 表示这批键所在的表，对其中给定的一个键 $x$，与 $x$ 冲突的键的期望个数满足（讲义第 4 页）</p>
+<p>$$\operatorname{E}[C_x] &lt; \frac nm$$</p>
+<p>证明用指示随机变量来数碰撞。对每个键 $y\ne x$ 定义（讲义第 5 页）</p>
+<p>$$c_{xy} = \begin{cases} 1, &amp; h(x)=h(y);\\ 0, &amp; \text{其他}.\end{cases} \tag{3}$$</p>
+<p>这样的 $y$ 在表里一共有 $n-1$ 个。把与 $x$ 冲突的键数记为 $C_x$，它就是这些指示变量之和，$C_x=\sum_{y\in T-\{x\}} c_{xy}$。由全域性，$x$ 与 $y$ 冲突的概率是 $1/m$，而 $c_{xy}$ 只取 $0$ 与 $1$，所以 $\operatorname{E}[c_{xy}]=\Pr\{c_{xy}=1\}=1/m$。两边取期望，用期望的线性性把求和与期望交换，再代入这一式（讲义第 6 到第 9 页），</p>
+<p>$$\begin{aligned}
+\operatorname{E}[C_x] &amp;= \operatorname{E}\!\left[\sum_{y\in T-\{x\}} c_{xy}\right]\\
+&amp;= \sum_{y\in T-\{x\}} \operatorname{E}[c_{xy}]\\
+&amp;= \sum_{y\in T-\{x\}} \frac1m\\
+&amp;= \frac{n-1}{m}
+\end{aligned} \tag{4}$$</p>
+<p>求和里一共有 $n-1$ 项，因为 $y$ 取遍表里除 $x$ 之外的全部键，逐项累加 $1/m$ 就得到 $(n-1)/m$。讲义第 4 页把这条界写成 $&lt;n/m$，与这里算出的 $(n-1)/m$ 略有出入。两个都对，因为 $(n-1)/m&lt;n/m$ 恒成立，讲义那条界是从这条更紧的界放宽之后得到的，差别只有 $1/m$，阶上完全一样。项数之所以是 $n-1$ 而不是 $n$，是因为定义只对 $x\ne y$ 成立，$x$ 自己那一项从一开始就被排除在求和之外。</p>
+<p>把这份期望与 <a class="wikilink" href="Lecture-7.html">Lecture 7</a> 的链接法接起来看，$\operatorname{E}[C_x]$ 正是一次查找期望要走过的链表长度，于是全域散列下链接法的查找期望时间是 $\Theta(1+\alpha)$，与简单均匀散列下的结论相同。区别在于这里对键不做任何分布假设，$n$ 个键可以是任意的。</p>
+<h2 id="sec-4">构造全域族</h2>
+<p>定义与定理都摆好了，还差一族能拿在手里的全域函数。取 $m$ 为素数，把键 $k$ 写成 $r+1$ 位，每一位取值落在 $\{0,1,\dots,m-1\}$，也就是 $k=\langle k_0,k_1,\dots,k_r\rangle$，其中 $0\le k_i&lt;m$（讲义第 10 页）。这不过把 $k$ 按基 $m$ 展开。随机策略是取 $a=\langle a_0,a_1,\dots,a_r\rangle$，每个 $a_i$ 独立均匀地取自 $\{0,1,\dots,m-1\}$，定义</p>
+<p>$$h_a(k) = \sum_{i=0}^r a_i k_i \bmod m \tag{5}$$</p>
+<p>先把两个 $r+1$ 维向量逐位相乘再求和，最后对 $m$ 取模，所以叫点积散列（dot-product hashing）。固定 $a$ 就固定了一个函数，让 $a$ 跑遍所有取值得到函数族 $H=\{h_a\}$。每个 $a_i$ 有 $m$ 种取法，$r+1$ 位各自独立，于是族的大小是</p>
+<p>$$|H| = m^{r+1} \tag{6}$$</p>
+<p>讲义在这一页特意提醒记住这个数，因为接下来的证明要用它收尾。也可以看一眼 $|H|/m=m^r$ 是整数，第 (1) 式的右端在这里说得通。</p>
+<p>定理说这一族 $H=\{h_a\}$ 是全域的（讲义第 11 页）。设 $x$ 与 $y$ 是两个不同的键，它们在至少一个位置上取值不同，重排各位的次序，不妨设第 $0$ 位不同，也就是 $x_0\ne y_0$。要数的是多少个 $h_a$ 会让它们撞上，碰撞的条件是 $h_a(x)=h_a(y)$，展开成同余式并逐项搬移（讲义第 12 页），</p>
+<p>$$\begin{aligned}
+\sum_{i=0}^r a_i x_i &amp;\equiv \sum_{i=0}^r a_i y_i \pmod m\\
+\sum_{i=0}^r a_i(x_i-y_i) &amp;\equiv 0 \pmod m\\
+a_0(x_0-y_0) + \sum_{i=1}^r a_i(x_i-y_i) &amp;\equiv 0 \pmod m\\
+a_0(x_0-y_0) &amp;\equiv -\sum_{i=1}^r a_i(x_i-y_i) \pmod m
+\end{aligned} \tag{7}$$</p>
+<p>第三步是这里最容易卡住的地方之一，它所做的事只是把 $i=0$ 那一项从求和里单独提出来，剩下的 $i=1$ 到 $r$ 项仍留在求和号里。这样做是因为待会儿要解出 $a_0$，而 $x_0-y_0$ 非零，可以拿它作除法。第四步把 $a_0$ 之外的项全部挪到等号右边。</p>
+<p>要从第 (7) 式解出 $a_0$，需要 $x_0-y_0$ 在模 $m$ 下可逆，这一步正是要求 $m$ 为素数的原因。$m$ 为素数时，$m$ 的每个非零剩余类都有唯一的模 $m$ 逆元，也就是对任意 $z\in\mathbb Z_m$ 且 $z\ne0$，存在唯一的 $z^{-1}$ 使（讲义第 13 页）</p>
+<p>$$z\cdot z^{-1} \equiv 1 \pmod m$$</p>
+<p>讲义用 $m=7$ 列了一张逆元表，$z$ 取 $1$ 到 $6$ 时 $z^{-1}$ 依次是 $1,4,5,2,3,6$。验算几个，$2\cdot4=8\equiv1$，$3\cdot5=15\equiv1$，$6\cdot6=36\equiv1$，都对得上。逆元唯一的理由很短，若 $z\cdot u\equiv1$ 且 $z\cdot v\equiv1$，两式相减得 $z(u-v)\equiv0$。$z$ 非零而 $m$ 是素数，$z$ 就与 $m$ 互素，$u-v$ 只能被 $m$ 整除，于是 $u\equiv v$。$m$ 若不是素数，比如 $m=6$，$z=2$ 就没有逆元，第 (7) 式里 $x_0-y_0$ 一旦取到这样的值，两边就无法相除，整个证明都会失效。</p>
+<p>有了逆元，把第 (7) 式两端同乘 $(x_0-y_0)^{-1}$，</p>
+<p>$$a_0 \equiv \left(-\sum_{i=1}^r a_i(x_i-y_i)\right)\cdot(x_0-y_0)^{-1} \pmod m \tag{8}$$</p>
+<p>现在数一下哪些 $a$ 会造成碰撞。$a_1,a_2,\dots,a_r$ 这 $r$ 位各有 $m$ 种取法，一共 $m^r$ 组；每一组固定下来之后，第 (8) 式的右端是一个确定的剩余类，于是 $a_0$ 恰好有一个取值能满足它，其余 $m-1$ 个取值都让等号不成立，也就是不碰撞（讲义第 14 页）。这就是"对任意一组 $a_1,\dots,a_r$，恰好有一个 $a_0$ 导致冲突"这句话的全部内容，要害落在逆元唯一上，右端一旦确定，解就唯一。把 $m^r$ 组各配上一个 $a_0$，造成碰撞的函数个数是</p>
+<p>$$m^r \cdot 1 = m^r = \frac{m^{r+1}}{m} = \frac{|H|}{m} \tag{9}$$</p>
+<p>第 (6) 式的 $|H|=m^{r+1}$ 在这里用上了，把它除以 $m$ 正好写成 $|H|/m$，与第 (1) 式的定义逐字对上。$H$ 是全域的，证毕。逐步的变形与数论事实的说明另写在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-8.1-%E7%82%B9%E7%A7%AF%E6%95%A3%E5%88%97%E6%97%8F%E6%98%AF%E5%85%A8%E5%9F%9F%E7%9A%84.html">证明过程 8.1 点积散列族是全域的</a>。</p>
+<h2 id="sec-5">完全散列</h2>
+<p>最后一节把全域散列用在一种特别方便的场合，键集合是静态的，建好之后只做查询、不做修改。目标是用 $m=O(n)$ 的存储建一张静态散列表，让 SEARCH 在最坏情形下也是 $\Theta(1)$，而不是像链接法那样只保证期望（讲义第 16 页）。讲义给的是一个两级方案，两级都用全域散列。</p>
+<p>第一级把 $n$ 个键散列到 $m=n$ 个槽里，落到槽 $i$ 的键数记为 $n_i$，$\sum_i n_i=n$。槽里不挂链表，而是给每个槽配一张第二级的子表 $S_i$，把落在这个槽的键再散列一次。第二级的要点在于把子表开得足够大，让这一级不再发生冲突，取 $S_i$ 的大小为 $n_i^2$。此后一次 SEARCH 的路径是确定的，先用第一级函数算出槽号 $i$，再用 $S_i$ 的函数算出位置，一次比较就命中或落空，最坏情形也是常数时间。</p>
+<p>第二级要开 $n_i^2$ 个槽的理由，要从一张表的碰撞期望说起。设 $H$ 是一张大小为 $m=n^2$ 的表上的全域函数族，从 $H$ 里随机取一个 $h$ 把 $n$ 个键散列进去，碰撞数的期望至多是 $1/2$（讲义第 17 页）。证明是数键对。全域性给出一对键在 $h$ 下冲突的概率是 $1/m=1/n^2$，可能冲突的键对有 $\binom n2$ 个，每个键对对应的指示变量期望都是 $1/n^2$，把 $\binom n2$ 个指示变量加起来取期望，得到碰撞数的期望</p>
+<p>$$\binom n2\cdot\frac1{n^2} = \frac{n(n-1)}2\cdot\frac1{n^2} = \frac{n-1}{2n} &lt; \frac12 \tag{10}$$</p>
+<p>把这张表按 $n=n_i$ 用一遍，就得到第二级为何取 $n_i^2$。槽 $i$ 里有 $n_i$ 个键，若给它开 $n_i^2$ 个槽并配一个全域函数，碰撞数的期望落到 $1/2$ 以下，离无冲突只差一步概率上的换算。</p>
+<p>这一步换算用马尔可夫不等式（Markov's inequality）完成。对任何非负随机变量 $X$（讲义第 18 页），</p>
+<p>$$\Pr\{X\ge t\} \le \frac{\operatorname{E}[X]}{t} \tag{11}$$</p>
+<p>把碰撞数当作 $X$，取 $t=1$，得到至少发生一次碰撞的概率不超过 $\operatorname{E}[X]\le1/2$，翻过来就是没有碰撞的概率至少 $1/2$。于是随机地试第二级的函数，每试一个有一半以上的机会成功，试常数次期望内就能碰到一个无冲突的。马尔可夫不等式在这里的作用正是把"碰撞数的期望小于 $1/2$"这句关于平均的话，改成"无冲突的概率至少 $1/2$"这句关于单次成败的话。没有这一步，期望小不直接保证存在一个可用的函数。</p>
+<p>剩下要看总的存储。第一级取 $m=n$，第二级给槽 $i$ 开 $n_i^2$ 个槽，总存储是 $\sum_i n_i^2$，它随键的散列结果而变，取它的期望（讲义第 19 页）。把 $n_i^2$ 拆成 $n_i+n_i(n_i-1)$，前一半求和就是 $\sum_i n_i=n$，后一半数的是落在同一个槽里的有序键对数。对每一对不同的键 $(x,y)$ 定义指示变量，它们落进同一个槽时取 $1$，由第一级的全域性这个概率是 $1/m=1/n$，而有序键对一共 $n(n-1)$ 个，于是</p>
+<p>$$\operatorname{E}\!\left[\sum_{i=0}^{m-1} n_i^2\right] = n + n(n-1)\cdot\frac1n = n+(n-1) = 2n-1 = \Theta(n) \tag{12}$$</p>
+<p>这份期望是线性的，与桶排序（bucket sort）期望运行时间用的是同一个分析，键被均匀分到 $n$ 个桶里时桶内元素个数的平方和只有 $\Theta(n)$。第一级取 $m=n$ 而不是更小，正是为了让这份期望停在 $\Theta(n)$ 上，槽数再少一些，$n_i$ 就整体变大，$\sum_i n_i^2$ 会跟着增大。到这里两级方案就齐备了，第一级的 $m=n$ 换来 $\sum n_i^2$ 的期望是 $\Theta(n)$，第二级的 $n_i^2$ 换来这一级无冲突。若要把期望换成概率界，把马尔可夫不等式再用一次即可，讲义只交代到这里。</p>
+<hr>
+<p>全域散列要挡住的是任意一对键，完全散列把同一条性质用在两个尺度上，一级把平均代价收住，一级把最坏代价收住。上一讲那些散列方案把希望寄托在键自己会散得匀，这一讲把这件事交还给随机挑选的函数，于是键是谁挑的就不再要紧。点积散列给出了第一族能算得出的全域函数，凡是需要"无论键怎么来都稳"的散列场合，都可以照这个形状去构造。</p>
+<p class="pdf-embed"><a class="wikilink pdf-link" href="assets/pdf/lec8.pdf" target="_blank" rel="noopener">讲义原件 lec8.pdf</a></p><nav class="pager"><a href="Lecture-7.html" title="Lecture 7">← Lecture 7</a><a class="pager-home" href="./">目录</a><a href="Lecture-9.html" title="Lecture 9">Lecture 9 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Lecture-7.html">Lecture 7</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

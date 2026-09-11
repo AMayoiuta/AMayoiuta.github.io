@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — 证明过程 10.1 红黑树的高度界">
+  <title>证明过程 10.1 红黑树的高度界 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 10.1 红黑树的高度界</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号与合并</a></li>
+          <li><a href="#sec-2">第一条，至多一半是红结点</a></li>
+          <li><a href="#sec-3">第二条，2-3-4 树叶子等深</a></li>
+          <li><a href="#sec-4">第三条，叶子数是 n+1</a></li>
+          <li><a href="#sec-5">收束</a></li>
+          <li><a href="#sec-6">与教材证明的差别</a></li>
+  </ol>
+</nav>
+<h1>证明过程 10.1 红黑树的高度界</h1>
+<p>这份推导对应 <a class="wikilink" href="Lecture-10.html">Lecture 10</a>，验证的是讲义第 9 到第 15 页那条定理，有 $n$ 个键的红黑树满足</p>
+<p>$$h \le 2\lg(n+1) \tag{1}$$</p>
+<p>也就是 <a class="wikilink" href="Lecture-10.html">Lecture 10</a> 的第 (1) 式。主笔记把讲义的说法复述了一遍，这里把其中"至多一半是红结点""2-3-4 树叶子等深""叶子数是 $n+1$"三条逐一推严。全篇沿用讲义的记号，$h$ 是红黑树的高，$h'$ 是合并之后 2-3-4 树的叶子深度。</p>
+<hr>
+<h2 id="sec-1">记号与合并</h2>
+<p>红黑树的第四条性质说，从任一结点到它后代叶子的所有简单路径含有的黑结点数相同。把从根到某个 NIL 叶子的路径长度记作 $h$ 条边，于是这条路径上连同根与末端的 NIL 一共有 $h+1$ 个结点。</p>
+<p>把每个红结点并入它的黑父结点，得到一棵新的树，记为 $T'$。合并只把红结点折叠进父结点，父结点因此收下了红结点的键与它的孩子指针。原有的黑结点一个都没有消失，红结点一个都没有单独留下，于是 $T'$ 的每个结点要么原本就是黑结点，要么原本是若干个黑结点与挂在它下面的红结点合起来的一团。</p>
+<h2 id="sec-2">第一条，至多一半是红结点</h2>
+<p>沿着从根到某个 NIL 叶子的那条路径看。设路径上的红结点数为 $r$，黑结点数为 $b$，则</p>
+<p>$$r + b = h+1 \tag{2}$$</p>
+<p>路径的第一个结点是根，由性质 2 知它是黑的；最后一个结点是 NIL，由性质 2 知它也是黑的。路径上不允许出现连续两个红结点（性质 3），于是 $r$ 个红结点必须被黑结点两两隔开，而位于首尾的两个黑结点又各自分担了最外侧的一段。把红结点当作被分隔的对象数一数，隔开它们至少要 $r-1$ 个黑结点，再加上首尾两个，可得</p>
+<p>$$b \ge r+1 \tag{3}$$</p>
+<p>代入 (2) 消去 $b$，得 $h+1 = r+b \ge 2r+1$，于是</p>
+<p>$$r \le \frac h2 \tag{4}$$</p>
+<p>这就是"至多一半是红结点"的确切含义。它不多不少，$r$ 的上界恰好是路径长度这个量的一半。</p>
+<h2 id="sec-3">第二条，2-3-4 树叶子等深</h2>
+<p>合并之后每条原来是路径的下降路线，剩下的结点恰好是这条路径上的黑结点，因为红结点都被折进了父结点里。由性质 4，红黑树的任一条从根到叶的路径含有相同的黑结点数，也就是 $b$ 对每条路径都相等。$T'$ 中从根到末端 NIL 的路径含有的结点数于是处处相同，叶子深度因此是均匀的，记这个公共深度为 $h'$。末端 NIL 是路径上的最后一个结点，它本身也是黑的，所以</p>
+<p>$$h' = b-1 \tag{5}$$</p>
+<p>把 (3) 中的 $b \ge r+1$ 与 (2) 合并，$b \ge (h+2)/2$，再代入 (5)，</p>
+<p>$$h' = b-1 \ge \frac h2 \tag{6}$$</p>
+<p>这正是讲义第 15 页写的 $h' \ge h/2$。它的来源就是 (3) 那条"红结点不能相邻"，红结点让出的位置全部由黑结点接管，合并后的深度因此不会比原来的一半更浅。</p>
+<p>顺带说明 $T'$ 为什么是 2-3-4 树。合并之后一个原黑结点连同挂在它下面的红结点构成一个结点。一个原黑结点至多带两个红孩子，因为若它带了两个红孩子，这两个红孩子各自还要满足性质 3，它们的父结点正好是这个黑结点，这是允许的；但它不可能带三个及以上的红孩子，因为它至多有两个孩子位置。于是这个合并结点带有 $2$、$3$ 或 $4$ 个孩子，正是 2-3-4 树的形状。</p>
+<h2 id="sec-4">第三条，叶子数是 n+1</h2>
+<p>红黑树里有 $n$ 个存放键的内部结点。把这棵二叉树的孩子指针数一数，每个内部结点有两个孩子指针，一共 $2n$ 个指针位置。结点之间的边有 $n-1$ 条，每条边占用一个指针位置，于是空着指向 NIL 的指针位置有</p>
+<p>$$2n - (n-1) = n+1 \tag{7}$$</p>
+<p>个，也就是 $n+1$ 个 NIL 叶子。</p>
+<p>合并动作不改变这个数目。把红结点 $v$ 并入它的黑父结点 $u$ 时，$u$ 原来指向 $v$ 的那个指针被 $v$ 的两个孩子指针顶替，$v$ 本身从树上消失，而它下面伸向 NIL 的指针原样留了下来。进出的指针数一进两出，空指针的总数不变。逐次合并下去，$T'$ 的 NIL 叶子数仍然是 $n+1$。</p>
+<h2 id="sec-5">收束</h2>
+<p>$T'$ 的每个内部结点至少有 $2$ 个孩子，深度每往下走一层结点数至少翻一倍，到深度 $h'$ 这一层至少有</p>
+<p>$$2^{h'} \tag{8}$$</p>
+<p>个结点。由第二条，这一层上的结点全是叶子，而由第三条，叶子的总数是 $n+1$，于是</p>
+<p>$$n+1 \ge 2^{h'} \tag{9}$$</p>
+<p>两边取以 $2$ 为底的对数得 $\lg(n+1) \ge h'$。再把它与 (6) 接起来，</p>
+<p>$$\lg(n+1) \ge h' \ge \frac h2 \tag{10}$$</p>
+<p>对最右端作整理，就回到 (1) 的 $h \le 2\lg(n+1)$。</p>
+<h2 id="sec-6">与教材证明的差别</h2>
+<p>教材走的是对结点数的归纳，先证明以某个结点为根、黑高为 $bh$ 的子树至少含 $2^{bh}-1$ 个内部结点，再用 $h \le 2bh$ 把黑高换成高。讲义这套直觉证明把归纳换成了两幅图像，一幅是把红结点折进黑父结点得到 2-3-4 树，另一幅是数这棵树等深的叶子。教材的证明与讲义这套直觉证明抵达的是同一个界，讲义也没有回避归纳的存在，第 9 页那句 "The book uses induction. Read carefully." 正是在提醒读者，省掉的归纳需要自己去补。</p>
+<p>这一步值得单独写出来，是因为讲义把它压缩成了几行断言，$h' \ge h/2$ 与 $n+1 \ge 2^{h'}$ 都是直接抛出的。上面把 (3) 与 (7) 两条计数补上之后，这两个跳跃各自落在了具体的结点计数与指针计数上，读者不再需要凭信任接受它们。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-9.1-%E5%87%B8%E6%80%A7%E5%BC%95%E7%90%86%E4%B8%8E-Jensen-%E4%B8%8D%E7%AD%89%E5%BC%8F.html" title="证明过程 9.1 凸性引理与 Jensen 不等式">← 证明过程 9.1 凸性引理与 Jensen 不等式</a><a class="pager-home" href="./">目录</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Lecture-10.html">Lecture 10</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

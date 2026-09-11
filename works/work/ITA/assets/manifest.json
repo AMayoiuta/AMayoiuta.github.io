@@ -1,0 +1,36 @@
+{
+  "pages": [
+    "Lecture-1.html",
+    "Lecture-10.html",
+    "Lecture-2.html",
+    "Lecture-3.html",
+    "Lecture-4.html",
+    "Lecture-5.html",
+    "Lecture-6.html",
+    "Lecture-7.html",
+    "Lecture-8.html",
+    "Lecture-9.html",
+    "证明过程-10.1-红黑树的高度界.html",
+    "证明过程-3.1-Fibonacci-递归平方的矩阵恒等式.html",
+    "证明过程-3.2-Strassen-七次乘法的正确性.html",
+    "证明过程-4.1-求和式-Σk-lg-k-的二次上界.html",
+    "证明过程-5.1-判定树下界-Ω(n-lg-n)-的得来.html",
+    "证明过程-6.1-五元组中位数作轴的下界.html",
+    "证明过程-7.1-开放寻址不成功查找的期望探测次数.html",
+    "证明过程-8.1-点积散列族是全域的.html",
+    "证明过程-9.1-凸性引理与-Jensen-不等式.html"
+  ],
+  "code_pages": [],
+  "pdfs": [
+    "lec1.pdf",
+    "lec10.pdf",
+    "lec2.pdf",
+    "lec3.pdf",
+    "lec4.pdf",
+    "lec5.pdf",
+    "lec6.pdf",
+    "lec7.pdf",
+    "lec8.pdf",
+    "lec9.pdf"
+  ]
+}

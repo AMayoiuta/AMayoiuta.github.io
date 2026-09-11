@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — Lecture 3">
+  <title>Lecture 3 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>Lecture 3</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">分治的范式</a></li>
+          <li><a href="#sec-2">二分查找</a></li>
+          <li><a href="#sec-3">求幂</a></li>
+          <li><a href="#sec-4">Fibonacci 数</a></li>
+          <li><a href="#sec-5">矩阵乘法</a></li>
+          <li><a href="#sec-6">Strassen 算法</a></li>
+          <li><a href="#sec-7">VLSI 布局</a></li>
+  </ol>
+</nav>
+<h1>分治</h1>
+<p>上一讲（<a class="wikilink" href="Lecture-2.html">Lecture 2</a>）我们把手上的递归式都塞进了 $T(n)=aT(n/b)+f(n)$ 这个模子里，主方法一口气替掉了代换法与递归树两条路。不过那时我们只是在求解别人递过来的递归式，还没有一套自己造算法的路子。这一讲要讲的就是造法里最常用的一种，即分治法（divide and conquer）。它把原问题拆解成更小的实例、递归求解、再把结果拼接回去。归并排序、二分查找、快速幂、Strassen 矩阵乘法，乃至芯片上的 H 树布线，都是同一个套路套上不同的外衣。</p>
+<p>有一点要先说明。这一讲里每个算法的分析最终都要落到递归式上，而递归式的三项各有来历，不是查表得来的。$a$ 是子问题的个数，$n/b$ 是子问题的规模，$f(n)$ 是划分与合并要付的代价。下面每碰到一个递归式，我们都先把这三件事交代清楚，再交给主方法求解。省掉这一步，式子就成了从天而降的东西，读的人得自己反推系数，很吃力。</p>
+<hr>
+<h2 id="sec-1">分治的范式</h2>
+<p>讲义把分治归成三件事。把问题实例划分（divide）成若干子问题，递归求解（conquer）这些子问题，再把子问题的解合并（combine）起来。三个词都很朴素，真正决定一个分治算法成败的是最后一步，也就是合并要付多少代价。归并排序之所以值得单讲，就是因为它的划分是平凡的，全部难点都落在合并上。</p>
+<p>归并排序把数组从中间一分为二，递归排好两半，再用一次线性归并把两个有序数组合成一个。它的递归式可以把三件事一一对上，</p>
+<p>$$T(n) = 2T(n/2) + \Theta(n) \tag{1}$$</p>
+<p>系数 $2$ 来自子问题的个数，划分之后左右两半各自要递归排序一次，所以是两次递归而不是一次。$n/2$ 是子问题的规模，也就是每一半的长度。$\Theta(n)$ 是划分与合并的总代价，其中划分只是计算一次中点，算作 $\Theta(1)$，合并要把两个长度各为 $n/2$ 的有序数组扫描一遍，代价是 $\Theta(n)$，两者相加之后 $\Theta(1)$ 被 $\Theta(n)$ 吸收。对照 $T(n)=aT(n/b)+f(n)$，$a=2$、$b=2$，于是 $n^{\log_b a}=n^{\log_2 2}=n$，与 $f(n)=\Theta(n)$ 同阶，落在情形 2 且 $k=0$，得到</p>
+<p>$$T(n) = \Theta\!\left(n^{\log_b a}\lg^{k+1} n\right) = \Theta(n\lg n) \tag{2}$$</p>
+<blockquote>
+<p>讲义第 5–6 页把主方法原封不动又抄了一遍，这里就不再重复推导。第一讲末尾我写过一句 "Actually, after reading the remaining parts, I think we shouldn't talk about more Merge Sort &amp; Asymptotic performance, because them'll be talk in other chapters more precisely."，现在看这句话还是成立的。这一讲真正值得花笔墨的在后面几节，主方法在这里只是重新亮个相。</p>
+</blockquote>
+<h2 id="sec-2">二分查找</h2>
+<p>在已经排好序的数组里查找元素，划分是查看中间那个元素，递归只走一边，合并无事可做。于是</p>
+<p>$$T(n) = 1\cdot T(n/2) + \Theta(1) \tag{3}$$</p>
+<p>这里的系数是 $1$，与归并排序不同，原因在于比较完中间元素之后就已经知道目标落在哪一半，另一半被整个丢弃，根本不进入递归，所以子问题只有一个。子问题的规模仍然是 $n/2$，因为排除一半之后剩下的候选恰好是原数组的一半。$f(n)=\Theta(1)$ 就是那一次比较的代价，划分与合并各自都是常数工作。$a=1$、$b=2$，$n^{\log_b a}=n^0=1$，与 $\Theta(1)$ 同阶，仍是情形 2 且 $k=0$，得到 $T(n)=\Theta(\lg n)$。</p>
+<p>讲义第 8–13 页是同一个例子的逐帧演示，在 $3,5,7,8,9,12,15$ 里查找 $9$，六页画的是同一次查找的六个瞬间，翻页时不要误以为是六种不同的做法。</p>
+<h2 id="sec-3">求幂</h2>
+<p>我们要计算 $a^n$，其中 $n\in\mathbb N$。朴素做法需要 $n-1$ 次乘法，$\Theta(n)$。分治的做法是把指数折半，用两次一半规模的乘法换掉一次大乘法，</p>
+<p>$$a^n = \begin{cases} a^{n/2}\cdot a^{n/2}, &amp; n \text{ 为偶数};\\[6pt] a^{(n-1)/2}\cdot a^{(n-1)/2}\cdot a, &amp; n \text{ 为奇数}.\end{cases} \tag{4}$$</p>
+<p>等号右端出现了两次 $a^{n/2}$，但它们是同一个数，计算一次存储下来即可，所以每一层只需要真正递归一次，</p>
+<p>$$T(n) = T(n/2) + \Theta(1) \tag{5}$$</p>
+<p>系数是 $1$ 而不是 $2$，正是"同一个数只算一次"这件事的直接后果。这一点值得当成反例来记。如果老老实实把两个 $a^{n/2}$ 各算一遍，递归式就退化成 $T(n)=2T(n/2)+\Theta(1)$，解得 $\Theta(n)$，与朴素做法一样糟糕，分治就白做了。子问题规模是 $n/2$，因为指数每层减半。$f(n)=\Theta(1)$ 是折半之后剩下的那一次乘法。$a=1$、$b=2$，$n^0=1$，情形 2 取 $k=0$，得到 $T(n)=\Theta(\lg n)$。</p>
+<p>指数有 $\lg n$ 位二进制，每一层消耗一位，这个结果与"至少要读完指数的每一位"的直觉是吻合的。</p>
+<h2 id="sec-4">Fibonacci 数</h2>
+<p>$$F_n = \begin{cases} 0, &amp; n=0;\\ 1, &amp; n=1;\\ F_{n-1}+F_{n-2}, &amp; n\ge 2.\end{cases} \tag{6}$$</p>
+<p>照定义直接写递归，运行时间是指数级的 $\Omega(\varphi^n)$，其中 $\varphi=(1+\sqrt5)/2$ 是黄金比（讲义第 20 页）。这个指数从哪儿来，讲义没有交代，值得补一笔。直接照定义递归，代价满足</p>
+<p>$$T(n) = T(n-1)+T(n-2)+\Theta(1) \tag{7}$$</p>
+<p>这个递推与 $F_n$ 本身的递推形式完全相同，特征方程是 $x^2=x+1$，正根恰好是 $\varphi$，所以 $T(n)$ 与 $F_n$ 同阶地指数增长，而 $F_n$ 本身就以 $\varphi^n$ 的速度增长。从递归树上看更直观，计算 $F_{n-2}$ 时会被调用两次，计算 $F_{n-3}$ 时会被调用三次，同一批子问题反复展开，重复的量沿着树层层放大。</p>
+<p>自底向上地依次算出 $F_0,F_1,\dots,F_n$，每一个数由前两个相加得到，只要 $\Theta(n)$（讲义第 21 页）。这是最省事的做法，代价是把 $n$ 个中间值全部算了出来，而我们只想要最后一个。</p>
+<p>如果允许浮点运算，由 $F_n=\varphi^n/\sqrt5$ 四舍五入到最近的整数，配合上一节的求幂，可以把时间压缩到 $\Theta(\lg n)$。讲义第 22 页明确否掉了这条路，因为浮点算术的舍入误差不可靠，$n$ 稍大结果就会偏离。</p>
+<p>可靠的做法要借助矩阵幂。$n\ge 1$ 时</p>
+<p>$$\begin{bmatrix} F_{n+1} &amp; F_n\\ F_n &amp; F_{n-1}\end{bmatrix} = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix}^{n} \tag{8}$$</p>
+<p>右端是一个固定矩阵的 $n$ 次幂，用上一节的递归平方计算，代价是 $T(n)=T(n/2)+\Theta(1)=\Theta(\lg n)$，而全过程只在整数上进行，没有舍入问题。归纳证明放在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.1-Fibonacci-%E9%80%92%E5%BD%92%E5%B9%B3%E6%96%B9%E7%9A%84%E7%9F%A9%E9%98%B5%E6%81%92%E7%AD%89%E5%BC%8F.html">证明过程 3.1 Fibonacci 递归平方的矩阵恒等式</a>。</p>
+<h2 id="sec-5">矩阵乘法</h2>
+<p>朴素的三重循环是 $\Theta(n^3)$（讲义第 28–29 页）。分治的做法是把 $n\times n$ 矩阵切成 $2\times 2$ 的块矩阵，每一块是 $(n/2)\times(n/2)$ 的子矩阵，</p>
+<p>$$\begin{bmatrix} r &amp; s\\ t &amp; u\end{bmatrix} = \begin{bmatrix} a &amp; b\\ c &amp; d\end{bmatrix}\cdot\begin{bmatrix} e &amp; f\\ g &amp; h\end{bmatrix}, \qquad \begin{aligned} r &amp;= ae+bg, &amp;\quad s &amp;= af+bh,\\ t &amp;= ce+dg, &amp;\quad u &amp;= cf+dh. \end{aligned} \tag{9}$$</p>
+<p>四个块各有两项乘积，一共八次子矩阵乘法，这就是系数的来源。子问题规模是 $n/2$，因为每一块的大小是 $(n/2)\times(n/2)$。至于 $f(n)$，四次子矩阵加法每一次要在 $(n/2)^2$ 个元素上做标量加法，于是</p>
+<p>$$f(n) = 4\cdot\left(\frac n2\right)^2 = n^2 = \Theta(n^2) \tag{10}$$</p>
+<p>把三项合起来就是</p>
+<p>$$T(n) = 8T(n/2) + \Theta(n^2) \tag{11}$$</p>
+<p>$n^{\log_b a}=n^{\log_2 8}=n^3$，而 $f(n)=\Theta(n^2)$ 比它多项式地慢了 $n^\varepsilon$，落在情形 1，于是 $T(n)=\Theta(n^3)$。与朴素三重循环同阶，白忙一场。</p>
+<h2 id="sec-6">Strassen 算法</h2>
+<p>Strassen 的着眼点是加法比乘法便宜，那就宁可多花几次加法，也要把乘法次数压低。他用七次子矩阵乘法凑出了原先需要八次才能得到的四个块，</p>
+<p>$$\begin{aligned} P_1 &amp;= a\cdot(f-h), &amp;\quad P_2 &amp;= (a+b)\cdot h, &amp;\quad P_3 &amp;= (c+d)\cdot e, &amp;\quad P_4 &amp;= d\cdot(g-e),\\ P_5 &amp;= (a+d)\cdot(e+h), &amp;\quad P_6 &amp;= (b-d)\cdot(g+h), &amp;\quad P_7 &amp;= (a-c)\cdot(e+f). \end{aligned} \tag{12}$$</p>
+<p>再用加减法把四个块拼接回来，</p>
+<p>$$\begin{aligned} r &amp;= P_5+P_4-P_2+P_6, &amp;\quad s &amp;= P_1+P_2,\\ t &amp;= P_3+P_4, &amp;\quad u &amp;= P_5+P_1-P_3-P_7. \end{aligned} \tag{13}$$</p>
+<p>七次乘法配十八次加减法，比八次乘法配四次加减法在乘法上少了一次。逐项展开的验算写在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.2-Strassen-%E4%B8%83%E6%AC%A1%E4%B9%98%E6%B3%95%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%80%A7.html">证明过程 3.2 Strassen 七次乘法的正确性</a>，这里不摊开。</p>
+<p>递归式随之变成</p>
+<p>$$T(n) = 7T(n/2) + \Theta(n^2) \tag{14}$$</p>
+<p>三项里只有系数动了，从 $8$ 落到 $7$，子问题的规模与 $f(n)$ 都没有变。这里要留意 $f(n)$ 为什么还是 $\Theta(n^2)$。加减法从四次涨到十八次，涨幅不小，但每一次仍然只作用在 $(n/2)^2$ 个元素上，$18\cdot(n/2)^2$ 与 $4\cdot(n/2)^2$ 同阶，量级没有变化，只是常数大了四倍多。省下来的那一次乘法正是用这些多出来的加法换来的，这笔交换划不划算要看子问题的规模够不够大。</p>
+<blockquote>
+<p>讲义第 38 页特意标了一句，这七个式子只用到加法与乘法，并没有用到乘法的交换律。换言之，把元素换成矩阵、四元数这类乘法不可交换的对象，Strassen 的做法照样成立。这个性质在把它递归到子矩阵上时正好用得到，因为子矩阵的乘法本来就不可交换。</p>
+</blockquote>
+<p>$n^{\log_b a}=n^{\log_2 7}\approx n^{2.807}$，$f(n)=\Theta(n^2)$ 仍然多项式地更慢，还是情形 1，得到 $T(n)=\Theta(n^{\lg 7})$。</p>
+<p>$2.807$ 与 $3$ 看起来相差不大，但差的是指数，落到运行时间上并不算小。取 $n=1000$ 代入看看，朴素算法的运算量是 $n^3=10^9$，Strassen 的是 $n^{2.807}\approx 2.6\times10^8$，后者不到前者的四分之一。这里只比较了量级，没有算常数因子，但趋势已经清楚了。讲义第 44 页给出的经验值是 $n$ 大约到 $32$ 之后 Strassen 就超过朴素算法，$n$ 再大差距继续拉开。到 2005 年为止理论上的最好结果是 $\Theta(n^{2.376})$（第 45 页），不过那个算法的常数极大，只有理论意义。</p>
+<h2 id="sec-7">VLSI 布局</h2>
+<p>问题来自芯片布线。把一棵有 $n$ 个叶子的完全二叉树嵌入网格，使占用面积最小（讲义第 46 页）。面积是高度与宽度之积，所以这两个方向要同时盯住，而它们在嵌法里的行为完全不同。</p>
+<p>最直接的嵌法是让左右子树并排摆放。先看高度。左右两棵子树是水平相邻的，不是上下叠放，它们占据的纵向空间可以互相重叠，整体高度只要取其中一棵的高度就够了，所以子问题的个数是 $1$，</p>
+<p>$$H(n) = 1\cdot H(n/2)+\Theta(1) = \Theta(\lg n) \tag{15}$$</p>
+<p>那个 $\Theta(1)$ 是根自己占的那一层。$H(n)=\Theta(\lg n)$ 与"完全二叉树的高度是 $\lg n$"本来就是同一件事，这里不过是把它重新推了一遍。</p>
+<p>再看宽度。并排意味着宽度要相加，左右各占一份，于是子问题的个数变成 $2$，</p>
+<p>$$W(n) = 2W(n/2)+\Theta(1) = \Theta(n) \tag{16}$$</p>
+<p>这里系数是 $2$ 而不是 $1$，与高度那一式形成对照，差别只在于两个子树是横着排还是竖着排。$n^{\log_b a}=n^{\log_2 2}=n$，$f(n)=\Theta(1)$ 多项式地更慢，落在情形 1。这个结果也可以从叶子上直接看出来。嵌在网格里的完全二叉树，$n$ 个叶子沿底边排开，各自需要一个格点，宽度至少是 $n$，而递归式给出的恰好也是 $\Theta(n)$，两下吻合。</p>
+<p>面积是两者之积，$\Theta(\lg n)$ 乘上 $\Theta(n)$，也就是 $\Theta(n\lg n)$。这个嵌法的毛病现在也看得清了。宽度一路按 $2W(n/2)$ 累积到 $\Theta(n)$，高度却只有 $\Theta(\lg n)$，整个形状又扁又宽，宽度方向上浪费太多。</p>
+<p>讲义第 51–53 页给了一个更巧的嵌法，叫 H 树（H-tree）。根摆在正中，用一条水平线和一条竖直线向四个方向伸出，线段末端再各自递归地接一个规模更小的 H 树，整体形状像一个 H。这个嵌法把面积压到了 $\Theta(n)$。</p>
+<p>它的递归式值得慢慢看，因为系数 $2$ 与分母 $4$ 不是同一个来源。令 $L(n)$ 表示半幅，也就是从中心量到最外缘的距离。把 $L(n)$ 沿着一个方向拆开来看，从中间往外依次是中心那段引线 $\Theta(1)$、一段伸向臂端的线，再接上臂端那棵子树自己的半幅。讲义第 52 页把这条链条画了出来，是三段首尾相接，写成式子就是</p>
+<p>$$L(n) = 2L(n/4)+\Theta(1) \tag{17}$$</p>
+<p>现在来解释 $2$ 与 $4$ 各自从哪儿来。分母是 $4$，因为根把网格分成四个象限，每个象限挂一棵子树，每棵只承担 $n/4$ 个叶子，子问题的规模因此是 $n/4$ 而不是 $n/2$。系数之所以是 $2$ 而不是 $4$，是因为 $L(n)$ 量的是沿一个方向的长度。四棵子树分居四个象限，沿水平方向排得下的只有左右两棵，另外两棵落在上下方向，不增加水平方向的长度；竖直方向同理。所以一个方向上首尾相接的子树是两棵，长度上只算两支。而面积是二维的，四棵子树最终都要落进面积里去，这也是为什么算面积时要拿两个方向的尺寸相乘，而不是把 $L(n)$ 直接当成边长。</p>
+<p>$a=2$、$b=4$，$n^{\log_b a}=n^{1/2}$，$f(n)=\Theta(1)$ 多项式地更慢，情形 1，得到 $L(n)=\Theta(\sqrt n)$。面积是 $(2L(n))^2$，也就是 $4\cdot\Theta(n)$，即 $\Theta(n)$。同样是 $n$ 个叶子，面积从 $n\lg n$ 降低到 $n$，省下了一个 $\lg n$ 因子。</p>
+<hr>
+<p>本讲看到的这几个算法，合起来是一条围绕方法演进的线索，先缩小规模，再权衡这一步带来的代价。归并排序折半之后合并是线性的，因而回到 $\Theta(n\lg n)$；二分查找折半之后只走一边，$\Theta(\lg n)$；矩阵乘法折半之后仍有八次子乘法，计算下来并没有得到改进，直到 Strassen 注意到加法远比乘法便宜，宁可多花几次加法也要少做乘法，把子乘法从八次压到七次，复杂度才落到 $n^{2.807}$；H 树把子树折叠得更深，换来线性面积。</p>
+<p>每一次决定复杂度高低的，都是 $n^{\log_b a}$ 与 $f(n)$ 谁大。主方法在这里又一次出现，它不只是一件求解递归式的工具，还直接指出了分治设计里哪一步仍然存在优化的空间。</p>
+<p class="pdf-embed"><a class="wikilink pdf-link" href="assets/pdf/lec3.pdf" target="_blank" rel="noopener">讲义原件 lec3.pdf</a></p><nav class="pager"><a href="Lecture-2.html" title="Lecture 2">← Lecture 2</a><a class="pager-home" href="./">目录</a><a href="Lecture-4.html" title="Lecture 4">Lecture 4 →</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — 证明过程 6.1 五元组中位数作轴的下界">
+  <title>证明过程 6.1 五元组中位数作轴的下界 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 6.1 五元组中位数作轴的下界</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">一、至少一半的组中位数不大于 $x$</a></li>
+          <li><a href="#sec-2">二、每个这样的组贡献三个元素</a></li>
+          <li><a href="#sec-3">三、$n\ge50$ 时 $3\lfloor n/10\rfloor\ge n/4$</a></li>
+  </ol>
+</nav>
+<h1>证明过程 6.1 五元组中位数作轴的下界</h1>
+<p>本证明对应 <a class="wikilink" href="Lecture-6.html">Lecture 6</a> 里最坏情形线性时间算法 SELECT 的轴分析。那个算法把 $n$ 个元素按每 $5$ 个分成一组，求出每组的中位数，再递归求出这些组中位数的中位数 $x$，拿 $x$ 当轴。要说明这个轴足够好，需要一条计数断言，即至少有 $3\lfloor n/10\rfloor$ 个元素不大于 $x$，对称地也至少有这么多元素不小于 $x$。讲义第 24 到第 26 页把它分成三层来数，这里把每一层推严。</p>
+<hr>
+<h2 id="sec-1">一、至少一半的组中位数不大于 $x$</h2>
+<p>把 $n$ 个元素分成每 $5$ 个一组，末尾若有余数就并入最后一组，余数不影响组数的下界，组数为</p>
+<p>$$m = \left\lfloor\frac n5\right\rfloor \tag{1}$$</p>
+<p>设从 $m$ 个组中位数里选出的中位数是 $x$。把这 $m$ 个数按升序排成一列，$x$ 排在第 $\lfloor(m+1)/2\rfloor$ 位，于是在这 $m$ 个数里，不大于 $x$ 的至少有 $\lfloor(m+1)/2\rfloor$ 个。又因为 $\lfloor(m+1)/2\rfloor\ge\lfloor m/2\rfloor$，所以</p>
+<p>$$\left|\{\text{组中位数} \le x\}\right| \;\ge\; \left\lfloor\frac m2\right\rfloor = \left\lfloor\frac{\lfloor n/5\rfloor}{2}\right\rfloor \tag{2}$$</p>
+<p>还剩一步，把两层向下取整合并成一层。写 $n=10q+r$，其中 $q\ge0$、$0\le r\le9$。先看内层，$\lfloor n/5\rfloor=\lfloor(10q+r)/5\rfloor=2q+\lfloor r/5\rfloor$。当 $r\le4$ 时 $\lfloor r/5\rfloor=0$，内层等于 $2q$，外层除以 $2$ 再向下取整仍得 $q$；当 $r\ge5$ 时 $\lfloor r/5\rfloor=1$，内层等于 $2q+1$，外层除以 $2$ 再向下取整也得到 $q$。两种情形都等于 $q=\lfloor n/10\rfloor$，于是</p>
+<p>$$\left\lfloor\frac{\lfloor n/5\rfloor}{2}\right\rfloor = \left\lfloor\frac n{10}\right\rfloor \tag{3}$$</p>
+<p>合起来，不大于 $x$ 的组中位数至少有 $\lfloor n/10\rfloor$ 个。不小于 $x$ 的组中位数同理也至少有 $\lfloor n/10\rfloor$ 个，因为把那一列的次序倒过来看，$x$ 的地位是对称的。</p>
+<h2 id="sec-2">二、每个这样的组贡献三个元素</h2>
+<p>设某个五元组的中位数 $y$ 满足 $y\le x$。组内有 $5$ 个互不相同的元素，$y$ 是其中之一，且 $y$ 在这 $5$ 个元素里排第 $3$ 小。排第 $3$ 小意味着组内至少有两个元素不大于 $y$，把 $y$ 本身也算进去，这个组里至少有 $3$ 个元素不大于 $y$。再由 $y\le x$ 传递过去，这 $3$ 个元素都不大于 $x$。</p>
+<p>各组之间互不重叠，一个元素只属于它所在的那一个五元组，所以把上面这段计数在各组上累加不会重复。设有 $\lfloor n/10\rfloor$ 个组的中位数不大于 $x$，每组至少贡献 $3$ 个不大于 $x$ 的元素，于是</p>
+<p>$$\left|\{a : a \le x\}\right| \;\ge\; 3\left\lfloor\frac n{10}\right\rfloor \tag{4}$$</p>
+<p>这就是第一节要证的断言。同样的计数用在组中位数不小于 $x$ 的那些组上，每组的中位数排第 $3$ 小，组里至少还有两个元素不小于它，加上它自己也是 $3$ 个，因此不小于 $x$ 的元素也不少于 $3\lfloor n/10\rfloor$ 个。</p>
+<h2 id="sec-3">三、$n\ge50$ 时 $3\lfloor n/10\rfloor\ge n/4$</h2>
+<p>仍然写 $n=10q+r$，其中 $q=\lfloor n/10\rfloor$、$0\le r\le9$。条件 $n\ge50$ 给出 $q\ge5$，也就是 $q$ 至少是 $5$。作差，</p>
+<p>$$3\left\lfloor\frac n{10}\right\rfloor - \frac n4 = 3q - \frac{10q+r}{4} = \frac{12q-10q-r}{4} = \frac{2q-r}{4} \tag{5}$$</p>
+<p>分子里的 $2q$ 至少有 $10$，而余数 $r$ 至多是 $9$，所以 $2q-r\ge10-9=1&gt;0$。代回第 (5) 式，</p>
+<p>$$3\left\lfloor\frac n{10}\right\rfloor \ge \frac n4 \tag{6}$$</p>
+<p>取 $n=50$ 检验一下，左边是 $15$，右边是 $12.5$，不等式成立；取靠近下界的奇数 $n=59$，左边是 $15$，右边是 $14.75$，仍然严格成立。这就说明 $n\ge50$ 时，不大于 $x$ 与不小于 $x$ 的元素各占去至少 $n/4$ 个，第 4 步无论往哪一侧递归，被抛下的另一侧至少有 $n/4$ 个元素，剩下的至多 $3n/4$ 个。$n&lt;50$ 时规模本身已经是常数，第 4 步的代价记作 $\Theta(1)$，并入归纳的初始条件。</p>
+<hr>
+<p>这三步合起来，就是 <a class="wikilink" href="Lecture-6.html">Lecture 6</a> 里把 $T(n)$ 中的 $T(3n/4)$ 这一项写出来的全部依据。值得单独写出来的理由在于第二步的乘法，从"$\lfloor n/10\rfloor$ 个组中位数"变成"$3\lfloor n/10\rfloor$ 个元素"，靠的是五元组里中位数以下还有两个元素这一条组内事实，而这一步很容易被写成把组中位数本身当作唯一贡献的元素，从而把常数 $3$ 丢成 $1$。三步各自都不难，串起来之后 $3n/4$ 这个递归规模才立得住。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.1-%E5%88%A4%E5%AE%9A%E6%A0%91%E4%B8%8B%E7%95%8C-%CE%A9%28n-lg-n%29-%E7%9A%84%E5%BE%97%E6%9D%A5.html" title="证明过程 5.1 判定树下界 Ω(n lg n) 的得来">← 证明过程 5.1 判定树下界 Ω(n lg n) 的得来</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-7.1-%E5%BC%80%E6%94%BE%E5%AF%BB%E5%9D%80%E4%B8%8D%E6%88%90%E5%8A%9F%E6%9F%A5%E6%89%BE%E7%9A%84%E6%9C%9F%E6%9C%9B%E6%8E%A2%E6%B5%8B%E6%AC%A1%E6%95%B0.html" title="证明过程 7.1 开放寻址不成功查找的期望探测次数">证明过程 7.1 开放寻址不成功查找的期望探测次数 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Lecture-6.html">Lecture 6</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

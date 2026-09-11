@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — 证明过程 5.1 判定树下界 Ω(n lg n) 的得来">
+  <title>证明过程 5.1 判定树下界 Ω(n lg n) 的得来 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 5.1 判定树下界 Ω(n lg n) 的得来</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">一、先把叶子数的下界写下来</a></li>
+          <li><a href="#sec-2">二、Stirling 那一步的来历</a></li>
+          <li><a href="#sec-3">三、把 $n\lg n-n\lg e$ 收成 $\Omega(n\lg n)$</a></li>
+          <li><a href="#sec-4">四、回头核对一遍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 5.1 判定树下界 $\Omega(n\lg n)$ 的得来</h1>
+<p>本证明对应 <a class="wikilink" href="Lecture-5.html">Lecture 5</a> 里判定树下界的推导。那里从 $n!$ 个叶子出发写出 $n!\le2^h$，随后一步跳到 $\lg(n!)\ge\lg((n/e)^n)$，又一步写成 $\Omega(n\lg n)$。讲义第 9 页把这两步都只是标注了一下，这里把它们补实。要交代的其实只有两件事，那个含 $(n/e)^n$ 的不等式从哪儿来，以及为什么 $n\lg n-n\lg e$ 就能直接读成 $\Omega(n\lg n)$。</p>
+<hr>
+<h2 id="sec-1">一、先把叶子数的下界写下来</h2>
+<p>$n$ 个元素一共有 $n!$ 种不同的排列，每一种排列都可能作为某个输入的结果出现，而判定树的每一个叶子只对应一种已经确定的次序，所以树至少要有 $n!$ 个叶子。另一边，高度为 $h$ 的二叉树每一层至多把叶子数翻一倍，从根往下至多分出 $2^h$ 个叶子。两条合起来，</p>
+<p>$$n! \;\le\; 2^h \tag{1}$$</p>
+<p>对两边取以 $2$ 为底的对数。对数函数单调增，不等号方向不变，</p>
+<p>$$h \;\ge\; \lg(n!) \tag{2}$$</p>
+<p>到这里为止都是纯计数，没有任何估计。下面要给 $\lg(n!)$ 找一个容易处理的下界。</p>
+<h2 id="sec-2">二、Stirling 那一步的来历</h2>
+<p>讲义用的是 $n!\ge(n/e)^n$。这个不等式可以从对数函数下方的面积看出来。先取自然对数，</p>
+<p>$$\ln(n!) = \sum_{k=1}^n \ln k \tag{3}$$</p>
+<p>对每个整数 $k\ge1$，在区间 $[k,k+1]$ 上 $\ln x$ 单调增，所以整段都在 $\ln k$ 之上，把常数 $\ln k$ 在区间上积分与直接乘以区间长度是一回事，</p>
+<p>$$\int_k^{k+1}\ln k\,dx = \ln k \;\le\; \int_k^{k+1}\ln x\,dx \tag{4}$$</p>
+<p>让 $k$ 从 $1$ 走到 $n-1$，右端的区间首尾相接，正好拼成 $[1,n]$，左端是求和式里前 $n-1$ 项，</p>
+<p>$$\sum_{k=1}^{n-1}\ln k \;\le\; \int_1^n \ln x\,dx \tag{5}$$</p>
+<p>而 $\ln n\ge0$，补上这一项只会让左边的和变大，所以</p>
+<p>$$\ln(n!) = \sum_{k=1}^n \ln k \;\ge\; \sum_{k=1}^{n-1}\ln k \;\ge\; \int_1^n \ln x\,dx \tag{6}$$</p>
+<p>积分可以直接求出。$\ln x$ 的原函数是 $x\ln x-x$，代入上下限，</p>
+<p>$$\int_1^n \ln x\,dx = \bigl[x\ln x - x\bigr]_1^n = n\ln n - n + 1 \tag{7}$$</p>
+<p>丢掉落单的 $+1$ 只会让右边更小，于是</p>
+<p>$$\ln(n!) \;\ge\; n\ln n - n = n\ln\left(\frac ne\right) \tag{8}$$</p>
+<p>两边取 $e$ 的幂，指数函数单调增，</p>
+<p>$$n! \;\ge\; e^{\,n\ln(n/e)} = \left(\frac ne\right)^n \tag{9}$$</p>
+<p>再取以 $2$ 为底的对数，并把 $\lg$ 换成自然对数计算，$\lg x=\dfrac{\ln x}{\ln2}$，</p>
+<p>$$\lg(n!) \;\ge\; \lg\!\left(\left(\frac ne\right)^n\right) = \frac{n\ln(n/e)}{\ln2} = n\lg n - n\lg e \tag{10}$$</p>
+<blockquote>
+<p>这里的 $(n/e)^n$ 只是 Stirling 公式的一个弱形式，完整的公式还带一个 $\sqrt{2\pi n}$ 的因子和更高阶的修正。我们要的是下界，少了那个因子只会让右边更小，方向正好安全，所以弱形式够用。用完整形式也能得到同样的阶，只是白添一笔。</p>
+</blockquote>
+<h2 id="sec-3">三、把 $n\lg n-n\lg e$ 收成 $\Omega(n\lg n)$</h2>
+<p>剩下的事是把第 (10) 式改写成 $\Omega(n\lg n)$ 的标准形状。按定义，需要找到两个正常数 $c$ 与 $n_0$，使所有 $n\ge n_0$ 都满足</p>
+<p>$$n\lg n - n\lg e \;\ge\; c\,n\lg n \tag{11}$$</p>
+<p>先看 $\lg e$ 有多大。它等于 $1/\ln2$，</p>
+<p>$$\lg e = \frac{1}{\ln2} \approx \frac{1}{0.6931} \approx 1.4427 \tag{12}$$</p>
+<p>它是一个常数，这一点是收尾成立的前提。取 $c=\dfrac12$，第 (11) 式两边同时除以正数 $n$，再移项，就等价于</p>
+<p>$$\tfrac12\lg n \;\ge\; \lg e \quad\Longleftrightarrow\quad \lg n \;\ge\; 2\lg e \approx 2.8854 \tag{13}$$</p>
+<p>把右端换回指数形式，$n\ge2^{2.8854}\approx7.40$。凡是 $n\ge8$ 的整数都满足，取 $n_0=8$ 即可。于是</p>
+<p>$$n\lg n - n\lg e \;\ge\; \tfrac12\,n\lg n \qquad (n\ge8) \tag{14}$$</p>
+<p>这就把第 (10) 式收成了 $\lg(n!)=\Omega(n\lg n)$。把第 (2) 式接上，</p>
+<p>$$h \;\ge\; \lg(n!) \;\ge\; \tfrac12\,n\lg n \qquad (n\ge8) \tag{15}$$</p>
+<p>任何能对 $n$ 个元素排序的判定树高度都是 $h=\Omega(n\lg n)$。</p>
+<h2 id="sec-4">四、回头核对一遍</h2>
+<p>拿完整形式的 Stirling 公式对照一下，可以看出第 (10) 式丢掉的是什么。完整的形式是</p>
+<p>$$\lg(n!) = n\lg n - n\lg e + \tfrac12\lg(2\pi n) + o(1) \tag{16}$$</p>
+<p>第一项与第二项与我们的结果完全一致，多出来的 $\tfrac12\lg(2\pi n)$ 是一个 $\Theta(\lg n)$ 的修正项，比 $n\lg n$ 低一阶，落在同一个阶里也不改变主导项。这说明用面积估出来的下界并没有丢掉量级上的东西，常数 $c$ 之所以取 $1/2$ 而不是更接近 $1$ 的值，只是因为 $-n\lg e$ 这一项把主项削去了一小块，而 $\lg n$ 增长很慢，要到 $n$ 大约 $7.4$ 之后那半块才补得回来。</p>
+<hr>
+<p>这个下界之所以值得单独写一遍，是因为那串推导里有容易被跳过的动作。弱化的 Stirling 到底往哪个方向用了不等号，方向错了整条链就塌。常数 $\lg e$ 被吸收进 $\Omega$ 记号时的阈值，讲义用 $\Omega$ 一笔带过，但它依赖的是 $\lg n$ 最终会超过 $2\lg e$，这里把 $n_0=8$ 找了出来，读者可以照着复算。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-4.1-%E6%B1%82%E5%92%8C%E5%BC%8F-%CE%A3k-lg-k-%E7%9A%84%E4%BA%8C%E6%AC%A1%E4%B8%8A%E7%95%8C.html" title="证明过程 4.1 求和式 Σk lg k 的二次上界">← 证明过程 4.1 求和式 Σk lg k 的二次上界</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-6.1-%E4%BA%94%E5%85%83%E7%BB%84%E4%B8%AD%E4%BD%8D%E6%95%B0%E4%BD%9C%E8%BD%B4%E7%9A%84%E4%B8%8B%E7%95%8C.html" title="证明过程 6.1 五元组中位数作轴的下界">证明过程 6.1 五元组中位数作轴的下界 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Lecture-5.html">Lecture 5</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

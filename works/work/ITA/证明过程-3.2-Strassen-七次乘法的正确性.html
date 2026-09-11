@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — 证明过程 3.2 Strassen 七次乘法的正确性">
+  <title>证明过程 3.2 Strassen 七次乘法的正确性 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.2 Strassen 七次乘法的正确性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">先把七个乘积展开</a></li>
+          <li><a href="#sec-2">验证 $r = ae+bg$</a></li>
+          <li><a href="#sec-3">验证 $s = af+bh$</a></li>
+          <li><a href="#sec-4">验证 $t = ce+dg$</a></li>
+          <li><a href="#sec-5">验证 $u = cf+dh$</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.2 Strassen 七次乘法的正确性</h1>
+<p>本证明对应 <a class="wikilink" href="Lecture-3.html">Lecture 3</a> 里 Strassen 把 $2\times 2$ 块矩阵乘法从八次子乘法降到七次的那组式子。要验证的目标是，按</p>
+<p>$$\begin{aligned} P_1 &amp;= a(f-h), &amp;\quad P_2 &amp;= (a+b)h, &amp;\quad P_3 &amp;= (c+d)e, &amp;\quad P_4 &amp;= d(g-e),\\ P_5 &amp;= (a+d)(e+h), &amp;\quad P_6 &amp;= (b-d)(g+h), &amp;\quad P_7 &amp;= (a-c)(e+f) \end{aligned} \tag{1}$$</p>
+<p>计算七个乘积之后，再用</p>
+<p>$$r = P_5+P_4-P_2+P_6,\quad s = P_1+P_2,\quad t = P_3+P_4,\quad u = P_5+P_1-P_3-P_7 \tag{2}$$</p>
+<p>拼回去，得到的四个块恰好是 $C=\begin{bmatrix} a &amp; b\\ c &amp; d\end{bmatrix}\begin{bmatrix} e &amp; f\\ g &amp; h\end{bmatrix}$ 的四个块。</p>
+<p>讲义第 39 页只展开了 $r$ 一项作为样例，这里把四项全部展开。展开过程中只使用加法结合律、乘法对加法的分配律，以及减法即加相反数这几件事，不涉及乘法的交换律。</p>
+<hr>
+<h2 id="sec-1">先把七个乘积展开</h2>
+<p>$$\begin{aligned}
+P_1 &amp;= af-ah,\\
+P_2 &amp;= ah+bh,\\
+P_3 &amp;= ce+de,\\
+P_4 &amp;= dg-de,\\
+P_5 &amp;= ae+ah+de+dh,\\
+P_6 &amp;= bg+bh-dg-dh,\\
+P_7 &amp;= ae+af-ce-cf.
+\end{aligned} \tag{3}$$</p>
+<h2 id="sec-2">验证 $r = ae+bg$</h2>
+<p>把第 (3) 式中对应的四项代入第 (2) 式的第一式，得到</p>
+<p>$$\begin{aligned}
+r &amp;= P_5+P_4-P_2+P_6\\
+&amp;= (ae+ah+de+dh) + (dg-de) - (ah+bh) + (bg+bh-dg-dh)\\
+&amp;= ae+ah+de+dh+dg-de-ah-bh+bg+bh-dg-dh\\
+&amp;= ae+bg
+\end{aligned} \tag{4}$$</p>
+<p>展开式里 $ah$ 与 $-ah$ 相消，$de$ 与 $-de$ 相消，$dh$ 与 $-dh$ 相消，$dg$ 与 $-dg$ 相消，$bh$ 与 $-bh$ 相消，只剩下 $ae+bg$，正是标准做法的 $r$。</p>
+<h2 id="sec-3">验证 $s = af+bh$</h2>
+<p>$$\begin{aligned}
+s &amp;= P_1+P_2\\
+&amp;= (af-ah)+(ah+bh)\\
+&amp;= af+bh
+\end{aligned} \tag{5}$$</p>
+<h2 id="sec-4">验证 $t = ce+dg$</h2>
+<p>$$\begin{aligned}
+t &amp;= P_3+P_4\\
+&amp;= (ce+de)+(dg-de)\\
+&amp;= ce+dg
+\end{aligned} \tag{6}$$</p>
+<h2 id="sec-5">验证 $u = cf+dh$</h2>
+<p>这一项代入的乘积最多，需要留意 $P_7$ 是整体被减去的，展开时它的每一项都要变号。</p>
+<p>$$\begin{aligned}
+u &amp;= P_5+P_1-P_3-P_7\\
+&amp;= (ae+ah+de+dh) + (af-ah) - (ce+de) - (ae+af-ce-cf)\\
+&amp;= ae+ah+de+dh+af-ah-ce-de-ae-af+ce+cf\\
+&amp;= cf+dh
+\end{aligned} \tag{7}$$</p>
+<p>$ae$ 与 $-ae$ 相消，$ah$ 与 $-ah$ 相消，$de$ 与 $-de$ 相消，$af$ 与 $-af$ 相消，$ce$ 与 $+ce$ 相消，最后剩下 $cf+dh$，与标准做法的 $u$ 一致。</p>
+<hr>
+<p>四个块逐一验毕，七次乘法的做法确实给出了与八次乘法相同的结果。</p>
+<blockquote>
+<p>顺带说明第 (3) 式里那些加减法的账。七个乘积各自的展开项合并之后一共产生 $18$ 项，而第 (4) 到 (7) 步的相消恰好把这 $18$ 项削到四个非零项。这也解释了为什么 Strassen 要多花十四次加减法，省下的那一次乘法是用加减法换来的，只有当子问题规模足够大、乘法本身足够贵时，这笔交换才划算。讲义第 44 页说 $n\ge 32$ 左右 Strassen 开始占优，讲的就是这笔交换的盈亏平衡点。</p>
+</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.1-Fibonacci-%E9%80%92%E5%BD%92%E5%B9%B3%E6%96%B9%E7%9A%84%E7%9F%A9%E9%98%B5%E6%81%92%E7%AD%89%E5%BC%8F.html" title="证明过程 3.1 Fibonacci 递归平方的矩阵恒等式">← 证明过程 3.1 Fibonacci 递归平方的矩阵恒等式</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-4.1-%E6%B1%82%E5%92%8C%E5%BC%8F-%CE%A3k-lg-k-%E7%9A%84%E4%BA%8C%E6%AC%A1%E4%B8%8A%E7%95%8C.html" title="证明过程 4.1 求和式 Σk lg k 的二次上界">证明过程 4.1 求和式 Σk lg k 的二次上界 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Lecture-3.html">Lecture 3</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

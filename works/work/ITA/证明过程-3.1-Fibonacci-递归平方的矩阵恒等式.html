@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — 证明过程 3.1 Fibonacci 递归平方的矩阵恒等式">
+  <title>证明过程 3.1 Fibonacci 递归平方的矩阵恒等式 · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.1 Fibonacci 递归平方的矩阵恒等式</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<h1>证明过程 3.1 Fibonacci 递归平方的矩阵恒等式</h1>
+<p>本证明对应 <a class="wikilink" href="Lecture-3.html">Lecture 3</a> 里那个用来把 Fibonacci 数的计算压到 $\Theta(\lg n)$ 的恒等式，要验证的就是</p>
+<p>$$\begin{bmatrix} F_{n+1} &amp; F_n\\ F_n &amp; F_{n-1}\end{bmatrix} = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix}^{n}, \qquad n\ge 1. \tag{1}$$</p>
+<p>讲义第 25–26 页给出的是对 $n$ 的归纳，这里把每一步的代数补全。</p>
+<hr>
+<h2 id="sec-1">基础情形 $n=1$</h2>
+<p>左边是 $\begin{bmatrix} F_2 &amp; F_1\\ F_1 &amp; F_0\end{bmatrix}$。由定义 $F_0=0$、$F_1=1$、$F_2=F_1+F_0=1$，所以</p>
+<p>$$\begin{bmatrix} F_2 &amp; F_1\\ F_1 &amp; F_0\end{bmatrix} = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix} = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix}^{1} \tag{2}$$</p>
+<p>右端恰好是 $\begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix}$ 的一次幂，两边相等。</p>
+<hr>
+<h2 id="sec-2">归纳步骤 $n\ge 2$</h2>
+<p>我们假设 $n-1$ 时恒等式成立，即</p>
+<p>$$\begin{bmatrix} F_{n} &amp; F_{n-1}\\ F_{n-1} &amp; F_{n-2}\end{bmatrix} = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix}^{n-1} \tag{3}$$</p>
+<p>在这个假设下把右端再乘一个 $\begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix}$，得到</p>
+<p>$$\begin{bmatrix} F_{n} &amp; F_{n-1}\\ F_{n-1} &amp; F_{n-2}\end{bmatrix}\cdot\begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix} = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix}^{n-1}\cdot\begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix} = \begin{bmatrix} 1 &amp; 1\\ 1 &amp; 0\end{bmatrix}^{n} \tag{4}$$</p>
+<p>于是只需验证左端这个乘积等于 $\begin{bmatrix} F_{n+1} &amp; F_n\\ F_n &amp; F_{n-1}\end{bmatrix}$。把乘积逐项写开。左上角元素是</p>
+<p>$$F_n\cdot 1 + F_{n-1}\cdot 1 = F_n+F_{n-1} = F_{n+1} \tag{5}$$</p>
+<p>右上角元素是</p>
+<p>$$F_n\cdot 1 + F_{n-1}\cdot 0 = F_n \tag{6}$$</p>
+<p>左下角元素是</p>
+<p>$$F_{n-1}\cdot 1 + F_{n-2}\cdot 1 = F_{n-1}+F_{n-2} = F_n \tag{7}$$</p>
+<p>右下角元素是</p>
+<p>$$F_{n-1}\cdot 1 + F_{n-2}\cdot 0 = F_{n-1} \tag{8}$$</p>
+<p>四个元素与目标矩阵逐位吻合，归纳完成。</p>
+<blockquote>
+<p>这里用到的只有 Fibonacci 数的递推定义 $F_{k}=F_{k-1}+F_{k-2}$，没有引入任何新的假设。归纳的骨架与讲义第 25–26 页一致，只是把第 (5) 到 (8) 步的元素级计算补齐了。</p>
+</blockquote><nav class="pager"><a href="Lecture-10.html" title="Lecture 10">← Lecture 10</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.2-Strassen-%E4%B8%83%E6%AC%A1%E4%B9%98%E6%B3%95%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%80%A7.html" title="证明过程 3.2 Strassen 七次乘法的正确性">证明过程 3.2 Strassen 七次乘法的正确性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="Lecture-3.html">Lecture 3</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>
