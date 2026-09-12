@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.1.5.1 标度混合造出的两个球形分布">
+  <title>eg.1.5.1 标度混合造出的两个球形分布 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.5.1 标度混合造出的两个球形分布</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">出发点</a></li>
+          <li><a href="#sec-2">情形一，$z$ 取两点分布</a></li>
+          <li><a href="#sec-3">情形二，$z$ 取 $n/\chi_n^2$</a></li>
+          <li><a href="#sec-4">两处对拍</a></li>
+          <li><a href="#sec-5">关于重尾的一点观察</a></li>
+  </ol>
+</nav>
+<h1>eg.1.5.1 标度混合造出的两个球形分布</h1>
+<p>本例是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 1.5 节引用块里 (1.5.3) 式的一次落地。课件第 73 页把"$\varepsilon$-污染正态"与"$p$ 元 $t$ 分布"并列成两个例子，没有说它们从哪来，张润楚书第 17 页给出 (1.5.3) 之后只讲了"(ii) 就是当 $z$ 取两点分布而得到的"和"如果 $n/z\sim\chi_n^2$ 则可得到 (iii)"两句，中间的积分一笔带过。这里把两个积分都算出来，特别是 $t$ 分布那一支。</p>
+<hr>
+<h2 id="sec-1">出发点</h2>
+<p>由 (1.5.3)，取定 $z$ 的分布函数 $G$ 之后，球形分布的密度是</p>
+<p>$$f(\mathbf{x})=\int_0^\infty(2\pi z)^{-p/2}\exp\left\{-\frac{\mathbf{x}'\mathbf{x}}{2z}\right\}dG(z). \tag{1}$$</p>
+<p>被积函数是 $N_p(0,zI)$ 的密度，所以 (1) 说的就是先按 $G$ 抽一个方差 $z$，再从 $N_p(0,zI)$ 里抽一个点，并把 $z$ 积掉。下面换两个不同的 $G$ 各算一次。</p>
+<hr>
+<h2 id="sec-2">情形一，$z$ 取两点分布</h2>
+<p>设 $z=1$ 的概率为 $1-\varepsilon$，$z=\sigma^2$ 的概率为 $\varepsilon$，其中 $0&lt;\varepsilon&lt;1$。两点分布的积分就是加权求和，(1) 退化成两项，</p>
+<p>$$\begin{aligned}f(\mathbf{x})&amp;=(1-\varepsilon)(2\pi\cdot1)^{-p/2}\exp\left\{-\frac{\mathbf{x}'\mathbf{x}}{2}\right\}+\varepsilon(2\pi\sigma^2)^{-p/2}\exp\left\{-\frac{\mathbf{x}'\mathbf{x}}{2\sigma^2}\right\}\\&amp;=(1-\varepsilon)(2\pi)^{-p/2}e^{-\frac12\mathbf{x}'\mathbf{x}}+\varepsilon(2\pi\sigma^2)^{-p/2}e^{-\frac{1}{2\sigma^2}\mathbf{x}'\mathbf{x}},\end{aligned} \tag{2}$$</p>
+<p>与课件第 73 页例 (ii) 逐项一致。这里没有什么可算的，两点分布把积分直接拆成了两项。</p>
+<p>值得留意的是 $z$ 的均值与方差。两点分布的均值是 $Ez=(1-\varepsilon)+\varepsilon\sigma^2$，所以这个分布的散布尺度比标准正态大，而密度在原点处反而比标准正态低，因为 $z$ 取 $\sigma^2$ 的那一支在原点附近的密度值被 $\sigma^{-p}$ 压小了。这种"中间低、尾巴厚"的形状正是污染型分布的特征，常用来检验某个统计方法在正态假定被破坏时是否还稳。</p>
+<hr>
+<h2 id="sec-3">情形二，$z$ 取 $n/\chi_n^2$</h2>
+<p>这一支要动积分。设 $w\sim\chi_n^2$，令 $z=n/w$。由 $w$ 到 $z$ 的变换，$w=n/z$，$|dw/dz|=n/z^2$，于是</p>
+<p>$$dG(z)=g\left(\frac{n}{z}\right)\frac{n}{z^2}dz,\qquad g(w)=\frac{1}{2^{n/2}\Gamma(n/2)}w^{n/2-1}e^{-w/2}, \tag{3}$$</p>
+<p>其中 $g$ 是 $\chi_n^2$ 的密度。代入 (1)，记 $s=\mathbf{x}'\mathbf{x}$，</p>
+<p>$$f(\mathbf{x})=\int_0^\infty(2\pi z)^{-p/2}e^{-s/(2z)}\cdot\frac{n}{z^2}\cdot\frac{1}{2^{n/2}\Gamma(n/2)}\left(\frac{n}{z}\right)^{n/2-1}e^{-n/(2z)}dz. \tag{4}$$</p>
+<p>把两个指数合并，$e^{-s/(2z)}e^{-n/(2z)}=e^{-(s+n)/(2z)}$。把与 $z$ 无关的常数提出来，并记 $\alpha=\frac12(p+n)$，逐项数一下 $z$ 的幂次，</p>
+<p>$$z^{-p/2}\cdot z^{-2}\cdot z^{-(n/2-1)}=z^{-p/2-n/2-1}=z^{-\alpha-1}, \tag{5}$$</p>
+<p>于是 (4) 整理成</p>
+<p>$$f(\mathbf{x})=\frac{(2\pi)^{-p/2}n^{n/2-1}\cdot n}{2^{n/2}\Gamma(n/2)}\int_0^\infty z^{-\alpha-1}e^{-(s+n)/(2z)}dz=\frac{(2\pi)^{-p/2}n^{n/2}}{2^{n/2}\Gamma(n/2)}I, \tag{6}$$</p>
+<p>其中 $I$ 记那个积分。换元 $u=\frac{s+n}{2z}$，则 $z=\frac{s+n}{2u}$，$dz=-\frac{s+n}{2u^2}du$，$z$ 从 $0$ 走到 $\infty$ 时 $u$ 从 $\infty$ 走到 $0$，</p>
+<p>$$\begin{aligned}I&amp;=\int_0^\infty z^{-\alpha-1}e^{-(s+n)/(2z)}dz=\int_0^\infty\left(\frac{2u}{s+n}\right)^{\alpha+1}e^{-u}\frac{s+n}{2u^2}du\\&amp;=\frac{2^\alpha}{(s+n)^\alpha}\int_0^\infty u^{\alpha-1}e^{-u}du=\frac{2^\alpha}{(s+n)^\alpha}\Gamma(\alpha).\end{aligned} \tag{7}$$</p>
+<p>中间那一步把 $u$ 的幂次与常数合并，$u^{\alpha+1}/u^2=u^{\alpha-1}$，$2^{\alpha+1}(s+n)/(s+n)^{\alpha+1}\cdot\frac12=2^\alpha/(s+n)^\alpha$。最后一步用了 Gamma 积分的定义 $\int_0^\infty u^{a-1}e^{-u}du=\Gamma(a)$，这里 $a=\alpha&gt;0$。</p>
+<p>把 (7) 代回 (6)，并把 $2^\alpha$ 与分母的 $2^{n/2}$ 合并。$\alpha=\frac12(p+n)$，所以 $2^\alpha/2^{n/2}=2^{p/2}$，再与 $(2\pi)^{-p/2}=2^{-p/2}\pi^{-p/2}$ 相乘只剩 $\pi^{-p/2}$，</p>
+<p>$$\begin{aligned}f(\mathbf{x})&amp;=\frac{(2\pi)^{-p/2}n^{n/2}}{2^{n/2}\Gamma(n/2)}\cdot\frac{2^{(p+n)/2}\Gamma\left(\frac12(p+n)\right)}{(s+n)^{(p+n)/2}}\\&amp;=\frac{n^{n/2}\Gamma\left(\frac12(n+p)\right)}{\pi^{p/2}\Gamma\left(\frac12 n\right)(s+n)^{(n+p)/2}}.\end{aligned} \tag{8}$$</p>
+<p>把 $\pi^{p/2}$ 写成 $(n\pi)^{-p/2}\cdot n^{p/2}$ 的形式，与分子上的 $n^{n/2}$ 合成 $n^{(n+p)/2}$，再把这部分搬回分母的 $(s+n)^{(n+p)/2}$ 上，就有</p>
+<p>$$f(\mathbf{x})=\frac{\Gamma\left(\frac12(n+p)\right)}{\Gamma\left(\frac12 n\right)}(n\pi)^{-p/2}\left(\frac{s+n}{n}\right)^{-(n+p)/2}=\frac{\Gamma\left(\frac12(n+p)\right)}{\Gamma\left(\frac12 n\right)}(n\pi)^{-p/2}\left(1+\frac{\mathbf{x}'\mathbf{x}}{n}\right)^{-(n+p)/2}, \tag{9}$$</p>
+<p>与课件第 73 页例 (iii) 完全相同。</p>
+<hr>
+<h2 id="sec-4">两处对拍</h2>
+<h3>用 $n=1$ 退化成 Cauchy 对拍</h3>
+<p>在 (9) 中取 $n=1$，并注意 $\Gamma(\frac12)=\sqrt\pi$，</p>
+<p>$$f(\mathbf{x})=\frac{\Gamma\left(\frac12(p+1)\right)}{\Gamma\left(\frac12\right)}\pi^{-p/2}\left(1+\mathbf{x}'\mathbf{x}\right)^{-(p+1)/2}=\frac{\Gamma\left(\frac12(p+1)\right)}{\pi^{(p+1)/2}}\left(1+\mathbf{x}'\mathbf{x}\right)^{-(p+1)/2}, \tag{10}$$</p>
+<p>这正是多元 Cauchy 分布的密度，与课件"当 $n=1$ 时它是多元 Cauchy 分布"那句话相符。这一处对拍同时验了三件事，$z=n/\chi_n^2$ 这个取法的正确性、Gamma 函数的系数 $\Gamma(\frac12(p+1))$ 没有抄错、以及 $\pi$ 的幂次 $(p+1)/2$ 是由 $\pi^{p/2}$ 与 $\Gamma(\frac12)=\sqrt\pi$ 合成来的。计算过程中若把 (5) 的幂次写错一位，或者把 (7) 里 $u$ 的幂次算成 $u^{\alpha+1}$，这一处就会塌。</p>
+<h3>用 $p=1$ 退回一元 $t$ 分布对拍</h3>
+<p>取 $p=1$，(9) 给出</p>
+<p>$$f(x)=\frac{\Gamma\left(\frac12(n+1)\right)}{\Gamma\left(\frac12 n\right)}(n\pi)^{-1/2}\left(1+\frac{x^2}{n}\right)^{-(n+1)/2}, \tag{11}$$</p>
+<p>这是一元 $t$ 分布自由度为 $n$ 的标准密度。两个方向都对上，说明 (9) 在多维情形里的推广是自然的那种，没有多出或少掉因子。</p>
+<hr>
+<h2 id="sec-5">关于重尾的一点观察</h2>
+<p>把 (9) 与正态密度比一下尾巴。正态密度的指数部分是 $e^{-s/2}$，随 $s$ 指数下降。$t$ 分布是 $\left(1+s/n\right)^{-(n+p)/2}$，它按幂函数下降，速度慢得多。因为 $z$ 有可能取到很小的值，而 $z$ 小意味着这次抽样用的是方差很小的正态，点会挤在原点附近，为了把总概率补回 $1$，远离原点的地方就必须多分一些质量。这就是重尾的来源。</p>
+<p>$n$ 越大则 $z=n/\chi_n^2$ 越集中在 $1$ 附近，$t$ 分布越接近正态。$n\to\infty$ 时 $\chi_n^2/n\to1$，$z\to1$，$t$ 分布的极限就是正态分布。这条极限关系在 (9) 上也看得出来，$\left(1+s/n\right)^{-(n+p)/2}\to e^{-s/2}$。</p><nav class="pager"><a href="eg.1.4.1-%E4%BA%8C%E5%85%83%E6%A0%B7%E6%9C%AC%E9%98%B5%E7%9A%84%E5%9D%87%E5%80%BC%E4%B8%8E%E7%A6%BB%E5%B7%AE%E9%98%B5%E5%90%84%E8%87%AA%E4%B8%BA%E6%A0%B7%E6%9C%AC%E9%98%B5.html" title="eg.1.4.1 二元样本阵的均值与离差阵各自为样本阵">← eg.1.4.1 二元样本阵的均值与离差阵各自为样本阵</a><a class="pager-home" href="./">目录</a><a href="eg.1.6.1-%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83%E5%86%99%E8%BF%9B%E6%8C%87%E6%95%B0%E6%97%8F.html" title="eg.1.6.1 正态分布写进指数族">eg.1.6.1 正态分布写进指数族 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

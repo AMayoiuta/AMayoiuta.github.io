@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.1.1.2 二元线性密度的均值与协差阵">
+  <title>eg.1.1.2 二元线性密度的均值与协差阵 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.1.2 二元线性密度的均值与协差阵</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">先确认它是一个 pdf</a></li>
+          <li><a href="#sec-2">一阶矩</a></li>
+          <li><a href="#sec-3">二阶矩与方差</a></li>
+          <li><a href="#sec-4">混合矩与协方差</a></li>
+          <li><a href="#sec-5">把结果与两条性质对拍</a></li>
+          <li><a href="#sec-6">补两个属于后文的对象</a></li>
+  </ol>
+</nav>
+<h1>eg.1.1.2 二元线性密度的均值与协差阵</h1>
+<p>本例对应 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.1.4 节的例 1.1.2，课件第 18 页，张润楚书第 4 页。题目是设 $\mathbf{x}=(x_1,x_2)'$ 有 pdf</p>
+<p>$$f(x_1,x_2)=\begin{cases}x_1+x_2, &amp; 0\le x_1,x_2\le1,\\ 0, &amp; \text{其他},\end{cases}$$</p>
+<p>求 $\boldsymbol{\mu}$ 与 $\Sigma$。课件只给出最后那两个矩阵，五个积分一个也没有展开，这里逐个算一遍。后文凡是要用一个"分量之间有关联、但形状又简单"的二元例子，用的都是这个密度，例 1.1.3 与它共用同一批中间结果。</p>
+<hr>
+<h2 id="sec-1">先确认它是一个 pdf</h2>
+<p>$$\int_0^1\int_0^1(x_1+x_2)dx_2dx_1=\int_0^1\left[x_1x_2+\frac{x_2^2}{2}\right]_{x_2=0}^{x_2=1}dx_1=\int_0^1\left(x_1+\frac12\right)dx_1=\frac12+\frac12=1.$$</p>
+<p>被积函数不是非负因子之积，两条内层积分的路都用不上，只能老老实实积。结果为 $1$，$f$ 合格。</p>
+<hr>
+<h2 id="sec-2">一阶矩</h2>
+<p>按定义 $\mu_1=\int_0^1\int_0^1x_1(x_1+x_2)dx_2dx_1$。先把 $x_2$ 积掉，</p>
+<p>$$\int_0^1x_1(x_1+x_2)dx_2=x_1^2+x_1\cdot\frac12=x_1^2+\frac{x_1}{2},$$</p>
+<p>再对 $x_1$ 积分，</p>
+<p>$$\mu_1=\int_0^1\left(x_1^2+\frac{x_1}{2}\right)dx_1=\frac13+\frac14=\frac{7}{12}.$$</p>
+<p>$\mu_2$ 的算式与 $\mu_1$ 逐项对称，被积函数 $f$ 在交换 $x_1$ 与 $x_2$ 之后不变，积分区域也关于对角线对称，所以 $\mu_2=\mu_1=\frac{7}{12}$。于是</p>
+<p>$$\boldsymbol{\mu}=\begin{bmatrix}\mu_1\\ \mu_2\end{bmatrix}=\begin{bmatrix}7/12\\ 7/12\end{bmatrix}.$$</p>
+<hr>
+<h2 id="sec-3">二阶矩与方差</h2>
+<p>$\sigma_1^2=\mathrm{Var}(x_1)=E(x_1^2)-\mu_1^2$，先算 $E(x_1^2)$。仍然先积 $x_2$，</p>
+<p>$$\int_0^1x_1^2(x_1+x_2)dx_2=x_1^3+\frac{x_1^2}{2},\qquad E(x_1^2)=\int_0^1\left(x_1^3+\frac{x_1^2}{2}\right)dx_1=\frac14+\frac16=\frac{5}{12}.$$</p>
+<p>分母取 $144$ 把两个数放在一起，</p>
+<p>$$\sigma_1^2=\frac{5}{12}-\left(\frac{7}{12}\right)^2=\frac{60}{144}-\frac{49}{144}=\frac{11}{144}.$$</p>
+<p>由对称性 $\sigma_2^2=\sigma_1^2=\frac{11}{144}$。</p>
+<hr>
+<h2 id="sec-4">混合矩与协方差</h2>
+<p>$\sigma_{12}=E(x_1x_2)-\mu_1\mu_2$，先算 $E(x_1x_2)$。被积函数是 $x_1x_2(x_1+x_2)=x_1^2x_2+x_1x_2^2$，两项关于交换 $x_1,x_2$ 对称，积分值相同，所以只要算一项再乘 $2$，</p>
+<p>$$\int_0^1\left(x_1^2x_2+x_1x_2^2\right)dx_2=\frac{x_1^2}{2}+\frac{x_1}{3},\qquad E(x_1x_2)=\int_0^1\left(\frac{x_1^2}{2}+\frac{x_1}{3}\right)dx_1=\frac16+\frac16=\frac13.$$</p>
+<p>于是</p>
+<p>$$\sigma_{12}=\frac13-\frac{7}{12}\cdot\frac{7}{12}=\frac{48}{144}-\frac{49}{144}=-\frac{1}{144}.$$</p>
+<p>四个数凑齐，协差阵是</p>
+<p>$$\Sigma=\begin{bmatrix}11/144 &amp; -1/144\\ -1/144 &amp; 11/144\end{bmatrix}.$$</p>
+<p>对角元相等是对称性的结果，非对角元取负值说明两个分量倾向于朝相反方向偏离各自的均值，但幅度很小。</p>
+<hr>
+<h2 id="sec-5">把结果与两条性质对拍</h2>
+<h3>用总变差对拍</h3>
+<p>$\mathrm{tr}\Sigma=\frac{11}{144}+\frac{11}{144}=\frac{11}{72}\approx0.1528$。另外一个算法是直接算 $E[(x_1-\mu_1)^2]+E[(x_2-\mu_2)^2]$，与逐项加和相同。这个数比均匀分布情形的 $\frac{1}{12}+\frac{1}{12}=\frac16\approx0.1667$ 略小，密度 $x_1+x_2$ 在方形中央的取值大、在四角的取值小，质量往中间聚了一点，散布因此收窄。</p>
+<h3>用 $A=I$ 对拍验证 (9) 式</h3>
+<p>取 $A=I$，性质 (9) 给出 $E(\mathbf{x}'\mathbf{x})=\mathrm{tr}\Sigma+\boldsymbol{\mu}'\boldsymbol{\mu}$。左端算一下，$E(x_1^2+x_2^2)=\frac{5}{12}+\frac{5}{12}=\frac56$。右端是 $\frac{11}{72}+\left(\frac{49}{144}+\frac{49}{144}\right)=\frac{11}{72}+\frac{49}{72}=\frac{60}{72}=\frac56$。两边相等。</p>
+<hr>
+<h2 id="sec-6">补两个属于后文的对象</h2>
+<h3>相关系数</h3>
+<p>按 1.1.4 节第三段的定义，</p>
+<p>$$\rho_{12}=\frac{\sigma_{12}}{\sqrt{\sigma_{11}\sigma_{22}}}=\frac{-1/144}{\sqrt{(11/144)(11/144)}}=-\frac{1}{11}\approx-0.0909.$$</p>
+<p>负相关很弱。这个数在例 1.1.3 里还要用到，因为条件方差那一串计算最后要回到 $\sigma_1^2=\frac{11}{144}$ 上来对拍。</p>
+<h3>广义方差</h3>
+<p>按 1.1.4 节第四段的定义，</p>
+<p>$$|\Sigma|=\frac{11}{144}\cdot\frac{11}{144}-\left(-\frac{1}{144}\right)\cdot\left(-\frac{1}{144}\right)=\frac{121-1}{20736}=\frac{120}{20736}=\frac{5}{864}\approx0.005787.$$</p>
+<p>与两个方差之积 $\frac{121}{20736}\approx0.005836$ 相比略小，减掉的那一项 $\frac{1}{20736}$ 正是负协方差带来的。行列式取值的这种"被关联削掉一块"的现象，在 1.2 节讨论奇异正态分布时会再遇到一次，那时 $\Sigma$ 退化到不可逆，$|\Sigma|$ 直接取零。</p><nav class="pager"><a href="eg.1.1.1-%E4%BA%8C%E5%85%83%E6%8C%87%E6%95%B0%E5%AF%86%E5%BA%A6%E7%9A%84%E5%88%86%E5%B8%83%E5%87%BD%E6%95%B0.html" title="eg.1.1.1 二元指数密度的分布函数">← eg.1.1.1 二元指数密度的分布函数</a><a class="pager-home" href="./">目录</a><a href="eg.1.1.3-%E6%9D%A1%E4%BB%B6%E5%9D%87%E5%80%BC%E4%B8%8E%E6%9D%A1%E4%BB%B6%E6%96%B9%E5%B7%AE%E7%9A%84%E5%9B%9E%E5%BD%92%E6%9B%B2%E7%BA%BF.html" title="eg.1.1.3 条件均值与条件方差的回归曲线">eg.1.1.3 条件均值与条件方差的回归曲线 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

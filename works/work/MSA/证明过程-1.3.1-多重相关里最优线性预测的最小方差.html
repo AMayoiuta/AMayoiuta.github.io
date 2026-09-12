@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.3.1 多重相关里最优线性预测的最小方差">
+  <title>证明过程 1.3.1 多重相关里最优线性预测的最小方差 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.3.1 多重相关里最优线性预测的最小方差</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">目标函数的形状</a></li>
+          <li><a href="#sec-2">配方与极小点</a></li>
+          <li><a href="#sec-3">最小值为什么正好是 $\sigma_{1\cdot2}$</a></li>
+          <li><a href="#sec-4">几点验算</a></li>
+          <li><a href="#sec-5">均值不为零时的情形</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.3.1 多重相关里最优线性预测的最小方差</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.3.1 节的一处空当，对应课件第 54 页。课件在那里写了两句话，一句说线性组合 $\Sigma_{12}\Sigma_{22}^{-1}\mathbf{y}$ 是用 $\mathbf{y}$ 对 $x_1$ 的最优线性预测，括号里注明具有最小方差，另一句用红字写了一个 Why?。前半段给了结论，后半段要的是一个极小化。下面把</p>
+<p>$$\min_{\boldsymbol{\alpha}}\mathrm{Var}(\boldsymbol{\alpha}'\mathbf{y}-x_1)$$</p>
+<p>解到底，说明最小值正好等于 1.3.1 节引进的 $\sigma_{1\cdot2}$，并交代它为什么恰好是多重相关系数平方里被减掉的那一项。</p>
+<p>先把记号摆清楚。$\mathbf{x}=(x_1,\mathbf{y}')'$ 是 $p$ 维随机向量，其中 $\mathbf{y}=(x_2,\cdots,x_p)'$ 有 $p-1$ 个分量。假设 $E(\mathbf{x})=0$，协差阵分块为</p>
+<p>$$\Sigma=\mathrm{Cov}(\mathbf{x})=\begin{pmatrix}\sigma_{11}&amp;\Sigma_{12}\\ \Sigma_{21}&amp;\Sigma_{22}\end{pmatrix}, \tag{1}$$</p>
+<p>其中 $\sigma_{11}$ 是标量，$\Sigma_{12}$ 是 $1\times(p-1)$ 的行向量，$\Sigma_{21}=\Sigma_{12}'$，$\Sigma_{22}$ 是 $(p-1)$ 阶对称阵且正定。$\boldsymbol{\alpha}$ 是与 $\mathbf{y}$ 同维的常数列向量，是我们要选取的权重。</p>
+<hr>
+<h2 id="sec-1">目标函数的形状</h2>
+<p>把预测误差 $\boldsymbol{\alpha}'\mathbf{y}-x_1$ 的方差展开。零均值假定下 $E(\boldsymbol{\alpha}'\mathbf{y}-x_1)$ 也是零，所以方差等于二阶矩，</p>
+<p>$$\mathrm{Var}(\boldsymbol{\alpha}'\mathbf{y}-x_1)=E\left[(\boldsymbol{\alpha}'\mathbf{y}-x_1)^2\right]. \tag{2}$$</p>
+<p>把平方拆成三项，$\boldsymbol{\alpha}'\mathbf{y}\boldsymbol{\alpha}'\mathbf{y}-2x_1\boldsymbol{\alpha}'\mathbf{y}+x_1^2$。三项各自取期望。第一项是 $E(\boldsymbol{\alpha}'\mathbf{y})^2=\boldsymbol{\alpha}'E(\mathbf{y}\mathbf{y}')\boldsymbol{\alpha}=\boldsymbol{\alpha}'\Sigma_{22}\boldsymbol{\alpha}$，这里用了 1.1 节里 $\mathrm{Var}(\boldsymbol{\alpha}'\mathbf{y})=\boldsymbol{\alpha}'\mathrm{Cov}(\mathbf{y})\boldsymbol{\alpha}$ 那一条。第三项是 $E(x_1^2)=\sigma_{11}$。中间那一项是二次型以外唯一的交叉项，</p>
+<p>$$E(x_1\boldsymbol{\alpha}'\mathbf{y})=\boldsymbol{\alpha}'E(\mathbf{y}x_1)=\boldsymbol{\alpha}'\Sigma_{21}, \tag{3}$$</p>
+<p>因为 $x_1\boldsymbol{\alpha}'\mathbf{y}$ 与 $\boldsymbol{\alpha}'\mathbf{y}x_1$ 是同一个数，取期望之后是 $1\times1$ 的矩阵，把 $\boldsymbol{\alpha}'$ 提到期望外面即可。三项合起来，</p>
+<p>$$f(\boldsymbol{\alpha})=\mathrm{Var}(\boldsymbol{\alpha}'\mathbf{y}-x_1)=\boldsymbol{\alpha}'\Sigma_{22}\boldsymbol{\alpha}-2\boldsymbol{\alpha}'\Sigma_{21}+\sigma_{11}. \tag{4}$$</p>
+<p>这就是课件第 54 页最下面那一行。它是 $\boldsymbol{\alpha}$ 的二次函数，二次项由正定的 $\Sigma_{22}$ 给出，一次项由 $\Sigma_{21}$ 给出，常数项是 $x_1$ 自己的方差。</p>
+<hr>
+<h2 id="sec-2">配方与极小点</h2>
+<p>对 (4) 配方。令</p>
+<p>$$\boldsymbol{\alpha}_*=\Sigma_{22}^{-1}\Sigma_{21}, \tag{5}$$</p>
+<p>把二次项写成围绕 $\boldsymbol{\alpha}_*$ 的形式，</p>
+<p>$$(\boldsymbol{\alpha}-\boldsymbol{\alpha}_*)'\Sigma_{22}(\boldsymbol{\alpha}-\boldsymbol{\alpha}_*)=\boldsymbol{\alpha}'\Sigma_{22}\boldsymbol{\alpha}-\boldsymbol{\alpha}'\Sigma_{22}\boldsymbol{\alpha}_*-\boldsymbol{\alpha}_*'\Sigma_{22}\boldsymbol{\alpha}+\boldsymbol{\alpha}_*'\Sigma_{22}\boldsymbol{\alpha}_*. \tag{6}$$</p>
+<p>中间两项都是 $1\times1$ 的矩阵，互为转置因而相等，各自等于 $\boldsymbol{\alpha}'\Sigma_{21}$，因为 $\Sigma_{22}\boldsymbol{\alpha}_*=\Sigma_{21}$。最后一项等于 $\boldsymbol{\alpha}_*'\Sigma_{21}$。于是 (6) 的右端等于 $\boldsymbol{\alpha}'\Sigma_{22}\boldsymbol{\alpha}-2\boldsymbol{\alpha}'\Sigma_{21}+\boldsymbol{\alpha}_*'\Sigma_{21}$，把它代回 (4) 得</p>
+<p>$$f(\boldsymbol{\alpha})=(\boldsymbol{\alpha}-\boldsymbol{\alpha}_*)'\Sigma_{22}(\boldsymbol{\alpha}-\boldsymbol{\alpha}_*)+\sigma_{11}-\boldsymbol{\alpha}_*'\Sigma_{21}. \tag{7}$$</p>
+<p>右端第一项是 $\Sigma_{22}$ 下的二次型。$\Sigma_{22}$ 正定，所以这一项对一切 $\boldsymbol{\alpha}$ 非负，并且只在 $\boldsymbol{\alpha}=\boldsymbol{\alpha}_*$ 时取零。后两项与 $\boldsymbol{\alpha}$ 无关。极小点与最小值于是同时读出，</p>
+<p>$$\min_{\boldsymbol{\alpha}}f(\boldsymbol{\alpha})=\sigma_{11}-\boldsymbol{\alpha}_*'\Sigma_{21}=\sigma_{11}-\Sigma_{21}'\Sigma_{22}^{-1}\Sigma_{21}=\sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}. \tag{8}$$</p>
+<p>极小点在 $\boldsymbol{\alpha}=\boldsymbol{\alpha}_*$ 上达到，且由正定性知它是唯一的。</p>
+<p>用求导走一遍可以复核这个结果。对 (4) 求梯度，</p>
+<p>$$\frac{\partial f(\boldsymbol{\alpha})}{\partial\boldsymbol{\alpha}}=2\Sigma_{22}\boldsymbol{\alpha}-2\Sigma_{21}. \tag{9}$$</p>
+<p>令梯度为零得 $\Sigma_{22}\boldsymbol{\alpha}=\Sigma_{21}$，两边左乘 $\Sigma_{22}^{-1}$ 得 $\boldsymbol{\alpha}=\Sigma_{22}^{-1}\Sigma_{21}$，与 (5) 一致。严格凸的目标函数只有一个驻点，所以这个驻点就是全局极小点，配方与求导两条路通向同一个答案。</p>
+<hr>
+<h2 id="sec-3">最小值为什么正好是 $\sigma_{1\cdot2}$</h2>
+<p>1.3.1 节把最小预测方差记作 $\sigma_{1\cdot2}$，</p>
+<p>$$\sigma_{1\cdot2}=\sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}, \tag{10}$$</p>
+<p>与 (8) 逐字相同。所以那个记号的来历就是这次的极小值，它不是另外引进的一个量。</p>
+<p>它与多重相关系数的关系可以从两条路读出来。第一条路是直接代入。把 $\boldsymbol{\alpha}_*$ 的最优值放进 (1.3.2) 的平方，得</p>
+<p>$$\rho^2_{x_1,\mathbf{y}}=\frac{1}{\sigma_{11}}\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}=\frac{\sigma_{11}-\sigma_{1\cdot2}}{\sigma_{11}}, \tag{11}$$</p>
+<p>于是 $\sigma_{1\cdot2}=\sigma_{11}(1-\rho^2_{x_1,\mathbf{y}})$。最小预测方差等于 $x_1$ 的总方差乘上没被解释掉的那个比例，被减掉的一项 $\sigma_{11}\rho^2_{x_1,\mathbf{y}}=\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$ 正是最优预测自身的方差。</p>
+<p>第二条路对任意 $\boldsymbol{\alpha}$ 都成立，能把两者的关系说得更死。记 $V=\mathrm{Var}(\boldsymbol{\alpha}'\mathbf{y})=\boldsymbol{\alpha}'\Sigma_{22}\boldsymbol{\alpha}$ 与 $C=\mathrm{Cov}(\boldsymbol{\alpha}'\mathbf{y},x_1)=\boldsymbol{\alpha}'\Sigma_{21}$，则</p>
+<p>$$f(\boldsymbol{\alpha})=V-2C+\sigma_{11},\qquad \rho^2(x_1,\boldsymbol{\alpha}'\mathbf{y})=\frac{C^2}{\sigma_{11}V}. \tag{12}$$</p>
+<p>两式相减，$f(\boldsymbol{\alpha})-\sigma_{11}\left(1-\rho^2(x_1,\boldsymbol{\alpha}'\mathbf{y})\right)=(V-C)^2/V$。等号右边是一个完全平方除以正数，恒非负，所以对任何 $\boldsymbol{\alpha}$ 都有</p>
+<p>$$f(\boldsymbol{\alpha})\ge\sigma_{11}\left(1-\rho^2(x_1,\boldsymbol{\alpha}'\mathbf{y})\right), \tag{13}$$</p>
+<p>等号成立当且仅当 $V=C$。而在 $\boldsymbol{\alpha}=\boldsymbol{\alpha}_*$ 处，$V=\boldsymbol{\alpha}_*'\Sigma_{22}\boldsymbol{\alpha}_*=\boldsymbol{\alpha}_*'\Sigma_{21}=C$，等号果然成立，于是</p>
+<p>$$f(\boldsymbol{\alpha}_*)=\sigma_{11}\left(1-\rho^2_{x_1,\mathbf{y}}\right)=\sigma_{1\cdot2}. \tag{14}$$</p>
+<p>把 (13) 与 (14) 放在一起读，最小预测方差与多重相关系数平方里被减掉的那一项是同一个量的两种写法。极小化 $f$ 把残差方差压到 $\sigma_{1\cdot2}$，极大化 $\rho^2$ 把被解释的比例抬到 $1-\sigma_{1\cdot2}/\sigma_{11}$，$x_1$ 的总方差 $\sigma_{11}$ 正好分成这两块，一块多另一块就少，两个优化问题的最优解因此必然重合。</p>
+<hr>
+<h2 id="sec-4">几点验算</h2>
+<h3>一维情形退回普通相关</h3>
+<p>取 $p=2$，此时 $\mathbf{y}$ 退化成标量 $x_2$，$\Sigma_{12}=\sigma_{12}$ 与 $\Sigma_{22}=\sigma_{22}$ 都是数。最优权重是 $\boldsymbol{\alpha}_*=\sigma_{12}/\sigma_{22}$，也就是 $x_1$ 对 $x_2$ 的回归系数。最小预测方差是 $\sigma_{11}-\sigma_{12}^2/\sigma_{22}=\sigma_{11}(1-\rho_{12}^2)$，与 (14) 中把 $\rho^2_{x_1,\mathbf{y}}$ 换成 $\rho_{12}^2$ 的结果一致。一元线性回归里残差方差等于 $\sigma_1^2(1-\rho^2)$，正是这个式子。</p>
+<h3>两个极端</h3>
+<p>若 $x_1$ 与 $\mathbf{y}$ 不相关，$\Sigma_{12}=0$，则 $\boldsymbol{\alpha}_*=0$，最小预测方差退回 $\sigma_{11}$。预测器取零向量，等于不预测，误差全是 $x_1$ 自己的波动。若 $\sigma_{1\cdot2}=0$，则最小预测方差为零，$\rho^2=1$，此时 $x_1$ 与 $\mathbf{y}$ 的某个线性组合只差一个常数，预测可以做到无误。</p>
+<h3>带数字的核对</h3>
+<p>取 $p=2$，$\sigma_{11}=4$、$\sigma_{12}=1$、$\sigma_{22}=3$，三个数都取得小，手算能走完。最优权重是 $\boldsymbol{\alpha}_*=\frac13$。按 (8) 算最小值，</p>
+<p>$$\min_{\boldsymbol{\alpha}}f(\boldsymbol{\alpha})=4-\frac{1}{3}=\frac{11}{3}.$$</p>
+<p>按 (12) 分开算两块，最优预测的方差是 $V=\boldsymbol{\alpha}_*^2\sigma_{22}=\frac19\times3=\frac13$，残差方差是 $C$ 与 $V$ 相等的那一份，即 $\sigma_{11}-V=4-\frac13=\frac{11}{3}$，两块相加回到 $\sigma_{11}=4$。再核一次相关系数，$\rho^2=\frac{1}{4}\times\frac13=\frac{1}{12}$，而 $1-\sigma_{1\cdot2}/\sigma_{11}=1-\frac{11}{12}=\frac{1}{12}$，两条路给出同一个数。</p>
+<p>这次核对查出的是配方里最容易丢的那一项。(9) 的梯度若是漏掉系数 $2$，驻点不变而最小值仍对，所以单看驻点查不出错；真正会被漏掉的是 (7) 末尾的 $-\boldsymbol{\alpha}_*'\Sigma_{21}$，漏掉它最小值会算成 $\sigma_{11}=4$，而 $4$ 与 $\frac{11}{3}$ 的差正好是 $\frac13$，也就是最优预测的方差。上面把两个数分开算再加总，这一步就是为了把这一项盯住。</p>
+<hr>
+<h2 id="sec-5">均值不为零时的情形</h2>
+<p>上面的推导用了 $E(\mathbf{x})=0$，定理 1.3.1 的条件均值里却带一个截距，两者要对得上。允许预测量是 $\mathbf{y}$ 的仿射函数 $a+\boldsymbol{\alpha}'\mathbf{y}$ 时，把 $x_1-\mu_1$ 与 $\mathbf{y}-\boldsymbol{\mu}_2$ 各自中心化，权重由上面的推导仍是 $\boldsymbol{\alpha}_*=\Sigma_{22}^{-1}\Sigma_{21}$，截距只需让误差均值为零，即 $a=\mu_1-\Sigma_{12}\Sigma_{22}^{-1}\boldsymbol{\mu}_2$。合起来，</p>
+<p>$$\mu_1+\Sigma_{12}\Sigma_{22}^{-1}(\mathbf{y}-\boldsymbol{\mu}_2), \tag{15}$$</p>
+<p>这就是 1.3.2 节定理 1.3.1 在 $r=1$ 时的条件均值。平移只改变均值，误差的协差阵不变，所以最小方差依旧是 $\sigma_{1\cdot2}$。</p>
+<blockquote>
+<p>这份推导与 1.3.2 节条件分布的证明是同一件事的两种算法。那一边把 $x_1$ 拆成"残差加预测"两块，用正态场合不相关与独立等价得出条件均值与条件协差阵；这一边直接对目标函数配方，用 $\Sigma_{22}$ 的正定性得出最优权重与最小残差方差。两条路给出的 $\boldsymbol{\alpha}_*$ 与 $\sigma_{1\cdot2}$ 完全相同，因为正态场合的条件均值本身就是 $\mathbf{y}$ 的仿射函数，均方误差意义下的最佳仿射预测与条件均值本来就是同一个东西。课件第 54 页把 Why? 写在最优线性预测旁边而不是写在定理 1.3.1 旁边，大约也是因为这一条只用到二阶矩，里面没有一处需要正态性。</p>
+</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E5%A5%87%E5%BC%82%E6%AD%A3%E6%80%81%E7%9A%84%E8%B0%B1%E5%88%86%E8%A7%A3%E6%9E%84%E9%80%A0.html" title="证明过程 1.2.2 奇异正态的谱分解构造">← 证明过程 1.2.2 奇异正态的谱分解构造</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.4.1-%E6%AD%A3%E6%80%81%E6%A0%B7%E6%9C%AC%E9%98%B5%E7%BA%BF%E6%80%A7%E5%8F%98%E6%8D%A2%E7%9A%84%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6.html" title="证明过程 1.4.1 正态样本阵线性变换的充要条件">证明过程 1.4.1 正态样本阵线性变换的充要条件 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

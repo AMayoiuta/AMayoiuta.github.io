@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.1.1.4 相同边际不同联合的两个密度">
+  <title>eg.1.1.4 相同边际不同联合的两个密度 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.1.4 相同边际不同联合的两个密度</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">先确认 (1.1.7) 是一个 pdf</a></li>
+          <li><a href="#sec-2">边际分布</a></li>
+          <li><a href="#sec-3">独立性</a></li>
+          <li><a href="#sec-4">条件矩</a></li>
+          <li><a href="#sec-5">协方差与相关系数</a></li>
+          <li><a href="#sec-6">用全方差公式对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.1.1.4 相同边际不同联合的两个密度</h1>
+<p>本例对应 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.1.2 节末尾的提示，课件第 10 页，张润楚书第 2 页。教材在这一处只列了 (1.1.6) 与 (1.1.7) 两式，没有给例题编号，文件标题里的 eg.1.1.4 是本笔记为了把 1.1 节的例题排成一条线而编的号，翻书时按 (1.1.6) 与 (1.1.7) 去找。课件要说明的是同一件事，有相同边际分布的两个随机向量未必有相同联合分布，它给出的两个密度是</p>
+<p>$$f(x_1,x_2)=1,\qquad 0&lt;x_1&lt;1,\ 0&lt;x_2&lt;1, \tag{1.1.6}$$</p>
+<p>和</p>
+<p>$$f(x_1,x_2)=1+\alpha(2x_1-1)(2x_2-1),\qquad 0&lt;x_1&lt;1,\ 0&lt;x_2&lt;1,\ -1\le\alpha\le1,\ \alpha\ne0. \tag{1.1.7}$$</p>
+<p>课件只说了一句"两个随机向量的边际分布都是 $(0,1)$ 上的均匀分布，但联合分布却不同"，中间没有算。这里把 (1.1.7) 的边际、独立性、条件矩与协方差逐个算完，顺便说明那个 $\alpha$ 的取值范围是从哪里来的。</p>
+<hr>
+<h2 id="sec-1">先确认 (1.1.7) 是一个 pdf</h2>
+<p>要成为 pdf 需要两件事，处处非负，以及全平面上的积分为 $1$。先看非负。记 $u=2x_1-1$ 与 $v=2x_2-1$，当 $x_1,x_2$ 都在 $(0,1)$ 内时 $u$ 与 $v$ 都在 $(-1,1)$ 内，于是乘积 $uv$ 落在 $(-1,1)$ 内。取最坏的情形 $uv=-1$，得</p>
+<p>$$f\ge1-|\alpha|\ge0, \tag{2}$$</p>
+<p>末一个不等号用到的正是题目里 $|\alpha|\le1$ 那个条件。这就是那个取值范围的来处，它保证 $f$ 不会取负值。</p>
+<p>再看积分。交叉项对 $x_1$ 与 $x_2$ 是可分离的，两个一重积分各自为零，</p>
+<p>$$\int_0^1(2x-1)dx=\left[x^2-x\right]_0^1=0, \tag{3}$$</p>
+<p>所以</p>
+<p>$$\int_0^1\int_0^1\left[1+\alpha(2x_1-1)(2x_2-1)\right]dx_1dx_2=1+\alpha\cdot0\cdot0=1. \tag{4}$$</p>
+<p>两件事都成立，(1.1.7) 合格。顺带说，(3) 式为零这件事在下面还要反复用，它是这个密度所有漂亮性质的来源。</p>
+<hr>
+<h2 id="sec-2">边际分布</h2>
+<p>按 (1.1.5) 对 $x_2$ 积分，</p>
+<p>$$f_1(x_1)=\int_0^1\left[1+\alpha(2x_1-1)(2x_2-1)\right]dx_2.$$</p>
+<p>$2x_1-1$ 与 $x_2$ 无关，可以提到积分号外面，</p>
+<p>$$f_1(x_1)=1+\alpha(2x_1-1)\int_0^1(2x_2-1)dx_2=1+\alpha(2x_1-1)\cdot0=1. \tag{5}$$</p>
+<p>这就是 $(0,1)$ 上均匀分布的密度。对 $x_2$ 走同一条路得 $f_2(x_2)=1$。而 (1.1.6) 的边际显然也是 $1$，两个随机向量的边际分布完全相同。</p>
+<h3>边际分布不能决定联合分布</h3>
+<p>两个联合 pdf 不同，两个边际 pdf 却一模一样，所以边际分布不能决定联合分布。换个说法，(1.1.7) 里的参数 $\alpha$ 完全作用在分量之间的关联结构上，一点都不改变两个分量各自的分布。课件那一句提示说的就是这个现象。</p>
+<hr>
+<h2 id="sec-3">独立性</h2>
+<p>按定理 1.1.1，判定独立性只需要看 $f$ 是否等于 $f_1f_2$。这里 $f_1f_2=1$，而 $f=1+\alpha(2x_1-1)(2x_2-1)$，题设已排除 $\alpha=0$，所以两个表达式在整个方形内都不相等，$x_1$ 与 $x_2$ 不独立。而 (1.1.6) 的 $f$ 恰好等于 $1\cdot1$，两分量独立。</p>
+<hr>
+<h2 id="sec-4">条件矩</h2>
+<p>条件密度等于联合密度除以边际密度，这里边际密度是 $1$，所以</p>
+<p>$$f(x_1\mid x_2)=\frac{1+\alpha(2x_1-1)(2x_2-1)}{1}=1+\alpha(2x_1-1)(2x_2-1). \tag{6}$$</p>
+<p>条件密度与联合密度数值相同，是均匀边际带来的好处，省掉一次除法。</p>
+<p>条件均值按定义算，</p>
+<p>$$E(x_1\mid x_2)=\int_0^1x_1\left[1+\alpha(2x_1-1)(2x_2-1)\right]dx_1.$$</p>
+<p>拆成两项，第一项是 $\int_0^1x_1dx_1=\frac12$。第二项里 $2x_2-1$ 与 $x_1$ 无关，提请到积分号外，剩下</p>
+<p>$$\int_0^1x_1(2x_1-1)dx_1=\int_0^1(2x_1^2-x_1)dx_1=\frac23-\frac12=\frac16. \tag{7}$$</p>
+<p>于是</p>
+<p>$$E(x_1\mid x_2)=\frac12+\frac{\alpha}{6}(2x_2-1). \tag{8}$$</p>
+<h3>回归的线性性</h3>
+<p>右端是 $x_2$ 的一次函数，斜率为 $\frac{\alpha}{3}$，截距配平之后是 $\frac12-\frac{\alpha}{6}$。这一段值得与 <a class="wikilink" href="eg.1.1.3-%E6%9D%A1%E4%BB%B6%E5%9D%87%E5%80%BC%E4%B8%8E%E6%9D%A1%E4%BB%B6%E6%96%B9%E5%B7%AE%E7%9A%84%E5%9B%9E%E5%BD%92%E6%9B%B2%E7%BA%BF.html">eg.1.1.3 条件均值与条件方差的回归曲线</a> 对着看，那里 $f=x_1+x_2$ 的回归曲线是 $\frac12+\frac{1}{6(2x_2+1)}$，倒数型，不线性。两个密度的形式都很简单，一个给线性回归，一个不给，说明回归曲线是否线性与联合密度是否复杂没有必然联系。</p>
+<p>条件二阶矩同样拆两项，第一项 $\int_0^1x_1^2dx_1=\frac13$。第二项要用</p>
+<p>$$\int_0^1x_1^2(2x_1-1)dx_1=\int_0^1(2x_1^3-x_1^2)dx_1=\frac12-\frac13=\frac16, \tag{9}$$</p>
+<p>于是</p>
+<p>$$E(x_1^2\mid x_2)=\frac13+\frac{\alpha}{6}(2x_2-1). \tag{10}$$</p>
+<h3>条件方差</h3>
+<p>把 (10) 减去 (8) 的平方，记 $u=2x_2-1$，</p>
+<p>$$\mathrm{Var}(x_1\mid x_2)=\frac13+\frac{\alpha u}{6}-\left(\frac12+\frac{\alpha u}{6}\right)^2=\frac13+\frac{\alpha u}{6}-\frac14-\frac{\alpha u}{6}-\frac{\alpha^2u^2}{36}=\frac{1}{12}-\frac{\alpha^2(2x_2-1)^2}{36}. \tag{11}$$</p>
+<p>一次项在平方展开时恰好被抵消，这是 (8) 那个 $\frac12$ 与 $\frac16$ 的配比造成的。剩下的常数项 $\frac{1}{12}$ 是均匀分布本身的方差，后面那个减项是关联带来的收缩。只要 $\alpha\ne0$，方差随 $x_2$ 变化，所以这个回归也不是等方差的。它关于 $x_2=\frac12$ 对称，在两端取最小值 $\frac{1}{12}-\frac{\alpha^2}{36}$，在中点取最大值 $\frac{1}{12}$。</p>
+<hr>
+<h2 id="sec-5">协方差与相关系数</h2>
+<p>$$E(x_1x_2)=\int_0^1\int_0^1x_1x_2\left[1+\alpha(2x_1-1)(2x_2-1)\right]dx_1dx_2.$$</p>
+<p>第一项是 $\left(\int_0^1x_1dx_1\right)\left(\int_0^1x_2dx_2\right)=\frac14$。第二项被积函数分成三个因子的乘积，其中 $\alpha$ 是常数，另外两个因子分别只含 $x_1$ 与 $x_2$，双重积分可以拆成两个一重积分之积，而 (7) 已经算出每一个都等于 $\frac16$。所以</p>
+<p>$$E(x_1x_2)=\frac14+\alpha\cdot\frac16\cdot\frac16=\frac14+\frac{\alpha}{36}. \tag{12}$$</p>
+<p>由 $E(x_1)=E(x_2)=\frac12$，</p>
+<p>$$\sigma_{12}=\frac14+\frac{\alpha}{36}-\frac14=\frac{\alpha}{36},\qquad \rho_{12}=\frac{\alpha/36}{1/12}=\frac{\alpha}{3}. \tag{13}$$</p>
+<p>最后一步用到均匀分布 $(0,1)$ 的方差 $\mathrm{Var}(x_1)=\frac{1}{12}$。</p>
+<p>$|\alpha|\le1$ 直接给出 $|\rho_{12}|\le\frac13$，也就是说这一族密度无论怎么调参数，两个分量的相关系数都超不过三分之一。</p>
+<blockquote>
+<p>(1.1.7) 这一族在文献里称为 Farlie–Gumbel–Morgenstern 分布，构造它的用意是给"弱关联"提供一个可以调参数的模型。相关系数上限只有 $\frac13$ 是它的局限，也是它的特征，说明它只能生成很温和的相依结构。要想描述强关联就得换别的族，1.2 节的多元正态分布给的相关系数可以铺满整个 $(-1,1)$。</p>
+</blockquote>
+<hr>
+<h2 id="sec-6">用全方差公式对拍</h2>
+<p>(11) 式那个条件方差可以用无条件方差复核一遍。由全方差公式应有</p>
+<p>$$\mathrm{Var}(x_1)=E[\mathrm{Var}(x_1\mid x_2)]+\mathrm{Var}[E(x_1\mid x_2)]=\frac{1}{12}. \tag{14}$$</p>
+<p>第一项对 (11) 取期望，需要 $(0,1)$ 上均匀分布的二阶矩。$E(x_2^2)=\frac13$，$E(x_2)=\frac12$，于是</p>
+<p>$$E\left[(2x_2-1)^2\right]=4E(x_2^2)-4E(x_2)+1=\frac43-2+1=\frac13. \tag{15}$$</p>
+<p>所以</p>
+<p>$$E[\mathrm{Var}(x_1\mid x_2)]=\frac{1}{12}-\frac{\alpha^2}{36}\cdot\frac13=\frac{1}{12}-\frac{\alpha^2}{108}. \tag{16}$$</p>
+<p>第二项对 (8) 取方差。由 (15)，$\mathrm{Var}(2x_2-1)=\frac13$，所以</p>
+<p>$$\mathrm{Var}[E(x_1\mid x_2)]=\frac{\alpha^2}{36}\cdot\frac13=\frac{\alpha^2}{108}. \tag{17}$$</p>
+<p>两项相加，$\frac{\alpha^2}{108}$ 一正一负恰好抵消，</p>
+<p>$$E[\mathrm{Var}(x_1\mid x_2)]+\mathrm{Var}[E(x_1\mid x_2)]=\frac{1}{12}-\frac{\alpha^2}{108}+\frac{\alpha^2}{108}=\frac{1}{12}. \tag{18}$$</p>
+<p>与 $\mathrm{Var}(x_1)$ 一致。这个抵消说明 (8) 与 (11) 里那两个 $\frac{\alpha}{6}$ 的配比没有写错，误差只要偏一点点，$\frac{\alpha^2}{108}$ 这一项就凑不齐。</p><nav class="pager"><a href="eg.1.1.3-%E6%9D%A1%E4%BB%B6%E5%9D%87%E5%80%BC%E4%B8%8E%E6%9D%A1%E4%BB%B6%E6%96%B9%E5%B7%AE%E7%9A%84%E5%9B%9E%E5%BD%92%E6%9B%B2%E7%BA%BF.html" title="eg.1.1.3 条件均值与条件方差的回归曲线">← eg.1.1.3 条件均值与条件方差的回归曲线</a><a class="pager-home" href="./">目录</a><a href="eg.1.2.1-%E8%BE%B9%E7%BC%98%E6%AD%A3%E6%80%81%E8%80%8C%E8%81%94%E5%90%88%E9%9D%9E%E6%AD%A3%E6%80%81%E7%9A%84%E5%8F%8D%E4%BE%8B.html" title="eg.1.2.1 边缘正态而联合非正态的反例">eg.1.2.1 边缘正态而联合非正态的反例 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html">证明过程 1.1.2 独立性充要条件的验证</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

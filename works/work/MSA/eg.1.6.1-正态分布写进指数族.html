@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.1.6.1 正态分布写进指数族">
+  <title>eg.1.6.1 正态分布写进指数族 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.6.1 正态分布写进指数族</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">把二次型展开</a></li>
+          <li><a href="#sec-2">提出五个 $a_i$</a></li>
+          <li><a href="#sec-3">用具体数字走一遍</a></li>
+          <li><a href="#sec-4">两处对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.1.6.1 正态分布写进指数族</h1>
+<p>本例是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 1.6 节例 1.6.1 的落地。课件第 76 页与张润楚书第 21 页都只写了 $p$ 元的一般形式，把 $q$ 的来处、$a_0$ 的构成和各个 $a_i$ 的取法全部压缩成一句话。这里取 $p=2$ 把每一项都写出来，然后再回到一般形式核一次。</p>
+<hr>
+<h2 id="sec-1">把二次型展开</h2>
+<p>取 $\boldsymbol{\mu}=(\mu_1,\mu_2)'$，</p>
+<p>$$\Sigma=\begin{pmatrix}\sigma_{11}&amp;\sigma_{12}\\ \sigma_{12}&amp;\sigma_{22}\end{pmatrix},\qquad \Sigma^{-1}=\frac{1}{|\Sigma|}\begin{pmatrix}\sigma_{22}&amp;-\sigma_{12}\\ -\sigma_{12}&amp;\sigma_{11}\end{pmatrix},\qquad |\Sigma|=\sigma_{11}\sigma_{22}-\sigma_{12}^2. \tag{1}$$</p>
+<p>逆矩阵的公式是二阶行列式的标准结果，验一下 $\Sigma\Sigma^{-1}=I$ 即可。代入二次型并逐项展开，</p>
+<p>$$\begin{aligned}(\mathbf{x}-\boldsymbol{\mu})'\Sigma^{-1}(\mathbf{x}-\boldsymbol{\mu})=\frac{1}{|\Sigma|}\Big[&amp;\sigma_{22}(x_1^2-2\mu_1x_1+\mu_1^2)\\&amp;-2\sigma_{12}(x_1x_2-\mu_1x_2-\mu_2x_1+\mu_1\mu_2)\\&amp;+\sigma_{11}(x_2^2-2\mu_2x_2+\mu_2^2)\Big].\end{aligned} \tag{2}$$</p>
+<p>按 $x_1^2$、$x_1x_2$、$x_2^2$、$x_1$、$x_2$ 与常数项分类归并。二次项部分是</p>
+<p>$$\frac{1}{|\Sigma|}\left(\sigma_{22}x_1^2-2\sigma_{12}x_1x_2+\sigma_{11}x_2^2\right), \tag{3}$$</p>
+<p>一次项部分是</p>
+<p>$$\frac{1}{|\Sigma|}\left(-2\sigma_{22}\mu_1+2\sigma_{12}\mu_2\right)x_1+\frac{1}{|\Sigma|}\left(2\sigma_{12}\mu_1-2\sigma_{11}\mu_2\right)x_2, \tag{4}$$</p>
+<p>常数部分是 $\frac{1}{|\Sigma|}\left(\sigma_{22}\mu_1^2-2\sigma_{12}\mu_1\mu_2+\sigma_{11}\mu_2^2\right)=\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}$。</p>
+<hr>
+<h2 id="sec-2">提出五个 $a_i$</h2>
+<p>(1.6.1) 的指数上要的是 $-\frac12$ 乘 (2)。把 $-\frac12$ 分别乘进 (3) 与 (4)，得到每个单项式的系数，即五个 $a_i(\boldsymbol{\theta})$。</p>
+<p>$$\begin{aligned}a_1&amp;=\frac{\sigma_{22}\mu_1-\sigma_{12}\mu_2}{|\Sigma|}, &amp;\quad b_1(\mathbf{x})&amp;=x_1,\\a_2&amp;=\frac{\sigma_{11}\mu_2-\sigma_{12}\mu_1}{|\Sigma|}, &amp;\quad b_2(\mathbf{x})&amp;=x_2,\\a_3&amp;=-\frac{\sigma_{22}}{2|\Sigma|}, &amp;\quad b_3(\mathbf{x})&amp;=x_1^2,\\a_4&amp;=-\frac{\sigma_{11}}{2|\Sigma|}, &amp;\quad b_4(\mathbf{x})&amp;=x_2^2,\\a_5&amp;=\frac{\sigma_{12}}{|\Sigma|}, &amp;\quad b_5(\mathbf{x})&amp;=x_1x_2.\end{aligned} \tag{5}$$</p>
+<p>常数项 $-\frac12\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}$ 与密度前的 $\log|2\pi\Sigma|^{-1/2}$ 合并进 $a_0$，</p>
+<p>$$a_0(\boldsymbol{\theta})=\log|2\pi\Sigma|^{-1/2}-\frac12\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}, \tag{6}$$</p>
+<p>而 $b_0(\mathbf{x})=0$。把 (5) 与 (6) 一起代回 (1.6.1)，</p>
+<p>$$\exp\left\{a_0+\sum_{i=1}^{5}a_ib_i\right\}=|2\pi\Sigma|^{-1/2}\exp\left\{-\frac12(\mathbf{x}-\boldsymbol{\mu})'\Sigma^{-1}(\mathbf{x}-\boldsymbol{\mu})\right\},\quad \mathbf{x}\in R^2, \tag{7}$$</p>
+<p>这正是 $N_2(\boldsymbol{\mu},\Sigma)$ 的密度。</p>
+<hr>
+<h2 id="sec-3">用具体数字走一遍</h2>
+<p>取 $\sigma_{11}=4$、$\sigma_{12}=1$、$\sigma_{22}=3$、$\boldsymbol{\mu}=(1,2)'$。先算行列式，$|\Sigma|=4\cdot3-1=11$，于是</p>
+<p>$$\Sigma^{-1}=\frac{1}{11}\begin{pmatrix}3&amp;-1\\ -1&amp;4\end{pmatrix}. \tag{8}$$</p>
+<p>按 (5) 逐个算出五个系数，</p>
+<p>$$a_1=\frac{3\cdot1-1\cdot2}{11}=\frac{1}{11},\qquad a_2=\frac{4\cdot2-1\cdot1}{11}=\frac{7}{11},\qquad a_3=-\frac{3}{22},\qquad a_4=-\frac{4}{22}=-\frac{2}{11},\qquad a_5=\frac{1}{11}. \tag{9}$$</p>
+<p>指数上那部分因此是</p>
+<p>$$-\frac12(\mathbf{x}-\boldsymbol{\mu})'\Sigma^{-1}(\mathbf{x}-\boldsymbol{\mu})=\frac{1}{11}x_1+\frac{7}{11}x_2-\frac{3}{22}x_1^2-\frac{2}{11}x_2^2+\frac{1}{11}x_1x_2-\frac12\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}. \tag{10}$$</p>
+<p>直接算一遍右边作为对照。由 (8) 与 (2) 的二次项部分，</p>
+<p>$$-\frac12\cdot\frac{1}{11}\left(3x_1^2-2x_1x_2+4x_2^2\right)=-\frac{3}{22}x_1^2+\frac{1}{11}x_1x_2-\frac{2}{11}x_2^2, \tag{11}$$</p>
+<p>二次项与 (10) 里那三项逐一对上。一次项由 (4) 乘 $-\frac12$ 得 $\frac{1}{11}x_1+\frac{7}{11}x_2$，也对上。最后算常数项。按分量的写法，$\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}=\sigma^{11}\mu_1^2+2\sigma^{12}\mu_1\mu_2+\sigma^{22}\mu_2^2=\frac{3}{11}-\frac{4}{11}+\frac{16}{11}=\frac{15}{11}$，所以 $a_0=\log\left(2\pi\sqrt{11}\right)^{-1}-\frac{15}{22}$。交叉项那一项取负号，因为 $\sigma^{12}=-\frac{1}{11}$。</p>
+<hr>
+<h2 id="sec-4">两处对拍</h2>
+<h3>用 $q$ 的公式对拍</h3>
+<p>一般形式里 $q=\frac12p(p+1)+p$，取 $p=2$ 得 $q=\frac12\cdot2\cdot3+2=5$，与 (5) 列出的五个 $a_i$ 相符。这个公式的来处分两步数，一次项 $x_1,\cdots,x_p$ 有 $p$ 个，二次项含平方项与交叉项，共 $\frac12p(p+1)$ 个，因为对称的 $x_ix_j$ 与 $x_jx_i$ 只算一次。两项相加就是 $q$。</p>
+<h3>用二阶系数矩阵的行列式对拍</h3>
+<p>把 (11) 里那三项写成矩阵形式，系数矩阵是</p>
+<p>$$M=-\frac12\Sigma^{-1}=\frac{1}{11}\begin{pmatrix}-\frac32&amp;\frac12\\ \frac12&amp;-2\end{pmatrix}. \tag{12}$$</p>
+<p>注意交叉项在矩阵里要取一半，即 $x_1x_2$ 的系数 $\frac{1}{11}$ 对应矩阵的非对角元 $\frac{1}{22}$。算它的行列式，</p>
+<p>$$|M|=\left(-\frac{3}{22}\right)\left(-\frac{2}{11}\right)-\left(\frac{1}{22}\right)^2=\frac{6}{242}-\frac{1}{484}=\frac{12-1}{484}=\frac{11}{484}=\frac{1}{44}. \tag{13}$$</p>
+<p>另一方面由 (12) 按行列式的乘法公式，$|M|=\left(-\frac12\right)^2|\Sigma^{-1}|=\frac14\cdot\frac{1}{|\Sigma|}=\frac{1}{44}$，两边相等。</p>
+<p>这一处对拍验的是 (11) 里三个系数的大小关系。二次型写进指数族时最容易出的错是把交叉项系数漏掉一个因子 $2$，即把 $-\frac{1}{11}x_1x_2$ 或者 $-\frac{2}{11}x_1x_2$ 当成 $x_1x_2$ 的系数。若真漏了，$|M|$ 算出来会是 $\frac{6}{242}-\frac{4}{484}=\frac{12-4}{484}=\frac{2}{121}$，与 $\frac{1}{44}$ 对不上，这一处立刻暴露。另外 $|M|=\frac{1}{4|\Sigma|}&gt;0$ 与对角元为负合起来说明 $M$ 负定，也与"指数部分应当在无穷远处趋于负无穷"这个密度可积的条件相符。</p><nav class="pager"><a href="eg.1.5.1-%E6%A0%87%E5%BA%A6%E6%B7%B7%E5%90%88%E9%80%A0%E5%87%BA%E7%9A%84%E4%B8%A4%E4%B8%AA%E7%90%83%E5%BD%A2%E5%88%86%E5%B8%83.html" title="eg.1.5.1 标度混合造出的两个球形分布">← eg.1.5.1 标度混合造出的两个球形分布</a><a class="pager-home" href="./">目录</a><a href="eg.1.6.2-logit-%E6%A8%A1%E5%9E%8B%E9%80%80%E5%8C%96%E4%B8%BA%E7%8B%AC%E7%AB%8B.html" title="eg.1.6.2 logit 模型退化为独立">eg.1.6.2 logit 模型退化为独立 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

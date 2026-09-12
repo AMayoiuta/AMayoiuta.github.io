@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.1.1 二次型的期望与迹">
+  <title>证明过程 1.1.1 二次型的期望与迹 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.1.1 二次型的期望与迹</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">把均值从二次型里剥出来</a></li>
+          <li><a href="#sec-2">把散布项化成迹</a></li>
+          <li><a href="#sec-3">几点说明</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.1.1 二次型的期望与迹</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里协差阵性质 (9) 的推导，即课件第 16 页最后一行</p>
+<p>$$E(\mathbf{x}'A\mathbf{x})=\mathrm{tr}A\Sigma+\boldsymbol{\mu}'A\boldsymbol{\mu}. \tag{1}$$</p>
+<p>这个式子把二次型的期望拆成两块，一块来自均值的贡献，一块来自散布的贡献。后面凡是遇到残差平方和、正交投影下的分解、以及 $T^2$ 统计量的期望，用的都是这一条。课件把它与另外八条并排列出，没有给证明，这里把每一步补齐。</p>
+<p>先说清楚条件。$\mathbf{x}$ 是 $p$ 维随机向量，均值 $\boldsymbol{\mu}=E(\mathbf{x})$，协差阵 $\Sigma=E(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})'$，$A$ 是 $p$ 阶常数矩阵。注意 $A$ 并不要求对称，这一点到最后会交代。</p>
+<hr>
+<h2 id="sec-1">把均值从二次型里剥出来</h2>
+<p>记 $\mathbf{z}=\mathbf{x}-\boldsymbol{\mu}$，则 $\mathbf{x}=\boldsymbol{\mu}+\mathbf{z}$，且有 $E(\mathbf{z})=0$ 与 $E(\mathbf{z}\mathbf{z}')=\Sigma$ 两条备用。代入二次型，</p>
+<p>$$\mathbf{x}'A\mathbf{x}=(\boldsymbol{\mu}+\mathbf{z})'A(\boldsymbol{\mu}+\mathbf{z})=\boldsymbol{\mu}'A\boldsymbol{\mu}+\boldsymbol{\mu}'A\mathbf{z}+\mathbf{z}'A\boldsymbol{\mu}+\mathbf{z}'A\mathbf{z}. \tag{2}$$</p>
+<p>四项里第一项与第四项是二次型，中间两项是交叉项。两边取期望，第一项是常数，于是</p>
+<p>$$E(\mathbf{x}'A\mathbf{x})=\boldsymbol{\mu}'A\boldsymbol{\mu}+E(\boldsymbol{\mu}'A\mathbf{z})+E(\mathbf{z}'A\boldsymbol{\mu})+E(\mathbf{z}'A\mathbf{z}). \tag{3}$$</p>
+<p>先处理两个交叉项。$\boldsymbol{\mu}'A\mathbf{z}$ 是一个 $1\times1$ 的矩阵，也就是一个数，而任何数都等于它自己的迹，所以</p>
+<p>$$E(\boldsymbol{\mu}'A\mathbf{z})=E\{\mathrm{tr}(\boldsymbol{\mu}'A\mathbf{z})\}. \tag{4}$$</p>
+<p>迹有一条关键性质，对任意两个可乘的矩阵 $U$ 与 $V$ 成立 $\mathrm{tr}(UV)=\mathrm{tr}(VU)$。这条性质把乘积因子的次序轮换一遍而保持迹不变，取 $U=\boldsymbol{\mu}'A$ 与 $V=\mathbf{z}$，得</p>
+<p>$$\mathrm{tr}(\boldsymbol{\mu}'A\mathbf{z})=\mathrm{tr}(\mathbf{z}\boldsymbol{\mu}'A). \tag{5}$$</p>
+<p>再由迹的线性性把期望收进迹内，并注意 $A$ 与 $\boldsymbol{\mu}$ 都是常数，</p>
+<p>$$E\{\mathrm{tr}(\mathbf{z}\boldsymbol{\mu}'A)\}=\mathrm{tr}\{E(\mathbf{z}\boldsymbol{\mu}'A)\}=\mathrm{tr}\{E(\mathbf{z})\boldsymbol{\mu}'A\}=\mathrm{tr}\{0\cdot\boldsymbol{\mu}'A\}=0. \tag{6}$$</p>
+<p>第二个交叉项 $\mathbf{z}'A\boldsymbol{\mu}$ 走同一条路。它同样是一个数，取迹后用 $\mathrm{tr}(\mathbf{z}'A\boldsymbol{\mu})=\mathrm{tr}(A\boldsymbol{\mu}\mathbf{z}')$，再收进期望得 $\mathrm{tr}\{A\boldsymbol{\mu}E(\mathbf{z}')\}=0$。</p>
+<p>两个交叉项都是零，这一步的根据只有 $E(\mathbf{z})=0$ 一条，没有别的假设。于是 (3) 式缩成</p>
+<p>$$E(\mathbf{x}'A\mathbf{x})=\boldsymbol{\mu}'A\boldsymbol{\mu}+E(\mathbf{z}'A\mathbf{z}). \tag{7}$$</p>
+<hr>
+<h2 id="sec-2">把散布项化成迹</h2>
+<p>剩下 $E(\mathbf{z}'A\mathbf{z})$。它也是一个数，所以同样等于自己的迹。取迹之后用迹的轮换性质，把 $\mathbf{z}'A$ 与 $\mathbf{z}$ 换个次序，</p>
+<p>$$\mathbf{z}'A\mathbf{z}=\mathrm{tr}(\mathbf{z}'A\mathbf{z})=\mathrm{tr}(\mathbf{z}\mathbf{z}'A). \tag{8}$$</p>
+<p>这一步是整段推导里最容易卡住的地方，值得多说一句。左边是一个 $1\times1$ 的矩阵，右边是一个 $p\times p$ 的矩阵，两者相等是因为迹只取对角元之和，而 $\mathrm{tr}(\mathbf{z}\mathbf{z}'A)=\sum_{i}(\mathbf{z}\mathbf{z}'A)_{ii}$ 恰好把外积 $\mathbf{z}\mathbf{z}'$ 的全部信息压成一个数，与左边那个二次型碰上了。紧接着再用一次轮换，把 $A$ 换到前面去，写成 $\mathrm{tr}(A\mathbf{z}\mathbf{z}')$，这一步是为了让含随机性的部分 $\mathbf{z}\mathbf{z}'$ 在迹里紧挨着，方便对期望取值。</p>
+<p>两个形式都对，取后一种。期望与迹、与常数矩阵 $A$ 都可以交换次序，于是</p>
+<p>$$E(\mathbf{z}'A\mathbf{z})=E\{\mathrm{tr}(A\mathbf{z}\mathbf{z}')\}=\mathrm{tr}\{E(A\mathbf{z}\mathbf{z}')\}=\mathrm{tr}\{A\,E(\mathbf{z}\mathbf{z}')\}=\mathrm{tr}A\Sigma. \tag{9}$$</p>
+<p>把 (9) 代回 (7)，(1) 式得证。$\square$</p>
+<hr>
+<h2 id="sec-3">几点说明</h2>
+<h3>关于 $A$ 的对称性</h3>
+<p>二次型 $\mathbf{x}'A\mathbf{x}$ 只由 $A$ 的对称部分决定，因为 $\mathbf{x}'A\mathbf{x}=\mathbf{x}'\left(\frac{A+A'}{2}\right)\mathbf{x}$，反对称部分贡献的 $\mathbf{x}'\left(\frac{A-A'}{2}\right)\mathbf{x}$ 恒为零。右端的 $\mathrm{tr}A\Sigma$ 也只由对称部分决定，理由是对称阵 $\Sigma$ 满足</p>
+<p>$$\mathrm{tr}(A'\Sigma)=\mathrm{tr}\{(A'\Sigma)'\}=\mathrm{tr}(\Sigma'A)=\mathrm{tr}(\Sigma A)=\mathrm{tr}(A\Sigma), \tag{10}$$</p>
+<p>其中第三个等号用了 $\Sigma$ 的对称性。所以 (1) 式对任意矩阵 $A$ 都成立，不必要求 $A$ 对称，这与课件把九条性质写在"$A$ 为任意常数矩阵"的约定下是一致的。</p>
+<h3>用 $A=I$ 对拍</h3>
+<p>取 $A=I$，则 (1) 式左边是 $E(\mathbf{x}'\mathbf{x})=E\left(\sum_i x_i^2\right)$，右边是 $\mathrm{tr}\Sigma+\boldsymbol{\mu}'\boldsymbol{\mu}=\sum_i\sigma_i^2+\sum_i\mu_i^2$。把两边按分量写开，得到的就是 $\sum_iE(x_i^2)=\sum_i(\sigma_i^2+\mu_i^2)$，即一元恒等式 $E(x^2)=\sigma^2+(Ex)^2$ 逐分量相加。这个对拍说明 (1) 式没有在多元情形里多出什么新东西，它只是把一元的那个恒等式用矩阵的语言重写了一遍。</p>
+<h3>关于 $\mathrm{tr}A\Sigma$ 的另一种读法</h3>
+<p>把 $\Sigma$ 作谱分解 $\Sigma=\Phi\Lambda\Phi'$，其中 $\Lambda=\mathrm{diag}(\lambda_1,\cdots,\lambda_p)$ 是特征值，$\Phi$ 是正交阵。代入得</p>
+<p>$$\mathrm{tr}A\Sigma=\mathrm{tr}(A\Phi\Lambda\Phi')=\mathrm{tr}(\Phi'A\Phi\Lambda)=\sum_{i=1}^{p}\lambda_i(\Phi'A\Phi)_{ii}. \tag{11}$$</p>
+<p>于是散布项的贡献是 $\Sigma$ 各个特征值按权重 $(\Phi'A\Phi)_{ii}$ 的加权和。取 $A=I$ 时权重全为 $1$，退回 $\mathrm{tr}\Sigma$，与总变差的定义接上。</p>
+<blockquote>
+<p>这份推导与根目录原有的 <code>多元统计分析.md</code> 讲的是同一件事。那一份把交叉项的两条都并进了同一行，也提到了用迹的轮换性质，只是没有交代 $A$ 不必对称这一点，末尾关于 $\Sigma=\Phi\Lambda\Phi'$ 的引子也没有展开。上面 (10) 与 (11) 两段是为了补这两处而加的。</p>
+</blockquote><nav class="pager"><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html" title="第 1 章 随机向量和多元正态分布">← 第 1 章 随机向量和多元正态分布</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html" title="证明过程 1.1.2 独立性充要条件的验证">证明过程 1.1.2 独立性充要条件的验证 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

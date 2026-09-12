@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.1.1.3 条件均值与条件方差的回归曲线">
+  <title>eg.1.1.3 条件均值与条件方差的回归曲线 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.1.3 条件均值与条件方差的回归曲线</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">边际密度</a></li>
+          <li><a href="#sec-2">条件均值</a></li>
+          <li><a href="#sec-3">条件方差</a></li>
+          <li><a href="#sec-4">用两条恒等式对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.1.1.3 条件均值与条件方差的回归曲线</h1>
+<p>本例对应 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.1.4 节的例 1.1.3，课件第 23 页，张润楚书第 5 页。题目是沿用 <a class="wikilink" href="eg.1.1.2-%E4%BA%8C%E5%85%83%E7%BA%BF%E6%80%A7%E5%AF%86%E5%BA%A6%E7%9A%84%E5%9D%87%E5%80%BC%E4%B8%8E%E5%8D%8F%E5%B7%AE%E9%98%B5.html">eg.1.1.2 二元线性密度的均值与协差阵</a> 里的那个密度 $f(x_1,x_2)=x_1+x_2$，$0\le x_1,x_2\le1$，求 $x_1$ 关于 $x_2$ 的回归曲线 $E(x_1\mid x_2)$ 与条件方差 $\mathrm{Var}(x_1\mid x_2)$，并判断这个回归是否线性、是否等方差。课件给出两个结果式就收住，中间的积分与化简全部略去，这里补齐，末尾再用两条恒等式对拍一次。</p>
+<hr>
+<h2 id="sec-1">边际密度</h2>
+<p>按 (1.1.5)，$f_2(x_2)=\int_0^1(x_1+x_2)dx_1=\frac12+x_2$，$0&lt;x_2&lt;1$。顺带核一下它确实是个密度，$\int_0^1\left(\frac12+x_2\right)dx_2=\frac12+\frac12=1$。</p>
+<p>条件密度随之写出，</p>
+<p>$$f(x_1\mid x_2)=\frac{f(x_1,x_2)}{f_2(x_2)}=\frac{x_1+x_2}{x_2+\frac12}.$$</p>
+<p>分母只在 $x_2=-\frac12$ 时取零，而那个点已经落在支撑集之外，所以条件密度在整条支撑集上都有定义。</p>
+<hr>
+<h2 id="sec-2">条件均值</h2>
+<p>按条件矩的定义，</p>
+<p>$$E(x_1\mid x_2)=\int_0^1x_1f(x_1\mid x_2)dx_1=\int_0^1\frac{x_1(x_1+x_2)}{x_2+\frac12}dx_1.$$</p>
+<p>分母与 $x_1$ 无关，提到积分号外面，只算积分本身，</p>
+<p>$$\int_0^1x_1(x_1+x_2)dx_1=\frac13+\frac{x_2}{2}.$$</p>
+<p>于是</p>
+<p>$$E(x_1\mid x_2)=\frac{\frac13+\frac{x_2}{2}}{x_2+\frac12}.$$</p>
+<p>这个写法不算好看，把分子分母同乘 $6$ 通分一次。分子变成 $2+3x_2$，分母变成 $6x_2+3=3(2x_2+1)$，于是</p>
+<p>$$E(x_1\mid x_2)=\frac{3x_2+2}{3(1+2x_2)},\qquad 0&lt;x_2&lt;1.$$</p>
+<h3>判断线性</h3>
+<p>若回归是线性的，右端应当是 $x_2$ 的一次函数，形如 $a+bx_2$。把上面的式子做一次带余除法，$3x_2+2=\frac32(2x_2+1)+\frac12$，所以</p>
+<p>$$E(x_1\mid x_2)=\frac{\frac32(2x_2+1)+\frac12}{3(2x_2+1)}=\frac12+\frac{1}{6(2x_2+1)}.$$</p>
+<p>后一项是 $x_2$ 的倒数型函数，不是常数，所以回归不是线性的。看两个端点更直观，$x_2=0$ 时取 $\frac23\approx0.6667$，$x_2=1$ 时取 $\frac59\approx0.5556$，单调下降而且是弯曲地下降。</p>
+<hr>
+<h2 id="sec-3">条件方差</h2>
+<p>先算条件二阶矩，</p>
+<p>$$E(x_1^2\mid x_2)=\int_0^1\frac{x_1^2(x_1+x_2)}{x_2+\frac12}dx_1=\frac{\frac14+\frac{x_2}{3}}{x_2+\frac12}.$$</p>
+<p>条件方差等于条件二阶矩减条件均值的平方，把两项放到同一个分母 $(x_2+\frac12)^2$ 上，</p>
+<p>$$\mathrm{Var}(x_1\mid x_2)=\frac{\left(\frac14+\frac{x_2}{3}\right)\left(x_2+\frac12\right)-\left(\frac13+\frac{x_2}{2}\right)^2}{\left(x_2+\frac12\right)^2}. \tag{1}$$</p>
+<p>分子逐项展开。第一项是</p>
+<p>$$\left(\frac14+\frac{x_2}{3}\right)\left(x_2+\frac12\right)=\frac{x_2}{4}+\frac18+\frac{x_2^2}{3}+\frac{x_2}{6}=\frac{x_2^2}{3}+\frac{5x_2}{12}+\frac18,$$</p>
+<p>第二项是</p>
+<p>$$\left(\frac13+\frac{x_2}{2}\right)^2=\frac{x_2^2}{4}+\frac{x_2}{3}+\frac19.$$</p>
+<p>相减得</p>
+<p>$$\frac{x_2^2}{12}+\frac{x_2}{12}+\frac{1}{72}. \tag{2}$$</p>
+<p>代回 (1) 并上下同乘 $72$，</p>
+<p>$$\mathrm{Var}(x_1\mid x_2)=\frac{6x_2^2+6x_2+1}{72\left(x_2+\frac12\right)^2}.$$</p>
+<p>再把分母整理一下，$\left(x_2+\frac12\right)^2=\frac{(2x_2+1)^2}{4}$，所以 $72\left(x_2+\frac12\right)^2=18(2x_2+1)^2$，最终</p>
+<p>$$\mathrm{Var}(x_1\mid x_2)=\frac{1+6x_2+6x_2^2}{18(1+2x_2)^2},\qquad 0&lt;x_2&lt;1.$$</p>
+<h3>判断等方差</h3>
+<p>看两个端点，$x_2=0$ 时取 $\frac{1}{18}\approx0.0556$，$x_2=1$ 时取 $\frac{13}{162}\approx0.0802$，方差随 $x_2$ 增大而上升，不是常数阵，所以这个回归不是等方差的，是异方差的。</p>
+<hr>
+<h2 id="sec-4">用两条恒等式对拍</h2>
+<p>条件矩的这两个结果都是算出来的，可以用无条件矩复核一遍。若两处对得上，说明中间那些化简没有出错。</p>
+<h3>全期望对拍</h3>
+<p>由 (1.1.11) 应有 $E(E(x_1\mid x_2))=E(x_1)=\frac{7}{12}$。把条件均值写成 $\frac{3x_2+2}{6}$ 那个化简前的中间形式不方便，改用带余除法得到的 $\frac12+\frac{1}{6(2x_2+1)}$，再注意边际密度 $f_2(x_2)=x_2+\frac12=\frac{2x_2+1}{2}$，于是</p>
+<p>$$\int_0^1E(x_1\mid x_2)f_2(x_2)dx_2=\int_0^1\left(\frac12+\frac{1}{6(2x_2+1)}\right)\cdot\frac{2x_2+1}{2}dx_2.$$</p>
+<p>把括号里两项分别乘开，第一项是 $\frac12\cdot\frac{2x_2+1}{2}=\frac{2x_2+1}{4}$，第二项是 $\frac{1}{6(2x_2+1)}\cdot\frac{2x_2+1}{2}=\frac{1}{12}$。第二项里那个讨厌的 $(2x_2+1)$ 恰好被边际密度的分母约掉，积分退化成两个多项式，</p>
+<p>$$\int_0^1\left(\frac{2x_2+1}{4}+\frac{1}{12}\right)dx_2=\left(\frac14+\frac1{12}\right)+\frac14=\frac13+\frac14=\frac{7}{12}.$$</p>
+<p>与 $\mu_1$ 相等。</p>
+<h3>全方差对拍</h3>
+<p>无条件方差应当等于取期望后的条件方差加上条件均值的方差，即 $\sigma_1^2=E[\mathrm{Var}(x_1\mid x_2)]+\mathrm{Var}[E(x_1\mid x_2)]=\frac{11}{144}$。两项分别算。</p>
+<p>第一项。用 (2) 式的分子配 (1) 的分母，再乘边际密度 $\frac{2x_2+1}{2}$，</p>
+<p>$$E[\mathrm{Var}(x_1\mid x_2)]=\int_0^1\frac{\frac{x_2^2}{12}+\frac{x_2}{12}+\frac{1}{72}}{\left(x_2+\frac12\right)^2}\cdot\frac{2x_2+1}{2}dx_2.$$</p>
+<p>注意 $\left(x_2+\frac12\right)^2=\frac{(2x_2+1)^2}{4}$，分母的平方与分子的 $\frac12$ 抵消之后只剩一个一次因子，把分子的 $\frac{1}{72}$ 提出来化简，等价地在 (1) 用过的那个形式上做一次带余除法。$6x_2^2+6x_2+1=(2x_2+1)\left(3x_2+\frac32\right)-\frac12$，于是</p>
+<p>$$E[\mathrm{Var}(x_1\mid x_2)]=\frac{1}{36}\int_0^1\left(3x_2+\frac32\right)dx_2-\frac{1}{72}\int_0^1\frac{dx_2}{2x_2+1}.$$</p>
+<p>第一个积分等于 $3$。第二个积分换元得 $\frac{\ln3}{2}$。所以</p>
+<p>$$E[\mathrm{Var}(x_1\mid x_2)]=\frac{1}{36}\cdot3-\frac{1}{72}\cdot\frac{\ln3}{2}=\frac{1}{12}-\frac{\ln3}{144}.$$</p>
+<p>第二项。在 1.1.4 节写出的形式 $E(x_1\mid x_2)=\frac{3x_2+2}{3(2x_2+1)}$ 上算二阶矩，同样先乘边际密度把分母约掉一次，</p>
+<p>$$E\left[E(x_1\mid x_2)^2\right]=\int_0^1\frac{(3x_2+2)^2}{9(2x_2+1)^2}\cdot\frac{2x_2+1}{2}dx_2=\int_0^1\frac{(3x_2+2)^2}{18(2x_2+1)}dx_2.$$</p>
+<p>对被积函数的分子再做一次带余除法，$9x_2^2+12x_2+4=(2x_2+1)\left(\frac92x_2+\frac{15}{4}\right)+\frac14$，于是</p>
+<p>$$E\left[E(x_1\mid x_2)^2\right]=\frac{1}{18}\int_0^1\left(\frac92x_2+\frac{15}{4}\right)dx_2+\frac{1}{72}\int_0^1\frac{dx_2}{2x_2+1}=\frac{6}{18}+\frac{\ln3}{144}=\frac13+\frac{\ln3}{144}.$$</p>
+<p>所以</p>
+<p>$$\mathrm{Var}[E(x_1\mid x_2)]=\frac13+\frac{\ln3}{144}-\left(\frac{7}{12}\right)^2=\frac{48+\ln3-49}{144}=\frac{\ln3-1}{144}.$$</p>
+<p>两项相加，</p>
+<p>$$E[\mathrm{Var}(x_1\mid x_2)]+\mathrm{Var}[E(x_1\mid x_2)]=\frac{1}{12}-\frac{\ln3}{144}+\frac{\ln3-1}{144}=\frac{12-1}{144}=\frac{11}{144}.$$</p>
+<p>与 <a class="wikilink" href="eg.1.1.2-%E4%BA%8C%E5%85%83%E7%BA%BF%E6%80%A7%E5%AF%86%E5%BA%A6%E7%9A%84%E5%9D%87%E5%80%BC%E4%B8%8E%E5%8D%8F%E5%B7%AE%E9%98%B5.html">eg.1.1.2 二元线性密度的均值与协差阵</a> 算出的 $\sigma_1^2$ 一致。</p>
+<p>两处对拍各有一个值得一提的地方。全期望那一处靠的是边际密度的分母把条件均值里的 $(2x_2+1)$ 约掉，全方差那一处靠的是两次带余除法各自留下一个 $\frac{\ln3}{144}$ 而符号相反，正好抵消干净。两个对数项都来自同一次换元 $\int\frac{dx}{2x+1}=\frac{\ln(2x+1)}{2}$，它们能抵消不是巧合，是条件均值的方差与条件方差的期望本来就只能凑出无条件方差这一个数。</p><nav class="pager"><a href="eg.1.1.2-%E4%BA%8C%E5%85%83%E7%BA%BF%E6%80%A7%E5%AF%86%E5%BA%A6%E7%9A%84%E5%9D%87%E5%80%BC%E4%B8%8E%E5%8D%8F%E5%B7%AE%E9%98%B5.html" title="eg.1.1.2 二元线性密度的均值与协差阵">← eg.1.1.2 二元线性密度的均值与协差阵</a><a class="pager-home" href="./">目录</a><a href="eg.1.1.4-%E7%9B%B8%E5%90%8C%E8%BE%B9%E9%99%85%E4%B8%8D%E5%90%8C%E8%81%94%E5%90%88%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%AF%86%E5%BA%A6.html" title="eg.1.1.4 相同边际不同联合的两个密度">eg.1.1.4 相同边际不同联合的两个密度 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

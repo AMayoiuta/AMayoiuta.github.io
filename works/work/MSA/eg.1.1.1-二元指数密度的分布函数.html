@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.1.1.1 二元指数密度的分布函数">
+  <title>eg.1.1.1 二元指数密度的分布函数 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.1.1 二元指数密度的分布函数</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">先确认它是一个 pdf</a></li>
+          <li><a href="#sec-2">分段算分布函数</a></li>
+          <li><a href="#sec-3">几处检查</a></li>
+  </ol>
+</nav>
+<h1>eg.1.1.1 二元指数密度的分布函数</h1>
+<p>本例对应 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.1.1 节的例 1.1.1，课件第 5 与第 6 页，张润楚书第 1 页。题目是设二维随机向量 $\mathbf{x}=(x_1,x_2)'$ 有密度</p>
+<p>$$f(x_1,x_2)=\begin{cases}e^{-(x_1+x_2)}, &amp; x_1\ge0,\ x_2\ge0,\\ 0, &amp; \text{其他},\end{cases}$$</p>
+<p>求它的分布函数 $F(x_1,x_2)$。课件把答案直接列出来，中间的积分过程略去，这里补上。</p>
+<hr>
+<h2 id="sec-1">先确认它是一个 pdf</h2>
+<p>在动手积分之前先花一步确认 $f$ 确实是一个密度。落在支撑集上的双重积分是</p>
+<p>$$\int_0^{\infty}\int_0^{\infty}e^{-(x_1+x_2)}dx_1dx_2=\left(\int_0^{\infty}e^{-x_1}dx_1\right)\left(\int_0^{\infty}e^{-x_2}dx_2\right)=1\cdot1=1.$$</p>
+<p>被积函数分成了两个一元的因子，积分可以拆成两个一元积分的乘积，各自等于 $1$。这与 (1.1.2) 对 pdf 的要求相符。</p>
+<hr>
+<h2 id="sec-2">分段算分布函数</h2>
+<p>按 (1.1.2)，$F(y_1,y_2)=\int_{-\infty}^{y_1}\int_{-\infty}^{y_2}f(x_1,x_2)dx_2dx_1$。积分区域是一个无穷矩形 $(-\infty,y_1]\times(-\infty,y_2]$，而 $f$ 只在第一象限非零，两者相交得到的有效区域是 $[0,y_1]\times[0,y_2]$。这个交集只有在 $y_1$ 与 $y_2$ 都是正数时才有正的面积，因此分两种情形。</p>
+<h3>情形一，$y_1&lt;0$ 或者 $y_2&lt;0$</h3>
+<p>此时有效区域是一条线段或一个点，面积为零，重积分为零，$F(y_1,y_2)=0$。</p>
+<h3>情形二，$y_1\ge0$ 且 $y_2\ge0$</h3>
+<p>把积分写成两重，</p>
+<p>$$F(y_1,y_2)=\int_0^{y_1}\int_0^{y_2}e^{-(x_1+x_2)}dx_2dx_1.$$</p>
+<p>内层对 $x_2$ 积分，此时 $e^{-x_1}$ 与 $x_2$ 无关，可以提到内层积分号外面，</p>
+<p>$$\int_0^{y_2}e^{-(x_1+x_2)}dx_2=e^{-x_1}\int_0^{y_2}e^{-x_2}dx_2=e^{-x_1}\left[-e^{-x_2}\right]_0^{y_2}=e^{-x_1}(1-e^{-y_2}).$$</p>
+<p>再对 $x_1$ 积分，$1-e^{-y_2}$ 与 $x_1$ 无关，同样提出来，</p>
+<p>$$F(y_1,y_2)=(1-e^{-y_2})\int_0^{y_1}e^{-x_1}dx_1=(1-e^{-y_2})(1-e^{-y_1}).$$</p>
+<p>把乘积展开，就得到课件上那个四项的形式，</p>
+<p>$$F(x_1,x_2)=\begin{cases}1-e^{-x_1}-e^{-x_2}+e^{-(x_1+x_2)}, &amp; x_1\ge0,\ x_2\ge0,\\ 0, &amp; \text{其他}.\end{cases}$$</p>
+<p>两种写法一回事，因式分解的形式更便于使用。</p>
+<hr>
+<h2 id="sec-3">几处检查</h2>
+<h3>取上界检查</h3>
+<p>令 $y_1=y_2\to\infty$，$F(\infty,\infty)=1\cdot1=1$，符合分布函数在全平面的取值为 $1$。令 $y_1\to0^+$，$F(0^+,y_2)=(1-e^{-y_2})\cdot0=0$，与情形一在边界上衔接，没有跳变。</p>
+<h3>取边际检查</h3>
+<p>令 $y_2\to\infty$，得 $F(y_1,\infty)=1-e^{-y_1}$，这是一元指数分布 $\mathrm{Exp}(1)$ 的分布函数，也正是 $x_1$ 的边际分布函数。对 $x_2$ 同理。两个边际都是一元指数分布。</p>
+<h3>取独立性检查</h3>
+<p>上面算出的 $F(y_1,y_2)=F_1(y_1)F_2(y_2)$ 对一切 $(y_1,y_2)$ 成立，按定理 1.1.1 的 cdf 版本，$x_1$ 与 $x_2$ 独立。这与密度本身可写成 $e^{-x_1}\cdot e^{-x_2}$ 是一回事。</p>
+<p>$f$ 能拆成两个一元因子之积这件事，在这个例子里是可以提前看出来的。凡是密度在乘积形的区域上等于两个一元因子之积，分布函数就一定可以分离成两个一元分布函数之积，两个分量随即独立，理由见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html">证明过程 1.1.2 独立性充要条件的验证</a> 里的双重积分分离那一段。反过来说，密度拆不开就未必独立，例 1.1.2 的 $x_1+x_2$ 就是拆不开的，那里两个分量确实不独立。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.4.1-%E6%AD%A3%E6%80%81%E6%A0%B7%E6%9C%AC%E9%98%B5%E7%BA%BF%E6%80%A7%E5%8F%98%E6%8D%A2%E7%9A%84%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6.html" title="证明过程 1.4.1 正态样本阵线性变换的充要条件">← 证明过程 1.4.1 正态样本阵线性变换的充要条件</a><a class="pager-home" href="./">目录</a><a href="eg.1.1.2-%E4%BA%8C%E5%85%83%E7%BA%BF%E6%80%A7%E5%AF%86%E5%BA%A6%E7%9A%84%E5%9D%87%E5%80%BC%E4%B8%8E%E5%8D%8F%E5%B7%AE%E9%98%B5.html" title="eg.1.1.2 二元线性密度的均值与协差阵">eg.1.1.2 二元线性密度的均值与协差阵 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.1.3.1 三个独立正态向量的和的条件分布">
+  <title>eg.1.3.1 三个独立正态向量的和的条件分布 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.3.1 三个独立正态向量的和的条件分布</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">$\mathbf{y}$ 的联合分布</a></li>
+          <li><a href="#sec-2">第一问 $\mathbf{y}_1\mid\mathbf{y}_2$</a></li>
+          <li><a href="#sec-3">第二问 $\mathbf{y}_1\mid(\mathbf{y}_2,\mathbf{y}_3)$</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.1.3.1 三个独立正态向量的和的条件分布</h1>
+<p>本例对应 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.3.2 节的例 1.3.1，课件第 59 到第 60 页，张润楚书的对应位置在 §1.3.2。题目是设 $\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3$ 为独立的 $p$ 元正态向量，同服从 $N_p(\boldsymbol{\mu},\Sigma)$，令</p>
+<p>$$\mathbf{y}_1=\mathbf{x}_1+\mathbf{x}_2,\qquad \mathbf{y}_2=\mathbf{x}_2+\mathbf{x}_3,\qquad \mathbf{y}_3=\mathbf{x}_3+\mathbf{x}_1,$$</p>
+<p>求 $\mathbf{y}_1\mid\mathbf{y}_2$ 与 $\mathbf{y}_1\mid(\mathbf{y}_2,\mathbf{y}_3)$ 的分布。课件在第 60 页只做了第一问，第二问留作练习。下面把两问都算一遍，第二问里 $\Sigma_{22}^{-1}$ 用两条独立的路各求一次，末尾再用全期望与全方差对拍。</p>
+<hr>
+<h2 id="sec-1">$\mathbf{y}$ 的联合分布</h2>
+<p>三个 $\mathbf{y}$ 都是 $\mathbf{x}$ 的线性变换，写成矩阵是</p>
+<p>$$\begin{pmatrix}\mathbf{y}_1\\ \mathbf{y}_2\\ \mathbf{y}_3\end{pmatrix}=\begin{pmatrix}I&amp;I&amp;0\\ 0&amp;I&amp;I\\ I&amp;0&amp;I\end{pmatrix}\begin{pmatrix}\mathbf{x}_1\\ \mathbf{x}_2\\ \mathbf{x}_3\end{pmatrix}.$$</p>
+<p>记这个 $3\times3$ 的分块系数阵为 $L$，每个块都是 $p$ 阶单位阵或其零阵。线性变换保持正态性，所以 $(\mathbf{y}_1',\mathbf{y}_2',\mathbf{y}_3')'$ 仍为正态向量，只要求出它的均值与协差阵。</p>
+<p>均值逐块算。每个 $\mathbf{y}$ 都是两个均值 $\boldsymbol{\mu}$ 之和，所以三块的均值都是 $2\boldsymbol{\mu}$，合起来是 $(2\boldsymbol{\mu}',2\boldsymbol{\mu}',2\boldsymbol{\mu}')'$。</p>
+<p>协差阵按块算。对角线上，$\mathbf{y}_1=\mathbf{x}_1+\mathbf{x}_2$ 的两项独立，$\mathrm{Var}(\mathbf{y}_1)=\Sigma+\Sigma=2\Sigma$，$\mathbf{y}_2$ 与 $\mathbf{y}_3$ 同理。非对角线上，$\mathbf{y}_1$ 与 $\mathbf{y}_2$ 只共用 $\mathbf{x}_2$ 一项，其余两项的协方差为零，</p>
+<p>$$\mathrm{Cov}(\mathbf{y}_1,\mathbf{y}_2)=\mathrm{Cov}(\mathbf{x}_1+\mathbf{x}_2,\mathbf{x}_2+\mathbf{x}_3)=\mathrm{Cov}(\mathbf{x}_2,\mathbf{x}_2)=\Sigma.$$</p>
+<p>同样地 $\mathrm{Cov}(\mathbf{y}_1,\mathbf{y}_3)=\Sigma$、$\mathrm{Cov}(\mathbf{y}_2,\mathbf{y}_3)=\Sigma$。三块之间的协方差阵由对称性补齐，于是</p>
+<p>$$\begin{pmatrix}\mathbf{y}_1\\ \mathbf{y}_2\\ \mathbf{y}_3\end{pmatrix}\sim N_{3p}\left(\begin{pmatrix}2\boldsymbol{\mu}\\ 2\boldsymbol{\mu}\\ 2\boldsymbol{\mu}\end{pmatrix},\begin{pmatrix}2\Sigma&amp;\Sigma&amp;\Sigma\\ \Sigma&amp;2\Sigma&amp;\Sigma\\ \Sigma&amp;\Sigma&amp;2\Sigma\end{pmatrix}\right).$$</p>
+<p>这一步也可以用 Kronecker 积一次做完。把 $(\mathbf{x}_1',\mathbf{x}_2',\mathbf{x}_3')'$ 的协差阵写成 $I_3\otimes\Sigma$，则 $\mathbf{y}$ 的协差阵是 $(L\otimes I_p)(I_3\otimes\Sigma)(L\otimes I_p)'=(LL')\otimes\Sigma$，而 $LL'$ 的四个不同位置的块分别是 $2I$ 与 $I$，与上面逐个算出的结果一致。后面的第二问要用到同样的手法。</p>
+<hr>
+<h2 id="sec-2">第一问 $\mathbf{y}_1\mid\mathbf{y}_2$</h2>
+<p>把 $\mathbf{y}_1$ 当作定理 1.3.1 里的第一块 $\mathbf{x}_1$，把 $\mathbf{y}_2$ 当作第二块 $\mathbf{x}_2$，则</p>
+<p>$$\Sigma_{11}=\mathrm{Var}(\mathbf{y}_1)=2\Sigma,\qquad \Sigma_{12}=\mathrm{Cov}(\mathbf{y}_1,\mathbf{y}_2)=\Sigma,\qquad \Sigma_{22}=\mathrm{Var}(\mathbf{y}_2)=2\Sigma.$$</p>
+<p>系数先算，$\Sigma_{22}$ 是 $\Sigma$ 的倍数，求逆只在标量上做，</p>
+<p>$$\Sigma_{12}\Sigma_{22}^{-1}=\Sigma\cdot(2\Sigma)^{-1}=\frac12\Sigma\Sigma^{-1}=\frac12I.$$</p>
+<p>条件均值是 $2\boldsymbol{\mu}+\frac12(\mathbf{y}_2-2\boldsymbol{\mu})$，把括号展开得 $2\boldsymbol{\mu}-\boldsymbol{\mu}+\frac12\mathbf{y}_2=\boldsymbol{\mu}+\frac12\mathbf{y}_2$。条件协差阵是</p>
+<p>$$\Sigma_{1\cdot2}=2\Sigma-\Sigma(2\Sigma)^{-1}\Sigma=2\Sigma-\frac12\Sigma=\frac32\Sigma.$$</p>
+<p>所以</p>
+<p>$$\mathbf{y}_1\mid\mathbf{y}_2\sim N_p\left(\boldsymbol{\mu}+\frac12\mathbf{y}_2,\ \frac32\Sigma\right), \tag{1}$$</p>
+<p>与课件第 60 页给出的答案一致。</p>
+<hr>
+<h2 id="sec-3">第二问 $\mathbf{y}_1\mid(\mathbf{y}_2,\mathbf{y}_3)$</h2>
+<p>这一次把 $\mathbf{y}_1$ 当作第一块，把 $(\mathbf{y}_2',\mathbf{y}_3')'$ 整块当作第二块。分块如下，</p>
+<p>$$\Sigma_{11}=2\Sigma,\qquad \Sigma_{12}=(\Sigma,\Sigma),\qquad \Sigma_{22}=\begin{pmatrix}2\Sigma&amp;\Sigma\\ \Sigma&amp;2\Sigma\end{pmatrix},$$</p>
+<p>其中 $\Sigma_{12}$ 是 $p\times2p$ 的，$\Sigma_{22}$ 是 $2p$ 阶的。麻烦只出在 $\Sigma_{22}$ 的求逆上。</p>
+<h3>$\Sigma_{22}$ 的逆，第一条路</h3>
+<p>把 $\Sigma_{22}$ 的每个块里的 $\Sigma$ 提到外面，它正是两个矩阵的 Kronecker 积，</p>
+<p>$$\Sigma_{22}=\begin{pmatrix}2&amp;1\\ 1&amp;2\end{pmatrix}\otimes\Sigma=A\otimes\Sigma.$$</p>
+<p>$A$ 是二阶方阵，行列式为 $2\times2-1=3$，逆矩阵是</p>
+<p>$$A^{-1}=\frac13\begin{pmatrix}2&amp;-1\\ -1&amp;2\end{pmatrix},$$</p>
+<p>代回去验一下，$A^{-1}A=\frac13\begin{pmatrix}2&amp;-1\\ -1&amp;2\end{pmatrix}\begin{pmatrix}2&amp;1\\ 1&amp;2\end{pmatrix}=\frac13\begin{pmatrix}3&amp;0\\ 0&amp;3\end{pmatrix}=I$。Kronecker 积有混合积性质 $(A\otimes\Sigma)(B\otimes\Gamma)=(AB)\otimes(\Sigma\Gamma)$，取 $B=A^{-1}$ 与 $\Gamma=\Sigma^{-1}$ 即得</p>
+<p>$$(A\otimes\Sigma)^{-1}=A^{-1}\otimes\Sigma^{-1},$$</p>
+<p>所以</p>
+<p>$$\Sigma_{22}^{-1}=\frac13\begin{pmatrix}2\Sigma^{-1}&amp;-\Sigma^{-1}\\ -\Sigma^{-1}&amp;2\Sigma^{-1}\end{pmatrix}. \tag{2}$$</p>
+<p>把这个结果与 $\Sigma_{22}$ 乘回去可以逐块核对。对角块，$2\Sigma\cdot2\Sigma^{-1}+\Sigma\cdot(-\Sigma^{-1})=4I-I=3I$，乘上 $\frac13$ 得 $I$。非对角块，$2\Sigma\cdot(-\Sigma^{-1})+\Sigma\cdot2\Sigma^{-1}=-2I+2I=0$。四块都对上，求逆无误。</p>
+<h3>$\Sigma_{22}$ 的逆，第二条路</h3>
+<p>不用 Kronecker 积，按分块求逆公式再走一遍。把 $\Sigma_{22}$ 写成 $\begin{pmatrix}P&amp;Q\\ R&amp;S\end{pmatrix}$，其中 $P=S=2\Sigma$，$Q=R=\Sigma$。左上角要先算 Schur 补 $P-QS^{-1}R$，</p>
+<p>$$P-QS^{-1}R=2\Sigma-\Sigma(2\Sigma)^{-1}\Sigma=2\Sigma-\frac12\Sigma=\frac32\Sigma,$$</p>
+<p>它的逆是 $\frac23\Sigma^{-1}$。四块依次是，左上 $\frac23\Sigma^{-1}$；右上 $-(P-QS^{-1}R)^{-1}QS^{-1}=-\frac23\Sigma^{-1}\cdot\Sigma\cdot\frac12\Sigma^{-1}=-\frac13\Sigma^{-1}$；左下由对称性同得 $-\frac13\Sigma^{-1}$；右下 $S^{-1}+S^{-1}R(P-QS^{-1}R)^{-1}QS^{-1}=\frac12\Sigma^{-1}+\frac12\Sigma^{-1}\Sigma\cdot\frac23\Sigma^{-1}\Sigma\cdot\frac12\Sigma^{-1}=\frac12\Sigma^{-1}+\frac16\Sigma^{-1}=\frac23\Sigma^{-1}$。四条汇在一起还是</p>
+<p>$$\Sigma_{22}^{-1}=\frac13\begin{pmatrix}2\Sigma^{-1}&amp;-\Sigma^{-1}\\ -\Sigma^{-1}&amp;2\Sigma^{-1}\end{pmatrix},$$</p>
+<p>与 (2) 相同。</p>
+<h3>条件均值与条件协差阵</h3>
+<p>先算 $\Sigma_{12}\Sigma_{22}^{-1}$。把 $(\Sigma,\Sigma)$ 按块乘上去，第一块是 $\Sigma\cdot\frac13\cdot2\Sigma^{-1}+\Sigma\cdot\frac13\cdot(-\Sigma^{-1})=\frac23I-\frac13I=\frac13I$，第二块是 $\Sigma\cdot\frac13\cdot(-\Sigma^{-1})+\Sigma\cdot\frac13\cdot2\Sigma^{-1}=-\frac13I+\frac23I=\frac13I$。所以</p>
+<p>$$\Sigma_{12}\Sigma_{22}^{-1}=\frac13(I,I).$$</p>
+<p>两个权重都是 $\frac13$，这意味着条件均值只通过 $\mathbf{y}_2+\mathbf{y}_3$ 依赖给定的两个向量，单独知道 $\mathbf{y}_2$ 与 $\mathbf{y}_3$ 的差别在这里不起作用。</p>
+<p>再算被减掉的那一项，</p>
+<p>$$\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}=\frac13(I,I)\begin{pmatrix}\Sigma\\ \Sigma\end{pmatrix}=\frac13(\Sigma+\Sigma)=\frac23\Sigma,$$</p>
+<p>于是条件协差阵是</p>
+<p>$$\Sigma_{1\cdot2}=2\Sigma-\frac23\Sigma=\frac43\Sigma.$$</p>
+<p>条件均值这一块，把 $\mathbf{y}_1$ 的均值与给定的偏差代进定理 1.3.1，</p>
+<p>$$2\boldsymbol{\mu}+\frac13(I,I)\begin{pmatrix}\mathbf{y}_2-2\boldsymbol{\mu}\\ \mathbf{y}_3-2\boldsymbol{\mu}\end{pmatrix}=2\boldsymbol{\mu}+\frac13(\mathbf{y}_2+\mathbf{y}_3-4\boldsymbol{\mu})=\frac13(\mathbf{y}_2+\mathbf{y}_3)+\left(2-\frac43\right)\boldsymbol{\mu}.$$</p>
+<p>常数项是 $\frac23\boldsymbol{\mu}$。所以</p>
+<p>$$\mathbf{y}_1\mid(\mathbf{y}_2,\mathbf{y}_3)\sim N_p\left(\frac13(\mathbf{y}_2+\mathbf{y}_3)+\frac23\boldsymbol{\mu},\ \frac43\Sigma\right). \tag{3}$$</p>
+<p>把这个条件协差阵与第一问的 $\frac32\Sigma$ 比一比，$\frac43&lt;\frac32$，多给一个 $\mathbf{y}_3$ 之后残差方差确实变小了，这符合条件越多、剩余不确定性越小的直觉。</p>
+<hr>
+<h2 id="sec-4">对拍</h2>
+<p>上面第二问的两个结果都是算出来的，可以用三条互相独立的恒等式复核，看它们是否都落在同一个数上。</p>
+<h3>全期望对拍</h3>
+<p>按 1.1 节的 (1.1.11) 应有 $E[E(\mathbf{y}_1\mid\mathbf{y}_2,\mathbf{y}_3)]=E(\mathbf{y}_1)=2\boldsymbol{\mu}$。把条件均值里的 $\mathbf{y}_2$ 与 $\mathbf{y}_3$ 换成各自的均值 $2\boldsymbol{\mu}$，</p>
+<p>$$E\left[\frac13(\mathbf{y}_2+\mathbf{y}_3)+\frac23\boldsymbol{\mu}\right]=\frac13(2\boldsymbol{\mu}+2\boldsymbol{\mu})+\frac23\boldsymbol{\mu}=\frac43\boldsymbol{\mu}+\frac23\boldsymbol{\mu}=2\boldsymbol{\mu}.$$</p>
+<p>这一处对拍盯住的是常数项 $\frac23\boldsymbol{\mu}$。它若写成 $\frac43\boldsymbol{\mu}$，上式会得到 $\frac83\boldsymbol{\mu}$，与 $E(\mathbf{y}_1)$ 差出 $\frac23\boldsymbol{\mu}$，一处就对不上。</p>
+<h3>全方差对拍</h3>
+<p>无条件协差阵应当等于条件协差阵的期望加上条件均值的协差阵，即 $\mathrm{Var}(\mathbf{y}_1)=E[\mathrm{Var}(\mathbf{y}_1\mid\mathbf{y}_2,\mathbf{y}_3)]+\mathrm{Var}[E(\mathbf{y}_1\mid\mathbf{y}_2,\mathbf{y}_3)]=2\Sigma$。左端是已知的 $2\Sigma$。右端两项分别算。第一项是条件协差阵取期望，条件协差阵 $\frac43\Sigma$ 与给定的 $\mathbf{y}_2,\mathbf{y}_3$ 无关，所以它就是 $\frac43\Sigma$。第二项里条件均值的随机部分只有 $\frac13(\mathbf{y}_2+\mathbf{y}_3)$，</p>
+<p>$$\mathrm{Var}\left[\frac13(\mathbf{y}_2+\mathbf{y}_3)\right]=\frac19\mathrm{Var}(\mathbf{y}_2+\mathbf{y}_3)=\frac19(2\Sigma+2\Sigma+2\Sigma)=\frac69\Sigma=\frac23\Sigma,$$</p>
+<p>其中 $\mathrm{Var}(\mathbf{y}_2+\mathbf{y}_3)=\mathrm{Var}(\mathbf{y}_2)+\mathrm{Var}(\mathbf{y}_3)+2\mathrm{Cov}(\mathbf{y}_2,\mathbf{y}_3)=2\Sigma+2\Sigma+2\Sigma$。两项相加是 $\frac43\Sigma+\frac23\Sigma=2\Sigma$，与左端相等。</p>
+<h3>只对 $\mathbf{y}_2+\mathbf{y}_3$ 做一次投影</h3>
+<p>还有一条路可以走，它完全不碰 $\Sigma_{22}$ 的求逆。既然条件均值只通过 $\mathbf{y}_2+\mathbf{y}_3$ 起作用，就记 $\mathbf{z}=\mathbf{y}_2+\mathbf{y}_3$，把 $\mathbf{y}_1$ 对这一个向量做预测。先算它与 $\mathbf{y}_1$ 的二阶量，</p>
+<p>$$\mathrm{Var}(\mathbf{z})=\mathrm{Var}(\mathbf{y}_2+\mathbf{y}_3)=6\Sigma,\qquad \mathrm{Cov}(\mathbf{y}_1,\mathbf{z})=\mathrm{Cov}(\mathbf{y}_1,\mathbf{y}_2)+\mathrm{Cov}(\mathbf{y}_1,\mathbf{y}_3)=\Sigma+\Sigma=2\Sigma.$$</p>
+<p>最优预测的系数是 $\mathrm{Cov}(\mathbf{y}_1,\mathbf{z})\mathrm{Var}(\mathbf{z})^{-1}=2\Sigma(6\Sigma)^{-1}=\frac13I$，均值是 $4\boldsymbol{\mu}$，于是条件均值是</p>
+<p>$$2\boldsymbol{\mu}+\frac13(\mathbf{z}-4\boldsymbol{\mu})=\frac13(\mathbf{y}_2+\mathbf{y}_3)+\frac23\boldsymbol{\mu},$$</p>
+<p>与第二问算出的一字不差。残差协差阵是</p>
+<p>$$\mathrm{Var}(\mathbf{y}_1)-\mathrm{Cov}(\mathbf{y}_1,\mathbf{z})\mathrm{Var}(\mathbf{z})^{-1}\mathrm{Cov}(\mathbf{z},\mathbf{y}_1)=2\Sigma-2\Sigma(6\Sigma)^{-1}2\Sigma=2\Sigma-\frac23\Sigma=\frac43\Sigma,$$</p>
+<p>也与 (3) 里的 $\Sigma_{1\cdot2}=2\Sigma-\frac23\Sigma$ 完全一致。这一条路里只出现了数与 $\Sigma^{-1}$，没有 $2p$ 阶矩阵的求逆，所以它给第二问的答案加了一道独立保险。</p>
+<p>第一问也顺手核一下。$\mathrm{Var}(\mathbf{y}_1)=2\Sigma$，条件协差阵是 $\frac32\Sigma$，条件均值的随机部分是 $\frac12\mathbf{y}_2$，其协差阵为 $\frac14\cdot2\Sigma=\frac12\Sigma$，两项相加 $\frac32\Sigma+\frac12\Sigma=2\Sigma$，与 $E[\mathrm{Var}]+\mathrm{Var}[E]$ 那条恒等式吻合。</p>
+<p>三条对拍合起来查出了什么，可以点明白。只对 $\mathbf{y}_2+\mathbf{y}_3$ 做投影的那条路与整块条件分布的路给出同一个 $\frac43\Sigma$ 和同一个 $\frac23\boldsymbol{\mu}$，说明 Kronecker 求逆得到的 $\Sigma_{22}^{-1}$ 以及由此算出的 $\Sigma_{12}\Sigma_{22}^{-1}=\frac13(I,I)$ 都是对的。全方差对拍把 $\frac43\Sigma$ 与 $\frac23\Sigma$ 加起来正好回到 $2\Sigma$，这一条会当场拆穿几种常见的错误，例如把 $\Sigma_{22}^{-1}$ 只留下对角块 $\frac12\Sigma^{-1}$、于是把 $\Sigma_{1\cdot2}$ 算成 $\Sigma$，此时右边两项变成 $\Sigma+\frac32\Sigma=\frac52\Sigma$，比 $2\Sigma$ 多出 $\frac12\Sigma$，差额立刻暴露。全期望对拍则单独看住常数项，把 $\frac23\boldsymbol{\mu}$ 与 $\frac43\boldsymbol{\mu}$ 分开。</p><nav class="pager"><a href="eg.1.2.2-%E7%A7%A9%E4%BA%8F%E7%9A%84%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E8%90%BD%E5%9C%A8%E4%B8%80%E6%9D%A1%E7%9B%B4%E7%BA%BF%E4%B8%8A.html" title="eg.1.2.2 秩亏的正态向量落在一条直线上">← eg.1.2.2 秩亏的正态向量落在一条直线上</a><a class="pager-home" href="./">目录</a><a href="eg.1.4.1-%E4%BA%8C%E5%85%83%E6%A0%B7%E6%9C%AC%E9%98%B5%E7%9A%84%E5%9D%87%E5%80%BC%E4%B8%8E%E7%A6%BB%E5%B7%AE%E9%98%B5%E5%90%84%E8%87%AA%E4%B8%BA%E6%A0%B7%E6%9C%AC%E9%98%B5.html" title="eg.1.4.1 二元样本阵的均值与离差阵各自为样本阵">eg.1.4.1 二元样本阵的均值与离差阵各自为样本阵 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

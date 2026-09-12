@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.4.1 正态样本阵线性变换的充要条件">
+  <title>证明过程 1.4.1 正态样本阵线性变换的充要条件 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.4.1 正态样本阵线性变换的充要条件</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">第一步 把变换拉直</a></li>
+          <li><a href="#sec-2">第二步 均值与混合积</a></li>
+          <li><a href="#sec-3">第三步 协差阵</a></li>
+          <li><a href="#sec-4">第四步 形状判据</a></li>
+          <li><a href="#sec-5">第五步 拼回定理</a></li>
+          <li><a href="#sec-6">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.4.1 正态样本阵线性变换的充要条件</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里定理 1.4.1 的推导，课件第 65 页，张润楚书第 15 页。定理说的是，样本阵 $\mathbf{X}$ 经变换 $\mathbf{Y}=A\mathbf{X}B$ 之后仍然是正态样本阵，要且只要</p>
+<p>(a) $A1_n=\alpha 1_m$ 或者 $B'\boldsymbol{\mu}=0$；</p>
+<p>(b) $AA'=\beta I$ 或者 $B'\Sigma B=0$。</p>
+<p>课件把这个推导压成了两行，其中有两处容易跳过去。一处是均值的混合积化简，$(B'\otimes A)(\boldsymbol{\mu}\otimes 1_n)=(B'\boldsymbol{\mu})\otimes(A1_n)$；另一处是协差阵的形状判据，即 $B'\Sigma B\otimes AA'$ 形如 $\Sigma^*\otimes I_m$ 当且仅当 $AA'=\beta I$ 或者 $B'\Sigma B=0$。下面把这两处连同前后每一步补齐。</p>
+<p>记号先交代。$\mathbf{X}=(\mathbf{x}_1,\cdots,\mathbf{x}_n)'$ 是 $n\times p$ 阶样本阵，各行 $\mathbf{x}_i$ 独立同分布于 $N_p(\boldsymbol{\mu},\Sigma)$。$A$ 是 $m\times n$ 阶的常数阵，$B$ 是 $p\times q$ 阶的常数阵，$\mathbf{Y}=A\mathbf{X}B$ 是 $m\times q$ 阶的。拉直一律按列，记号 $\mathbf{X}^V$ 与正文 (1.4.1) 一致。</p>
+<hr>
+<h2 id="sec-1">第一步 把变换拉直</h2>
+<p>样本阵这一概念落在拉直向量上。由正文 (1.4.2)，$\mathbf{X}$ 为样本阵等价于</p>
+<p>$$\mathbf{X}^V\sim N_{np}(\boldsymbol{\mu}\otimes 1_n,\ \Sigma\otimes I_n). \tag{1}$$</p>
+<p>用正文 (1.4.1) 的恒等式 $\mathrm{vec}(A\mathbf{X}B)=(B'\otimes A)\mathrm{vec}(\mathbf{X})$，把 $\mathbf{Y}$ 也拉直，</p>
+<p>$$\mathbf{Y}^V=(B'\otimes A)\mathbf{X}^V. \tag{2}$$</p>
+<p>(1) 说 $\mathbf{X}^V$ 是 $np$ 维正态向量，(2) 说 $\mathbf{Y}^V$ 是它的线性变换。正态向量经过线性变换仍为正态向量，所以 (2) 之后 $\mathbf{Y}$ 一定是正态随机阵，后面的工作只剩两件，算出 $\mathbf{Y}^V$ 的均值与协差阵，再判断它们能不能写成样本阵的那两种形状。正态性本身从头到尾不用再验证。</p>
+<hr>
+<h2 id="sec-2">第二步 均值与混合积</h2>
+<p>按 (2) 对 $\mathbf{Y}^V$ 取期望，常数阵 $(B'\otimes A)$ 提到期望外面，</p>
+<p>$$E(\mathbf{Y}^V)=(B'\otimes A)E(\mathbf{X}^V)=(B'\otimes A)(\boldsymbol{\mu}\otimes 1_n). \tag{3}$$</p>
+<p>要算的是 $(B'\otimes A)(\boldsymbol{\mu}\otimes 1_n)$。这里 $\boldsymbol{\mu}$ 是 $p$ 维列向量，$1_n$ 是 $n$ 维列向量，$B'$ 是 $q\times p$ 阶的，$A$ 是 $m\times n$ 阶的。用 Kronecker 积的混合积性质，把两个因子分别作用到对应的向量上，再拼起来，</p>
+<p>$$(B'\otimes A)(\boldsymbol{\mu}\otimes 1_n)=(B'\boldsymbol{\mu})\otimes(A1_n). \tag{4}$$</p>
+<p>这一步值得单独写一遍，因为它是整个化简里最容易当成显然的一处。混合积对一般的矩阵与向量成立，</p>
+<p>$$(C\otimes D)(\mathbf{u}\otimes\mathbf{v})=(C\mathbf{u})\otimes(D\mathbf{v}),$$</p>
+<p>其中 $C$ 是 $r\times p$ 阶、$D$ 是 $m\times n$ 阶的常数阵，$\mathbf{u}$ 是 $p$ 维、$\mathbf{v}$ 是 $n$ 维的向量。把 $C=B'$、$D=A$、$\mathbf{u}=\boldsymbol{\mu}$、$\mathbf{v}=1_n$ 代进去就是 (4)。为什么这条成立，从 Kronecker 积的定义就能看出来。$C\otimes D$ 的分块形式是 $(c_{ij}D)$，$\mathbf{u}\otimes\mathbf{v}$ 按 $\mathbf{u}$ 的分量分成 $p$ 块，第 $j$ 块是 $u_j\mathbf{v}$。逐块相乘，结果的第 $i$ 块是</p>
+<p>$$\sum_{j=1}^{p}(c_{ij}D)(u_j\mathbf{v})=\left(\sum_{j=1}^{p}c_{ij}u_j\right)D\mathbf{v},$$</p>
+<p>其中 $\sum_j c_{ij}u_j$ 正是 $C\mathbf{u}$ 的第 $i$ 个分量。把 $r$ 个块合起来，右边就是 $(C\mathbf{u})\otimes(D\mathbf{v})$，混合积得证。于是</p>
+<p>$$E(\mathbf{Y}^V)=B'\boldsymbol{\mu}\otimes A1_n, \tag{5}$$</p>
+<p>它的维数是 $qm$，与 $\mathbf{Y}^V$ 的分量个数 $mq$ 相符。这一步的意义是把"$B'$ 动、$A$ 动"这两件事拆开了，$B'$ 只作用在变量方向的 $\boldsymbol{\mu}$ 上，$A$ 只作用在观测方向的 $1_n$ 上，两步互不干预，这是 (4) 之所以可能的原因。</p>
+<hr>
+<h2 id="sec-3">第三步 协差阵</h2>
+<p>同样按 (2)，正态向量的线性变换有 $\mathrm{Cov}(C\mathbf{z})=C\mathrm{Cov}(\mathbf{z})C'$，取 $C=B'\otimes A$ 与 $\mathbf{z}=\mathbf{X}^V$，</p>
+<p>$$\mathrm{Cov}(\mathbf{Y}^V)=(B'\otimes A)(\Sigma\otimes I_n)(B'\otimes A)'. \tag{6}$$</p>
+<p>先合并左边两个因子，用一次混合积，$(B'\otimes A)(\Sigma\otimes I_n)=(B'\Sigma)\otimes(AI_n)=(B'\Sigma)\otimes A$。再处理转置。Kronecker 积的转置按因子逐个转置，$(B'\otimes A)'=B\otimes A'$，把它乘上去，</p>
+<p>$$\mathrm{Cov}(\mathbf{Y}^V)=\big((B'\Sigma)\otimes A\big)(B\otimes A')=(B'\Sigma B)\otimes(AA'). \tag{7}$$</p>
+<p>第二个等号又用了一次混合积，$(B'\Sigma)\otimes A$ 与 $B\otimes A'$ 各自把左、右两块相乘。把 (5) 与 (7) 合起来，</p>
+<p>$$\mathbf{Y}^V\sim N_{mq}\big(B'\boldsymbol{\mu}\otimes A1_n,\ (B'\Sigma B)\otimes(AA')\big). \tag{8}$$</p>
+<p>到这里 $\mathbf{Y}$ 的分布已经完全确定，剩下的只是判断它是不是样本阵。</p>
+<hr>
+<h2 id="sec-4">第四步 形状判据</h2>
+<p>$\mathbf{Y}$ 是正态样本阵，等价于 (8) 能写成样本阵的形状，也就是均值形如 $\boldsymbol{\mu}^*\otimes 1_m$、协差阵形如 $\Sigma^*\otimes I_m$，其中 $\boldsymbol{\mu}^*$ 是 $q$ 维向量，$\Sigma^*$ 是 $q$ 阶阵。均值与协差阵各管一半，分开来判。</p>
+<h3>均值的判据</h3>
+<p>记 $\mathbf{u}=B'\boldsymbol{\mu}$（$q$ 维）、$\mathbf{v}=A1_n$（$m$ 维），(5) 给出的均值是 $\mathbf{u}\otimes\mathbf{v}$。要它等于某个 $\boldsymbol{\mu}^*\otimes 1_m$，充要条件是 $\mathbf{v}=\alpha 1_m$ 或者 $\mathbf{u}=0$。</p>
+<p>必要性这样看。若 $\mathbf{u}\ne0$，取一个分量 $u_i\ne0$。把 $\mathbf{u}\otimes\mathbf{v}$ 按 $\mathbf{u}$ 的分量分成 $q$ 块，第 $i$ 块是 $u_i\mathbf{v}$；而 $\boldsymbol{\mu}^*\otimes 1_m$ 的第 $i$ 块是 $\mu_i^*1_m$。两块必须相等，$u_i\mathbf{v}=\mu_i^*1_m$，两边除以非零的 $u_i$，得 $\mathbf{v}=\frac{\mu_i^*}{u_i}1_m$，即 $\mathbf{v}$ 是 $1_m$ 的倍数。若 $\mathbf{u}=0$，左边整个是零向量，只要取 $\boldsymbol{\mu}^*=0$ 就成，对 $\mathbf{v}$ 没有额外要求。</p>
+<p>充分性反过来看。若 $\mathbf{v}=\alpha 1_m$，则 $\mathbf{u}\otimes\mathbf{v}=\mathbf{u}\otimes\alpha 1_m=\alpha\mathbf{u}\otimes 1_m$，取 $\boldsymbol{\mu}^*=\alpha\mathbf{u}$ 即可；若 $\mathbf{u}=0$，左边是零向量，取 $\boldsymbol{\mu}^*=0$ 即可。</p>
+<p>把 $\mathbf{u}=B'\boldsymbol{\mu}$、$\mathbf{v}=A1_n$ 代回去，$\mathbf{v}=\alpha 1_m$ 即 $A1_n=\alpha 1_m$，$\mathbf{u}=0$ 即 $B'\boldsymbol{\mu}=0$，两条合起来正是条件 (a)。</p>
+<h3>协差阵的判据</h3>
+<p>记 $P=B'\Sigma B$ 与 $Q=AA'$，$P$ 与 $Q$ 都是半正定阵，阶数分别是 $q$ 与 $m$。(7) 给出的协差阵是 $P\otimes Q$。要它等于某个 $\Sigma^*\otimes I_m$，充要条件是 $Q=\beta I_m$ 或者 $P=0$。</p>
+<p>充分性先看。若 $Q=\beta I_m$，则 $P\otimes Q=P\otimes\beta I_m=\beta(P\otimes I_m)$，取 $\Sigma^*=\beta P$ 即可。若 $P=0$，则 $P\otimes Q=0$，而零阵总可以写成 $0\otimes I_m$，取 $\Sigma^*=0$ 即可。</p>
+<p>必要性要动一点手笔。假设 $P\otimes Q=R\otimes I_m$ 对某个 $q$ 阶阵 $R$ 成立。取任意 $m$ 阶阵 $W$。$R\otimes I_m$ 与 $I_q\otimes W$ 可交换，逐个因子看就是 $(R\otimes I_m)(I_q\otimes W)=R\otimes W=(I_q\otimes W)(R\otimes I_m)$。既然 $P\otimes Q$ 等于 $R\otimes I_m$，它也与 $I_q\otimes W$ 可交换，用 $I_q\otimes W$ 左、右各乘一次 $P\otimes Q$，两次的结果应当相同，</p>
+<p>$$(P\otimes Q)(I_q\otimes W)=(I_q\otimes W)(P\otimes Q). \tag{9}$$</p>
+<p>左边用混合积得 $P\otimes(QW)$，右边得 $P\otimes(WQ)$，移项合并，</p>
+<p>$$P\otimes(QW-WQ)=0. \tag{10}$$</p>
+<p>Kronecker 积为零阵当且仅当两个因子至少有一个为零阵，它的每个元素都是 $p_{ij}$ 与 $Z_{kl}$ 的乘积。下面分 $P$ 是否为零阵来看。若 $P=0$，已经落在结论里，不必再论。若 $P\ne0$，则 (10) 要求 $QW-WQ=0$ 对任意 $W$ 成立。取遍 $W=E_{kl}$（只在 $(k,l)$ 位置为 $1$ 的阵），可以让 $Q$ 的每一个非对角元都受一次约束，约束的结果是这些非对角元全为零；再取 $W$ 为对角阵，得对角元全相等。合起来 $Q=\beta I_m$。换个说法，与一切 $m$ 阶阵都交换的方阵是单位阵的倍数，这是线性代数里现成的结论，(10) 等于说 $Q$ 落在矩阵代数的中心里。</p>
+<p>把 $P=B'\Sigma B$、$Q=AA'$ 代回去，$Q=\beta I_m$ 即 $AA'=\beta I$，$P=0$ 即 $B'\Sigma B=0$，两条合起来正是条件 (b)。</p>
+<hr>
+<h2 id="sec-5">第五步 拼回定理</h2>
+<p>条件 (a) 与 (b) 各自二选一，两个都必须对上。它们同时成立时，均值取形状 $\boldsymbol{\mu}^*=\alpha B'\boldsymbol{\mu}$，协差阵取形状 $\Sigma^*=\beta B'\Sigma B$，(8) 因此可以写成</p>
+<p>$$\mathbf{Y}^V\sim N_{mq}\big(\alpha B'\boldsymbol{\mu}\otimes 1_m,\ \beta B'\Sigma B\otimes I_m\big),$$</p>
+<p>这正是样本阵的形状，$\mathbf{Y}$ 是来自 $N_q(\alpha B'\boldsymbol{\mu},\beta B'\Sigma B)$ 的样本，定理证毕。$\square$</p>
+<p>退化那两条支路与末句的结论相容。若 (a) 走的是 $B'\boldsymbol{\mu}=0$ 这一支，末句里的均值 $\alpha B'\boldsymbol{\mu}$ 无论 $\alpha$ 取何值都是零，与实际均值相符。若 (b) 走的是 $B'\Sigma B=0$ 这一支，末句里的协差阵 $\beta B'\Sigma B$ 是零阵，也与实际协差阵相符。两支情形下 $\mathbf{Y}$ 的分布都是退化的正态，这里仍按满秩叙述。</p>
+<hr>
+<h2 id="sec-6">对拍</h2>
+<p>用两个特例核一遍。取 $A=n^{-1}1_n'$ 与 $B=I_p$，此时 $m=1$，$q=p$。$A1_n=n^{-1}1_n'1_n=1$ 给出 $\alpha=1$，$AA'=n^{-1}1_n'1_n=n^{-1}$ 是 $1$ 阶阵，写成 $\beta I_1$ 即 $\beta=n^{-1}$，又 $B'\boldsymbol{\mu}=\boldsymbol{\mu}$、$B'\Sigma B=\Sigma$。定理给出 $\mathbf{Y}$ 是 $N_p(\boldsymbol{\mu},\frac1n\Sigma)$ 的样本，与推论 1.4.1 一致。</p>
+<p>再取 $A=(1,-1)$ 与 $B=I_p$，此时 $n=2$。$A1_2=0$ 给出 $\alpha=0$，$AA'=(1,-1)\binom{1}{-1}=2$ 是 $1$ 阶阵，给出 $\beta=2$。定理给出 $\mathbf{Y}$ 是 $N_p(0,2\Sigma)$ 的样本，与正文里那个相邻观测之差一致。</p>
+<p>协差阵的判据本身也核一遍。若 $AA'=\beta I_m$ 而 $B=I_p$，则 $Q=I_m$、$P=\Sigma$、$\Sigma^*=\beta\Sigma$；若 $B'\Sigma B=0$ 而 $A=I_n$，则 $P=0$、$\Sigma^*=0$。两支情形的 $\Sigma^*$ 都按第四步的充分性取到，与定理末句 $\beta B'\Sigma B$ 在 $\beta=1$ 或 $B'\Sigma B=0$ 时的取值相同，没有多出别的路径。</p>
+<blockquote>
+<p>顺带说明判据的表述。有时会看到"$\Sigma^*\otimes I_m$ 是 $I_m$ 的倍数"这类说法，按字面读与阶数不合，$\Sigma^*\otimes I_m$ 是 $qm$ 阶的，与 $m$ 阶的 $I_m$ 无法比较倍数。真正需要的是上面第四步那一条，$P\otimes Q$ 形如 $\Sigma^*\otimes I_m$ 当且仅当 $Q=\beta I_m$ 或 $P=0$，它与定理的条件 (b) 直接对上。</p>
+</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.1-%E5%A4%9A%E9%87%8D%E7%9B%B8%E5%85%B3%E9%87%8C%E6%9C%80%E4%BC%98%E7%BA%BF%E6%80%A7%E9%A2%84%E6%B5%8B%E7%9A%84%E6%9C%80%E5%B0%8F%E6%96%B9%E5%B7%AE.html" title="证明过程 1.3.1 多重相关里最优线性预测的最小方差">← 证明过程 1.3.1 多重相关里最优线性预测的最小方差</a><a class="pager-home" href="./">目录</a><a href="eg.1.1.1-%E4%BA%8C%E5%85%83%E6%8C%87%E6%95%B0%E5%AF%86%E5%BA%A6%E7%9A%84%E5%88%86%E5%B8%83%E5%87%BD%E6%95%B0.html" title="eg.1.1.1 二元指数密度的分布函数">eg.1.1.1 二元指数密度的分布函数 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

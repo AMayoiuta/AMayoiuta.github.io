@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.1.4.1 二元样本阵的均值与离差阵各自为样本阵">
+  <title>eg.1.4.1 二元样本阵的均值与离差阵各自为样本阵 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.4.1 二元样本阵的均值与离差阵各自为样本阵</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">分块与参数</a></li>
+          <li><a href="#sec-2">第一块的分布</a></li>
+          <li><a href="#sec-3">第二块的分布</a></li>
+          <li><a href="#sec-4">独立性核对</a></li>
+          <li><a href="#sec-5">带数字走一遍</a></li>
+          <li><a href="#sec-6">对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.1.4.1 二元样本阵的均值与离差阵各自为样本阵</h1>
+<p>本例对应 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.4.5 节的推论 1.4.2，课件第 67 到第 68 页，张润楚书第 14 到第 15 页。取 $p=2$、$n=3$，把第一列与第二列残差化之后各自的分布写出来，再用一组具体数字把 $\Sigma_{2\cdot1}$ 与 $|\Sigma|$ 对拍。取 $\sigma_{11}=4$、$\sigma_{12}=1$、$\sigma_{22}=3$，即</p>
+<p>$$\Sigma=\begin{pmatrix}4&amp;1\\1&amp;3\end{pmatrix}.$$</p>
+<hr>
+<h2 id="sec-1">分块与参数</h2>
+<p>推论 1.4.2 里 $p_1=p_2=1$ 时，$\mathbf{X}=(\mathbf{X}_1,\mathbf{X}_2)$ 就是按列把样本阵切开。$\mathbf{X}_1$ 是第一列，是一个 $3\times1$ 的样本阵；$\mathbf{X}_2$ 是第二列。残差列按推论写成</p>
+<p>$$\mathbf{X}_{2\cdot1}=\mathbf{X}_2-\mathbf{X}_1\Sigma_{11}^{-1}\Sigma_{12}=\mathbf{X}_2-\mathbf{X}_1\cdot\frac{1}{\sigma_{11}}\cdot\sigma_{12}=\mathbf{X}_2-\frac{\sigma_{12}}{\sigma_{11}}\mathbf{X}_1,$$</p>
+<p>最后一步是因为 $\Sigma_{11}=\sigma_{11}$ 与 $\Sigma_{12}=\sigma_{12}$ 都退成数。代入数字，系数是 $\frac{\sigma_{12}}{\sigma_{11}}=\frac14$，所以</p>
+<p>$$\mathbf{X}_{2\cdot1}=\mathbf{X}_2-\frac14\mathbf{X}_1.$$</p>
+<p>按推论 1.4.2，$\mathbf{X}_1$ 与 $\mathbf{X}_{2\cdot1}$ 互相独立，各自是样本阵，参数分别是</p>
+<p>$$\mu_1\ \text{与}\ \Sigma_{11}=4;\qquad \mu_{2\cdot1}=\mu_2-\frac14\mu_1\ \text{与}\ \Sigma_{2\cdot1}=\sigma_{22}-\frac{\sigma_{12}^2}{\sigma_{11}}.$$</p>
+<hr>
+<h2 id="sec-2">第一块的分布</h2>
+<p>$\mathbf{X}_1$ 是 $3\times1$ 的样本阵，按推论 1.4.2 它是 $N_1(\mu_1,4)$ 的样本，也就是它的三行独立同分布于 $N(\mu_1,4)$。一元正态写成 $N_1$ 只是把 $p=2$ 的记法降一维，样本阵这一形状没有变，仍是三行一列。</p>
+<hr>
+<h2 id="sec-3">第二块的分布</h2>
+<p>先把 $\Sigma_{2\cdot1}$ 算出来，</p>
+<p>$$\Sigma_{2\cdot1}=\sigma_{22}-\frac{\sigma_{12}^2}{\sigma_{11}}=3-\frac{1^2}{4}=3-\frac14=\frac{11}{4}.$$</p>
+<p>均值是 $\mu_{2\cdot1}=\mu_2-\frac14\mu_1$。于是 $\mathbf{X}_{2\cdot1}$ 是 $N_1\!\left(\mu_2-\frac14\mu_1,\ \frac{11}{4}\right)$ 的样本，三行独立同分布。残差列的方差只有 $\frac{11}{4}$，比第二列本来的方差 $3$ 小，减掉的那一块是</p>
+<p>$$3-\frac{11}{4}=\frac14=\frac{\sigma_{12}^2}{\sigma_{11}},$$</p>
+<p>正是第一列能线性解释的那部分。第一列与第二列的相关越强，这一块越大，残差列收得越紧。</p>
+<hr>
+<h2 id="sec-4">独立性核对</h2>
+<p>按定理 1.4.2，$\mathbf{X}_1$ 与 $\mathbf{X}_{2\cdot1}$ 独立要看 $B'\Sigma D$ 或 $AC'$ 是否为零。这里 $A=C=I_3$，$B=\begin{pmatrix}1\\0\end{pmatrix}$，$D=\begin{pmatrix}-\sigma_{12}/\sigma_{11}\\1\end{pmatrix}=\begin{pmatrix}-1/4\\1\end{pmatrix}$。先算中间的 $\Sigma D$，</p>
+<p>$$\Sigma D=\begin{pmatrix}4&amp;1\\1&amp;3\end{pmatrix}\begin{pmatrix}-1/4\\1\end{pmatrix}=\begin{pmatrix}4\cdot(-1/4)+1\cdot1\\1\cdot(-1/4)+3\cdot1\end{pmatrix}=\begin{pmatrix}0\\11/4\end{pmatrix},$$</p>
+<p>第一块为零是因为 $-\sigma_{11}\cdot\frac{\sigma_{12}}{\sigma_{11}}+\sigma_{12}=0$。再左乘 $B'=(1,0)$，只取第一块，</p>
+<p>$$B'\Sigma D=(1,0)\begin{pmatrix}0\\11/4\end{pmatrix}=0.$$</p>
+<p>条件 $B'\Sigma D=0$ 成立，定理 1.4.2 判定 $\mathbf{X}_1$ 与 $\mathbf{X}_{2\cdot1}$ 独立，与推论 1.4.2 的结论一致。</p>
+<hr>
+<h2 id="sec-5">带数字走一遍</h2>
+<p>取一个具体的 $3\times2$ 样本阵</p>
+<p>$$\mathbf{X}=\begin{pmatrix}2&amp;1\\3&amp;4\\1&amp;0\end{pmatrix},$$</p>
+<p>两列分别是 $\mathbf{X}_1=(2,3,1)'$ 与 $\mathbf{X}_2=(1,4,0)'$。残差列逐行减去 $\frac14$ 倍的第一列，</p>
+<p>$$\mathbf{X}_{2\cdot1}=\mathbf{X}_2-\frac14\mathbf{X}_1=\begin{pmatrix}1\\4\\0\end{pmatrix}-\frac14\begin{pmatrix}2\\3\\1\end{pmatrix}=\begin{pmatrix}1-0.5\\4-0.75\\0-0.25\end{pmatrix}=\begin{pmatrix}0.5\\3.25\\-0.25\end{pmatrix}.$$</p>
+<p>三列的样本均值依次是</p>
+<p>$$\bar{x}_1=\frac{2+3+1}{3}=2,\qquad \bar{x}_2=\frac{1+4+0}{3}=\frac53,\qquad \bar{x}_{2\cdot1}=\frac{0.5+3.25-0.25}{3}=\frac{3.5}{3}=\frac76.$$</p>
+<p>这里可以核一条线性关系，残差列的样本均值应当等于第二列的样本均值减去 $\frac14$ 倍第一列的样本均值，</p>
+<p>$$\bar{x}_2-\frac14\bar{x}_1=\frac53-\frac12=\frac{10-3}{6}=\frac76=\bar{x}_{2\cdot1},$$</p>
+<p>两边相等。残差列是 $\mathbf{X}$ 的列的线性组合，所以样本均值也按同一个系数跟着走，上面的数目符合这条规律。</p>
+<hr>
+<h2 id="sec-6">对拍</h2>
+<p>上面 $\Sigma_{2\cdot1}$ 是由定义式算出来的，用分块行列式再算一次，看两处是否落在同一个数上。</p>
+<h3>用 $|\Sigma|=\sigma_{11}\Sigma_{2\cdot1}$ 对拍</h3>
+<p>分块矩阵的行列式有恒等式 $|\Sigma|=\sigma_{11}\Sigma_{2\cdot1}$，其中 $\Sigma_{2\cdot1}$ 是 $\Sigma_{11}$ 在 $\Sigma$ 里的 Schur 补。左端直接算，</p>
+<p>$$|\Sigma|=\sigma_{11}\sigma_{22}-\sigma_{12}^2=4\cdot3-1^2=11.$$</p>
+<p>右端按前面算出的 $\Sigma_{2\cdot1}=\frac{11}{4}$ 算，</p>
+<p>$$\sigma_{11}\Sigma_{2\cdot1}=4\cdot\frac{11}{4}=11.$$</p>
+<p>两边都是 $11$，而 $\Sigma_{2\cdot1}$ 本身等于 $\frac{11}{4}$。换一个方向写，$\Sigma_{2\cdot1}=\frac{|\Sigma|}{\sigma_{11}}=\frac{11}{4}$，与定义式的计算结果一致。</p>
+<p>这次对拍盯住的是 $\sigma_{11}$ 在分母上的位置。若把 $\Sigma_{2\cdot1}$ 误写成 $\sigma_{22}-\Sigma_{21}\Sigma_{11}\Sigma_{12}$（用 $\sigma_{11}$ 本身而不是它的逆），算出来是 $3-4=-1$，此时 $\sigma_{11}\Sigma_{2\cdot1}=-4$，与 $|\Sigma|=11$ 差出 $15$，一处就对不上。反过来若误写成 $\sigma_{22}-\frac{\sigma_{12}}{\sigma_{11}^2}$，得到 $3-\frac{1}{16}=\frac{47}{16}$，乘回 $\sigma_{11}$ 是 $\frac{47}{4}$，也与 $11$ 不合。行列式这条恒等式把定义式里的每一下乘除都锁住了。</p>
+<h3>用样本均值的分布对拍</h3>
+<p>同一个 $\Sigma$ 还可以核一条与残差列无关的结论。按推论 1.4.1，$n=3$ 时样本均值服从 $N_2(\boldsymbol{\mu},\frac13\Sigma)$，其中</p>
+<p>$$\frac13\Sigma=\frac13\begin{pmatrix}4&amp;1\\1&amp;3\end{pmatrix}=\begin{pmatrix}4/3&amp;1/3\\1/3&amp;1\end{pmatrix}.$$</p>
+<p>上面那个具体样本阵的样本均值是 $\bar{\mathbf{x}}=\left(2,\frac53\right)'$，它是 $N_2(\boldsymbol{\mu},\frac13\Sigma)$ 的一次实现。这条核对的是 $n$ 在样本均值协差阵里出现的方式，$n=3$ 给出因子 $\frac13$；1.4.4 节另有一条结论说样本均值与离差阵独立，这两条合起来意味着 $\bar{\mathbf{x}}$ 的取值与这一组残差列的散布互不影响。</p>
+<p>两条对拍都落在预期上，说明推论 1.4.2 给出的 $\Sigma_{2\cdot1}=\frac{11}{4}$、残差列的参数以及那份独立性，在这个二元三观测的例子上一一对得上。</p><nav class="pager"><a href="eg.1.3.1-%E4%B8%89%E4%B8%AA%E7%8B%AC%E7%AB%8B%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E7%9A%84%E5%92%8C%E7%9A%84%E6%9D%A1%E4%BB%B6%E5%88%86%E5%B8%83.html" title="eg.1.3.1 三个独立正态向量的和的条件分布">← eg.1.3.1 三个独立正态向量的和的条件分布</a><a class="pager-home" href="./">目录</a><a href="eg.1.5.1-%E6%A0%87%E5%BA%A6%E6%B7%B7%E5%90%88%E9%80%A0%E5%87%BA%E7%9A%84%E4%B8%A4%E4%B8%AA%E7%90%83%E5%BD%A2%E5%88%86%E5%B8%83.html" title="eg.1.5.1 标度混合造出的两个球形分布">eg.1.5.1 标度混合造出的两个球形分布 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>
