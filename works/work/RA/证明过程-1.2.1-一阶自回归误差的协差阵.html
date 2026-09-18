@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 1.2.1 一阶自回归误差的协差阵">
+  <title>证明过程 1.2.1 一阶自回归误差的协差阵 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.2.1 一阶自回归误差的协差阵</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">把递推式解开</a></li>
+          <li><a href="#sec-2">$E(e_i^2)$ 的等比级数求和</a></li>
+          <li><a href="#sec-3">一般两项的协方差</a></li>
+          <li><a href="#sec-4">矩阵形式</a></li>
+          <li><a href="#sec-5">$|\varphi|&lt;1$ 用在哪些地方</a></li>
+          <li><a href="#sec-6">用两条独立的路线对拍</a></li>
+          <li><a href="#sec-7">一处容易掉进去的陷阱</a></li>
+          <li><a href="#sec-8">关于条件的宽严</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.2.1 一阶自回归误差的协差阵</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a> 1.2 节里关于 $\operatorname{Cov}(e)$ 的第二类情形，课件第 23 页。课件写道，$y_1,y_2,\dots,y_n$ 往往相关，反映在误差项上就是误差项的自相关性，最简单的一阶自回归形式是</p>
+<p>$$e_i=\varphi e_{i-1}+\varepsilon_i,\qquad |\varphi|&lt;1,$$</p>
+<p>其中 $\varepsilon_i$ 独立同分布，$E(\varepsilon_i)=0$，$\operatorname{Var}(\varepsilon_i)=\sigma_\varepsilon^2$，于是</p>
+<p>$$\operatorname{Cov}(e)=\frac{\sigma_\varepsilon^2}{1-\varphi^2}\begin{pmatrix}1&amp;\varphi&amp;\cdots&amp;\varphi^{n-1}\\\varphi&amp;1&amp;\cdots&amp;\varphi^{n-2}\\\vdots&amp;\vdots&amp;\ddots&amp;\vdots\\\varphi^{n-1}&amp;\varphi^{n-2}&amp;\cdots&amp;1\end{pmatrix}.$$</p>
+<p>课件把这个矩阵直接列了出来，没有给出推导。下面把每一步补齐，包括 $E(e_i^2)$ 那个等比级数的求和，并交代 $|\varphi|&lt;1$ 这个条件具体用在哪些地方。末尾用两条独立的路线对拍，另外查出一件事，课件那个矩阵隐含了一个它没有写出来的前提。</p>
+<p>记号沿用 1.2 节。$e_1,e_2,\dots,e_n$ 是误差序列，$\varepsilon_i$ 是驱动它的噪声序列，递推式假定了 $e_0$ 已经存在。下面凡不带课件编号的式子，编号是本篇自己按出现次序排的。</p>
+<hr>
+<h2 id="sec-1">把递推式解开</h2>
+<p>递推式只给出相邻两项之间的关系，要算若干项的联合二阶矩，第一步是把它解成一个显式表达式。把 $e_{i-1}=\varphi e_{i-2}+\varepsilon_{i-1}$ 代回去，再往下代，重复 $m$ 步得</p>
+<p>$$e_i=\varepsilon_i+\varphi e_{i-1}=\varepsilon_i+\varphi\varepsilon_{i-1}+\varphi^2e_{i-2}=\cdots=\sum_{k=0}^{m-1}\varphi^k\varepsilon_{i-k}+\varphi^me_{i-m}. \tag{1}$$</p>
+<p>尾项里既有 $\varphi^m$ 也有 $e_{i-m}$。让 $m$ 趋于无穷，若 $\varphi^m\to0$ 而 $e_{i-m}$ 的二阶矩一致有界，尾项在均方意义下趋于零，留下一个无穷级数</p>
+<p>$$e_i=\sum_{k=0}^{\infty}\varphi^k\varepsilon_{i-k}. \tag{2}$$</p>
+<p>这一步是整段推导的根，说严谨一些。定义截断和 $e_i^{(m)}=\sum_{k=0}^{m}\varphi^k\varepsilon_{i-k}$，对 $m'&gt;m$ 计算两者的均方距离。展开平方之后交叉项全为零，因为不同时刻的 $\varepsilon$ 两两不相关而且均值为零，只剩下平方项</p>
+<p>$$E\left(e_i^{(m')}-e_i^{(m)}\right)^2=\sigma_\varepsilon^2\sum_{k=m+1}^{m'}\varphi^{2k}\le\sigma_\varepsilon^2\frac{\varphi^{2(m+1)}}{1-\varphi^2}\longrightarrow0,\qquad m\longrightarrow\infty. \tag{3}$$</p>
+<p>末一个不等号把余项放大成整个尾巴的和，这一步要求 $1-\varphi^2&gt;0$。(3) 式说明截断和是均方意义下的柯西列，极限存在，(2) 式就是把这个极限记作 $e_i$。</p>
+<p>级数在均方意义下绝对可和，因为 $\sum_k|\varphi|^kE|\varepsilon_{i-k}|$ 有限（$|\varphi|&lt;1$ 而一阶矩由有限方差保证），所以可以逐项取期望，</p>
+<p>$$E(e_i)=\sum_{k=0}^{\infty}\varphi^kE(\varepsilon_{i-k})=0. \tag{4}$$</p>
+<p>这一条是后面所有协方差可以当作二阶混合矩来算的依据，因为只有均值为零时 $\operatorname{Cov}(e_i,e_j)$ 才等于 $E(e_ie_j)$。课件没有单独交代 $E(e_i)=0$，它是递推式加上 $E(\varepsilon_i)=0$ 的推论。</p>
+<hr>
+<h2 id="sec-2">$E(e_i^2)$ 的等比级数求和</h2>
+<p>用 (2) 式把 $e_i$ 写成无穷和，平方后取期望，</p>
+<p>$$E(e_i^2)=E\left(\sum_{k=0}^{\infty}\varphi^k\varepsilon_{i-k}\right)^2=\sum_{k=0}^{\infty}\sum_{l=0}^{\infty}\varphi^k\varphi^lE(\varepsilon_{i-k}\varepsilon_{i-l}).$$</p>
+<p>里面的期望只有两种取值。$k\ne l$ 时下标 $i-k$ 与 $i-l$ 是两个不同时刻，两个 $\varepsilon$ 不相关且均值为零，于是 $E(\varepsilon_{i-k}\varepsilon_{i-l})=E(\varepsilon_{i-k})E(\varepsilon_{i-l})=0$，交叉项一个不留。$k=l$ 时是同一个 $\varepsilon$ 与自己相乘，取值 $\operatorname{Var}(\varepsilon_i)=\sigma_\varepsilon^2$。双重和里只剩对角线这一条，</p>
+<p>$$E(e_i^2)=\sigma_\varepsilon^2\sum_{k=0}^{\infty}\varphi^{2k}. \tag{5}$$</p>
+<p>剩下的求和是一个公比为 $q=\varphi^2$ 的等比级数，把它算出来。先看有限项的部分和 $S_m=\sum_{k=0}^{m}q^k$，用错位相减</p>
+<p>$$qS_m=\sum_{k=1}^{m+1}q^k,\qquad (1-q)S_m=S_m-qS_m=1-q^{m+1}, \tag{6}$$</p>
+<p>所以只要 $q\ne1$ 就有</p>
+<p>$$S_m=\frac{1-q^{m+1}}{1-q}. \tag{7}$$</p>
+<p>把 $q$ 换回 $\varphi^2$。级数收不收敛完全取决于 $q^{m+1}=\varphi^{2(m+1)}$ 这一项，$|\varphi|&lt;1$ 时它趋于零，于是</p>
+<p>$$\sum_{k=0}^{\infty}\varphi^{2k}=\lim_{m\to\infty}\frac{1-\varphi^{2(m+1)}}{1-\varphi^2}=\frac{1}{1-\varphi^2}, \tag{8}$$</p>
+<p>代回 (5) 式，</p>
+<p>$$\operatorname{Var}(e_i)=E(e_i^2)=\frac{\sigma_\varepsilon^2}{1-\varphi^2}. \tag{9}$$</p>
+<p>这就是课件那个矩阵前面那个常数。注意它与 $i$ 无关，与 $n$ 也无关，只用到了 $\varepsilon$ 同方差这一条。$|\varphi|&lt;1$ 在这里管两件事，一是公比 $|\varphi^2|&lt;1$ 保证级数收敛，二是分母 $1-\varphi^2$ 为正。这个 $1-\varphi^2$ 出现在分子还是分母上，是这个公式最容易抄错的地方，下面还会用一个数值例子核一遍。</p>
+<hr>
+<h2 id="sec-3">一般两项的协方差</h2>
+<p>设 $i&gt;j$，记 $k=i-j\ge1$。由 (4) 式，$\operatorname{Cov}(e_i,e_j)=E(e_ie_j)$。把两边的无穷和代入，</p>
+<p>$$E(e_ie_j)=\sum_{l=0}^{\infty}\sum_{m=0}^{\infty}\varphi^l\varphi^mE(\varepsilon_{i-l}\varepsilon_{j-m}).$$</p>
+<p>里面的期望非零当且仅当两个下标相同，即 $i-l=j-m$。把 $k=i-j$ 代进去，条件是 $l=m+k$。满足条件的 $(l,m)$ 只构成一条对角线，把 $l$ 消掉之后 $m$ 从 $0$ 跑到无穷，</p>
+<p>$$E(e_ie_j)=\sigma_\varepsilon^2\sum_{m=0}^{\infty}\varphi^{m+k}\varphi^m=\varphi^k\sigma_\varepsilon^2\sum_{m=0}^{\infty}\varphi^{2m}=\frac{\sigma_\varepsilon^2\varphi^k}{1-\varphi^2}. \tag{10}$$</p>
+<p>末一步又用了一次 (8) 式，这是同样的等比级数，只是前面多乘了 $\varphi^k$。$i&lt;j$ 时由协方差对两个变量次序的对称性得到同一个数，于是对一切 $i,j$</p>
+<p>$$\operatorname{Cov}(e_i,e_j)=\frac{\sigma_\varepsilon^2\varphi^{|i-j|}}{1-\varphi^2}. \tag{11}$$</p>
+<p>(11) 式与 (9) 式相容，$i=j$ 时 $|i-j|=0$ 而 $\varphi^0=1$，右端退回 $\sigma_\varepsilon^2/(1-\varphi^2)$。这一点值得当作例行核对，凡是把方差与协方差分开写出来的地方，都要检查令 $i=j$ 之后能不能对上。</p>
+<hr>
+<h2 id="sec-4">矩阵形式</h2>
+<p>把 (11) 式按 $i,j$ 排成 $n$ 阶矩阵。常数 $\sigma_\varepsilon^2/(1-\varphi^2)$ 与 $i,j$ 都无关，提到矩阵外面，</p>
+<p>$$\operatorname{Cov}(e)=\frac{\sigma_\varepsilon^2}{1-\varphi^2}T,\qquad T_{ij}=\varphi^{|i-j|},\qquad i,j=1,\dots,n, \tag{12}$$</p>
+<p>其中</p>
+<p>$$T=\begin{pmatrix}1&amp;\varphi&amp;\varphi^2&amp;\cdots&amp;\varphi^{n-1}\\\varphi&amp;1&amp;\varphi&amp;\cdots&amp;\varphi^{n-2}\\\varphi^2&amp;\varphi&amp;1&amp;\cdots&amp;\varphi^{n-3}\\\vdots&amp;\vdots&amp;\vdots&amp;\ddots&amp;\vdots\\\varphi^{n-1}&amp;\varphi^{n-2}&amp;\varphi^{n-3}&amp;\cdots&amp;1\end{pmatrix}, \tag{13}$$</p>
+<p>正是课件第 23 页写出的那个矩阵。(13) 式的第 $(i,j)$ 元只由 $|i-j|$ 决定，每一条平行于主对角线的线上元素相同，这样的矩阵通常称为托普利兹（Toeplitz）阵。课件没有给它起名字，只把形状列了出来。</p>
+<p>$T$ 有几条附带的性质。它对称，因为 $\varphi^{|i-j|}$ 对 $i$ 与 $j$ 的位置是对称的。它的对角线全是 $1$。它在 $\varphi=0$ 时退化成 $I_n$，此时 (12) 式给出 $\operatorname{Cov}(e)=\sigma_\varepsilon^2I_n$，而递推式退化成 $e_i=\varepsilon_i$，误差之间本来就没有关联，两条路子自洽。它正定，因为它是随机向量 $e$ 的协差阵，而 $c\ne0$ 时 $c'e$ 的方差由 (11) 式算出来是正数，不为零。这一条与 $|\varphi|&lt;1$ 有关，$|\varphi|\ge1$ 时 (12) 式连写都写不出来。</p>
+<hr>
+<h2 id="sec-5">$|\varphi|&lt;1$ 用在哪些地方</h2>
+<p>这个条件在推导里出现了四次，逐一列出来，免得把它当成一句例行公事的假定。</p>
+<p>第一次在 (1) 式到 (2) 式的过渡上，尾项 $\varphi^me_{i-m}$ 要趋于零，靠的是 $\varphi^m\to0$。</p>
+<p>第二次在 (7) 式到 (8) 式的过渡上，公比 $q=\varphi^2$ 必须满足 $|q|&lt;1$ 收敛条件，这等价于 $|\varphi|&lt;1$。若 $|\varphi|\ge1$，部分和 $S_m$ 不收敛，(5) 式的方差发散。</p>
+<p>第三次在分母上。(11) 式里 $1-\varphi^2$ 在分母位置，$\varphi=\pm1$ 时整个式子失去定义。</p>
+<p>第四次在平稳性上。只有 $|\varphi|&lt;1$ 时 (2) 式才把一个与时间起点无关的序列定义出来，协方差只由时间差 $|i-j|$ 决定，(13) 式那种"同一条对角线上元素相同"的写法才讲得通。$\varphi=1$ 时递推式变成 $e_i=e_{i-1}+\varepsilon_i$，这是一个随机游走，$\operatorname{Var}(e_i)$ 由 (9) 式的递推版本得到</p>
+<p>$$\operatorname{Var}(e_i)=\operatorname{Var}(e_{i-1})+\sigma_\varepsilon^2=i\sigma_\varepsilon^2, \tag{14}$$</p>
+<p>方差随 $i$ 线性增长，与 $i$ 无关的协差阵不存在，课件那个矩阵无从谈起。$|\varphi|&gt;1$ 时情况更糟，方差按 $\varphi^{2i}$ 爆炸式增长，级数 (2) 也失去了意义。</p>
+<hr>
+<h2 id="sec-6">用两条独立的路线对拍</h2>
+<p>上面的推导全靠 (2) 式的无穷级数展开，下面换一条不用级数的路线复核。</p>
+<p>第一条路线直接从递推式算方差。记 $v=\operatorname{Var}(e_i)$，并假定它与 $i$ 无关，这一步与上面说的平稳性是同一件事。由 $e_i=\varphi e_{i-1}+\varepsilon_i$，先观察 $e_{i-1}$ 与 $\varepsilon_i$ 的协方差。$\varepsilon_i$ 与 $\varepsilon_{i-1},\varepsilon_{i-2},\dots$ 独立，而 $e_{i-1}$ 只由后面这一串生成，所以 $\varepsilon_i$ 与 $e_{i-1}$ 独立，(4) 式又给出两个均值都为零，</p>
+<p>$$\operatorname{Cov}(e_{i-1},\varepsilon_i)=E(e_{i-1}\varepsilon_i)-E(e_{i-1})E(\varepsilon_i)=0. \tag{15}$$</p>
+<p>于是</p>
+<p>$$v=\operatorname{Var}(\varphi e_{i-1}+\varepsilon_i)=\varphi^2v+2\varphi\operatorname{Cov}(e_{i-1},\varepsilon_i)+\sigma_\varepsilon^2=\varphi^2v+\sigma_\varepsilon^2, \tag{16}$$</p>
+<p>解出 $v=\sigma_\varepsilon^2/(1-\varphi^2)$，与 (9) 式相同。相邻两项的协方差也走递推式，</p>
+<p>$$\operatorname{Cov}(e_i,e_{i-1})=\operatorname{Cov}(\varphi e_{i-1}+\varepsilon_i,e_{i-1})=\varphi\operatorname{Var}(e_{i-1})=\frac{\varphi\sigma_\varepsilon^2}{1-\varphi^2}, \tag{17}$$</p>
+<p>与 (11) 式在 $|i-j|=1$ 时的值相同。两条路线在方差与相邻协方差上都对上，说明 (5) 式那个"双重和只剩对角线"的判断没有出问题。</p>
+<p>第二条路线核对几何衰减这一层结构。记 $\gamma_k=\operatorname{Cov}(e_i,e_{i+k})$，(11) 式说 $\gamma_k=\gamma_0\varphi^k$，于是它必须满足递推关系</p>
+<p>$$\gamma_{k+1}=\varphi\gamma_k,\qquad \gamma_0=\frac{\sigma_\varepsilon^2}{1-\varphi^2}, \tag{18}$$</p>
+<p>以及由它推出的恒等式 $\gamma_1^2=\gamma_0\gamma_2$。把 $\varphi$ 取成 $0.5$、$\sigma_\varepsilon^2$ 取成 $1$，则 $\gamma_0=4/3$，$\gamma_1=2/3$，$\gamma_2=1/3$，两边分别是 $\gamma_1^2=4/9$ 与 $\gamma_0\gamma_2=4/9$，相符。这条恒等式要打个折扣看待，凡是形如 $\gamma_k=C\varphi^k$ 的数列都满足它，不论系数 $C$ 是多少，所以它只能核对衰减的公比，核对不了前面的常数。把 $C$ 也锁住的是 (16) 式那条递推路线。</p>
+<p>再用数字核对一遍 (8) 式那个等比级数。把 $\varphi$ 取成 $0.5$，公比是 $\varphi^2=0.25$，前十一项直接相加</p>
+<p>$$\sum_{k=0}^{10}0.25^k=1+0.25+0.0625+0.015625+0.00390625+\cdots=1.333333, \tag{19}$$</p>
+<p>而闭式给出 $1/(1-0.25)=4/3=1.333333$，两者在小数点后六位上一致，剩下的部分只有 $0.25^{11}=2.4\times10^{-7}$。若在 (5) 式里误把公比写成 $\varphi$ 而不是 $\varphi^2$，同样的加法会给出 $1/(1-0.5)=2$，与 $1.3333$ 相差三分之一。这一核对管的就是指数上那个平方，它是最容易漏掉的地方。</p>
+<hr>
+<h2 id="sec-7">一处容易掉进去的陷阱</h2>
+<p>上面每一步都建立在 (2) 式上，而 (2) 式是把递推式一直向过去展开得到的，这等于默认过程在无穷远的过去就已经在运行。若只从一个确定的起点出发，答案会变一个样子，把这一步单独检查一遍。</p>
+<p>引入移位算子 $A$，它作用在 $e$ 上给出 $(0,e_1,e_2,\dots,e_{n-1})'$，也就是把每个分量往前挪一格。递推式对 $i=1,\dots,n$ 一起写成向量形式是</p>
+<p>$$e=\varphi Ae+\varepsilon,\qquad (I_n-\varphi A)e=\varepsilon. \tag{20}$$</p>
+<p>这个写法给过程规定了一个确定的起点，$e_1$ 只由 $\varepsilon_1$ 生成。$I_n-\varphi A$ 是主对角线全为 $1$、第一条次对角线全为 $-\varphi$ 的下三角阵，它的逆 $M$ 是主对角线全为 $1$、第 $k$ 条次对角线全为 $\varphi^k$ 的下三角阵。令 $n=3$，</p>
+<p>$$M=\begin{pmatrix}1&amp;0&amp;0\\\varphi&amp;1&amp;0\\\varphi^2&amp;\varphi&amp;1\end{pmatrix},\qquad MM'=\begin{pmatrix}1&amp;\varphi&amp;\varphi^2\\\varphi&amp;1+\varphi^2&amp;\varphi+\varphi^3\\\varphi^2&amp;\varphi+\varphi^3&amp;1+\varphi^2+\varphi^4\end{pmatrix}, \tag{21}$$</p>
+<p>于是 $\operatorname{Cov}(e)=\sigma_\varepsilon^2MM'$。这个矩阵与 (12) 式不同。它的第一个对角元是 $\sigma_\varepsilon^2$，不是 $\sigma_\varepsilon^2/(1-\varphi^2)$，对角元彼此不相等。它的非对角元也不成比例，例如 $(1,2)$ 元是 $\varphi\sigma_\varepsilon^2$，而 (11) 式在同样位置给出的是 $\varphi\sigma_\varepsilon^2/(1-\varphi^2)$，后者更大。</p>
+<p>差别全在初始条件。有限起点的写法把 $e_1$ 钉在 $\varepsilon_1$ 上，方差只有 $\sigma_\varepsilon^2$，比平稳值小；随着 $i$ 增大，$\varphi^2$ 的尾部一次次累加，对角元单调上升并趋于平稳值。以 $\varphi=0.5$、$\sigma_\varepsilon^2=1$ 为例，$i=1,2,3$ 处的对角元依次是 $1$、$1.25$、$1.3125$，一级一级地向着 $4/3=1.3333$ 爬升。非对角元同样差一个比例，$(2,3)$ 元在有限起点的写法下是 $\varphi+\varphi^3=0.625$，在平稳写法下是 $\varphi/(1-\varphi^2)=2/3=0.6667$，两者之比是 $0.9375=1-\varphi^4$，这个比例与 $n$ 和 $\sigma_\varepsilon^2$ 都无关，只由 $\varphi$ 决定。</p>
+<p>所以课件第 23 页那个矩阵隐含了一个没有写出来的前提，过程从无穷远的过去就在运行，或者等价地说，起点处的误差已经服从均值为零、方差为 $\sigma_\varepsilon^2/(1-\varphi^2)$ 的分布，并且与后面所有的 $\varepsilon$ 都不相关。补上这一条，(2) 式才成立，(12) 式才对。若省略这一条，从递推式直接解出来的矩阵是 (21) 式那一个。这一次对拍查出的正是这件事，它不在任何一步代数里，藏在 (2) 式的来处。实用上的差别是，$\varphi$ 小、观测多、又只看序列中段的时候，两个矩阵的差衰减得很快；而在序列开头附近的几个观测上，两者的差别不能忽略，用它估计自相关的强度会把开头那几项算轻。</p>
+<hr>
+<h2 id="sec-8">关于条件的宽严</h2>
+<p>最后说明一点。上面全部推导只用到了 $\varepsilon_1,\varepsilon_2,\dots$ 两两不相关、均值全为零、方差同为 $\sigma_\varepsilon^2$ 这三条。课件写的是 $\varepsilon_i$ 独立同分布，这个要求比需要的强。独立性在 (3) 式与 (15) 式这两处出现，而两处真正用到的都只是"不同时刻的 $\varepsilon$ 不相关"，那是独立性的一个推论。写 iid 更省事，代价是把一个更宽松的条件掩盖了起来，读者若在别处遇到不独立但不相关的噪声序列，这套推导照旧成立。这一段是我们补的说明，课件只写了 iid。</p>
+<p>$\square$</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=9721 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E8%AF%AF%E5%B7%AE%E5%8D%8F%E5%B7%AE%E9%98%B5%E7%9A%84%E6%9C%AA%E7%9F%A5%E5%85%83%E7%B4%A0%E8%AE%A1%E6%95%B0.html" title="证明过程 1.1.2 误差协差阵的未知元素计数">← 证明过程 1.1.2 误差协差阵的未知元素计数</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E8%AE%BE%E8%AE%A1%E9%98%B5%E5%88%97%E6%BB%A1%E7%A7%A9%E4%B8%8E%E5%8F%82%E6%95%B0%E5%8F%AF%E4%BC%B0.html" title="证明过程 1.2.2 设计阵列满秩与参数可估">证明过程 1.2.2 设计阵列满秩与参数可估 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

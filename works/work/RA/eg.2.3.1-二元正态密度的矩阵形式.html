@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.2.3.1 二元正态密度的矩阵形式">
+  <title>eg.2.3.1 二元正态密度的矩阵形式 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.3.1 二元正态密度的矩阵形式</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">取定参数</a></li>
+          <li><a href="#sec-2">行列式与逆阵</a></li>
+          <li><a href="#sec-3">两种写法在一个点上的核对</a></li>
+          <li><a href="#sec-4">与 Schur 补对拍</a></li>
+          <li><a href="#sec-5">边际、相关系数与 $\rho$ 的两个身份</a></li>
+  </ol>
+</nav>
+<h1>eg.2.3.1 二元正态密度的矩阵形式</h1>
+<p>这是课件第 17 页的例 2.3.1。课件把 $\mu$ 与 $\Sigma$ 的写法、$|\Sigma|$ 的公式与 $\Sigma^{-1}$ 的形状一并列出来，随即说明二元正态的密度可以写成矩阵形式，中间没有代过任何一个数字。下面取定一组参数，把两种写法在几个点上核对一遍，再与 2.3 节定理 2.3.3 里那个 Schur 补对上。编号是本篇自己的连续编号。</p>
+<h2 id="sec-1">取定参数</h2>
+<p>设</p>
+<p>$$\mu_1=1,\qquad \mu_2=2,\qquad \sigma_1^2=4,\qquad \sigma_2^2=9,\qquad \rho=0.5. \tag{1}$$</p>
+<p>按课件第 17 页的写法，均值向量与协差阵分别是</p>
+<p>$$\mu=\begin{pmatrix}1\\2\end{pmatrix},\qquad \Sigma=\begin{pmatrix}\sigma_1^2&amp;\rho\sigma_1\sigma_2\\\rho\sigma_1\sigma_2&amp;\sigma_2^2\end{pmatrix}=\begin{pmatrix}4&amp;3\\3&amp;9\end{pmatrix}. \tag{2}$$</p>
+<p>右上角那个 $3$ 是 $\rho\sigma_1\sigma_2=0.5\times2\times3=3$，两边对称，所以左下角也是 $3$。这个 $\Sigma$ 是正定的，因为 $\rho=0.5$ 落在 $(-1,1)$ 内，下面算行列式时会看到它为正。</p>
+<h2 id="sec-2">行列式与逆阵</h2>
+<p>先算行列式，两条路一起走。按二阶行列式直接展开，</p>
+<p>$$|\Sigma|=4\times9-3\times3=36-9=27. \tag{3}$$</p>
+<p>按课件给的公式 $|\Sigma|=(1-\rho^2)\sigma_1^2\sigma_2^2$ 再算一遍，</p>
+<p>$$|\Sigma|=(1-0.25)\times4\times9=0.75\times36=27. \tag{4}$$</p>
+<p>两边一致，$27$ 这个数留到最后用。</p>
+<p>逆阵也走两条路。第一条用伴随矩阵除以行列式，</p>
+<p>$$\Sigma^{-1}=\frac{1}{27}\begin{pmatrix}9&amp;-3\\-3&amp;4\end{pmatrix}=\begin{pmatrix}\frac13&amp;-\frac19\\-\frac19&amp;\frac{4}{27}\end{pmatrix}. \tag{5}$$</p>
+<p>第二条用课件给的形状</p>
+<p>$$\Sigma^{-1}=\frac{1}{1-\rho^2}\begin{pmatrix}\frac{1}{\sigma_1^2}&amp;-\frac{\rho}{\sigma_1\sigma_2}\\-\frac{\rho}{\sigma_1\sigma_2}&amp;\frac{1}{\sigma_2^2}\end{pmatrix}=\frac{4}{3}\begin{pmatrix}\frac14&amp;-\frac{1}{12}\\-\frac{1}{12}&amp;\frac19\end{pmatrix}=\begin{pmatrix}\frac13&amp;-\frac19\\-\frac19&amp;\frac{4}{27}\end{pmatrix}, \tag{6}$$</p>
+<p>其中 $1/(1-\rho^2)=4/3$，$-\rho/(\sigma_1\sigma_2)=-0.5/6=-1/12$。两式相同。再用 $\Sigma\Sigma^{-1}=I$ 核一遍，(5) 式的四个乘积依次是</p>
+<p>$$4\times\frac13+3\times\left(-\frac19\right)=\frac43-\frac13=1,\qquad 4\times\left(-\frac19\right)+3\times\frac{4}{27}=-\frac49+\frac49=0, \tag{7}$$</p>
+<p>$$3\times\frac13+9\times\left(-\frac19\right)=1-1=0,\qquad 3\times\left(-\frac19\right)+9\times\frac{4}{27}=-\frac13+\frac43=1, \tag{8}$$</p>
+<p>四个位置都落在单位阵上，(5) 式没有写错。</p>
+<h2 id="sec-3">两种写法在一个点上的核对</h2>
+<p>按定义 2.3.1，矩阵形式的密度是</p>
+<p>$$f(x)=\frac{1}{(2\pi)^{2/2}|\Sigma|^{1/2}}\exp\left\{-\frac12(x-\mu)'\Sigma^{-1}(x-\mu)\right\}=\frac{1}{2\pi\sqrt{27}}\exp\left\{-\frac12Q(x)\right\}, \tag{9}$$</p>
+<p>其中 $Q(x)=(x-\mu)'\Sigma^{-1}(x-\mu)$。标量形式是</p>
+<p>$$f(x_1,x_2)=\frac{1}{2\pi\sigma_1\sigma_2\sqrt{1-\rho^2}}\exp\left\{-\frac{1}{2(1-\rho^2)}B(x_1,x_2)\right\}, \tag{10}$$</p>
+<p>其中 $B$ 是方括号里那一串</p>
+<p>$$B(x_1,x_2)=\frac{(x_1-1)^2}{4}-2\times0.5\times\frac{(x_1-1)(x_2-2)}{6}+\frac{(x_2-2)^2}{9}. \tag{11}$$</p>
+<p>两种写法的前置常数要先对一下。$\sigma_1\sigma_2\sqrt{1-\rho^2}=6\times\frac{\sqrt3}{2}=3\sqrt3=\sqrt{27}$，所以 (10) 式与 (9) 式的分母完全相同。剩下要比的就只有 $Q$ 与 $B$ 的关系。在三个点上各算一遍。</p>
+<table>
+<thead>
+<tr>
+<th>点</th>
+<th>$x-\mu$</th>
+<th>$Q(x)$</th>
+<th>$B(x_1,x_2)$</th>
+<th>$B/(1-\rho^2)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(0,0)$</td>
+<td>$(-1,-2)'$</td>
+<td>$13/27$</td>
+<td>$13/36$</td>
+<td>$13/27$</td>
+</tr>
+<tr>
+<td>$(1,2)$</td>
+<td>$(0,0)'$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+</tr>
+<tr>
+<td>$(3,5)$</td>
+<td>$(2,3)'$</td>
+<td>$4/3$</td>
+<td>$1$</td>
+<td>$4/3$</td>
+</tr>
+</tbody>
+</table>
+<p>三个点都是 $Q=B/(1-\rho^2)$。逐点把中间步骤写出来。在 $(0,0)$ 处，$\Sigma^{-1}(-1,-2)'$ 的两个分量分别是</p>
+<p>$$-1\times\frac13+(-2)\times\left(-\frac19\right)=-\frac13+\frac29=-\frac19, \tag{12}$$</p>
+<p>$$-1\times\left(-\frac19\right)+(-2)\times\frac{4}{27}=\frac19-\frac{8}{27}=-\frac{5}{27}, \tag{13}$$</p>
+<p>于是 $Q=(-1)\times(-\frac19)+(-2)\times(-\frac5{27})=\frac19+\frac{10}{27}=\frac{13}{27}$。标量这一边，$B=\frac14-\frac13+\frac49=\frac{13}{36}$，再除以 $1-\rho^2=\frac34$ 得到 $\frac{13}{36}\times\frac43=\frac{13}{27}$，与 $Q$ 相同。在 $(3,5)$ 处同样走一遍，$\Sigma^{-1}(2,3)'=(\frac13,\frac29)'$，$Q=\frac23+\frac23=\frac43$；$B=1-1+1=1$，除以 $\frac34$ 得到 $\frac43$，也相同。中间那个点是最大值点，$Q=B=0$，两种写法都给出</p>
+<p>$$f(\mu)=\frac{1}{2\pi\sqrt{27}}=\frac{1}{6\pi\sqrt3}\approx0.03063. \tag{14}$$</p>
+<p>把另两个点的数值也列出来，$f(0,0)=e^{-13/54}/(2\pi\sqrt{27})\approx0.02408$，$f(3,5)=e^{-2/3}/(2\pi\sqrt{27})\approx0.01573$。三个数依次递减，离中心越远密度越小，中间那个最大，形状是合理的。</p>
+<h2 id="sec-4">与 Schur 补对拍</h2>
+<p>2.3 节定理 2.3.3 的证明里出现过一块 $\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$，把它叫 Schur 补。这里的 $\Sigma$ 是 $2\times2$ 的，$m=1$，$\Sigma_{11}=4$、$\Sigma_{12}=\Sigma_{21}=3$、$\Sigma_{22}=9$，于是</p>
+<p>$$S=9-\frac{3\times3}{4}=9-\frac94=\frac{27}{4}=6.75. \tag{15}$$</p>
+<p>这个数可以用三条互不相干的线索核验。</p>
+<p>第一条线索与 $\Sigma^{-1}$ 的右下元有关。由 (5) 式，$(\Sigma^{-1})_{22}=\frac{4}{27}$，它的倒数正好是 $\frac{27}{4}=6.75$。一般地，$m=1$ 时 $\Sigma^{-1}$ 的右下元等于 $1/S$，把 (6) 式代进去看得更清楚，$\frac{1}{1-\rho^2}\cdot\frac{1}{\sigma_2^2}=\frac{1}{\sigma_2^2(1-\rho^2)}$。</p>
+<p>第二条线索是二元正态的条件方差公式。给定 $X_1$ 时 $X_2$ 的条件方差等于 $\sigma_2^2(1-\rho^2)=9\times0.75=6.75$，与 (15) 式相同。</p>
+<p>第三条线索是分块行列式的乘法。分块三角阵的行列式等于对角块行列式之积，把 $\Sigma$ 按 $m=1$ 切开之后应当有 $|\Sigma|=|\Sigma_{11}|\cdot S=4\times6.75=27$，与 (3) 式的 $27$ 相同。</p>
+<p>这一趟对拍查出的是 (6) 式那一组数与 (11) 式那一组数的一致性。(11) 式里那三个系数 $\frac14$、$-\frac{1}{12}$、$\frac19$ 是从标量密度抄下来的，(6) 式把它们各乘一个 $4/3$ 就得到逆阵。假如 $\rho$ 的位置上误写成 $\rho^2$，或者 $1-\rho^2$ 被写成 $1+\rho^2$，那么 $(\Sigma^{-1})_{22}$ 就不再是 $1/6.75$，$Q$ 与 $B/(1-\rho^2)$ 也会在 $(0,0)$ 与 $(3,5)$ 两点上分道扬镳，表格里那三个 $13/27$ 与 $4/3$ 就有一个对不上。两个写法给出同一组数，说明密度的标量形式与矩阵形式确实是同一个函数的两种写法。</p>
+<h2 id="sec-5">边际、相关系数与 $\rho$ 的两个身份</h2>
+<p>由推论 2.3.4，两个分量各自的边际是 $X_1\sim N(1,4)$ 与 $X_2\sim N(2,9)$，也就是说边际分布只由 $\Sigma$ 的对角元决定，与 $\rho$ 无关。由 (2) 式 $\operatorname{Cov}(X_1,X_2)=3$，于是相关系数</p>
+<p>$$\rho_{12}=\frac{3}{\sqrt{4\times9}}=\frac36=0.5, \tag{16}$$</p>
+<p>与 (1) 式里那个 $\rho$ 相同，这就是它第二个身份的数值体现。$\rho$ 在标量密度 (10) 里只出现在 $B$ 的交叉项系数与 $1-\rho^2$ 这两处，两处都不出现在边际里，所以它管的全是关联，不管边际的宽窄。</p>
+<p>最后补一句 $\rho=0$ 时的情形。设 $\rho=0$ 而其余参数不变，则 $\Sigma=\operatorname{diag}(4,9)$，$|\Sigma|=36$，$\Sigma^{-1}=\operatorname{diag}(\frac14,\frac19)$，(10) 式的指数里交叉项消失，密度成了两个一元正态密度之积，由定理 2.3.1，$X_1$ 与 $X_2$ 相互独立。在这个例子里 $\rho=0$ 与独立是同一件事，这是二元正态独有的一条方便之处。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=5243 --><nav class="pager"><a href="eg.2.2.2-%E6%A0%B7%E6%9C%AC%E6%96%B9%E5%B7%AE%E7%9A%84%E5%9D%87%E5%80%BC.html" title="eg.2.2.2 样本方差的均值">← eg.2.2.2 样本方差的均值</a><a class="pager-home" href="./">目录</a><a href="eg.2.3.2-%E6%A0%B7%E6%9C%AC%E5%9D%87%E5%80%BC%E7%9A%84%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html" title="eg.2.3.2 样本均值的正态分布">eg.2.3.2 样本均值的正态分布 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.1-%E6%AD%A3%E6%80%81%E5%AF%86%E5%BA%A6%E7%9A%84%E6%A0%87%E5%87%86%E5%8C%96%E4%B8%8E%E9%9B%85%E5%8F%AF%E6%AF%94%E8%A1%8C%E5%88%97%E5%BC%8F.html">证明过程 2.3.1 正态密度的标准化与雅可比行列式</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.2-%E8%BE%B9%E9%99%85%E6%AD%A3%E6%80%81%E7%9A%84%E4%B8%89%E8%A7%92%E9%98%B5%E6%9E%84%E9%80%A0.html">证明过程 2.3.2 边际正态的三角阵构造</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

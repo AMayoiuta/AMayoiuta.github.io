@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.1.1.1 同一组数据的两种写法">
+  <title>eg.1.1.1 同一组数据的两种写法 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.1.1 同一组数据的两种写法</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">数据的设定</a></li>
+          <li><a href="#sec-2">分量写法</a></li>
+          <li><a href="#sec-3">矩阵写法</a></li>
+          <li><a href="#sec-4">用列的组合路线对拍</a></li>
+          <li><a href="#sec-5">再用一条恒等式核一遍</a></li>
+          <li><a href="#sec-6">顺手把未知参数的账数一遍</a></li>
+          <li><a href="#sec-7">小结</a></li>
+  </ol>
+</nav>
+<h1>eg.1.1.1 同一组数据的两种写法</h1>
+<p>本例对应 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a> 1.1 节，课件第 9 到第 11 页。课件在这一节没有配数字算例，它把 (1) 式写成一列方程，把 (2) 式写成矩阵，然后就过去了，两者是不是一回事全靠读者自己在心里对上。下面这组数据是笔记自造的，目的只有一个，把两种写法并排演算一遍，看它们是否给出同一个观测向量。造数据时让三个自变量的性质各不相同，第一列全取 $1$，第二列取小的离散计数，第三列取带小数的连续测量值，这样也把课件第 10 页那句"$x_{ij}$ 既可取离散值，也可取连续值"落在实处。</p>
+<p>为便于对照，先把两条式子写在这里。分量形式是</p>
+<p>$$y_i=x_{i1}\beta_1+x_{i2}\beta_2+\cdots+x_{ip}\beta_p+e_i,\qquad i=1,\dots,n, \tag{1}$$</p>
+<p>矩阵形式是</p>
+<p>$$y=X\beta+e,\qquad E(e)=0,\quad \operatorname{Cov}(e)=\Sigma. \tag{2}$$</p>
+<p>两式里的记号与课件第 11 页一致。下面的编号，(1) 与 (2) 沿用课件的编号，第三个小节里出现的 (3) 是本篇自己的连续编号，课件在这一节没有第二条带编号的式子。</p>
+<hr>
+<h2 id="sec-1">数据的设定</h2>
+<p>取 $n=5$，$p=3$。三个自变量的取值与算出来的 $y$ 一并列在下表，$y$ 那一列先空着，等下面两节算出来再填。</p>
+<table>
+<thead>
+<tr>
+<th>$i$</th>
+<th>$x_{i1}$</th>
+<th>$x_{i2}$</th>
+<th>$x_{i3}$</th>
+<th>$y_i$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>1.5</td>
+<td>待算</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>4</td>
+<td>2.0</td>
+<td>待算</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>0.5</td>
+<td>待算</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>3</td>
+<td>3.5</td>
+<td>待算</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1</td>
+<td>5</td>
+<td>4.0</td>
+<td>待算</td>
+</tr>
+</tbody>
+</table>
+<p>表里第一列是常数项的位置，$x_{i1}=1$ 对每个 $i$ 都成立；第二列是离散的计数，取值只有 $1,2,3,4,5$ 这几个整数；第三列是连续测定值，带半位小数。三列的量纲与取值风格各不相同，(1) 式却把它们一视同仁地乘上参数相加，这正是 1.1 节那个一般框架的用意。</p>
+<p>参数与误差也一并预设好，取</p>
+<p>$$\beta=\begin{pmatrix}2\\-1\\0.5\end{pmatrix},\qquad e=\begin{pmatrix}0.3\\-0.2\\0.1\\0.4\\-0.6\end{pmatrix}.$$</p>
+<p>于是 $y$ 由 $y=X\beta+e$ 生成，它不是从外部收集来的数据，而是这组设定算出来的结果。这样做的好处是四个量都摆在明面上，核对时不必担心真值被藏起来。顺带看一个细节，$e$ 的五个分量相加得 $0.3-0.2+0.1+0.4-0.6=0$，样本均值恰好为零，与 $E(e_i)=0$ 这条假定相容，这个和为 $0$ 是刻意挑的，下面还会用到。</p>
+<hr>
+<h2 id="sec-2">分量写法</h2>
+<p>按 (1) 式逐行计算。第一行把 $x_{1j}$ 与 $\beta_j$ 一一相乘再相加，加上误差项，</p>
+<p>$$y_1=1\times2+2\times(-1)+1.5\times0.5+0.3=2-2+0.75+0.3=1.05.$$</p>
+<p>第二行照做，</p>
+<p>$$y_2=1\times2+4\times(-1)+2.0\times0.5-0.2=2-4+1.0-0.2=-1.20.$$</p>
+<p>第三行是</p>
+<p>$$y_3=1\times2+1\times(-1)+0.5\times0.5+0.1=2-1+0.25+0.1=1.35.$$</p>
+<p>第四行是</p>
+<p>$$y_4=1\times2+3\times(-1)+3.5\times0.5+0.4=2-3+1.75+0.4=1.15.$$</p>
+<p>第五行是</p>
+<p>$$y_5=1\times2+5\times(-1)+4.0\times0.5-0.6=2-5+2.0-0.6=-1.60.$$</p>
+<p>把五个数收起来，得到观测向量 $y=(1.05,-1.20,1.35,1.15,-1.60)'$。每一步都只有乘加两种运算，$x_{i2}$ 那一项前面乘的是负的参数，所以第二列越大，$y_i$ 反而越小，这与 $\beta_2=-1$ 的符号一致。</p>
+<hr>
+<h2 id="sec-3">矩阵写法</h2>
+<p>把上表的三列自变量抄进设计阵，$\beta$ 与 $e$ 照前面的设定，$y$ 待算，</p>
+<p>$$X=\begin{pmatrix}1&amp;2&amp;1.5\\1&amp;4&amp;2.0\\1&amp;1&amp;0.5\\1&amp;3&amp;3.5\\1&amp;5&amp;4.0\end{pmatrix},\qquad \beta=\begin{pmatrix}2\\-1\\0.5\end{pmatrix},\qquad e=\begin{pmatrix}0.3\\-0.2\\0.1\\0.4\\-0.6\end{pmatrix}.$$</p>
+<p>维数先核对一遍，$X$ 是 $5\times3$，$\beta$ 是 $3\times1$，$X\beta$ 是 $5\times1$，与 $y$ 和 $e$ 的长度相同，两边相加才有意义。</p>
+<p>按矩阵乘法的定义算 $X\beta$，结果向量的第 $i$ 个分量是 $X$ 的第 $i$ 行与 $\beta$ 的内积。第一行是 $(1,2,1.5)$，</p>
+<p>$$(X\beta)_1=1\times2+2\times(-1)+1.5\times0.5=2-2+0.75=0.75.$$</p>
+<p>第二行是 $(1,4,2.0)$，</p>
+<p>$$(X\beta)_2=1\times2+4\times(-1)+2.0\times0.5=2-4+1.0=-1.00.$$</p>
+<p>第三行是 $(1,1,0.5)$，</p>
+<p>$$(X\beta)_3=1\times2+1\times(-1)+0.5\times0.5=2-1+0.25=1.25.$$</p>
+<p>第四行是 $(1,3,3.5)$，</p>
+<p>$$(X\beta)_4=1\times2+3\times(-1)+3.5\times0.5=2-3+1.75=0.75.$$</p>
+<p>第五行是 $(1,5,4.0)$，</p>
+<p>$$(X\beta)_5=1\times2+5\times(-1)+4.0\times0.5=2-5+2.0=-1.00.$$</p>
+<p>于是 $X\beta=(0.75,-1.00,1.25,0.75,-1.00)'$。再加上 $e$，</p>
+<p>$$y=X\beta+e=\begin{pmatrix}0.75\\-1.00\\1.25\\0.75\\-1.00\end{pmatrix}+\begin{pmatrix}0.3\\-0.2\\0.1\\0.4\\-0.6\end{pmatrix}=\begin{pmatrix}1.05\\-1.20\\1.35\\1.15\\-1.60\end{pmatrix}.$$</p>
+<p>这一列与分量写法得到的五个数逐个相同，表里那五格现在可以填上 $1.05$、$-1.20$、$1.35$、$1.15$、$-1.60$。</p>
+<hr>
+<h2 id="sec-4">用列的组合路线对拍</h2>
+<p>矩阵乘法还有第二种读法，$X\beta$ 等于 $X$ 的三列按 $\beta$ 的分量加权求和。$X$ 的三列分别是</p>
+<p>$$x_{(1)}=\begin{pmatrix}1\\1\\1\\1\\1\end{pmatrix},\qquad x_{(2)}=\begin{pmatrix}2\\4\\1\\3\\5\end{pmatrix},\qquad x_{(3)}=\begin{pmatrix}1.5\\2.0\\0.5\\3.5\\4.0\end{pmatrix}.$$</p>
+<p>三个权重是 $\beta_1=2$、$\beta_2=-1$、$\beta_3=0.5$，逐列乘开，</p>
+<p>$$2x_{(1)}=\begin{pmatrix}2\\2\\2\\2\\2\end{pmatrix},\qquad -1\cdot x_{(2)}=\begin{pmatrix}-2\\-4\\-1\\-3\\-5\end{pmatrix},\qquad 0.5\cdot x_{(3)}=\begin{pmatrix}0.75\\1.00\\0.25\\1.75\\2.00\end{pmatrix}.$$</p>
+<p>三列相加，写成分量形式方便与前面五行的结果对照，</p>
+<p>$$\begin{pmatrix}2-2+0.75\\2-4+1.00\\2-1+0.25\\2-3+1.75\\2-5+2.00\end{pmatrix}=\begin{pmatrix}0.75\\-1.00\\1.25\\0.75\\-1.00\end{pmatrix}.$$</p>
+<p>与点积路线得到的 $X\beta$ 完全一样。</p>
+<p>这次对拍查出的是行与列的配合关系。点积路线里 $X$ 的行是一组一组用的，每行算完得到一个数，五个数凑成向量，行列写反了也不容易当场发现；列的组合路线要求列数与 $\beta$ 的分量个数相等，权重的顺序也固定，第三列配 $\beta_3$、第二列配 $\beta_2$，一旦把 $X$ 按转置的形式抄下来，这一路线会给出一个长度为 $3$ 的向量而不是长度为 $5$ 的向量，维数不合立刻暴露。另外，两条路线把同一批 $15$ 个乘积按两种方式归组，行路线按 $i$ 归成 $5$ 组，列路线按 $j$ 归成 $3$ 组，归组方式不同而结果相同，说明这 $15$ 个乘积一个也没有漏乘、没有重复乘。</p>
+<hr>
+<h2 id="sec-5">再用一条恒等式核一遍</h2>
+<p>前面对拍的两条路线共用同一个 $X$ 与同一个 $\beta$，所以它们能够检查抄写与配对，却不能检查 $y$ 这一列本身。要检查 $y$，可以用下面这条恒等式。由 $y=X\beta+e$，两边同时左乘 $e'$，得</p>
+<p>$$y'e=(X\beta+e)'e=(X\beta)'e+e'e. \tag{3}$$</p>
+<p>这个等式对任何 $\beta$ 与 $e$ 都成立，一边是 $y$ 与 $e$ 的内积，另一边是 $X\beta$ 与 $e$ 的内积加上 $e$ 的平方和。我们分别计算两边。左边用已经算出的 $y$ 与题目预设的 $e$，</p>
+<p>$$y'e=1.05\times0.3+(-1.20)\times(-0.2)+1.35\times0.1+1.15\times0.4+(-1.60)\times(-0.6),$$</p>
+<p>即 $0.315+0.24+0.135+0.46+0.96=2.110$。右边先算 $(X\beta)'e$，</p>
+<p>$$(X\beta)'e=0.75\times0.3+(-1.00)\times(-0.2)+1.25\times0.1+0.75\times0.4+(-1.00)\times(-0.6),$$</p>
+<p>即 $0.225+0.20+0.125+0.30+0.60=1.450$。再算 $e$ 的平方和，</p>
+<p>$$e'e=0.09+0.04+0.01+0.16+0.36=0.660.$$</p>
+<p>两式相加 $1.450+0.660=2.110$，与左边的数相同。</p>
+<p>这次核对查出的东西与上一次不同。$y$ 那一列是前面五行逐行累加得到的，只要其中一行在相加时漏掉了一项，$y'e$ 与 $(X\beta)'e+e'e$ 就会差出那漏掉的一项与对应误差的乘积，恒等式立刻失衡。所以它检查的是抄录与累加的一致性。需要说明的是，这个恒等式对任何 $\beta$ 都成立，它不检验模型是否正确，也不检验 $\beta$ 取的是不是真值。另外注意 $(X\beta)'e=1.450$ 并不等于零，这是正常的，这里 $e$ 是真误差而不是拟合之后的残差；用最小二乘求出 $\hat\beta$ 之后，残差 $y-X\hat\beta$ 与 $X$ 的每一列都正交，届时 $(X\hat\beta)'(y-X\hat\beta)=0$ 才会成立，这一步要等到 1.2 节往后再看。</p>
+<hr>
+<h2 id="sec-6">顺手把未知参数的账数一遍</h2>
+<p>这组数据的规模是 $n=5$、$p=3$，正好可以用它核对一下 1.1 节末尾关于未知参数个数的讨论。若 $\Sigma$ 完全未知，未知参数是 $\beta$ 的 $3$ 个分量加上 $\Sigma$ 的 $\frac{5\times6}{2}=15$ 个自由元素，一共 $18$ 个，数据只有 $5$ 个，缺口很大。若按课件第 14 页的建议取 $\Sigma=\sigma^2I_5$，例如 $\Sigma=0.1I_5$，未知参数就只剩 $\beta$ 的三个分量与 $\sigma^2$ 一个，共 $4$ 个，$4\le5$，模型可以往下处理。这一笔账的算法与它为什么重要，写在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E8%AF%AF%E5%B7%AE%E5%8D%8F%E5%B7%AE%E9%98%B5%E7%9A%84%E6%9C%AA%E7%9F%A5%E5%85%83%E7%B4%A0%E8%AE%A1%E6%95%B0.html">证明过程 1.1.2 误差协差阵的未知元素计数</a> 里，这里只是把它在这组具体数据上代一遍。</p>
+<hr>
+<h2 id="sec-7">小结</h2>
+<p>同一组 $n=5$ 的观测，分量写法与矩阵写法给出同一个 $y$，把 $15$ 个乘积按行归组与按列归组也给出同一个 $X\beta$，再加上恒等式 $y'e=(X\beta)'e+e'e$ 的核对，三处都通过。三处检查的着眼点各有不同，行路线看的是参数与自变量的配对顺序，列路线看的是列数与权重的对应，恒等式看的是 $y$ 这一列是否与 $X\beta+e$ 一致。把三种检查做完，这一组数据在 (1) 式与 (2) 式之间的转换就可以放心使用了。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=5687 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.2-%E5%AF%B9%E7%A7%B0%E5%B9%82%E7%AD%89%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E8%87%AA%E7%94%B1%E5%BA%A6.html" title="证明过程 2.4.2 对称幂等二次型的自由度">← 证明过程 2.4.2 对称幂等二次型的自由度</a><a class="pager-home" href="./">目录</a><a href="eg.1.2.1-Cobb-Douglas-%E7%94%9F%E4%BA%A7%E5%87%BD%E6%95%B0%E7%BA%BF%E6%80%A7%E5%8C%96.html" title="eg.1.2.1 Cobb-Douglas 生产函数线性化">eg.1.2.1 Cobb-Douglas 生产函数线性化 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E8%AF%AF%E5%B7%AE%E5%8D%8F%E5%B7%AE%E9%98%B5%E7%9A%84%E6%9C%AA%E7%9F%A5%E5%85%83%E7%B4%A0%E8%AE%A1%E6%95%B0.html">证明过程 1.1.2 误差协差阵的未知元素计数</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

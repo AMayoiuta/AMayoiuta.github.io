@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 2.3.1 正态密度的标准化与雅可比行列式">
+  <title>证明过程 2.3.1 正态密度的标准化与雅可比行列式 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.3.1 正态密度的标准化与雅可比行列式</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">对称平方根的存在性</a></li>
+          <li><a href="#sec-2">雅可比行列式</a></li>
+          <li><a href="#sec-3">变量变换公式本身</a></li>
+          <li><a href="#sec-4">密度的分解</a></li>
+          <li><a href="#sec-5">对拍与几条附注</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.3.1 正态密度的标准化与雅可比行列式</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a> 2.3 节里的三处，都落在课件第 13 页上。课件写下 $X=\Sigma^{1/2}Y+\mu$ 与</p>
+<p>$$J=\left|\frac{\partial x}{\partial y}\right|=|\Sigma^{1/2}|=|\Sigma|^{1/2} \tag{1}$$</p>
+<p>两行之后，就直接给出了 $Y$ 的密度是 $n$ 个标准正态密度之积。这两行里有三件事没有交代。一件是正定对称阵的平方根为什么存在，也为什么可以取成对称的。一件是雅可比行列式为什么恰好等于 $\Sigma^{1/2}$ 的行列式。还有一件是 $|\Sigma^{1/2}|$ 为什么等于 $|\Sigma|^{1/2}$，左端是一个矩阵的行列式，右端是一个行列式的平方根，两者能画等号不是显然的。下面把三件事补齐，再逐项写出密度的分解，末尾用一组数字对拍一遍。用到的工具只有实对称阵的正交对角化、行列式的乘法公式与变量变换公式，编号是本篇自己的连续编号。</p>
+<p>先把前提摆清楚。$X=(X_1,\dots,X_n)'$ 服从 $N_n(\mu,\Sigma)$，即 $X$ 的密度为</p>
+<p>$$f(x)=\frac{1}{(2\pi)^{n/2}|\Sigma|^{1/2}}\exp\left\{-\frac12(x-\mu)'\Sigma^{-1}(x-\mu)\right\}, \tag{2}$$</p>
+<p>其中 $\Sigma$ 为 $n$ 阶正定对称阵，$\mu$ 为均值向量。要研究的是随机向量</p>
+<p>$$Y=\Sigma^{-1/2}(X-\mu), \tag{3}$$</p>
+<p>以及它与 $X$ 之间那次仿射变换。</p>
+<hr>
+<h2 id="sec-1">对称平方根的存在性</h2>
+<p>第一步是对角化。实对称阵可以正交对角化，即存在正交阵 $\Gamma$ 与对角阵 $\Lambda$ 使得</p>
+<p>$$\Sigma=\Gamma\Lambda\Gamma',\qquad \Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n),\qquad \Gamma'\Gamma=\Gamma\Gamma'=I_n. \tag{4}$$</p>
+<p>对角线上那 $n$ 个数是 $\Sigma$ 的特征值。它们全为正，理由可以按定义直接验证。把 $\Gamma$ 的第 $i$ 列记作 $v_i$，则 $v_i$ 是单位向量，且由 (4) 式有 $\Sigma v_i=\lambda_iv_i$。两边左乘 $v_i'$，</p>
+<p>$$\lambda_i=v_i'\Sigma v_i&gt;0, \tag{5}$$</p>
+<p>末一个不等号用到的正是 $\Sigma$ 的正定性，$v_i\ne0$ 保证了 $v_i'\Sigma v_i$ 严格大于零。</p>
+<p>第二步是开方。把每个特征值开算术平方根，再按同样的方式拼回去，</p>
+<p>$$\Lambda^{1/2}=\operatorname{diag}(\sqrt{\lambda_1},\dots,\sqrt{\lambda_n}),\qquad \Sigma^{1/2}=\Gamma\Lambda^{1/2}\Gamma'. \tag{6}$$</p>
+<p>这个矩阵就是 $\Sigma$ 的平方根。逐条核对三件事。</p>
+<p>对称性是第一条。转置与 $\Gamma\Lambda^{1/2}\Gamma'$ 这个形状相容，因为 $\Lambda^{1/2}$ 对角，</p>
+<p>$$(\Sigma^{1/2})'=(\Gamma\Lambda^{1/2}\Gamma')'=\Gamma\Lambda^{1/2}\Gamma'=\Sigma^{1/2}. \tag{7}$$</p>
+<p>平方等于 $\Sigma$ 是第二条。把 (6) 式自己乘自己，中间那个 $\Gamma'\Gamma$ 缩成单位阵，</p>
+<p>$$\Sigma^{1/2}\Sigma^{1/2}=\Gamma\Lambda^{1/2}(\Gamma'\Gamma)\Lambda^{1/2}\Gamma'=\Gamma\Lambda^{1/2}\Lambda^{1/2}\Gamma'=\Gamma\Lambda\Gamma'=\Sigma. \tag{8}$$</p>
+<p>正定是第三条。任给 $c\ne0$，</p>
+<p>$$c'\Sigma^{1/2}c=c'\Gamma\Lambda^{1/2}\Gamma'c=(\Gamma'c)'\Lambda^{1/2}(\Gamma'c)=\sum_{i=1}^{n}\sqrt{\lambda_i}\,(\Gamma'c)_i^2&gt;0, \tag{9}$$</p>
+<p>这里 $\Gamma'c\ne0$（因为 $\Gamma'$ 可逆而 $c\ne0$），$\Gamma'c$ 至少有一个非零分量，而每个 $\sqrt{\lambda_i}$ 都是正数，求和因此严格为正。</p>
+<p>第三步说明这个平方根是唯一的对称正定平方根。设有对称正定阵 $S$ 满足 $S^2=\Sigma$。由 $S\Sigma=S\cdot S^2=S^3=S^2\cdot S=\Sigma S$ 可知 $S$ 与 $\Sigma$ 可交换。可交换意味着 $\Sigma$ 的每个特征子空间在 $S$ 作用下保持不变，把 $\Sigma$ 在特征值 $\lambda$ 处的特征子空间记作 $E_\lambda$，任取 $v\in E_\lambda$，则 $S^2v=\Sigma v=\lambda v$，所以 $S$ 在 $E_\lambda$ 上是一个平方为 $\lambda I$ 的对称变换。在 $E_\lambda$ 上选取由 $S$ 的特征向量组成的正交基，$S$ 的特征值 $\mu$ 满足 $\mu^2=\lambda$，于是 $\mu=\pm\sqrt{\lambda}$。$S$ 正定排除了负号，故 $S$ 在 $E_\lambda$ 上等于 $\sqrt{\lambda}$ 乘以该子空间上的单位阵。把所有特征子空间拼起来，$S=\Gamma\Lambda^{1/2}\Gamma'$，与 (6) 式相同。唯一性对我们不是必需的，它只是说明 $\Sigma^{1/2}$ 这个记号不会有两种读法。</p>
+<p>第四步是取逆。$\Sigma^{1/2}$ 由 (9) 式正定因而可逆，把它的逆记作</p>
+<p>$$\Sigma^{-1/2}=(\Sigma^{1/2})^{-1}=\Gamma\Lambda^{-1/2}\Gamma', \tag{10}$$</p>
+<p>其中 $\Lambda^{-1/2}=\operatorname{diag}(1/\sqrt{\lambda_1},\dots,1/\sqrt{\lambda_n})$。由 (8) 式，$\Sigma^{-1/2}\Sigma^{-1/2}=(\Sigma^{1/2}\Sigma^{1/2})^{-1}=\Sigma^{-1}$，这条恒等式在下一节分解密度时要用到。有了 (10) 式，(3) 式那个 $Y$ 才有意义。</p>
+<hr>
+<h2 id="sec-2">雅可比行列式</h2>
+<p>变换 $x=\Sigma^{1/2}y+\mu$ 关于 $y$ 是仿射的，它的偏导数矩阵是常矩阵，</p>
+<p>$$\frac{\partial x_i}{\partial y_j}=(\Sigma^{1/2})_{ij}, \tag{11}$$</p>
+<p>也就是说 $\partial x/\partial y$ 就是 $\Sigma^{1/2}$ 本身，位移项 $\mu$ 不含 $y$，求导之后不留下任何痕迹。于是</p>
+<p>$$J=\left|\frac{\partial x}{\partial y}\right|=\det(\Sigma^{1/2}). \tag{12}$$</p>
+<p>接下来把这个行列式算出来。行列式对乘积可拆，且 $\det\Gamma'=\det\Gamma$，</p>
+<p>$$\det(\Sigma^{1/2})=\det(\Gamma\Lambda^{1/2}\Gamma')=(\det\Gamma)^2\det(\Lambda^{1/2})=\det(\Lambda^{1/2})=\prod_{i=1}^{n}\sqrt{\lambda_i}. \tag{13}$$</p>
+<p>中间一步用到 $(\det\Gamma)^2=\det(\Gamma'\Gamma)=1$。再看 $\Sigma$ 自己的行列式，(4) 式给出</p>
+<p>$$|\Sigma|=\det(\Gamma\Lambda\Gamma')=(\det\Gamma)^2\det\Lambda=\prod_{i=1}^{n}\lambda_i. \tag{14}$$</p>
+<p>把 (13) 与 (14) 放在一起，$\prod_i\sqrt{\lambda_i}=\sqrt{\prod_i\lambda_i}$ 对正数乘积成立，于是</p>
+<p>$$\det(\Sigma^{1/2})=\prod_{i=1}^{n}\sqrt{\lambda_i}=\left(\prod_{i=1}^{n}\lambda_i\right)^{1/2}=|\Sigma|^{1/2}, \tag{15}$$</p>
+<p>(1) 式里的末一个等号就是这样来的。</p>
+<p>还有一条更短的路线，不必展开到特征值。由 (8) 式两边取行列式，</p>
+<p>$$\det(\Sigma^{1/2})^2=\det(\Sigma^{1/2}\Sigma^{1/2})=\det\Sigma=|\Sigma|, \tag{16}$$</p>
+<p>左端那个数是正的（由 (13) 它是若干个正数之积），所以它可以开算术平方根，得到 $\det(\Sigma^{1/2})=|\Sigma|^{1/2}$。两条路线的区别在出发点上，一条用对角化把行列式化成特征值之积，一条只用行列式的乘法公式。两条都在 (15) 处汇合。</p>
+<p>关于绝对值的写法要交代一句。多元变量变换公式里出现的是雅可比行列式的绝对值 $\left|\det(\partial x/\partial y)\right|$，而这里由 (13) 式知道 $\det(\Sigma^{1/2})&gt;0$，绝对值可以省去，课件因此直接写成 $|\Sigma^{1/2}|$。若 $\Sigma$ 只是可逆而不正定，特征值里会出现负数，$\Sigma^{1/2}$ 是实矩阵时未必有实平方根，那一步就过不去了，这也是定义 2.3.1 要求 $\Sigma$ 正定的原因之一。</p>
+<hr>
+<h2 id="sec-3">变量变换公式本身</h2>
+<p>上面用到了 $g(y)=f(\Sigma^{1/2}y+\mu)|J|$，课件把它当成已知，这里补上它的来历。设 $h$ 是 $\mathbb R^n$ 上的连续可微一一映射，$X=h(Y)$，则对任意可测集 $B$，</p>
+<p>$$P(Y\in B)=P(X\in h(B))=\int_{h(B)}f(x)\,dx=\int_{B}f(h(y))\left|\det Dh(y)\right|dy, \tag{17}$$</p>
+<p>末一步是多重积分的换元法则。右端的被积函数在整个 $\mathbb R^n$ 上可积，且积分值等于 $P(Y\in B)$，按密度的定义它就是 $Y$ 的密度，即 $g(y)=f(h(y))|\det Dh(y)|$。把 $h(y)=\Sigma^{1/2}y+\mu$ 与 $|\det Dh|=|\Sigma|^{1/2}$ 代进去就得到课件那一行。对 (17) 式再补一句，换元法则要求 $h$ 一一，而 $\Sigma^{1/2}$ 可逆恰好保证了这一点，$y\mapsto\Sigma^{1/2}y+\mu$ 是一一对应的。</p>
+<hr>
+<h2 id="sec-4">密度的分解</h2>
+<p>把 (3) 式的 $x=\Sigma^{1/2}y+\mu$ 代入 (2) 式的指数，先化简二次型。由 (10) 式，</p>
+<p>$$\Sigma^{-1}=\Sigma^{-1/2}\Sigma^{-1/2}, \tag{18}$$</p>
+<p>于是</p>
+<p>$$(x-\mu)'\Sigma^{-1}(x-\mu)=(\Sigma^{1/2}y)'\Sigma^{-1/2}\Sigma^{-1/2}(\Sigma^{1/2}y)=y'\Sigma^{1/2}\Sigma^{-1/2}\Sigma^{-1/2}\Sigma^{1/2}y=y'y, \tag{19}$$</p>
+<p>中间的 $\Sigma^{1/2}\Sigma^{-1/2}=I$ 用了逆的定义。这一步是整段标准化的核心，$\Sigma$ 被彻底消掉，只剩一个 $y'y$。再把 (1) 式的雅可比代进变换公式，</p>
+<p>$$g(y)=\frac{1}{(2\pi)^{n/2}|\Sigma|^{1/2}}e^{-y'y/2}\cdot|\Sigma|^{1/2}=(2\pi)^{-n/2}e^{-y'y/2}=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi}}e^{-y_i^2/2}. \tag{20}$$</p>
+<p>末一步把 $e^{-y'y/2}$ 拆成分量之积，因为 $y'y=\sum_iy_i^2$ 而指数函数把和变成积。右端是 $n$ 个一维标准正态密度之积，按 2.1 节那条判别（联合密度等于各边际密度之积则独立），$Y_1,\dots,Y_n$ 相互独立，每个都服从 $N(0,1)$，从而 $E(Y)=0$、$\operatorname{Cov}(Y)=I$。</p>
+<p>回到 $X$ 一侧。由 $X=\Sigma^{1/2}Y+\mu$ 与定理 2.1.1、定理 2.1.3，</p>
+<p>$$E(X)=\Sigma^{1/2}\cdot0+\mu=\mu,\qquad \operatorname{Cov}(X)=\Sigma^{1/2}I(\Sigma^{1/2})'=\Sigma^{1/2}\Sigma^{1/2}=\Sigma, \tag{21}$$</p>
+<p>末一步又一次用到 $\Sigma^{1/2}$ 的对称性，若它是非对称的平方根，这个等号就写不成。</p>
+<hr>
+<h2 id="sec-5">对拍与几条附注</h2>
+<h3>用 $\Sigma=\sigma^2I$ 对拍</h3>
+<p>把 $\Sigma$ 取作 $\sigma^2I_n$。此时 $\lambda_i$ 全是 $\sigma^2$，$\Gamma$ 可以取单位阵，(6) 式给出 $\Sigma^{1/2}=\sigma I_n$，于是 $Y=\frac1\sigma(X-\mu)$ 是逐分量标准化。把 (15) 式两边算一遍，左端 $\det(\sigma I_n)=\sigma^n$，右端 $|\sigma^2I_n|^{1/2}=(\sigma^{2n})^{1/2}=\sigma^n$，一致。这一趟对拍说明 (15) 式在 $\Sigma$ 为对角阵时退回"每个分量各除以自己的标准差"这件事，与一元情形逐项吻合，没有多出什么。</p>
+<h3>用 $2\times2$ 的一组参数对拍</h3>
+<p>这个矩阵与 <a class="wikilink" href="eg.2.3.1-%E4%BA%8C%E5%85%83%E6%AD%A3%E6%80%81%E5%AF%86%E5%BA%A6%E7%9A%84%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F.html">eg.2.3.1 二元正态密度的矩阵形式</a> 里用的是同一个。它的迹为 $13$，行列式为 $4\times9-3\times3=27$，特征值是</p>
+<p>$$\lambda_{1,2}=\frac{13\pm\sqrt{13^2-4\times27}}{2}=\frac{13\pm\sqrt{61}}{2}\approx10.4051,\ 2.5949. \tag{22}$$</p>
+<p>两个数之和为 $13$，等于迹；两个数之积为 $10.4051\times2.5949\approx27.000$，等于行列式。这两条都成立，说明 (22) 式没有算错。按 (13) 与 (14)，</p>
+<p>$$\det(\Sigma^{1/2})=\sqrt{\lambda_1\lambda_2}=\sqrt{27}\approx5.1962,\qquad |\Sigma|^{1/2}=\sqrt{27}\approx5.1962, \tag{23}$$</p>
+<p>两边相等。这一趟对拍查出的是一件容易写错的事，$|\Sigma^{1/2}|$ 与 $|\Sigma|$ 是两个不同的数，在 $n=1$ 时它们碰巧相同，在 $n=2$ 时相差一个平方根的量级，这里是 $5.1962$ 对 $27$。若把 (15) 式误写成 $\det(\Sigma^{1/2})=|\Sigma|$，指数的分母就少乘一个 $|\Sigma|^{1/2}$，密度在原点处会低估到原来的 $1/5.1962$。</p>
+<h3>关于 $\Sigma$ 半正定而奇异的情形</h3>
+<p>特征值只要非负就可以开算术平方根，(6) 式那个构造照样给出一个对称半正定的 $\Sigma^{1/2}$，只是它不再可逆。这时 $\Sigma^{-1/2}$ 不存在，(3) 式那一步做不下去，密度也就无从谈起。这与定义 2.3.1 之所以要求 $\Sigma$ 正定是同一件事的两面。对称平方根那一步是整段推导的必经之路，读者若把它跳过去，得到的就只是一次普通的线性变换，说不出 $Y$ 的分量为什么独立。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=7120 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5%E7%9A%84%E8%BF%B9%E4%B8%8E%E6%80%BB%E5%8F%98%E5%B7%AE.html" title="证明过程 2.1.2 协方差阵的迹与总变差">← 证明过程 2.1.2 协方差阵的迹与总变差</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.2-%E8%BE%B9%E9%99%85%E6%AD%A3%E6%80%81%E7%9A%84%E4%B8%89%E8%A7%92%E9%98%B5%E6%9E%84%E9%80%A0.html" title="证明过程 2.3.2 边际正态的三角阵构造">证明过程 2.3.2 边际正态的三角阵构造 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

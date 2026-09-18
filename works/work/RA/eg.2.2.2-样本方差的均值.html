@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.2.2.2 样本方差的均值">
+  <title>eg.2.2.2 样本方差的均值 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.2.2 样本方差的均值</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">把 $S^2$ 写成二次型</a></li>
+          <li><a href="#sec-2">矩阵 $C$ 的四条性质</a></li>
+          <li><a href="#sec-3">代入定理 2.2.1</a></li>
+          <li><a href="#sec-4">两处对拍</a></li>
+          <li><a href="#sec-5">与 2.4 节的接口</a></li>
+  </ol>
+</nav>
+<h1>eg.2.2.2 样本方差的均值</h1>
+<p>这是课件第 10、11 页的例 2.2.2。课件把题目摆出来之后只列了几个关键步骤，剩下的代数写成一句"具体参看教材第 15 页"就收场了。下面把中间的推导补齐，让这份笔记可以脱离教材阅读。用到的工具只有定理 2.2.1，下标的编号是这份文件自己的连续编号，与课件和教材的编号无关。</p>
+<h2 id="sec-1">把 $S^2$ 写成二次型</h2>
+<p>设 $X_1,\dots,X_n$ 是从均值为 $\mu$、方差为 $\sigma^2$ 的一维总体中抽取的随机样本，即相互独立且同分布。把样本堆成列向量 $X=(X_1,\dots,X_n)'$，则</p>
+<p>$$EX=\mu 1_n,\qquad \operatorname{Cov}(X)=\sigma^2I_n. \tag{1}$$</p>
+<p>这里写成 $\sigma^2I_n$ 用到了独立性，若只有同分布而无独立性，协方差阵里会留下非对角元。要计算的是</p>
+<p>$$S^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2,\qquad \bar X=\frac{1}{n}\sum_{i=1}^nX_i. \tag{2}$$</p>
+<p>求和里的每个 $X_i-\bar X$ 可以整体表示出来，因为</p>
+<p>$$\bar X=\frac{1}{n}1_n'X,\qquad X-\bar X1_n=X-\frac{1}{n}1_n1_n'X=CX,\qquad C=I_n-\frac{1}{n}1_n1_n'. \tag{3}$$</p>
+<p>于是</p>
+<p>$$Q=(n-1)S^2=(X-\bar X1_n)'(X-\bar X1_n)=X'C'CX. \tag{4}$$</p>
+<h2 id="sec-2">矩阵 $C$ 的四条性质</h2>
+<p>课件在列出 $C$ 之后写了一句"大家可以自行验证"，我们不妨真的验一遍，因为后面每一处都要用到。先把 $C$ 拆成 $I_n-P$，其中 $P=\frac{1}{n}1_n1_n'$。由 $1_n'1_n=n$ 得到</p>
+<p>$$P^2=\frac{1}{n^2}1_n(1_n'1_n)1_n'=\frac{1}{n}1_n1_n'=P, \tag{5}$$</p>
+<p>而 $P'=P$ 显然，所以 $P$ 是对称幂等阵。据此逐条验证。</p>
+<p>第一条，$C'=(I_n-P)'=I_n-P=C$，且 $C^2=(I_n-P)^2=I_n-2P+P^2=I_n-P=C$，即 $C$ 对称幂等。</p>
+<p>第二条，$C1_n=1_n-\frac{1}{n}1_n(1_n'1_n)=1_n-1_n=0$。逐个元素看就是 $C$ 的每一行元素之和等于零。</p>
+<p>第三条，$\operatorname{tr}(C)=\operatorname{tr}(I_n)-\operatorname{tr}(P)=n-\frac{1}{n}\operatorname{tr}(1_n1_n')=n-\frac{1}{n}\cdot n=n-1$，中间一步用到 $\operatorname{tr}(1_n1_n')=1_n'1_n=n$。</p>
+<p>第四条，$C'C=C^2=C$。它看起来只是第一条的推论，却正是把 (4) 式里的 $C'C$ 换成 $C$ 的依据，从而 $Q=X'CX$。</p>
+<p>把 $c_{ij}=\delta_{ij}-\frac{1}{n}$ 写出来逐项核对也可以，$(C^2)_{ij}=\sum_k(\delta_{ik}-\frac{1}{n})(\delta_{kj}-\frac{1}{n})=\delta_{ij}-\frac{1}{n}-\frac{1}{n}+\frac{1}{n}=\delta_{ij}-\frac{1}{n}=c_{ij}$。</p>
+<h2 id="sec-3">代入定理 2.2.1</h2>
+<p>$C$ 对称，$C'C=C$，所以 (4) 式中的 $Q$ 确实是对称阵 $C$ 给出的二次型。把 (1) 式给出的 $EX=\mu1_n$ 与 $\Sigma=\sigma^2I_n$ 代入定理 2.2.1，得</p>
+<p>$$E(Q)=(EX)'C(EX)+\operatorname{tr}(C\Sigma)=\mu^2\,1_n'C1_n+\sigma^2\operatorname{tr}(C). \tag{6}$$</p>
+<p>第一项由 $C1_n=0$ 直接归零，不必真的去做矩阵乘法，因为 $1_n'C1_n=1_n'(C1_n)=0$。第二项用第三条性质，$\operatorname{tr}(C\Sigma)=\sigma^2\operatorname{tr}(C)=\sigma^2(n-1)$。于是</p>
+<p>$$E(Q)=(n-1)\sigma^2,\qquad E(S^2)=\frac{E(Q)}{n-1}=\sigma^2. \tag{7}$$</p>
+<p>$n-1$ 这个分母的来源在这里露出来了。二次型的期望只通过 $\operatorname{tr}(A\Sigma)$ 看到 $A$ 的这一层信息，样本中心化让 $C$ 的秩（也就是迹）少了 $1$，分母就把少掉的这一个 $1$ 找补回来。换个说法，$\bar X$ 消耗掉一个自由度，$Q$ 剩下的只有 $n-1$ 维，用 $n-1$ 去除才不偏。</p>
+<h2 id="sec-4">两处对拍</h2>
+<p>第一处对拍绕开矩阵，直接用一元随机变量的期望计算。对每一个 $i$ 都有 $X_i-\bar X=(X_i-\mu)-(\bar X-\mu)$，于是</p>
+<p>$$\sum_{i=1}^n(X_i-\bar X)^2=\sum_{i=1}^n(X_i-\mu)^2-2(\bar X-\mu)\sum_{i=1}^n(X_i-\mu)+n(\bar X-\mu)^2=\sum_{i=1}^n(X_i-\mu)^2-n(\bar X-\mu)^2. \tag{8}$$</p>
+<p>两边取期望，$E\sum_i(X_i-\mu)^2=n\sigma^2$，$E(\bar X-\mu)^2=\sigma^2/n$，所以 $E(Q)=n\sigma^2-n\cdot\frac{\sigma^2}{n}=(n-1)\sigma^2$，与 (7) 式相同。</p>
+<p>第二处对拍带数字走一遍。令 $n=3$，让 $X_1,X_2,X_3$ 相互独立地以 $1/2$ 的概率等于 $0$ 或 $2$，此时 $\mu=1$、$\sigma^2=1$。$8$ 个样本点可以穷举，按其中 $2$ 的个数分类。</p>
+<table>
+<thead>
+<tr>
+<th>样本中 $2$ 的个数</th>
+<th>概率</th>
+<th>$Q=\sum_i(X_i-\bar X)^2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0$</td>
+<td>$1/8$</td>
+<td>$0$</td>
+</tr>
+<tr>
+<td>$1$</td>
+<td>$3/8$</td>
+<td>$8/3$</td>
+</tr>
+<tr>
+<td>$2$</td>
+<td>$3/8$</td>
+<td>$8/3$</td>
+</tr>
+<tr>
+<td>$3$</td>
+<td>$1/8$</td>
+<td>$0$</td>
+</tr>
+</tbody>
+</table>
+<p>以 $k=1$ 那一行为例，$\bar X=2/3$，$Q=(2-2/3)^2+2\cdot(0-2/3)^2=16/9+8/9=8/3$。于是</p>
+<p>$$E(Q)=\frac{3}{8}\cdot\frac{8}{3}+\frac{3}{8}\cdot\frac{8}{3}=2=(n-1)\sigma^2,\qquad E(S^2)=\frac{2}{2}=1=\sigma^2. \tag{9}$$</p>
+<p>两处对拍都落在 $\sigma^2$ 上。它们顺带说明 (6) 式里第一项归零并不是可以省略的细节，若 $C1_n=0$ 不成立，$\mu^2\,1_n'C1_n$ 一般不为零，$S^2$ 就会带上偏差。</p>
+<h2 id="sec-5">与 2.4 节的接口</h2>
+<p>把 (1) 式换成 $X\sim N_n(\mu1_n,\sigma^2I_n)$，令 $Z=(X-\mu1_n)/\sigma$，则 $Z\sim N_n(0,I_n)$，并且由 $C1_n=0$ 可知</p>
+<p>$$X'CX=(Z+\mu1_n)'C(Z+\mu1_n)=Z'CZ+2\mu\,1_n'CZ+\mu^2 1_n'C1_n=Z'CZ. \tag{10}$$</p>
+<p>$C$ 对称幂等、秩为 $n-1$，标准正态向量的这种二次型服从 $\chi^2$ 分布，所以 $Q/\sigma^2=Z'CZ\sim\chi^2(n-1)$。这是 2.4 节的内容，这里只作预告。均值 $\mu$ 被 $C1_n=0$ 吃掉了，$Q/\sigma^2$ 的分布不依赖 $\mu$，用 $S^2$ 估计 $\sigma^2$ 也就不必事先知道总体均值。</p><nav class="pager"><a href="eg.2.1.1-%E4%BA%8C%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E7%9A%84%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5.html" title="eg.2.1.1 二维随机向量的协方差阵">← eg.2.1.1 二维随机向量的协方差阵</a><a class="pager-home" href="./">目录</a><a href="eg.2.3.1-%E4%BA%8C%E5%85%83%E6%AD%A3%E6%80%81%E5%AF%86%E5%BA%A6%E7%9A%84%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F.html" title="eg.2.3.1 二元正态密度的矩阵形式">eg.2.3.1 二元正态密度的矩阵形式 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

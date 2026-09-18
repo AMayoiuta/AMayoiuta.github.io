@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 1.3.2 有交互两向分类设计阵的秩">
+  <title>证明过程 1.3.2 有交互两向分类设计阵的秩 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.3.2 有交互两向分类设计阵的秩</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">前三个列块都由 $\gamma$ 块张成</a></li>
+          <li><a href="#sec-2">秩降不到 $ab$ 以下</a></li>
+          <li><a href="#sec-3">结论、零空间与四组列的关系</a></li>
+          <li><a href="#sec-4">参数变动与可估函数</a></li>
+          <li><a href="#sec-5">一个数值核对</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.3.2 有交互两向分类设计阵的秩</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a> 1.3 节里课件第 39 页那一句，在有交互效应的两向分类模型中 $R(X)=ab&lt;a+b+ab+1$。右端是设计阵的列数，也就是参数 $\mu$、$\alpha_i$、$\beta_j$、$\gamma_{ij}$ 的总个数；左端比它少了 $1+a+b$。课件只写了这两个数，没有交代它们是怎么来的。要看清这件事，得把设计阵按行块与列块摆开，然后逐块写出四组列之间的线性关系，再用一个非零子式把秩的下界压住。这两头的估计都会在下面出现，它们把秩夹在两个相等的界之间。</p>
+<p>记号沿用 1.3 节。观测向量按 $y_{111},\dots,y_{ab c}$ 的次序排列，行标是三元组 $(i,j,k)$，其中 $k$ 变化最快，$j$ 次之，$i$ 最慢。参数向量是</p>
+<p>$$\beta=(\mu,\alpha_1,\dots,\alpha_a,\beta_1,\dots,\beta_b,\gamma_{11},\dots,\gamma_{ab})',$$</p>
+<p>一共 $1+a+b+ab$ 个分量，$X$ 是 $abc$ 行、$1+a+b+ab$ 列的矩阵。把 $X$ 的列按参数的分块分成四块，依次是常数项列、$\alpha$ 块、$\beta$ 块、$\gamma$ 块，块内的列按参数下标的次序排。用 $\mathbf 1_m$ 表示 $m$ 个 $1$ 组成的列向量，$I_m$ 表示 $m$ 阶单位阵，$\otimes$ 表示 Kronecker 乘积，用列块写出来</p>
+<p>$$X=\bigl(\mathbf 1_{abc},\ \ I_a\otimes\mathbf 1_{bc},\ \ \mathbf 1_a\otimes I_b\otimes\mathbf 1_c,\ \ I_{ab}\otimes\mathbf 1_c\bigr). \tag{1}$$</p>
+<p>(1) 式里每一块的含义都能逐行核对。按行块写出来更直观，行块 $(i,j)$ 有 $c$ 行，块内各行相同，</p>
+<p>$$X=\begin{pmatrix}\mathbf 1_c\otimes(1,\ \mathbf e_1',\ \mathbf e_1',\ \mathbf e_{11}')\\\mathbf 1_c\otimes(1,\ \mathbf e_1',\ \mathbf e_2',\ \mathbf e_{12}')\\\vdots\\\mathbf 1_c\otimes(1,\ \mathbf e_1',\ \mathbf e_b',\ \mathbf e_{1b}')\\\mathbf 1_c\otimes(1,\ \mathbf e_2',\ \mathbf e_1',\ \mathbf e_{21}')\\\vdots\\\mathbf 1_c\otimes(1,\ \mathbf e_a',\ \mathbf e_b',\ \mathbf e_{ab}')\end{pmatrix}, \tag{2}$$</p>
+<p>其中 $\mathbf e_i$ 是 $R^a$ 里第 $i$ 个坐标为 $1$、其余为 $0$ 的列向量，$\mathbf e_j$ 是 $R^b$ 里第 $j$ 个坐标为 $1$、其余为 $0$ 的列向量，$\mathbf e_{ij}$ 是 $R^{ab}$ 里第 $(i-1)b+j$ 个坐标为 $1$、其余为 $0$ 的列向量。取 (2) 式里行块 $(i,j)$ 的一行，它在常数项列取 $1$，在 $\alpha$ 块的第 $i$ 列取 $1$，在 $\beta$ 块的第 $j$ 列取 $1$，在 $\gamma$ 块的第 $(i-1)b+j$ 列取 $1$，其余 $a+b+ab-3$ 个位置全是 $0$。本证明里不带课件编号的式子，编号按出现次序连续排下去。</p>
+<hr>
+<h2 id="sec-1">前三个列块都由 $\gamma$ 块张成</h2>
+<p>常数项列上的分量对每一行都是 $1$。行 $(i,j,k)$ 在 $\gamma$ 块里恰有一个 $1$，落在 $\gamma_{ij}$ 那一列上，所以在 $\gamma$ 块的所有列上取和，得到的正是常数项列。按列写出来是</p>
+<p>$$\mathbf 1_{abc}=\sum_{i=1}^a\sum_{j=1}^b\gamma_{ij}. \tag{3}$$</p>
+<p>$\alpha_i$ 列上的分量只在第一下标为 $i$ 的行上取 $1$，在别的行上取 $0$。行 $(i,j,k)$ 在 $\gamma$ 块里的那个 $1$ 落在 $\gamma_{i1},\dots,\gamma_{ib}$ 这一组列中的某一列上，恰有一列，把这 $b$ 列加起来得到的就是它。于是对每个 $i$ 有</p>
+<p>$$\alpha_i=\sum_{j=1}^b\gamma_{ij},\qquad i=1,\dots,a. \tag{4}$$</p>
+<p>$\beta_j$ 列同理，只在第二下标为 $j$ 的行上取 $1$，把这些行在 $\gamma$ 块里对应的 $1$ 加起来正好是 $\alpha$ 块之外的这一列，</p>
+<p>$$\beta_j=\sum_{i=1}^a\gamma_{ij},\qquad j=1,\dots,b. \tag{5}$$</p>
+<p>(3) 式到 (5) 式一共 $1+a+b$ 条关系，逐行核对都能成立。以 (4) 式为例，取一行 $(i,j,k)$，左边的 $\alpha_i$ 列上取 $1$，右边只有 $\gamma_{ij}$ 列在这一行上取 $1$，其余 $b-1$ 列取 $0$，两边相等；若这一行的第一下标不是 $i$，左边是 $0$，右边每一列也都是 $0$，仍然相等。三个式子合起来说明，前三个列块里的每一列都能由 $\gamma$ 块的列线性表示，$X$ 的列空间与 $\gamma$ 块张成的空间是同一个，</p>
+<p>$$C(X)=C(\gamma_{11},\dots,\gamma_{ab}),\qquad R(X)\le ab. \tag{6}$$</p>
+<p>把 (3) 式与 (4)、(5) 两式放在一起还能读出一条推论，$\sum_i\alpha_i=\sum_j\beta_j=\mathbf 1_{abc}$，也就是两组主效应的列各自加起来都等于常数项列。这条推论是 (3) 式的重复，用的时候留意不要把它当成第六组独立的关系。</p>
+<hr>
+<h2 id="sec-2">秩降不到 $ab$ 以下</h2>
+<p>再看 $\gamma$ 块本身。(1) 式给出的 $\gamma$ 块是 $I_{ab}\otimes\mathbf 1_c$，它的第 $(i-1)b+j$ 列在第 $(i,j)$ 组的 $c$ 行上取 $1$，在其余行上取 $0$。从每个格子里挑出一行，也就是取行 $(i,j,1)$，$i=1,\dots,a$，$j=1,\dots,b$，一共 $ab$ 行，把这 $ab$ 行与 $\gamma$ 块取出来，得到的 $ab\times ab$ 子阵恰是单位阵 $I_{ab}$。</p>
+<p>设 $\gamma$ 块的列满足 $\sum_{i,j}t_{ij}\gamma_{ij}=0$。只看行 $(i,j,1)$ 上第 $(i,j)$ 个分量，左端只剩 $t_{ij}$，因为它只落在 $\gamma_{ij}$ 这一列上，右端是 $0$，于是 $t_{ij}=0$，这对每个 $(i,j)$ 都成立，$\gamma$ 块的列线性无关。去掉若干行只会让秩不增，所以</p>
+<p>$$R(X)\ge R(\gamma_{11},\dots,\gamma_{ab})=ab. \tag{7}$$</p>
+<hr>
+<h2 id="sec-3">结论、零空间与四组列的关系</h2>
+<p>把 (6) 式与 (7) 式合起来，</p>
+<p>$$R(X)=ab&lt;a+b+ab+1, \tag{8}$$</p>
+<p>与课件第 39 页给出的数字一致。列数与秩相差</p>
+<p>$$(1+a+b+ab)-ab=1+a+b, \tag{9}$$</p>
+<p>这 $1+a+b$ 就是 (3) 式到 (5) 式那 $1+a+b$ 条关系的条数，也正是 $\beta$ 里说不清的自由度个数。</p>
+<p>把零空间也算出来，用于核对 (9) 式。$X$ 的零空间由满足 $Xv=0$ 的向量 $v$ 组成，把 $v$ 按 $X$ 的列分块写成</p>
+<p>$$v=(s,\ u_1,\dots,u_a,\ v_1,\dots,v_b,\ w_{11},\dots,w_{ab})',$$</p>
+<p>$X$ 乘 $v$ 的第 $(i,j,k)$ 个分量是 $s+u_i+v_j+w_{ij}$，它在 $c$ 个重复行上取同一个值，于是 $v$ 落在零空间里当且仅当</p>
+<p>$$s+u_i+v_j+w_{ij}=0,\qquad i=1,\dots,a,\quad j=1,\dots,b. \tag{10}$$</p>
+<p>任给 $s$、$u_1,\dots,u_a$、$v_1,\dots,v_b$，按 $w_{ij}=-(s+u_i+v_j)$ 定出 $w$，就得到 (10) 式的一组解，不同的 $(s,u,v)$ 给出不同的 $v$，因为 $s$ 与各个 $u_i$、$v_j$ 本身都是解向量的坐标。所以零空间的维数至少是 $1+a+b$。另一方面，由秩与零化度的关系，这个维数等于列数减去秩，由 (8) 与 (9) 两式是 $1+a+b$，下界与上界相合，于是 (10) 式的解全部由 $s$ 与各组 $u$、$v$ 的自由选取产生。由这一步还能看出一件事，(3) 式到 (5) 式那 $1+a+b$ 条关系是独立的，它们对应的零向量分别把 $(s,u_1,\dots,u_a,v_1,\dots,v_b)$ 取成 $(1,0,\dots,0)$、$(0,1,0,\dots,0)$ 一直排下去，这 $1+a+b$ 个坐标向量构成单位阵，所以这些零向量线性无关，$X$ 的列之间再没有别的关系。</p>
+<p>四组列之间的线性关系到此写全了，用一句话说完就是，常数项列等于全部 $\gamma$ 列之和，每一个 $\alpha_i$ 列等于第 $i$ 行格子的 $\gamma$ 列之和，每一个 $\beta_j$ 列等于第 $j$ 列格子的 $\gamma$ 列之和，而 $\gamma$ 块内部彼此无关，它是整个列空间的一组基。单向分类模型里这套关系只有一条，那里 $R(X)=a$、参数个数 $a+1$、冗余 $1$ 维，见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.1-%E5%8D%95%E5%90%91%E5%88%86%E7%B1%BB%E8%AE%BE%E8%AE%A1%E9%98%B5%E7%9A%84%E7%A7%A9.html">证明过程 1.3.1 单向分类设计阵的秩</a>；有交互的两向分类模型把冗余扩到 $1+a+b$ 维，原因是主效应的两组参数各自加上一层可挪动的余地，交互效应那一块再多一层随 $\alpha$ 与 $\beta$ 的挪动而被动跟随的余地，这三层加起来正是 $1+a+b$。</p>
+<hr>
+<h2 id="sec-4">参数变动与可估函数</h2>
+<p>(10) 式的零空间把参数里说不清的部分写清楚了。取 $s=c$ 而 $u$、$v$ 全为零，对应的是把 $\mu$ 换成 $\mu+c$ 同时把每个 $\gamma_{ij}$ 换成 $\gamma_{ij}-c$，$X\beta$ 不变；取某个 $u_i=t$ 而其余为零，对应的是把 $\alpha_i$ 换成 $\alpha_i+t$ 同时把第 $i$ 行的 $\gamma_{i1},\dots,\gamma_{ib}$ 各减去 $t$，$X\beta$ 同样不变；取某个 $v_j=t$ 的情形照此办理。三组挪动可以叠加，合起来就是整个零空间。(9) 式说这样的自由度有 $1+a+b$ 个，因此可以估计的只是那些与零空间正交的线性组合。</p>
+<p>格子的平均 $\mu+\alpha_i+\beta_j+\gamma_{ij}$ 是最值得记住的一个可估函数。它的系数向量在常数项、$\alpha_i$、$\beta_j$、$\gamma_{ij}$ 四个位置取 $1$，与 (10) 式解出来的任意零向量求内积，得到的正是 $s+u_i+v_j+w_{ij}=0$，所以参数怎么挪动都不会改变它，它就是第 $(i,j)$ 格子里观测的平均水平。两格之差、两个 $\alpha$ 之差这类组合也都可以估计，而 $\mu$、$\alpha_i$、$\beta_j$、$\gamma_{ij}$ 各自单独的取值不可估计。课件没有写零空间，也没有展开可估函数，这一段的计算是我们补的，它对应课件第 39 页末尾那句设计阵的这一特点使得参数估计问题变得复杂起来。用约束把冗余去掉是后面章节的做法。例如要求 $\sum_i\alpha_i=0$ 与 $\sum_j\beta_j=0$ 各一条，再要求 $\sum_i\gamma_{ij}=0$ 对每个 $j$ 成立、$\sum_j\gamma_{ij}=0$ 对每个 $i$ 成立，后两组关于 $\gamma$ 的条件里有一层重复，把两次求和的次序交换就看出 $\sum_j\bigl(\sum_i\gamma_{ij}\bigr)=\sum_i\bigl(\sum_j\gamma_{ij}\bigr)$，所以它们独立的条数是 $a+b-1$，连同前两条一共 $1+1+a+b-1=1+a+b$ 条，正好把 (9) 式的冗余维数填满，参数随之被定住。这一层安排在课件里没有出现，我们只把它记在这里，供后面读到带约束的参数估计时对照。</p>
+<hr>
+<h2 id="sec-5">一个数值核对</h2>
+<p>取 $a=b=2$、$c=1$，也就是两种测定法、两种食品、每格一件样品，观测共 $4$ 个。此时 $\gamma$ 块是 $I_4$，四组列的关系逐条核对为 $\mathbf 1=\gamma_{11}+\gamma_{12}+\gamma_{21}+\gamma_{22}$，$\alpha_1=\gamma_{11}+\gamma_{12}$，$\alpha_2=\gamma_{21}+\gamma_{22}$，$\beta_1=\gamma_{11}+\gamma_{21}$，$\beta_2=\gamma_{12}+\gamma_{22}$，零空间的维数是 $1+a+b=5$，五个基向量以及 $Xv=0$ 的逐行验算写在 <a class="wikilink" href="eg.1.3.2-%E6%9C%89%E4%BA%A4%E4%BA%92%E4%B8%A4%E5%90%91%E5%88%86%E7%B1%BB%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%AE%BE%E8%AE%A1%E9%98%B5.html">eg.1.3.2 有交互两向分类模型的设计阵</a> 里。那个例子里 $X$ 只有 $4$ 行而秩为 $4$，这一点与 (8) 式不冲突，$R(X)=ab$ 只是说列数里有 $1+a+b$ 个是多余的，它并没有保证秩一定小于行数。</p>
+<p>$\square$</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=6078 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.1-%E5%8D%95%E5%90%91%E5%88%86%E7%B1%BB%E8%AE%BE%E8%AE%A1%E9%98%B5%E7%9A%84%E7%A7%A9.html" title="证明过程 1.3.1 单向分类设计阵的秩">← 证明过程 1.3.1 单向分类设计阵的秩</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.1-%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5%E7%9A%84%E5%8D%8A%E6%AD%A3%E5%AE%9A%E6%80%A7.html" title="证明过程 2.1.1 协方差阵的半正定性">证明过程 2.1.1 协方差阵的半正定性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

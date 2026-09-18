@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 2.4.2 对称幂等二次型的自由度">
+  <title>证明过程 2.4.2 对称幂等二次型的自由度 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.4.2 对称幂等二次型的自由度</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">对称实矩阵可以正交对角化</a></li>
+          <li><a href="#sec-2">幂等阵的迹等于秩</a></li>
+          <li><a href="#sec-3">定理 2.4.4 的证明</a></li>
+          <li><a href="#sec-4">与定理 2.4.3 的分工</a></li>
+          <li><a href="#sec-5">三个特例对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.4.2 对称幂等二次型的自由度</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a> 2.4 节里定理 2.4.4 的证明，课件第 29、30 页。课件写下</p>
+<p>$$X\sim N_n(0,I_n),\quad A'=A,\quad A^2=A,\quad \operatorname{rank}(A)=r\ \Longrightarrow\ X'AX\sim\chi^2_r \tag{1}$$</p>
+<p>之后，证明的开头是一句"由 $A$ 对称幂等知，可对 $A$ 进行谱分解为</p>
+<p>$$A=Q\begin{pmatrix}I_r&amp;0\\ 0&amp;0\end{pmatrix}Q', \tag{2}$$</p>
+<p>其中 $Q$ 为正交阵"。这句话里有两处需要补齐，一处是对称幂等阵凭什么可以分解成 (2) 式的形状，另一处是那个对角块为什么恰好是 $I_r$，下标 $r$ 从何而来。下面把这两处补全，再补一条幂等阵的迹等于秩，于是自由度 $r$ 既可以读作秩也可以读作迹。末尾用三个特例对拍一次。编号是本篇自己的连续编号。</p>
+<hr>
+<h2 id="sec-1">对称实矩阵可以正交对角化</h2>
+<p>先用一条线性代数的标准结果，实对称阵的特征值全为实数，且存在正交阵 $Q$ 使它对角化，</p>
+<p>$$A=Q\Lambda Q',\qquad Q'Q=I_n,\qquad \Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n), \tag{3}$$</p>
+<p>其中 $\lambda_1,\dots,\lambda_n$ 是 $A$ 的特征值，取重数计。这条结果在本笔记里当作已知工具使用，本节要用到的只有两件事，$Q$ 可逆，$\Lambda$ 是实对角阵。</p>
+<p>把 (1) 式里的幂等条件代进去，$A^2=A$ 与 (3) 式一起给出</p>
+<p>$$Q\Lambda^2Q'=Q\Lambda Q'\ \Longrightarrow\ \Lambda^2=\Lambda, \tag{4}$$</p>
+<p>后一步在两边左乘 $Q'$、右乘 $Q$。对角阵的平方是各个对角元各自平方，所以 (4) 式逐项读出来就是 $\lambda_i^2=\lambda_i$，即</p>
+<p>$$\lambda_i(\lambda_i-1)=0,\qquad i=1,\dots,n. \tag{5}$$</p>
+<p>每个特征值只能取 $0$ 与 $1$ 两个值，这是幂等条件能起作用的地方。顺带说一句，一般的幂等阵即使不对称，特征值也只取这两个值，因为若 $Av=\lambda v$ 且 $v\ne0$，则由 $A^2=A$ 得 $\lambda^2v=\lambda v$，从而 $\lambda^2=\lambda$。对称性在这里额外提供的是正交可对角化，也就是 (3) 式。</p>
+<p>数一数 $1$ 的个数。由于 $Q$ 可逆，左右乘可逆阵不改变秩，</p>
+<p>$$\operatorname{rank}(A)=\operatorname{rank}(Q\Lambda Q')=\operatorname{rank}(\Lambda)=\#\{i:\lambda_i=1\}, \tag{6}$$</p>
+<p>末一步用到对角阵的秩等于非零对角元的个数，而这里非零对角元只能是 $1$。记这个个数为 $r$，它就是题设里的 $\operatorname{rank}(A)$。</p>
+<p>特征值在 $\Lambda$ 里的排列顺序不影响 $A$，只影响 $Q$ 各列的顺序。把那些等于 $1$ 的特征值挪到前面，相应地调换 $Q$ 的列，$Q$ 仍是正交阵，(3) 式右端仍是同一个 $A$。调整之后的 $\Lambda$ 就是 $\operatorname{diag}(1,\dots,1,0,\dots,0)$，其中 $1$ 有 $r$ 个，写成分块形式正是 (2) 式中间那个对角块。于是 (2) 式的来历交代清楚，它不过是把 (3) 式里的特征值按 $1$ 在前 $0$ 在后重新排了一次。</p>
+<hr>
+<h2 id="sec-2">幂等阵的迹等于秩</h2>
+<p>补一件课件没有说的事，幂等阵的迹与秩是同一个数。这件事对不对称的幂等阵也成立，做法是把整个空间拆成两块。任取 $x\in\mathbb R^n$，把它写成</p>
+<p>$$x=(x-Ax)+Ax, \tag{7}$$</p>
+<p>右端第一项落在 $A$ 的零空间里，因为 $A(x-Ax)=Ax-A^2x=Ax-Ax=0$；第二项落在 $A$ 的列空间里，因为它是 $A$ 作用在 $x$ 上的结果。所以 $\mathbb R^n$ 由零空间与列空间共同张成。反过来，两个空间的交只有零向量，因为若 $Ax=0$ 又有 $x=Az$，则 $x=Az=A^2z=Ax=0$。两块合起来直和分解了整个空间，</p>
+<p>$$\mathbb R^n=\ker(A)\oplus R(A). \tag{8}$$</p>
+<p>取维数得 $\dim\ker(A)+\operatorname{rank}(A)=n$，这本来就是秩定理，没有新东西。幂等条件的用处在于给出 $R(A)=\ker(A-I_n)$。一方面 $A$ 的值都在 $\ker(A-I_n)$ 里，因为 $A(Ax)=A^2x=Ax$；另一方面 $\ker(A-I_n)$ 里的向量都是 $A$ 的值，因为 $x=Ax$ 本身就说明 $x$ 是 $A$ 对 $x$ 作用的结果。两个空间相等，于是 $\operatorname{rank}(A)=\dim\ker(A-I_n)$，这正是特征值 $1$ 的几何重数。特征值 $1$ 的代数重数由 (8) 式的直和分解也知道与几何重数相等，因为 (3) 式已经把 $A$ 对角化了，重数就是 (6) 式数出来的那个个数。矩阵的迹等于特征值之和，重数取全，所以</p>
+<p>$$\operatorname{tr}(A)=\#\{i:\lambda_i=1\}=\operatorname{rank}(A). \tag{9}$$</p>
+<p>在对称的情形下，(9) 式也可以直接从 (2) 式看，$\operatorname{tr}(Q\operatorname{diag}(I_r,0)Q')=\operatorname{tr}(\operatorname{diag}(I_r,0)Q'Q)=\operatorname{tr}(\operatorname{diag}(I_r,0))=r$，中间用了一次迹的轮换性质。</p>
+<p>有了 (9) 式，自由度 $r$ 就有两种读法，读作秩，也可以读作迹。这不是文字游戏，两种读法在计算上各有方便之处。判断一个二次型是否服从 χ² 分布时看秩，因为它决定了份数；而要算那个秩时往往改算迹，迹只需要看对角元，像 2.2 节那个 $C$ 的迹 $n-1$ 就是两行算完的。自由度在统计上的含义也就清楚了，它表示二次型实际用到的独立标准正态分量的个数。</p>
+<hr>
+<h2 id="sec-3">定理 2.4.4 的证明</h2>
+<p>条件都齐了，证明很短。由 (2) 式与 $Y=Q'X$，</p>
+<p>$$X'AX=X'Q\begin{pmatrix}I_r&amp;0\\ 0&amp;0\end{pmatrix}Q'X=Y'\begin{pmatrix}I_r&amp;0\\ 0&amp;0\end{pmatrix}Y=Y_1^2+\cdots+Y_r^2. \tag{10}$$</p>
+<p>中间那一步之后就没剩什么了，$Y'$ 与 $\operatorname{diag}(I_r,0)$ 相乘会把 $Y$ 的后 $n-r$ 个分量全部乘以零，留下的正好是前 $r$ 个分量的平方和。</p>
+<p>还要确认 $Y$ 的分布。$Q$ 正交可逆，所以 $Y=Q'X$ 是一次可逆的线性变换，依据 2.3 节的定理 2.3.2，正态向量在可逆线性变换下仍为正态。均值与协差阵按定理 2.1.1 与定理 2.1.3 直接算，</p>
+<p>$$E(Y)=Q'E(X)=0,\qquad \operatorname{Cov}(Y)=Q'\operatorname{Cov}(X)Q=Q'I_nQ=I_n, \tag{11}$$</p>
+<p>所以 $Y\sim N_n(0,I_n)$，各分量独立同分布于 $N(0,1)$。回到 (10) 式，右端是 $r$ 个独立标准正态分量的平方和，按 2.4.1 节的定义 2.4.1 服从 $\chi^2_r$，(1) 式得证。$\square$</p>
+<p>这里发生的事情可以概括成一个"筛"字。幂等条件保证特征值非零即一，于是二次型里所有带有系数 $\lambda_j$ 的项要么系数为 $1$ 被留下，要么系数为 $0$ 被丢掉，交叉项连同多余坐标一起消失，只剩下 $r$ 个纯粹的平方项。若把幂等条件去掉而只留对称，$A$ 的特征值可以是任何实数，(10) 式变成</p>
+<p>$$X'AX=\lambda_1Y_1^2+\cdots+\lambda_nY_n^2, \tag{12}$$</p>
+<p>带权重的平方和一般不再是 χ² 变量，它的分布要靠别的工具处理，$A$ 的负特征值还会让二次型取到负值，那就更不可能是 χ² 变量了。χ² 变量的取值范围在正半轴，这一条足以说明系数的符号不能随便。</p>
+<hr>
+<h2 id="sec-4">与定理 2.4.3 的分工</h2>
+<p>相邻的定理 2.4.3 处理的是另一个矩阵，它说 $X\sim N_n(0,\Sigma)$ 且 $\Sigma$ 正定时 $X'\Sigma^{-1}X\sim\chi^2_n$。那里出现的 $\Sigma^{-1}$ 一般不是幂等阵，取 $\Sigma=2I_n$ 就看得出，$\Sigma^{-1}=\frac12I_n$ 的特征值是 $\frac12$，不满足幂等条件。定理 2.4.3 走的是另一条路，它不做谱分解，而是把二次型整体写成 $Y$ 与自身的内积，$Y=\Sigma^{-1/2}X$ 这一步把 $\Sigma$ 从中间消掉，自由度 $n$ 来自 $Y$ 的分量个数。</p>
+<p>两条定理的共同标准是同一条，看能不能把二次型化成若干独立标准正态分量的平方和，化成之后平方项的个数就是自由度。定理 2.4.4 用幂等条件达到这个标准，定理 2.4.3 用 $\Sigma^{-1}$ 与 $\Sigma^{1/2}$ 的抵消达到它。对一般的对称阵 $A$ 与一般的协差阵 $\Sigma$ 判断 $X'AX$ 是否为 χ² 变量，判据要同时涉及 $A$ 与 $\Sigma$，形式比 (1) 式复杂，那超出本节的范围，这里不展开。</p>
+<hr>
+<h2 id="sec-5">三个特例对拍</h2>
+<p>定理 2.4.4 可以拿三个简单的矩阵对拍一遍，三个都取 $X\sim N_n(0,I_n)$。</p>
+<p>第一个取 $A=I_n$。它当然对称幂等，$\operatorname{rank}(A)=n$，定理给出 $X'AX=X'X\sim\chi^2_n$，这与 2.4 节开头那句"$X'X\sim\chi^2_n$"以及定义 2.4.1 完全一致。</p>
+<p>第二个取 $A=0$。零矩阵也满足 $A^2=A$ 且对称，$\operatorname{rank}(A)=0$，定理给出 $X'AX=0$。常数零的分布通常记作 $\chi^2_0$，它是一个退化的记号，指没有平方项可加的情形，并不真的有一个自由度为 $0$ 的密度。</p>
+<p>第三个取 $A=P=\frac1n1_n1_n'$。2.2 节算过 $P$ 是对称幂等阵，它的秩与迹都是 $1$，因为 $\operatorname{tr}(P)=\frac1n\operatorname{tr}(1_n1_n')=\frac1n\cdot n=1$。定理给出</p>
+<p>$$X'PX=\frac1n(1_n'X)^2=n\bar X^2\sim\chi^2_1. \tag{13}$$</p>
+<p>这一条可以从另一头独立验证。由 2.3 节的例 2.3.2，$\bar X\sim N(0,\frac1n)$，于是 $\sqrt n\bar X\sim N(0,1)$，它的平方服从 $\chi^2_1$，与 (13) 式相同。$P$ 的谱分解也可以具体写出来，$P$ 的特征值是 $1$（一重）与 $0$（$n-1$ 重），对应特征值 $1$ 的特征向量是 $1_n/\sqrt n$，于是取 $Q$ 的第一列为 $1_n/\sqrt n$，其余列取成与它正交的单位向量，(2) 式的形状就摆出来了。</p>
+<p>三个特例对拍下来，第二个与第三个最有用处。第一个例子里 $A$ 的阶数与秩都是 $n$，看不出两种数法的分别；后两个例子立刻把分别暴露出来，若把自由度误按矩阵的阶数去数，第二个例子会给出 $\chi^2_n$ 而实际是退化常数，第三个例子会给出 $\chi^2_n$ 而实际是 $\chi^2_1$。所以自由度只能按秩或按迹数，不能按矩阵的大小数。第三个例子还额外核对了一条旧结论，它同时用到 2.2 节的 $P^2=P$ 与 2.3 节的样本均值分布，两条独立的推理落在同一个 χ² 分布上，说明前面那两处都没有算错。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.1-%CF%87%C2%B2-%E5%88%86%E5%B8%83%E7%9A%84%E5%8F%AF%E5%8A%A0%E6%80%A7.html" title="证明过程 2.4.1 χ² 分布的可加性">← 证明过程 2.4.1 χ² 分布的可加性</a><a class="pager-home" href="./">目录</a><a href="eg.1.1.1-%E5%90%8C%E4%B8%80%E7%BB%84%E6%95%B0%E6%8D%AE%E7%9A%84%E4%B8%A4%E7%A7%8D%E5%86%99%E6%B3%95.html" title="eg.1.1.1 同一组数据的两种写法">eg.1.1.1 同一组数据的两种写法 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

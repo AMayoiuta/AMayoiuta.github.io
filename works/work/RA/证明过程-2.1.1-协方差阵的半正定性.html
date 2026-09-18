@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 2.1.1 协方差阵的半正定性">
+  <title>证明过程 2.1.1 协方差阵的半正定性 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.1.1 协方差阵的半正定性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">对称性</a></li>
+          <li><a href="#sec-2">半正定性</a></li>
+          <li><a href="#sec-3">补一，半正定不蕴含正定</a></li>
+          <li><a href="#sec-4">补二，(8) 式取等号的充要条件</a></li>
+          <li><a href="#sec-5">用具体分布对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.1.1 协方差阵的半正定性</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a> 2.1 节里的定理 2.1.2，课件第 5 页。课件的原文只做了一半，它写下"对称性显然，下面只证明半正定性"，然后给出五行推导就收了场。那一行"显然"省掉的是转置与期望的次序交换，五行推导省掉的是把 $1\times 1$ 矩阵换成它的平方那一步。更要紧的是，课件止步于 $c'\operatorname{Cov}(X)c=\operatorname{Var}(c'X)\ge0$ 为止，没有说这个不等式什么时候取等号。取等号的情形恰恰是后面用得到的，样本方差里的中心化矩阵 $C$ 之所以能把 $\mu$ 吃掉，用的就是"存在非零的 $c$ 使 $c'\operatorname{Cov}(X)c=0$"这件事。下面把对称性与半正定性都写全，再补两件课件没有做的事，一件是举出一个半正定却不满秩的例子，一件是把取等号的条件说清楚。用到的工具只有期望的线性性、转置的乘积法则以及非负随机变量期望为零则几乎必然为零这一条。</p>
+<p>先交代前提。$X=(X_1,\dots,X_n)'$ 是 $n\times1$ 的随机向量，本文假定每个 $X_i$ 的二阶矩都存在，因而 $E(X_iX_j)$ 对一切 $i,j$ 都存在，协差阵</p>
+<p>$$\operatorname{Cov}(X)=E\left[(X-EX)(X-EX)'\right] \tag{1}$$</p>
+<p>的每个元素才有着落。若某个二阶矩不存在，下面的推导第一步就进行不下去。</p>
+<hr>
+<h2 id="sec-1">对称性</h2>
+<p>记 $u=X-EX$，则 $u$ 是 $n\times1$ 的随机向量，$Eu=0$，(1) 式成为 $\operatorname{Cov}(X)=E(uu')$。先看矩阵 $uu'$ 本身。它的第 $(i,j)$ 元是 $u_iu_j$，第 $(j,i)$ 元是 $u_ju_i$，两个数的乘法可以交换次序，所以这两个元素相等对一切 $i,j$ 成立，$uu'$ 是对称阵，也就是</p>
+<p>$$(uu')'=uu'. \tag{2}$$</p>
+<p>再对期望取转置。矩阵的转置逐元素进行，期望也逐元素进行，两者作用的对象是同一批元素，次序可以互换，</p>
+<p>$$(E M)'=E(M') \tag{3}$$</p>
+<p>对任意元素期望存在的随机矩阵 $M$ 成立。取 $M=uu'$，把 (2) 式代进去，</p>
+<p>$$\operatorname{Cov}(X)'=\left[E(uu')\right]'=E\left[(uu')'\right]=E(uu')=\operatorname{Cov}(X). \tag{4}$$</p>
+<p>对称性得证。写成一行就是 $\operatorname{Cov}(X)'=E\left[(X-EX)(X-EX)'\right]'=E\left[(X-EX)(X-EX)'\right]$，中间那一步不做解释也读得通，但读者最好知道它同时用了 (2) 与 (3) 两条，缺任何一条都不成立。</p>
+<p>对称性还有一个更省事的说法。协差阵的第 $(i,j)$ 元是 $\operatorname{Cov}(X_i,X_j)$，第 $(j,i)$ 元是 $\operatorname{Cov}(X_j,X_i)$，而协方差本身关于两个随机变量对称，一元情形 $E(X_i-EX_i)(X_j-EX_j)=E(X_j-EX_j)(X_i-EX_i)$ 是乘法交换律的直接后果。两个说法是一回事，矩阵说法干净些，逐元说法更容易当场判断。</p>
+<hr>
+<h2 id="sec-2">半正定性</h2>
+<p>要证明的是，任给 $n\times1$ 的非随机向量 $c$，都有 $c'\operatorname{Cov}(X)c\ge0$。课件的思路是把左端认成一个随机变量的方差，下面把这一步的每个等号都交代清楚。</p>
+<p>$$c'\operatorname{Cov}(X)c=c'E\left[(X-EX)(X-EX)'\right]c=E\left[c'(X-EX)(X-EX)'c\right]. \tag{5}$$</p>
+<p>第一个等号是 (1) 式的代入。第二个等号把常数行向量 $c'$ 与常数列向量 $c$ 分别提到期望的两侧，这一步与第一章 1.1 节把 $A$ 与 $A'$ 提出 $\operatorname{Cov}(e)$ 的做法相同，理由也一样，$(X-EX)(X-EX)'$ 的每个元素被 $c'$ 与 $c$ 线性组合之后，先组合再取期望与先取期望再组合给出同一个数。把括号里的东西按位置拆开看更清楚，$(c'Mc)_{ij}$ 里 $c'$ 是 $1\times n$ 的、$M$ 是 $n\times n$ 的，$c'Mc$ 是一个 $1\times 1$ 的矩阵，它的唯一元素是 $\sum_{k}\sum_{l}c_kM_{kl}c_l$，这是 $M$ 的元素的有限线性组合。</p>
+<p>接下来把 $c'$ 乘进括号里，用 $c'EX=(EX)'c$ 把两项写成同一种形状，</p>
+<p>$$c'(X-EX)(X-EX)'c=(c'X-c'EX)(c'X-c'EX)'. \tag{6}$$</p>
+<p>括号里的两个因子都是 $1\times1$ 的矩阵，乘积自然是 $1\times1$ 的。一个 $1\times1$ 的矩阵就是一个数，而数总等于它自己的转置，所以</p>
+<p>$$(c'X-c'EX)(c'X-c'EX)'=(c'X-c'EX)^2. \tag{7}$$</p>
+<p>这一步是整段推导里最容易滑过去的，值得停一下。若把 $(c'X-c'EX)$ 记作 $w$，它是一个随机变量，写成矩阵是 $1\times1$，那么 $ww'$ 与 $w^2$ 在数值上完全相同，差别只在写法。正因为如此，(6) 式右端的随机矩阵可以与一个随机变量的平方划等号，(5) 式右端也就成了一个普通随机变量的期望。</p>
+<p>记 $Y=c'X$，则 $EY=c'EX$，于是 $c'X-c'EX=Y-EY$，(5) 式到 (7) 式合起来给出</p>
+<p>$$c'\operatorname{Cov}(X)c=E\left[(Y-EY)^2\right]=\operatorname{Var}(Y)=\operatorname{Var}(c'X)\ge0. \tag{8}$$</p>
+<p>右端是 $c'X$ 的方差，它非负，所以左端也非负。$c$ 是任取的，半正定性得证。</p>
+<p>这一段推导的结构值得记住。矩阵半正定的定义是"对一切 $c$ 都有 $c'Mc\ge0$"，它本来是一个关于二次型的代数命题；推导把它换成了 $\operatorname{Var}(c'X)\ge0$，一个关于随机变量的概率命题。概率论里最没有争议的一条事实就这样被借来证明矩阵的一条性质。2.2 节算二次型的期望时用的还是同一套手法，那里把 $\operatorname{tr}(A\Sigma)$ 认成二次型的散布贡献，形式不同，把矩阵的量翻译成概率的量这个意思是一样的。反过来用一次也成立，若某条结论在概率上明显，就不必在矩阵上下笨功夫。</p>
+<p>顺带一个特例。取 $c=e_i$，即第 $i$ 个位置为 $1$、其余位置为零的向量，则 (8) 式左端是 $\operatorname{Cov}(X)$ 的第 $(i,i)$ 元，右端是 $\operatorname{Var}(X_i)$，(8) 式退化成方差的非负性。所以半正定性至少把"每个方差都不小于零"这条常识包含了进去，它多出来的部分是关于 $X$ 的任意线性组合的，不只是单个分量。</p>
+<hr>
+<h2 id="sec-3">补一，半正定不蕴含正定</h2>
+<p>定理 2.1.2 的结论是半正定，不是正定。这两件事的差别在 (8) 式里看得很清楚，(8) 式给出的是 $\ge0$，没有排除等号。等号当然是可以取到的，只要 $X$ 的某个非零线性组合是常数即可。</p>
+<p>举一个最小的例子。取 $X=(Z,Z)'$，其中 $Z$ 是方差有限、均值有限的随机变量，记 $u=Z-EZ$，$\sigma^2=Eu^2=\operatorname{Var}(Z)$，并假定 $\sigma^2&gt;0$ 以免退化到平凡情形。按 (1) 式计算，</p>
+<p>$$\operatorname{Cov}(X)=E\begin{pmatrix}u\\u\end{pmatrix}\begin{pmatrix}u&amp;u\end{pmatrix}=E\begin{pmatrix}u^2&amp;u^2\\u^2&amp;u^2\end{pmatrix}=\sigma^2\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}=\sigma^2 1_21_2'. \tag{9}$$</p>
+<p>四个元素逐个核对，$(1,1)$ 元与 $(2,2)$ 元都是 $Eu^2=\sigma^2$，两个非对角元都是 $Eu\cdot u=\sigma^2$，写出来的矩阵确实只有 $\sigma^2$ 一个独立的数。求它的特征值。迹是 $2\sigma^2$，行列式是 $\sigma^2\cdot\sigma^2-\sigma^2\cdot\sigma^2=0$，所以两个特征值之积为零，两个之和为 $2\sigma^2$，即</p>
+<p>$$\lambda_1=2\sigma^2&gt;0,\qquad \lambda_2=0. \tag{10}$$</p>
+<p>有一个特征值为零，矩阵不满秩，$\operatorname{rank}\operatorname{Cov}(X)=1$，它不是正定阵。直接找那个让 (8) 式取等号的 $c$ 也可以，取 $c=(1,-1)'$，则 $\operatorname{Cov}(X)c=\sigma^2(1,1)'(1-1)=0$，于是 $c'\operatorname{Cov}(X)c=0$，而 $c$ 显然不是零向量。若把 $c$ 取成 $(c_1,c_2)'$ 的一般形式，把 (9) 式代进 (8) 式得到</p>
+<p>$$c'\operatorname{Cov}(X)c=\sigma^2(c_1+c_2)^2, \tag{11}$$</p>
+<p>它等于零当且仅当 $c_1+c_2=0$，也就是 $c$ 落在由 $(1,-1)'$ 张成的那条直线上。奇怪吗？并不奇怪。$X$ 的两个分量是同一个 $Z$，它们的取值永远相同，任何把两者相减的线性组合都恒等于零，方差当然是零。这个例子说明半正定阵的零空间可以很大，只要有若干个分量之间存在仿射关系，协差阵就会降秩。</p>
+<p>把这件事说成一般形式。$\operatorname{Cov}(X)$ 正定的充要条件是对一切 $c\ne0$ 都有 $\operatorname{Var}(c'X)&gt;0$，按 (8) 式也就是对一切 $c\ne0$ 都有 $c'\operatorname{Cov}(X)c&gt;0$。正定与半正定的唯一差别就在这里，半正定允许某些非零的 $c$ 给出零方差。课件在 2.3 节定义正态随机向量时要求 $\Sigma$ 正定，绝不是随手加的条件，$\Sigma$ 不正定时密度函数里的 $|\Sigma|^{-1/2}$ 与 $\Sigma^{-1}$ 都没有定义。</p>
+<hr>
+<h2 id="sec-4">补二，(8) 式取等号的充要条件</h2>
+<p>下面说清楚 (8) 式的等号什么时候成立。结论是，对给定的 $c$，</p>
+<p>$$c'\operatorname{Cov}(X)c=0\quad\Longleftrightarrow\quad P(c'X=c'EX)=1. \tag{12}$$</p>
+<p>右端读作"$c'X$ 几乎必然等于 $c'EX$"，也就是 $c'X$ 以概率 $1$ 是一个常数，而这个常数就是它的期望。左边到右边这一步，中间要过一次"非负随机变量期望为零则几乎必然为零"。</p>
+<p>先看右端推出左端。若 $c'X$ 几乎必然等于常数 $c'EX$，取 $Y=c'X$，则 $Y-EY=0$ 几乎必然成立，于是 $(Y-EY)^2=0$ 几乎必然成立，它的期望为零。按 (8) 式，$c'\operatorname{Cov}(X)c=0$。这一步没有任何技术含量。</p>
+<p>再看左端推出右端。设 $c'\operatorname{Cov}(X)c=0$，按 (8) 式有 $E(Y-EY)^2=0$。记 $W=(Y-EY)^2$，它是非负随机变量，期望为零。要证明 $W=0$ 几乎必然成立。若不然，令 $p_k=P(W\ge1/k)$，则 $P(W&gt;0)=P\left(\bigcup_{k\ge1}\{W\ge1/k\}\right)\le\sum_{k\ge1}p_k$，所以只要证明每个 $p_k$ 都为零就够了。对固定的 $k$，事件 $\{W\ge1/k\}$ 上被积函数不小于 $1/k$，于是</p>
+<p>$$EW=\int W\,dP\ge\int_{\{W\ge1/k\}}W\,dP\ge\frac{1}{k}P(W\ge1/k)=\frac{p_k}{k}. \tag{13}$$</p>
+<p>$EW=0$ 逼出 $p_k=0$，对每个 $k$ 成立，于是 $P(W&gt;0)=0$，即 $W=0$ 几乎必然成立。把 $W$ 展开就是 $(Y-EY)^2=0$ 几乎必然，开方得 $Y=EY$ 几乎必然，即 $c'X=c'EX$ 几乎必然。两头一接，(12) 式得证。</p>
+<p>(12) 式把"二次型取零"这件代数的事翻译成了"线性组合退化成常数"这件概率的事。有了它，$\operatorname{Cov}(X)$ 的零空间就有了一个概率的读法。先补一句线性代数的事实，半正定阵 $M$ 必存在对称平方根 $M^{1/2}$，于是 $c'Mc=c'M^{1/2}M^{1/2}c=\|M^{1/2}c\|^2$，它等于零当且仅当 $M^{1/2}c=0$，而这又等价于 $Mc=M^{1/2}(M^{1/2}c)=0$。把 $M$ 取成 $\operatorname{Cov}(X)$ 并与 (12) 式合起来，</p>
+<p>$$\{c:\operatorname{Cov}(X)c=0\}=\{c:c'X=c'EX\ \text{几乎必然}\}, \tag{14}$$</p>
+<p>两边再取维数，得到 $\operatorname{Cov}(X)$ 的秩的一个解释。$\operatorname{Cov}(X)$ 的秩等于 $n$ 减去"$X$ 的分量之间线性关系"的条数，等价地说，它等于 $X$ 的分量里线性无关的非退化方向的个数。$X=(Z,Z)'$ 这个例子里有一条线性关系 $X_1-X_2=0$，所以秩是 $2-1=1$，与前面算出的 $1$ 对上了。</p>
+<hr>
+<h2 id="sec-5">用具体分布对拍</h2>
+<p>拿 $Z$ 以 $1/2$ 的概率取 $1$、以 $1/2$ 的概率取 $-1$ 走一遍。此时 $EZ=0$，$\sigma^2=\operatorname{Var}(Z)=1$。按 (9) 式，$X=(Z,Z)'$ 的协差阵是</p>
+<p>$$\operatorname{Cov}(X)=\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}. \tag{15}$$</p>
+<p>取 $c=(1,2)'$。左端按 (11) 式算是 $1\cdot(1+2)^2=9$。右端按定义逐个样本点算，$Z$ 取 $1$ 时 $c'X=1+2=3$，$Z$ 取 $-1$ 时 $c'X=-3$，两种情形概率各为 $1/2$，于是 $E(c'X)=0$，$\operatorname{Var}(c'X)=\frac12\cdot9+\frac12\cdot9=9$。两端都是 $9$，对上了。</p>
+<p>这次对拍查出的东西很具体。若把 $\operatorname{Var}(c'X)$ 按"各分量方差加权求和"的想当然写法算成 $c_1^2\operatorname{Var}(X_1)+c_2^2\operatorname{Var}(X_2)$，得到的是 $1\cdot1+4\cdot1=5$，与 $9$ 差出 $4$，而 $4$ 恰好是那个被漏掉的交叉项 $2c_1c_2\sigma_{12}=2\cdot1\cdot2\cdot1$。所以这个对拍专门盯住协方差那一项，它说明 (8) 式里 $c'\operatorname{Cov}(X)c$ 这个写法的意思是让 $\operatorname{Cov}(X)$ 整体参与运算，而不是只让它的对角元参与运算。取 $c=(1,-1)'$ 再走一遍也有用，(11) 式给出 $0$，而 $c'X=Z-Z=0$ 恒成立，方差为零，说明 (12) 式右端的那种退化情形确实会出现，半正定性不能加强成严格的正定性。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=6881 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.2-%E6%9C%89%E4%BA%A4%E4%BA%92%E4%B8%A4%E5%90%91%E5%88%86%E7%B1%BB%E8%AE%BE%E8%AE%A1%E9%98%B5%E7%9A%84%E7%A7%A9.html" title="证明过程 1.3.2 有交互两向分类设计阵的秩">← 证明过程 1.3.2 有交互两向分类设计阵的秩</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5%E7%9A%84%E8%BF%B9%E4%B8%8E%E6%80%BB%E5%8F%98%E5%B7%AE.html" title="证明过程 2.1.2 协方差阵的迹与总变差">证明过程 2.1.2 协方差阵的迹与总变差 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

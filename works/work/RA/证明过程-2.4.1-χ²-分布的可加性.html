@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 2.4.1 χ² 分布的可加性">
+  <title>证明过程 2.4.1 χ² 分布的可加性 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.4.1 χ² 分布的可加性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">路线一，密度卷积</a></li>
+          <li><a href="#sec-2">路线二，特征函数</a></li>
+          <li><a href="#sec-3">用特征函数顺带核对定理 2.4.1</a></li>
+          <li><a href="#sec-4">两条路线的比较</a></li>
+          <li><a href="#sec-5">可加性在后面的用处</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.4.1 χ² 分布的可加性</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a> 2.4 节里定理 2.4.2 的证明，课件第 28 页。课件把结论写下来就收了笔，写成</p>
+<p>$$X\sim\chi^2_n,\quad Y\sim\chi^2_m,\quad X\perp Y\ \Longrightarrow\ X+Y\sim\chi^2_{n+m}, \tag{1}$$</p>
+<p>中间没有过渡。下面把两条路线都走完，一条是密度卷积，一条是特征函数，走完之后比较两者的代价，说明哪一条更省事。编号是本篇自己的连续编号。</p>
+<p>先把前提摆清楚。$X$ 服从自由度为 $n$ 的 χ² 分布，$Y$ 服从自由度为 $m$ 的 χ² 分布，两者相互独立，要证明的是 $X+Y$ 的分布是自由度为 $n+m$ 的 χ² 分布。</p>
+<p>还有一件事要先交代，它关系到后面为什么必须绕开定义式。定义 2.4.1 说 $X$ 可以写成 $n$ 个独立标准正态分量的平方和，这里的关键词是"可以",它给出的是分布的一种达到方式，而不是对 $X$ 本身的刻画，同一个 χ² 变量有无数种表示。题设只给了 $X$ 与 $Y$ 相互独立，它并不蕴含组成 $X$ 的那批分量与组成 $Y$ 的那批分量相互独立。举例来说，取 $X=Z_1^2+Z_2^2$ 与 $Y=W_1^2+W_2^2$，若只知道 $X$ 与 $Y$ 独立，把那四个分量拼成一个长度为 $4$ 的样本是没有依据的。因此证明只能从分布出发，不能从表示出发。这一点在密度卷积那条路上表现得很清楚，那条路自始至终只用 $X$ 与 $Y$ 各自的密度。</p>
+<hr>
+<h2 id="sec-1">路线一，密度卷积</h2>
+<p>把密度写成带下标的形式，自由度不同时免得混淆，</p>
+<p>$$g_n(x)=\begin{cases}\dfrac{1}{\Gamma(n/2)2^{n/2}}e^{-x/2}x^{n/2-1}, &amp; x&gt;0,\\ 0, &amp; x\le 0,\end{cases} \tag{2}$$</p>
+<p>另一个密度 $g_m$ 形状相同，只把 $n$ 换成 $m$。两个独立连续随机变量之和的密度是各自密度的卷积，</p>
+<p>$$g_{X+Y}(x)=\int_{-\infty}^{\infty}g_n(u)g_m(x-u)du. \tag{3}$$</p>
+<p>这条例行公式的来处是分布函数的计算，$P(X+Y\le x)$ 是平面上的二重积分，对 $y$ 求导之后把内层积分留下，就得到 (3) 式。要求 $X$ 与 $Y$ 独立，正是为了把联合密度拆成两个边缘密度之积，这也是定理要求独立性的地方。</p>
+<p>下面把积分算出来。被积函数里两个因子各有各的支撑集，$g_n(u)$ 只在 $u&gt;0$ 时非零，$g_m(x-u)$ 只在 $u&lt;x$ 时非零，两者同时成立给出 $0&lt;u&lt;x$，所以对固定 $x&gt;0$，</p>
+<p>$$\int_{-\infty}^{\infty}g_n(u)g_m(x-u)du=\frac{1}{\Gamma(n/2)\Gamma(m/2)2^{(n+m)/2}}e^{-x/2}\int_0^xu^{n/2-1}(x-u)^{m/2-1}du, \tag{4}$$</p>
+<p>其中两个指数因子 $e^{-u/2}$ 与 $e^{-(x-u)/2}$ 相乘恰是 $e^{-x/2}$，与 $u$ 无关，可以提到积分号外面。剩下的积分做替换 $u=xt$，积分区间从 $(0,x)$ 变成 $(0,1)$，微分 $du=xdt$，被积函数里 $u^{n/2-1}$ 与 $(x-u)^{m/2-1}$ 分别给出 $x^{n/2-1}t^{n/2-1}$ 与 $x^{m/2-1}(1-t)^{m/2-1}$，把含 $x$ 的因子提出来，</p>
+<p>$$\int_0^xu^{n/2-1}(x-u)^{m/2-1}du=x^{(n+m)/2-1}\int_0^1t^{n/2-1}(1-t)^{m/2-1}dt=x^{(n+m)/2-1}B\left(\frac n2,\frac m2\right), \tag{5}$$</p>
+<p>其中 $B$ 是 Beta 函数。这个函数与 $\Gamma$ 函数的关系是</p>
+<p>$$B(a,b)=\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b)}, \tag{6}$$</p>
+<p>它的来处值得补一句。把右边的两个 $\Gamma$ 函数各自写成积分，$\Gamma(a)\Gamma(b)=\int_0^\infty\int_0^\infty s^{a-1}t^{b-1}e^{-s-t}ds\,dt$，再作替换 $s=uv$、$t=u(1-v)$，这个变换的雅可比行列式是 $u$，于是</p>
+<p>$$\Gamma(a)\Gamma(b)=\int_0^\infty\int_0^1(uv)^{a-1}\left(u(1-v)\right)^{b-1}e^{-u}u\,dv\,du=\int_0^1v^{a-1}(1-v)^{b-1}dv\cdot\int_0^\infty u^{a+b-1}e^{-u}du, \tag{7}$$</p>
+<p>右端两个积分分别是 $B(a,b)$ 与 $\Gamma(a+b)$，(6) 式得证。</p>
+<p>把 (6) 式代回 (5)，再代回 (4)，两处 $\Gamma(n/2)\Gamma(m/2)$ 一正一倒正好约掉，</p>
+<p>$$g_{X+Y}(x)=\frac{1}{\Gamma\left(\frac{n+m}{2}\right)2^{(n+m)/2}}e^{-x/2}x^{(n+m)/2-1}=g_{n+m}(x),\qquad x&gt;0. \tag{8}$$</p>
+<p>$x\le 0$ 时左端为零，因为这时区间 $(0,x)$ 是空集，右端的 $g_{n+m}$ 按 (2) 式的分段也取零，两边一致。所以 $X+Y$ 的密度就是 $g_{n+m}$，即 $X+Y\sim\chi^2_{n+m}$。$\square$</p>
+<p>这条路线顺带说明了另一件事，χ² 分布其实是 Gamma 分布族的一员，取形状参数 $\frac n2$、尺度参数 $2$ 的那个成员，而 (5) 式那个 Beta 积分就是 Gamma 分布加性的一般版本在 $\frac n2$ 与 $\frac m2$ 处的特例。</p>
+<hr>
+<h2 id="sec-2">路线二，特征函数</h2>
+<p>特征函数的定义是 $\varphi_X(t)=E(e^{itX})$，$t$ 取实数。它比密度好用的地方在于把卷积换成了乘法，独立随机变量之和的特征函数等于各自特征函数之积。</p>
+<p>先算自由度 $1$ 的情形。此时 $X=Z^2$，$Z\sim N(0,1)$，按定义把期望写成积分，</p>
+<p>$$\varphi_{\chi^2_1}(t)=E\left(e^{itZ^2}\right)=\int_{-\infty}^{\infty}\frac{1}{\sqrt{2\pi}}e^{-z^2/2}e^{itz^2}dz=\int_{-\infty}^{\infty}\frac{1}{\sqrt{2\pi}}e^{-(1-2it)z^2/2}dz. \tag{9}$$</p>
+<p>这里要用一条高斯积分的推广形式</p>
+<p>$$\int_{-\infty}^{\infty}\frac{1}{\sqrt{2\pi}}e^{-az^2/2}dz=a^{-1/2},\qquad \operatorname{Re}a&gt;0. \tag{10}$$</p>
+<p>$a$ 取 $1-2it$ 时实部恒为 $1$，条件满足，于是</p>
+<p>$$\varphi_{\chi^2_1}(t)=(1-2it)^{-1/2}. \tag{11}$$</p>
+<p>有一个细节要交代，(10) 式里的 $a^{-1/2}$ 在复平面上有两个取值，这里取的是在 $a=1$ 处等于 $1$ 的那一支，它是 $z$ 的积分随 $a$ 连续变化的结果。由于 $\operatorname{Re}a=1&gt;0$，$a$ 始终落在不含原点的右半平面里，取这一支是唯一的。</p>
+<p>再看一般的自由度 $n$。把 $X$ 写成 $Z_1^2+\cdots+Z_n^2$，$Z_i$ 独立同分布于 $N(0,1)$，于是 $Z_1^2,\dots,Z_n^2$ 相互独立，特征函数按乘法拆开，</p>
+<p>$$\varphi_n(t)=\prod_{i=1}^n(1-2it)^{-1/2}=(1-2it)^{-n/2}. \tag{12}$$</p>
+<p>现在用定理的条件。$X\perp Y$ 给出 $\varphi_{X+Y}(t)=\varphi_X(t)\varphi_Y(t)$，把 (12) 式对两种自由度代进去，</p>
+<p>$$\varphi_{X+Y}(t)=(1-2it)^{-n/2}(1-2it)^{-m/2}=(1-2it)^{-(n+m)/2}=\varphi_{\chi^2_{n+m}}(t). \tag{13}$$</p>
+<p>特征函数与分布一一对应，两个随机变量的特征函数处处相等就意味着分布相同，于是 $X+Y\sim\chi^2_{n+m}$。$\square$</p>
+<hr>
+<h2 id="sec-3">用特征函数顺带核对定理 2.4.1</h2>
+<p>(12) 式还有一项额外的好处，取一次对数就能把期望与方差重新算出来。对数特征函数的二阶导数给的是累积量，对 (12) 式求导，</p>
+<p>$$\frac{d}{dt}\log\varphi_n(t)=-\frac n2\cdot\frac{-2i}{1-2it}=\frac{ni}{1-2it}, \tag{14}$$</p>
+<p>在 $t=0$ 处取值 $ni$，而一阶累积量等于期望，系数要除以 $i$，得 $E(X)=n$。再求一次导，</p>
+<p>$$\frac{d^2}{dt^2}\log\varphi_n(t)=\frac{ni\cdot2i}{(1-2it)^2}=-\frac{2n}{(1-2it)^2}, \tag{15}$$</p>
+<p>在 $t=0$ 处取值 $-2n$，二阶累积量等于方差，系数要除以 $i^2=-1$，得 $\operatorname{Var}(X)=2n$。这两个数与定理 2.4.1 完全一致，而定理 2.4.1 走的是逐项求和的算法，两者互不依赖。这次对拍的价值在于它同时检验了两处东西，一处是 (12) 式那个指数 $-\frac n2$ 没有写错，另一处是累积量到矩的换算系数没有用反。若指数误写成 $-n$，(14) 式会给 $2n$，与定理 2.4.1 立刻对不上。</p>
+<p>还有一条逆命题在特征函数这条路上一并落下来。设 $X\sim\chi^2_n$，$Y$ 与 $X$ 独立，且 $X+Y\sim\chi^2_{n+m}$，则 $Y\sim\chi^2_m$。理由是把 (13) 式倒过来做除法，</p>
+<p>$$\varphi_Y(t)=\frac{\varphi_{X+Y}(t)}{\varphi_X(t)}=\frac{(1-2it)^{-(n+m)/2}}{(1-2it)^{-n/2}}=(1-2it)^{-m/2}, \tag{16}$$</p>
+<p>除法合法是因为 $(1-2it)^{-n/2}$ 对一切实数 $t$ 都不为零。再由唯一性定理得 $Y\sim\chi^2_m$。这条逆命题课件没有写，属于本篇补的，它说明可加性在自由度这一头是可以反着用的。在密度卷积那条路上要做同样的事，就得处理两个密度的商，先去解 $g_m$ 再验证解出来的确实是一个 pdf，比 (16) 式麻烦得多。</p>
+<hr>
+<h2 id="sec-4">两条路线的比较</h2>
+<p>两条路线给出的结论完全相同，选哪一条只取决于手边有哪些工具。密度卷积那条路的优点是初等，只需要卷积公式与一元积分，不需要任何超出初等微积分的定理，而且它把结果直接落在密度函数上，读者看得见 $g_{n+m}$ 是怎么长出来的；它的代价有两个，一是要算 (5) 式那个 Beta 积分，不把 (6) 式与 (7) 式补上就只是一个引用，二是若要反着用可加性，就得做密度的除法。</p>
+<p>特征函数那条路的优点是省事，(13) 式只是一个乘积，(16) 式只是一个商，加法与自由度之间的对应关系在乘法里一眼可见，而且 (14)、(15) 两式顺手就把期望与方差复核了一遍。它的代价是要预先接受特征函数与分布一一对应这条定理，还要接受高斯积分在复参数下的推广 (10) 式。就本节而言，推荐特征函数这条路，它的每一步都短，读者卡住的点也少。</p>
+<hr>
+<h2 id="sec-5">可加性在后面的用处</h2>
+<p>把这条定理记住以后，自由度可以像普通数目一样相加。后面讨论线性模型时，经常要把一个平方和按来源拆成几块，每一块都有各自的自由度，几块的自由度相加要对上总数，依据就在这里。可加性还要求各块之间相互独立，这正是本章 2.4 节末两条定理要解决的问题，缺了独立性，平方和仍然可以相加，分布却不再简单地相加。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.2-%E8%BE%B9%E9%99%85%E6%AD%A3%E6%80%81%E7%9A%84%E4%B8%89%E8%A7%92%E9%98%B5%E6%9E%84%E9%80%A0.html" title="证明过程 2.3.2 边际正态的三角阵构造">← 证明过程 2.3.2 边际正态的三角阵构造</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.2-%E5%AF%B9%E7%A7%B0%E5%B9%82%E7%AD%89%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E8%87%AA%E7%94%B1%E5%BA%A6.html" title="证明过程 2.4.2 对称幂等二次型的自由度">证明过程 2.4.2 对称幂等二次型的自由度 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

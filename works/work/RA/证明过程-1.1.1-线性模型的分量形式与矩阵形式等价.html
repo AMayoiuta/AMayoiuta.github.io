@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 1.1.1 线性模型的分量形式与矩阵形式等价">
+  <title>证明过程 1.1.1 线性模型的分量形式与矩阵形式等价 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.1.1 线性模型的分量形式与矩阵形式等价</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">把矩阵乘积写成行的内积</a></li>
+          <li><a href="#sec-2">均值条件逐分量核对</a></li>
+          <li><a href="#sec-3">协差阵条件逐分量核对</a></li>
+          <li><a href="#sec-4">两个退化情形上的对拍</a></li>
+          <li><a href="#sec-5">与后续内容的接口</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.1.1 线性模型的分量形式与矩阵形式等价</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a> 1.1 节里 (1) 式与 (2) 式的对应关系，课件第 9 到第 11 页。课件把 (1) 式写成一竖列 $n$ 条方程，到第 11 页把五个对象排成列向量与矩阵之后，只用"则 (1) 变为 $y=X\beta+e$"一句话就过去了。这一步对矩阵运算熟练的读者是显然的，但它实际上一次压缩了三件事，线性组合部分、均值条件、协差阵条件，三件事都得逐分量核对一遍才放心。后面整门课都要在矩阵语言里讲话，这一处若是含糊过去，之后凡遇到"把 $X\beta$ 看成列的线性组合""协差阵是逐元素的二阶矩"这类说法，读者就只能凭印象接受。下面把两个方向的蕴含都走一遍。</p>
+<p>先重述两条式子。分量形式是</p>
+<p>$$y_i=x_{i1}\beta_1+x_{i2}\beta_2+\cdots+x_{ip}\beta_p+e_i,\qquad i=1,\dots,n, \tag{1}$$</p>
+<p>矩阵形式是</p>
+<p>$$y=X\beta+e,\qquad E(e)=0,\quad \operatorname{Cov}(e)=\Sigma. \tag{2}$$</p>
+<p>两条式子里的记号按课件第 11 页的规定，$y=(y_1,\dots,y_n)'$，$\beta=(\beta_1,\dots,\beta_p)'$，$e=(e_1,\dots,e_n)'$，$X$ 的第 $(i,j)$ 元是 $x_{ij}$，$\Sigma$ 的第 $(i,j)$ 元是 $\sigma_{ij}$。下面凡不带课件编号的式子，编号是本篇自己按出现次序排的。</p>
+<hr>
+<h2 id="sec-1">把矩阵乘积写成行的内积</h2>
+<p>矩阵与列向量相乘，结果的第 $i$ 个分量等于左矩阵的第 $i$ 行与右向量的内积。按这个定义，</p>
+<p>$$(X\beta)_i=\sum_{j=1}^{p}X_{ij}\beta_j=\sum_{j=1}^{p}x_{ij}\beta_j=x_{i1}\beta_1+x_{i2}\beta_2+\cdots+x_{ip}\beta_p. \tag{3}$$</p>
+<p>右端正是 (1) 式里的系统性部分。这一步没有用到 $X$ 的任何特殊结构，$x_{ij}$ 是常数还是随机变量都不影响，所以它对一般矩阵都成立。</p>
+<p>于是 (1) 式可以改写成</p>
+<p>$$y_i=(X\beta)_i+e_i,\qquad i=1,\dots,n. \tag{4}$$</p>
+<p>现在做第一个方向的推演。设 $y=X\beta+e$，取等式两边的第 $i$ 个分量，由向量相等的定义得到 $y_i=(X\beta)_i+e_i$，代进 (3) 就是 (1) 式，对每个 $i$ 都成立。反过来的方向也一样短，(1) 式说每个 $i$ 上都有 $y_i=(X\beta)_i+e_i$，也就是 $y-X\beta-e$ 这个 $n$ 维向量的每个分量都等于零，所以 $y-X\beta-e=0$，即 $y=X\beta+e$。这里用到的只有一条，两个 $n$ 维列向量相等当且仅当它们的每个分量相等。这就是"对每个 $i$ 成立"与"对矩阵成立"是同一件事的全部理由，矩阵等式的定义本来就是逐分量的。</p>
+<hr>
+<h2 id="sec-2">均值条件逐分量核对</h2>
+<p>向量取期望是按分量进行的，也就是 $E(e)=(E(e_1),E(e_2),\dots,E(e_n))'$。这个约定可以把定义写成一行</p>
+<p>$$[E(e)]_i=E(e_i),\qquad i=1,\dots,n. \tag{5}$$</p>
+<p>由 (5)，$E(e)=0$ 意味着 $[E(e)]_i=0$ 对每个 $i$ 成立，也就是 $E(e_i)=0$ 对每个 $i$ 成立；反过来若每个 $E(e_i)=0$，则 $E(e)$ 的每个分量都是零，$E(e)=0$。两个方向都是把同一句话在两套写法之间翻译一次，没有额外的内容。</p>
+<p>这一步是后面一切的前提。有了 $E(e)=0$，模型给出 $E(y)=E(X\beta+e)=X\beta$，因为 $X\beta$ 是常数向量而期望是线性运算。也就是说，模型假定观测向量的均值恰好落在 $X$ 的各列张成的子空间里，这一条与 (1) 式里没有常数项的约定无关，是线性模型共同的结构。</p>
+<hr>
+<h2 id="sec-3">协差阵条件逐分量核对</h2>
+<p>矩阵取期望同样按元素进行，所以协差阵的第 $(i,j)$ 元可以直接算出来。按定义 $\operatorname{Cov}(e)=E[(e-Ee)(e-Ee)']$，其中 $e-Ee$ 是一个 $n$ 维列向量，$(e-Ee)'$ 是一个 $n$ 维行向量，两者相乘得到一个 $n$ 阶方阵。这个矩阵的第 $(i,j)$ 元是</p>
+<p>$$\big[(e-Ee)(e-Ee)'\big]_{ij}=(e_i-Ee_i)(e_j-Ee_j),$$</p>
+<p>它乘出来只是两个数的乘积，而期望对矩阵逐元素取，于是</p>
+<p>$$\big[\operatorname{Cov}(e)\big]_{ij}=E\big[(e_i-Ee_i)(e_j-Ee_j)\big]=\operatorname{Cov}(e_i,e_j)=\sigma_{ij}, \tag{6}$$</p>
+<p>最后一个等号是 (1) 式后面那条矩条件。于是 $\operatorname{Cov}(e)=\Sigma$ 与 $\operatorname{Cov}(e_i,e_j)=\sigma_{ij}$（对一切 $i,j$）是同一句话，逐元素看过去两边一模一样。反方向同理，因为矩阵相等就是逐元素相等。</p>
+<p>这里有一个容易忽略的地方，值得单独交代。若 $E(e)=0$ 已经成立，则 $e-Ee=e$，(6) 式里的双重中心化就不必做，$\operatorname{Cov}(e)=E(ee')$ 直接成立，它的第 $(i,j)$ 元是 $E(e_ie_j)$。所以在(2) 式的两条条件都成立的情形下，$\sigma_{ij}=E(e_ie_j)$，协方差与二阶混合矩是同一个数。这一点在算残差平方和的期望、算 $\hat\beta$ 的协差阵时都会用到，凡是需要把乘积 $e_ie_j$ 与 $\sigma_{ij}$ 互换的地方，依据就是它。</p>
+<p>还需要补一条课件没有点明的性质。由 (6)，$\sigma_{ij}=\sigma_{ji}$，因为协方差对两个变量的次序是对称的，所以 $\Sigma$ 必然是对称阵。又因为它是某个随机向量的协差阵，$\Sigma$ 还必然半正定。这两条是 (2) 式的推论而不是额外假定，其中对称性正是下一篇 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E8%AF%AF%E5%B7%AE%E5%8D%8F%E5%B7%AE%E9%98%B5%E7%9A%84%E6%9C%AA%E7%9F%A5%E5%85%83%E7%B4%A0%E8%AE%A1%E6%95%B0.html">证明过程 1.1.2 误差协差阵的未知元素计数</a> 里那个 $n(n+1)/2$ 的来源。</p>
+<hr>
+<h2 id="sec-4">两个退化情形上的对拍</h2>
+<p>三件事都核对完了，下面用两个极端情形验一遍，顺便检查有没有把 $X$ 的行列用反。</p>
+<p>取 $p=1$。此时 $X$ 只有一列，记为 $x_{(1)}=(x_{11},x_{21},\dots,x_{n1})'$，则 $X\beta=\beta_1x_{(1)}$，它的第 $i$ 个分量是 $x_{i1}\beta_1$，与 (3) 式给出的一致。再取 $X=I_n$ 且 $p=n$，这时 $X\beta=\beta$，因为 $X$ 的第 $i$ 行是第 $i$ 个单位向量，它与 $\beta$ 的内积就是 $\beta_i$，于是 (1) 式退化成一列互不相干的等式 $y_i=\beta_i+e_i$。两个退化情形都是从行内积这个定义直接读出来的，没有额外的技巧，把它们代进去能对上，说明 (3) 式的指标约定与 (1) 式的写法一致。</p>
+<p>再用一小组数验证一下。取 $n=3$，$p=2$，$X$ 的两行两列元素照抄成 $\begin{pmatrix}1&amp;1\\1&amp;2\\1&amp;3\end{pmatrix}$，$\beta=(5,-1)'$。按行内积，$X\beta$ 的三个分量依次是 $1\cdot5+1\cdot(-1)=4$，$1\cdot5+2\cdot(-1)=3$，$1\cdot5+3\cdot(-1)=2$，得到 $(4,3,2)'$。按列的线性组合，$X$ 的两列是 $(1,1,1)'$ 与 $(1,2,3)'$，于是 $X\beta=5(1,1,1)'+(-1)(1,2,3)'=(5,5,5)'-(1,2,3)'=(4,3,2)'$，两条路线给出同一个向量。</p>
+<p>这次对拍查出的是指标次序。若把设计阵按转置的形式记下来，也就是用 $\begin{pmatrix}1&amp;1&amp;1\\1&amp;2&amp;3\end{pmatrix}$ 去乘 $\beta$，得到的 $X'\beta$ 是一个 $2$ 维向量 $(15,6)'$，与 $y$ 加不起来，维数当场就不对。这类行列写反的错误在点积路线里不容易暴露，因为点积对每一行单独算，算完仍然是 $n$ 个数，长度对了就以为对了；换成列的线性组合，列数与 $\beta$ 的分量数必须逐个对上，顺序一乱结果立刻变形。这也是后面讲义凡涉及设计阵都要先报维数的原因。</p>
+<hr>
+<h2 id="sec-5">与后续内容的接口</h2>
+<p>(1) 与 (2) 等价这件事看着只是记号的翻译，它的用处却在于两边各有一套工具。矩阵这边讲究投影与分解，$X\beta$ 落在 $X$ 的列空间里，最小二乘就是把 $y$ 往这个子空间上作正交投影，正规方程 $X'X\hat\beta=X'y$ 也是在这一边推出来的。分量这边讲究逐项核对，把 $X'X$ 的第 $(j,k)$ 元写成 $\sum_ix_{ij}x_{ik}$、把 $y'e$ 写成 $\sum_iy_ie_i$，往往一眼就看出某项为零。以后凡是矩阵式子推不动了，可以退回分量写法逐项检查；凡是分量写法看不清结构了，可以升回矩阵写法看几何。这套来回的便利，全部建立在 (3) 式那一步的对应关系上。</p>
+<p>$\square$</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=4194 --><nav class="pager"><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html" title="第 2 章 随机向量">← 第 2 章 随机向量</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E8%AF%AF%E5%B7%AE%E5%8D%8F%E5%B7%AE%E9%98%B5%E7%9A%84%E6%9C%AA%E7%9F%A5%E5%85%83%E7%B4%A0%E8%AE%A1%E6%95%B0.html" title="证明过程 1.1.2 误差协差阵的未知元素计数">证明过程 1.1.2 误差协差阵的未知元素计数 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a></li>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

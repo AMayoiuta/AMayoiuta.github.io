@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.2.1.1 二维随机向量的协方差阵">
+  <title>eg.2.1.1 二维随机向量的协方差阵 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.1.1 二维随机向量的协方差阵</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">均值向量</a></li>
+          <li><a href="#sec-2">二阶矩与方差</a></li>
+          <li><a href="#sec-3">两个额外的数</a></li>
+          <li><a href="#sec-4">核对对称性与半正定性</a></li>
+          <li><a href="#sec-5">核对推论 2.1.1</a></li>
+          <li><a href="#sec-6">用线性变换对拍</a></li>
+          <li><a href="#sec-7">这次对拍查出了什么</a></li>
+  </ol>
+</nav>
+<h1>eg.2.1.1 二维随机向量的协方差阵</h1>
+<p>本例对应 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a> 2.1 节，课件第 3 到第 7 页。课件在这一节只给了定义、四条运算规则与一条半正定的结论，没有配任何数字例题，文件标题里的 eg.2.1.1 是本笔记为了把这一节的算例排成一条线而编的号，课件里没有对应编号。下面这组数据也是自造的，目的有两个，一是把均值向量与协差阵从头到尾算成具体数字，二是给推论 2.1.1 与定理 2.1.2 各找一个可以当场核对的实例。</p>
+<p>数据的来源是一个二维随机向量 $(X_1,X_2)$，它在四个点上等概率取值，每个点的概率都是 $1/4$。四个点选得稍有讲究，刻意让 $X_1$ 与 $X_2$ 正相关，因为两分量独立时协差阵是非对角阵，检验不了什么。四个点如下。</p>
+<table>
+<thead>
+<tr>
+<th>取值点</th>
+<th>概率</th>
+<th>$X_1$</th>
+<th>$X_2$</th>
+<th>$X_1X_2$</th>
+<th>$X_1^2$</th>
+<th>$X_2^2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>$1/4$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+<td>$0$</td>
+</tr>
+<tr>
+<td>B</td>
+<td>$1/4$</td>
+<td>$1$</td>
+<td>$2$</td>
+<td>$2$</td>
+<td>$1$</td>
+<td>$4$</td>
+</tr>
+<tr>
+<td>C</td>
+<td>$1/4$</td>
+<td>$2$</td>
+<td>$1$</td>
+<td>$2$</td>
+<td>$4$</td>
+<td>$1$</td>
+</tr>
+<tr>
+<td>D</td>
+<td>$1/4$</td>
+<td>$3$</td>
+<td>$3$</td>
+<td>$9$</td>
+<td>$9$</td>
+<td>$9$</td>
+</tr>
+<tr>
+<td>平均</td>
+<td></td>
+<td>$3/2$</td>
+<td>$3/2$</td>
+<td>$13/4$</td>
+<td>$7/2$</td>
+<td>$7/2$</td>
+</tr>
+</tbody>
+</table>
+<p>表里最后一行是各列按 $1/4$ 加权求和的结果，也就是各列的期望。用它们可以一次读出下面全部要用的矩，$EX_1=EX_2=3/2$，$E(X_1X_2)=13/4$，$E(X_1^2)=E(X_2^2)=7/2$。</p>
+<hr>
+<h2 id="sec-1">均值向量</h2>
+<p>按定义，均值向量是各分量的期望竖着排成一列。$X_1$ 在四个点上依次取 $0,1,2,3$，四点等概率，所以</p>
+<p>$$EX_1=\frac14(0+1+2+3)=\frac14\cdot6=\frac32. \tag{1}$$</p>
+<p>$X_2$ 在四个点上依次取 $0,2,1,3$，这四个数与 $X_1$ 那四个数是同一批，只是次序不同，等概率加权求和与次序无关，所以</p>
+<p>$$EX_2=\frac14(0+2+1+3)=\frac32. \tag{2}$$</p>
+<p>于是</p>
+<p>$$EX=\begin{pmatrix}3/2\\3/2\end{pmatrix}. \tag{3}$$</p>
+<p>两个分量的期望碰巧相等，这是四点选得对称的结果，对下面的讨论没有影响。记 $\mu=(3/2,3/2)'$。</p>
+<h2 id="sec-2">二阶矩与方差</h2>
+<p>先算二阶矩。$X_1^2$ 在四个点上依次取 $0,1,4,9$，</p>
+<p>$$E(X_1^2)=\frac14(0+1+4+9)=\frac14\cdot14=\frac72, \tag{4}$$</p>
+<p>$E(X_2^2)$ 由四点在 $X_1$ 与 $X_2$ 上的对称性同样是 $7/2$，逐个核对也不难，四个平方依次是 $0,4,1,9$，和仍是 $14$。于是两个分量的方差分别是</p>
+<p>$$\operatorname{Var}(X_1)=E(X_1^2)-(EX_1)^2=\frac72-\left(\frac32\right)^2=\frac72-\frac94=\frac{14-9}{4}=\frac54, \tag{5}$$</p>
+<p>$$\operatorname{Var}(X_2)=\frac72-\frac94=\frac54. \tag{6}$$</p>
+<p>再算混合二阶矩。$X_1X_2$ 在四个点上依次取 $0,2,2,9$，</p>
+<p>$$E(X_1X_2)=\frac14(0+2+2+9)=\frac14\cdot13=\frac{13}{4}. \tag{7}$$</p>
+<p>于是协方差是</p>
+<p>$$\operatorname{Cov}(X_1,X_2)=E(X_1X_2)-EX_1\cdot EX_2=\frac{13}{4}-\frac32\cdot\frac32=\frac{13}{4}-\frac94=\frac44=1. \tag{8}$$</p>
+<p>这个数是个整数，看着有点巧，其实是选点的结果，$\frac{13}{4}-\frac{9}{4}$ 差出来的分子 $4$ 恰好被分母 $4$ 约掉。把 (5)、(6)、(8) 三个数按位置排好，</p>
+<p>$$\operatorname{Cov}(X)=\begin{pmatrix}5/4&amp;1\\1&amp;5/4\end{pmatrix}. \tag{9}$$</p>
+<p>写的时候两条要留心。对角元放方差，非对角元放协方差，位置是按 $(i,j)$ 排的，第 $(1,2)$ 元是 $\operatorname{Cov}(X_1,X_2)$，第 $(2,1)$ 元是 $\operatorname{Cov}(X_2,X_1)$。两个非对角元相等，这是 (9) 式对称的来源，而 $\operatorname{Cov}(X_1,X_2)=\operatorname{Cov}(X_2,X_1)$ 在一元情形就是乘法交换律。若把两个非对角元写成 $1$ 与 $-1$，那就等于说 $\operatorname{Cov}(X_1,X_2)$ 与 $\operatorname{Cov}(X_2,X_1)$ 不相等，从定义上就不可能。</p>
+<h2 id="sec-3">两个额外的数</h2>
+<p>协差阵的行列式与对角线之和都要在下面用到，先算出来。行列式</p>
+<p>$$|\operatorname{Cov}(X)|=\frac54\cdot\frac54-1\cdot1=\frac{25}{16}-\frac{16}{16}=\frac{9}{16}, \tag{10}$$</p>
+<p>迹</p>
+<p>$$\operatorname{tr}\operatorname{Cov}(X)=\frac54+\frac54=\frac52. \tag{11}$$</p>
+<p>相关系数是</p>
+<p>$$\rho_{12}=\frac{\operatorname{Cov}(X_1,X_2)}{\sqrt{\operatorname{Var}(X_1)\operatorname{Var}(X_2)}}=\frac{1}{5/4}=\frac45. \tag{12}$$</p>
+<p>取值附在 $[0,1]$ 内，合乎情理。这个数还有一处可以对照，二元正态的协差阵满足 $|\Sigma|=(1-\rho^2)\sigma_1^2\sigma_2^2$，把 $\sigma_1^2=\sigma_2^2=5/4$ 与 $\rho^2=16/25$ 代进去得</p>
+<p>$$(1-\rho^2)\sigma_1^2\sigma_2^2=\left(1-\frac{16}{25}\right)\frac{25}{16}=\frac{9}{25}\cdot\frac{25}{16}=\frac{9}{16}, \tag{13}$$</p>
+<p>与 (10) 式一致。这条恒等式是 2.3 节的内容，这里只是顺手一验，说明 (9) 式里那三个数不是随意凑的。本例的 $(X_1,X_2)$ 是离散的，不是二元正态，所以 (13) 式在这里只是一次数值巧合，不能用它反过来说明任何分布上的结论。</p>
+<hr>
+<h2 id="sec-4">核对对称性与半正定性</h2>
+<p>对称性在写 (9) 式时已经核过，两个非对角元都是 $1$。</p>
+<p>半正定性比对称性多一步，要算特征值。设 $\lambda$ 是 $\operatorname{Cov}(X)$ 的特征值，则 $\lambda$ 满足 $|\operatorname{Cov}(X)-\lambda I_2|=0$，展开二阶行列式</p>
+<p>$$\left(\frac54-\lambda\right)^2-1=0. \tag{14}$$</p>
+<p>开方得 $\frac54-\lambda=\pm1$，于是两个特征值是</p>
+<p>$$\lambda_1=\frac54+1=\frac94,\qquad \lambda_2=\frac54-1=\frac14. \tag{15}$$</p>
+<p>两个都严格大于零，所以 $\operatorname{Cov}(X)$ 正定，当然也半正定。核一遍两个不变量的账，$\lambda_1+\lambda_2=9/4+1/4=5/2$，与 (11) 式的迹相同；$\lambda_1\lambda_2=\frac94\cdot\frac14=\frac{9}{16}$，与 (10) 式的行列式相同。这两处对上是必然的，特征值之和等于迹、之积等于行列式，本来就对任何二阶方阵成立，此处它们同时对上，说明 (14) 式的展开没有抄错。</p>
+<p>用 2.1 节的定理 2.1.2 的说法再验一遍也可以，那个定理把半正定性等价成了"任意线性组合的方差不小于零"。任给 $c=(c_1,c_2)'$，按 (9) 式</p>
+<p>$$c'\operatorname{Cov}(X)c=\frac54c_1^2+2c_1c_2+\frac54c_2^2. \tag{16}$$</p>
+<p>这个写法直接看符号看不出来，因为中间那一项既可能是正也可能是负。配方是当场判断符号的常规手段。从 (15) 式两个特征值是 $9/4$ 与 $1/4$，相应的单位特征向量分别是 $(1,1)'/\sqrt2$ 与 $(1,-1)'/\sqrt2$，于是</p>
+<p>$$c'\operatorname{Cov}(X)c=\frac{9}{4}\cdot\frac{(c_1+c_2)^2}{2}+\frac{1}{4}\cdot\frac{(c_1-c_2)^2}{2}=\frac98(c_1+c_2)^2+\frac18(c_1-c_2)^2. \tag{17}$$</p>
+<p>展开核对一遍，右端是 $\frac98(c_1^2+2c_1c_2+c_2^2)+\frac18(c_1^2-2c_1c_2+c_2^2)=\frac{10}{8}(c_1^2+c_2^2)+\left(\frac{18}{8}-\frac{2}{8}\right)c_1c_2=\frac54c_1^2+2c_1c_2+\frac54c_2^2$，与 (16) 式一致。这个配方里两个系数 $9/8$ 与 $1/8$ 都是正数，两个平方项又都不小于零，所以 $c'\operatorname{Cov}(X)c\ge0$ 对一切 $c$ 成立；而且只要 $c\ne0$，两个平方项里至少有一个严格大于零，于是整个式子严格大于零，这与正定的结论对上。配方与特征分解本来就是同一件事的两种说法，(17) 式里两个系数正是两个特征值，两个平方项括号里的组合正是两个特征向量方向上的投影。</p>
+<h2 id="sec-5">核对推论 2.1.1</h2>
+<p>推论 2.1.1 说 $\operatorname{tr}\operatorname{Cov}(X)=\sum_i\operatorname{Var}(X_i)$。左边是 (11) 式的 $5/2$，右边是 (5)、(6) 两式相加，$\frac54+\frac54=\frac52$。两边相同。</p>
+<p>这个核对太容易，几乎不构成检验。真正有点意思的是把它与 (17) 式放在一起看。特征值之和也是迹，所以 $\lambda_1+\lambda_2=\operatorname{Var}(X_1)+\operatorname{Var}(X_2)=5/2$。坐标轴方向上量出来的两份散布，与主方向上量出来的两份散布，总数一样多，只是分配方式不同。这里主方向的分配是 $9/4$ 与 $1/4$，极度不均，说明数据的散布主要压在第一主方向上，也就是沿着 $(1,1)'$ 那条线；坐标方向的分配是 $5/4$ 与 $5/4$，看上去均等了，实际是被两个坐标各自的方差掩盖了关联。这件事正是 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5%E7%9A%84%E8%BF%B9%E4%B8%8E%E6%80%BB%E5%8F%98%E5%B7%AE.html">证明过程 2.1.2 协方差阵的迹与总变差</a> 里说的那一点，迹这个指标看不见关联结构，同样大小的总变差可以有很不同的形状。</p>
+<hr>
+<h2 id="sec-6">用线性变换对拍</h2>
+<p>下面做一次独立算法的对拍。取</p>
+<p>$$A=\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix},\qquad U=X_1+X_2,\quad V=X_1-X_2, \tag{18}$$</p>
+<p>则 $(U,V)'=A(X_1,X_2)'$。2.1 节的定理 2.1.3 给出 $\operatorname{Cov}((U,V)')=A\operatorname{Cov}(X)A'$，先按矩阵这条路算。分两步，先算 $A\operatorname{Cov}(X)$，</p>
+<p>$$A\operatorname{Cov}(X)=\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}\begin{pmatrix}5/4&amp;1\\1&amp;5/4\end{pmatrix}=\begin{pmatrix}5/4+1&amp;1+5/4\\5/4-1&amp;1-5/4\end{pmatrix}=\begin{pmatrix}9/4&amp;9/4\\1/4&amp;-1/4\end{pmatrix}, \tag{19}$$</p>
+<p>再右乘 $A'=\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}$，</p>
+<p>$$A\operatorname{Cov}(X)A'=\begin{pmatrix}9/4&amp;9/4\\1/4&amp;-1/4\end{pmatrix}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}=\begin{pmatrix}9/2&amp;0\\0&amp;1/2\end{pmatrix}. \tag{20}$$</p>
+<p>逐元素核一遍这四个数。第 $(1,1)$ 元是 $\frac94\cdot1+\frac94\cdot1=\frac92$，第 $(1,2)$ 元是 $\frac94\cdot1+\frac94\cdot(-1)=0$，第 $(2,1)$ 元是 $\frac14\cdot1+\left(-\frac14\right)\cdot1=0$，第 $(2,2)$ 元是 $\frac14\cdot1+\left(-\frac14\right)\cdot(-1)=\frac12$。于是</p>
+<p>$$\operatorname{Var}(U)=\frac92,\qquad \operatorname{Var}(V)=\frac12,\qquad \operatorname{Cov}(U,V)=0. \tag{21}$$</p>
+<p>另一条路绕开矩阵，直接把 $U$ 与 $V$ 在四个点上取值列出来。$U$ 依次取 $0,3,3,6$，$V$ 依次取 $0,-1,1,0$。四点等概率，所以</p>
+<p>$$EU=\frac14(0+3+3+6)=3,\qquad E(U^2)=\frac14(0+9+9+36)=\frac{54}{4}=\frac{27}{2}, \tag{22}$$</p>
+<p>$$\operatorname{Var}(U)=\frac{27}{2}-3^2=\frac{27}{2}-9=\frac92, \tag{23}$$</p>
+<p>$$EV=\frac14(0-1+1+0)=0,\qquad E(V^2)=\frac14(0+1+1+0)=\frac12,\qquad \operatorname{Var}(V)=\frac12-0=\frac12. \tag{24}$$</p>
+<p>混合二阶矩也要核，$UV$ 依次取 $0\cdot0=0$、$3\cdot(-1)=-3$、$3\cdot1=3$、$6\cdot0=0$，于是 $E(UV)=0$，$\operatorname{Cov}(U,V)=0-EU\cdot EV=0$。三条都与 (21) 式相同，对上了。</p>
+<p>再做一次总量上的核对。由 (20) 式与迹的轮换性质，</p>
+<p>$$\operatorname{tr}\left(A\operatorname{Cov}(X)A'\right)=\operatorname{tr}\left(\operatorname{Cov}(X)A'A\right)=\operatorname{tr}\left(\operatorname{Cov}(X)\cdot2I_2\right)=2\operatorname{tr}\operatorname{Cov}(X)=2\cdot\frac52=5, \tag{25}$$</p>
+<p>中间那一步用到 $A'A=2I_2$，直接乘法核对是 $\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}=\begin{pmatrix}2&amp;0\\0&amp;2\end{pmatrix}$。另一头把 (21) 式的两个方差相加，$\frac92+\frac12=5$，两头相同。这次对拍说的事情是，变换前后总变差可以变。$A$ 把每个长度都放大了 $\sqrt2$ 倍，平方长度就放大 $2$ 倍，总变差于是从 $5/2$ 变成 $5$，而 (25) 式里那个 $A'A=2I_2$ 恰好承担了这个放大。若换成正交阵，例如把坐标轴旋转 $45$ 度，$A'A$ 就成了 $I_2$，放大因子 $2$ 不再出现，总变差原样保持不变，这一条 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5%E7%9A%84%E8%BF%B9%E4%B8%8E%E6%80%BB%E5%8F%98%E5%B7%AE.html">证明过程 2.1.2 协方差阵的迹与总变差</a> 里已经说明过。总变差对旋转免疫，对伸缩不免疫，这两句话在这里各有一个实例。</p>
+<h2 id="sec-7">这次对拍查出了什么</h2>
+<p>对拍的价值在于它盯着哪一类错误。这次对拍专门盯协方差那一项，理由如下。</p>
+<p>(21) 式给出的两个数是一对，$\operatorname{Var}(U)=9/2$ 与 $\operatorname{Var}(V)=1/2$。把 $\sigma_{12}$ 当作未知数，按定义 $\operatorname{Var}(X_1\pm X_2)=\sigma_{11}+\sigma_{22}\pm2\sigma_{12}$，于是</p>
+<p>$$\operatorname{Var}(U)=\frac52+2\sigma_{12},\qquad \operatorname{Var}(V)=\frac52-2\sigma_{12}. \tag{26}$$</p>
+<p>反过来解出 $\sigma_{12}=\frac{\operatorname{Var}(U)-\operatorname{Var}(V)}{4}=\frac{9/2-1/2}{4}=\frac{4}{4}=1$，与 (8) 式算出的 $1$ 一致。这里的关键在于两个方差是分开看的。若把 (9) 式里的两个非对角元写成 $-1$，(26) 式给出的将是一对调换过来的数 $1/2$ 与 $9/2$，也就是说 $U=X_1+X_2$ 的方差会变成 $1/2$，$V=X_1-X_2$ 的方差会变成 $9/2$，与直接枚举得到的 (23)、(24) 两式都不符。两个方差的和 $5$ 对符号是盲的，符号错了它们只是互换，和不变，所以单看 $2\operatorname{tr}\operatorname{Cov}(X)=5$ 那一处对不出问题，必须把两个方差分开比较。这次对拍查出的正是这一点，它把协差阵非对角元的符号钉住了，而前面推论 2.1.1 处的核对只涉及对角元，查不出这类错误。两道检查合起来，协差阵的三个独立元素才全部落在监视之下。</p>
+<p>顺带说，(20) 式的行列式也有一个对照。$A$ 的行列式是 $1\cdot(-1)-1\cdot1=-2$，所以</p>
+<p>$$|A\operatorname{Cov}(X)A'|=|\det A|^2\,|\operatorname{Cov}(X)|=4\cdot\frac{9}{16}=\frac94, \tag{27}$$</p>
+<p>而 (20) 式那个对角阵的行列式是 $\frac92\cdot\frac12=\frac94$，相同。这一处对上的意义与前面不同，它说明 $\operatorname{Cov}(U,V)=0$ 那个零不是算错的产物，若 $U$ 与 $V$ 还留有协方差，(20) 式就不是对角阵，行列式会变小，与 (27) 式对不上。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=8390 --><nav class="pager"><a href="eg.1.3.2-%E6%9C%89%E4%BA%A4%E4%BA%92%E4%B8%A4%E5%90%91%E5%88%86%E7%B1%BB%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%AE%BE%E8%AE%A1%E9%98%B5.html" title="eg.1.3.2 有交互两向分类模型的设计阵">← eg.1.3.2 有交互两向分类模型的设计阵</a><a class="pager-home" href="./">目录</a><a href="eg.2.2.2-%E6%A0%B7%E6%9C%AC%E6%96%B9%E5%B7%AE%E7%9A%84%E5%9D%87%E5%80%BC.html" title="eg.2.2.2 样本方差的均值">eg.2.2.2 样本方差的均值 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5%E7%9A%84%E8%BF%B9%E4%B8%8E%E6%80%BB%E5%8F%98%E5%B7%AE.html">证明过程 2.1.2 协方差阵的迹与总变差</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

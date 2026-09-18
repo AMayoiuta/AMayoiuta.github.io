@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.2.4.1 样本方差的 χ² 分布">
+  <title>eg.2.4.1 样本方差的 χ² 分布 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.4.1 样本方差的 χ² 分布</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">把 $C$ 完整写出来</a></li>
+          <li><a href="#sec-2">逐条数值核对</a></li>
+          <li><a href="#sec-3">分子与 $\mu$ 无关</a></li>
+          <li><a href="#sec-4">带一组数据走一遍</a></li>
+          <li><a href="#sec-5">对拍与它查出的东西</a></li>
+  </ol>
+</nav>
+<h1>eg.2.4.1 样本方差的 χ² 分布</h1>
+<p>这是课件第 30、31 页的例 2.4.1。课件把 $S^2$ 的分布一句话写下来，(12) 式里那个 $\frac{n-1}{\sigma^2}S^2\sim\chi^2_{n-1}$，证明部分只有四行，其中 $C$ 的三条性质是用一句"是秩为 $n-1$ 的对称幂等阵，且 $C1_n=0$"带过去的。那些性质的验算已经在 2.2 节做过一遍，见 <a class="wikilink" href="eg.2.2.2-%E6%A0%B7%E6%9C%AC%E6%96%B9%E5%B7%AE%E7%9A%84%E5%9D%87%E5%80%BC.html">eg.2.2.2 样本方差的均值</a>，本例不重复，只把 $n=5$ 的矩阵完整写出来逐条核对，再带一组数据走完整条推理，末尾用三个阶段的对拍核一遍。编号是本篇自己的连续编号。</p>
+<h2 id="sec-1">把 $C$ 完整写出来</h2>
+<p>取 $n=5$，此时</p>
+<p>$$C=I_5-\frac151_51_5'=\begin{pmatrix}
+\frac45 &amp; -\frac15 &amp; -\frac15 &amp; -\frac15 &amp; -\frac15\\[2pt]
+-\frac15 &amp; \frac45 &amp; -\frac15 &amp; -\frac15 &amp; -\frac15\\[2pt]
+-\frac15 &amp; -\frac15 &amp; \frac45 &amp; -\frac15 &amp; -\frac15\\[2pt]
+-\frac15 &amp; -\frac15 &amp; -\frac15 &amp; \frac45 &amp; -\frac15\\[2pt]
+-\frac15 &amp; -\frac15 &amp; -\frac15 &amp; -\frac15 &amp; \frac45
+\end{pmatrix}. \tag{1}$$</p>
+<p>对角线上全是 $1-\frac15=\frac45$，非对角线全是 $-\frac15$，因为 $1_51_5'$ 的每个元素都是 $1$，乘上 $\frac15$ 之后全为 $\frac15$，再用 $I_5$ 减掉它，对角元上减的是 $\frac15$，非对角元上减的就是 $\frac15$ 本身。形状上是"对角大，非对角小且为负"，这与协方差阵的样子正好相反，它不是用来描述散布的，而是用来做中心化的。</p>
+<h2 id="sec-2">逐条数值核对</h2>
+<p>对称性用眼睛看就够了，(1) 式转置之后每个元素都不动，因为对角元占了对称位置，非对角元一律是 $-\frac15$。</p>
+<p>行和为零这一条要按行加一遍。第一行是 $\frac45$ 加上四个 $-\frac15$，</p>
+<p>$$\frac45+4\times\left(-\frac15\right)=\frac45-\frac45=0, \tag{2}$$</p>
+<p>其余四行同理，于是 $C1_5=0$。写成逐元素的话就是 $\sum_jc_{ij}=0$，$C$ 的每一行元素之和等于零。由于 $C$ 对称，列和也等于零，$1_5'C=0$ 与 $C1_5=0$ 在这里是同一件事。</p>
+<p>迹按对角元相加，</p>
+<p>$$\operatorname{tr}(C)=5\times\frac45=4. \tag{3}$$</p>
+<p>幂等这一条逐个元素验证。先看对角位置，$(C^2)_{11}$ 需要把第一行与第一列对应相乘再相加，由于 $C$ 对称，$C_{1k}C_{k1}=C_{1k}^2$，</p>
+<p>$$(C^2)_{11}=\left(\frac45\right)^2+4\times\left(\frac15\right)^2=\frac{16}{25}+\frac{4}{25}=\frac{20}{25}=\frac45=C_{11}. \tag{4}$$</p>
+<p>非对角位置取 $(1,2)$ 号元验一个，这一次只有两个对角元参与，</p>
+<p>$$(C^2)_{12}=C_{11}C_{12}+C_{12}C_{22}+3\times C_{13}C_{32}=\left(\frac45\right)\left(-\frac15\right)+\left(-\frac15\right)\left(\frac45\right)+3\times\frac{1}{25}=-\frac{4}{25}-\frac{4}{25}+\frac{3}{25}=-\frac{5}{25}=-\frac15=C_{12}. \tag{5}$$</p>
+<p>第三个是减项，另外两项相加恰好把减项补平，配比稍微偏一点就对不上。两个位置都对，(4) 式与 (5) 式合起来说明 $C^2=C$，$C$ 是幂等阵。</p>
+<p>秩等于 $4$，这一条有两条互不依赖的说法。一条用行和为零，$C1_5=0$ 说明 $1_5$ 是 $C$ 的零向量，零空间至少一维，于是 $\operatorname{rank}(C)\le 5-1=4$。另一条用幂等，由 2.4 节的定理 2.4.4 那一段的准备知识，幂等阵的迹等于秩，$\operatorname{rank}(C)=\operatorname{tr}(C)=4$。两条路子给出的上界与取值碰在一起，秩就是 $4$。</p>
+<h2 id="sec-3">分子与 $\mu$ 无关</h2>
+<p>把 $X$ 写成中心化向量与均值向量之和，$X=\mu1_5+Z$，其中 $Z=X-\mu1_5$。代入二次型并展开，</p>
+<p>$$X'CX=(\mu1_5+Z)'C(\mu1_5+Z)=\mu^2\,1_5'C1_5+\mu\,1_5'CZ+\mu\,Z'C1_5+Z'CZ. \tag{6}$$</p>
+<p>三个含 $\mu$ 的项全是零。第一项由 $1_5'C1_5=1_5'(C1_5)=0$，第三项由 $Z'C1_5=Z'0=0$，第二项要先转置再观察，$1_5'CZ=(C1_5)'Z=0$，这里用到 $C$ 的对称性。于是</p>
+<p>$$X'CX=Z'CZ=(X-\mu1_5)'C(X-\mu1_5). \tag{7}$$</p>
+<p>均值就这样从二次型里消失了，不是被约掉，而是被 $C1_5=0$ 这一条吃掉的。再令 $Y=Z/\sigma$，由 2.3 节的定理 2.3.2 得 $Y\sim N_5(0,I_5)$，并且</p>
+<p>$$\frac{5-1}{\sigma^2}S^2=\frac{X'CX}{\sigma^2}=\frac{Z'CZ}{\sigma^2}=Y'CY\sim\chi^2_4, \tag{8}$$</p>
+<p>末一步的依据是 $C$ 对称幂等、秩为 $4$，定理 2.4.4 的条件齐全。这一步就是课件的证明，本例把 (6) 式展开之后那三个零逐项交代清楚，课件的原文只写了 $C1_5=0$ 就跳到结论。</p>
+<h2 id="sec-4">带一组数据走一遍</h2>
+<p>取五个观测</p>
+<p>$$x=(2,\ 4,\ 5,\ 6,\ 8)', \tag{9}$$</p>
+<p>它们的平均数是 $\bar x=\frac{2+4+5+6+8}{5}=\frac{25}{5}=5$。逐个偏差是 $-3,-1,0,1,3$，平方和</p>
+<p>$$\sum_{i=1}^5(x_i-\bar x)^2=9+1+0+1+9=20, \tag{10}$$</p>
+<p>所以 $4S^2=20$，$S^2=5$。若取 $\sigma^2=1$，则 $\frac{4}{\sigma^2}S^2=20$，这是这一组数据给出的 $\chi^2_4$ 取值。</p>
+<p>再换矩阵的路线算同一个量。把 $x'Cx$ 按定义展开成双重和，</p>
+<p>$$x'Cx=\sum_i\sum_jc_{ij}x_ix_j=\frac45\sum_ix_i^2-\frac15\sum_{i\ne j}x_ix_j. \tag{11}$$</p>
+<p>对角线上的项全部系数为 $\frac45$，非对角线上 $x_ix_j$ 与 $x_jx_i$ 各出现一次，合并起来系数是 $-\frac15$。已知</p>
+<p>$$\sum_ix_i^2=4+16+25+36+64=145,\qquad \sum_{i\ne j}x_ix_j=\left(\sum_ix_i\right)^2-\sum_ix_i^2=625-145=480, \tag{12}$$</p>
+<p>于是</p>
+<p>$$x'Cx=\frac45\times145-\frac15\times480=116-96=20, \tag{13}$$</p>
+<p>与 (10) 式相同。(13) 式也可以写成更短的形式 $x'Cx=x'x-\frac15(1_5'x)^2=145-\frac{625}{5}=145-125=20$，两个写法是同一个双重和的两种整理方式。</p>
+<h2 id="sec-5">对拍与它查出的东西</h2>
+<p>把五个观测同时加上 $100$，得到 $y=(102,104,105,106,108)'$，均值变成 $105$，逐个偏差没有改变，仍是 $-3,-1,0,1,3$。按 (12) 式那两个量重算，</p>
+<p>$$\sum_iy_i^2=10404+10816+11025+11236+11664=55145,\qquad \left(\sum_iy_i\right)^2=525^2=275625. \tag{14}$$</p>
+<p>两个数都比原来大得多，一个是 $145$ 涨到 $55145$，一个是 $625$ 涨到 $275625$，但代入同一个公式，</p>
+<p>$$y'Cy=55145-\frac{275625}{5}=55145-55125=20. \tag{15}$$</p>
+<p>仍是 $20$。两次增长的量恰好相等，$\sum_iy_i^2$ 增加 $55000$，$\frac15(1_5'y)^2$ 也增加 $55000$，一正一负恰好抵消。</p>
+<p>这次对拍查出两件事。一件是 (1) 式里 $-\frac15$ 这个配比没有写错，如果非对角元误写成 $-\frac{1}{25}$ 或者别的数，(13) 式就不会等于 (10) 式，两条路线会当场分家。另一件是 $C1_5=0$ 在数值上的表现就是上面那次精确抵消，平移数据不会改变 $x'Cx$，这也正是 (7) 式里均值被吃掉的机制。对拍的价值在于第二件事，单看 (7) 式的推导只能知道三个含 $\mu$ 的项为零，平移数据之后重算一遍，才知道那个零在具体数字上意味着什么。</p>
+<p>还有一条顺带的尺度核对。把 (9) 式的数据整体乘以 $3$，二次型是二次齐次式，$x'Cx$ 会乘以 $9$，变成 $180$，$S^2$ 变成 $45$。这说明 $\frac{n-1}{\sigma^2}S^2$ 这个比值里必须除以 $\sigma^2$，数据放大三倍而尺度参数不变，比值也放大九倍，除以 $\sigma^2$ 之后才回到同一套分布上。</p>
+<p>最后说一句分寸。$20$ 只是这一组样本取到的值，$\chi^2_4$ 的均值是 $4$，$20$ 落在分布的右尾上，这并不说明上面哪一步算错，一个样本落在尾部本来就是常有的事。要判断 (8) 式的分布是否真是 $\chi^2_4$，得靠重复抽样比较频率，那不在本例的范围里。</p><nav class="pager"><a href="eg.2.3.3-%E8%BE%B9%E9%99%85%E6%AD%A3%E6%80%81%E8%80%8C%E8%81%94%E5%90%88%E9%9D%9E%E6%AD%A3%E6%80%81%E7%9A%84%E5%8F%8D%E4%BE%8B.html" title="eg.2.3.3 边际正态而联合非正态的反例">← eg.2.3.3 边际正态而联合非正态的反例</a><a class="pager-home" href="./">目录</a><a href="eg.2.4.2-%E6%A0%B7%E6%9C%AC%E5%9D%87%E5%80%BC%E4%B8%8E%E6%A0%B7%E6%9C%AC%E6%96%B9%E5%B7%AE%E7%8B%AC%E7%AB%8B.html" title="eg.2.4.2 样本均值与样本方差独立">eg.2.4.2 样本均值与样本方差独立 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.1.3.2 有交互两向分类模型的设计阵">
+  <title>eg.1.3.2 有交互两向分类模型的设计阵 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.3.2 有交互两向分类模型的设计阵</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">参数次序与设计阵</a></li>
+          <li><a href="#sec-2">四组列之间的关系</a></li>
+          <li><a href="#sec-3">秩的两种算法</a></li>
+          <li><a href="#sec-4">零空间的五个基向量</a></li>
+          <li><a href="#sec-5">这次对拍查出了什么</a></li>
+  </ol>
+</nav>
+<h1>eg.1.3.2 有交互两向分类模型的设计阵</h1>
+<p>本例把 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a> 1.3 节 (9) 式的设计阵写全，取 $a=b=2$、$c=1$，也就是两种测定法、两种食品、每格一件样品，观测共 $4$ 个，$X$ 是 $4\times9$ 的。有一件事要先说清，这个尺寸的例子只用来把设计阵的排法与它的秩看清，$4$ 个观测配 $9$ 个参数，连 $\sigma^2$ 都腾不出多余的自由度来估计，它不是一个可以拿去跑数据的模型。课件第 36 页与第 37 页给的是 $a$、$b$、$c$ 都取一般值时的行块写法与重复记号。</p>
+<h2 id="sec-1">参数次序与设计阵</h2>
+<p>参数向量的次序按 (9) 式取</p>
+<p>$$\beta=(\mu,\ \alpha_1,\ \alpha_2,\ \beta_1,\ \beta_2,\ \gamma_{11},\ \gamma_{12},\ \gamma_{21},\ \gamma_{22})',$$</p>
+<p>观测的次序按 $k$ 变化最快排成 $(1,1,1),(1,2,1),(2,1,1),(2,2,1)$，因为 $c=1$，每个格子只有一个观测。把这个次序代进 (8) 式，$y=X\beta+e$ 里的设计阵是</p>
+<p>$$X=\begin{pmatrix}1&amp;1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;0&amp;0\\1&amp;1&amp;0&amp;0&amp;1&amp;0&amp;1&amp;0&amp;0\\1&amp;0&amp;1&amp;1&amp;0&amp;0&amp;0&amp;1&amp;0\\1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;0&amp;0&amp;1\end{pmatrix},\qquad y=\begin{pmatrix}y_{111}\\y_{121}\\y_{211}\\y_{221}\end{pmatrix},\qquad e=\begin{pmatrix}e_{111}\\e_{121}\\e_{211}\\e_{221}\end{pmatrix}.$$</p>
+<p>九列按次序记作 $c_0,\alpha_1,\alpha_2,\beta_1,\beta_2,\gamma_{11},\gamma_{12},\gamma_{21},\gamma_{22}$，前五列是四组参数里的前三组，后四列是 $\gamma$ 块。逐行核对四行，每一行里都有四个 $1$，一个落在常数项列上，一个落在 $\alpha$ 块里对应第一个下标的那一列上，一个落在 $\beta$ 块里对应第二个下标的那一列上，一个落在 $\gamma$ 块里对应格子 $(i,j)$ 的那一列上。以第 $1$ 行 $(1,1,1)$ 为例，四个 $1$ 分别在 $c_0$、$\alpha_1$、$\beta_1$、$\gamma_{11}$ 四列上；第 $4$ 行 $(2,2,1)$ 的四个 $1$ 分别在 $c_0$、$\alpha_2$、$\beta_2$、$\gamma_{22}$ 四列上。后四列合起来是一个 $4$ 阶单位阵，这是 $c=1$ 带来的结果，$c$ 大于 $1$ 时后四列是 $I_4\otimes\mathbf 1_c$，同一个格子的 $c$ 行重复同一个 $1$。</p>
+<h2 id="sec-2">四组列之间的关系</h2>
+<p>把上面的矩阵按列相加，得到五条关系。常数项列是四个 $1$，而 $\gamma$ 块的每一行恰好有一个 $1$，所以</p>
+<p>$$c_0=\gamma_{11}+\gamma_{12}+\gamma_{21}+\gamma_{22}=(1,1,1,1)'. \tag{1}$$</p>
+<p>$\alpha_1$ 列在前两行为 $1$，它等于第一行格子对应的两列之和；$\alpha_2$ 列在后两行为 $1$，同理，</p>
+<p>$$\alpha_1=\gamma_{11}+\gamma_{12}=(1,1,0,0)',\qquad \alpha_2=\gamma_{21}+\gamma_{22}=(0,0,1,1)'. \tag{2}$$</p>
+<p>$\beta_1$ 列在第 $1$、$3$ 行为 $1$，$\beta_2$ 列在第 $2$、$4$ 行为 $1$，两者分别是两个格子的 $\gamma$ 列之和，</p>
+<p>$$\beta_1=\gamma_{11}+\gamma_{21}=(1,0,1,0)',\qquad \beta_2=\gamma_{12}+\gamma_{22}=(0,1,0,1)'. \tag{3}$$</p>
+<p>(1) 式到 (3) 式一共五条关系，与 $1+a+b=1+2+2=5$ 相符。它们还给出一条推论，把 (2) 式的两条相加得 $\alpha_1+\alpha_2=c_0$，把 (3) 式的两条相加得 $\beta_1+\beta_2=c_0$，两组主效应的列各自加起来都等于常数项列，这条推论是 (1) 式的重复，不是第六条独立关系。</p>
+<h2 id="sec-3">秩的两种算法</h2>
+<p>先按行方向算。$X$ 只有 $4$ 行，秩不会超过 $4$；后四列是 $I_4$，任取系数 $t_{11},t_{12},t_{21},t_{22}$ 使 $t_{11}$ 乘第 $1$ 行、$t_{12}$ 乘第 $2$ 行、$t_{21}$ 乘第 $3$ 行、$t_{22}$ 乘第 $4$ 行之后全为零，只看后四列，第 $1$ 行在 $\gamma_{11}$ 列上取 $1$、其余三列取 $0$，所以第一行乘出来的组合在后四列上就是 $(t_{11},0,0,0)$。它必须为零，得 $t_{11}=0$。后三行照此办理，得 $t_{12}=t_{21}=t_{22}=0$，四行线性无关，$R(X)=4$。</p>
+<p>再按列方向算。后四列是 $I_4$ 的四列，任取 $u_{11},u_{12},u_{21},u_{22}$ 作组合 $\sum u_{ij}\gamma_{ij}=0$，只看第 $1$ 行在 $\gamma$ 块上的分量，只剩 $u_{11}$，所以 $u_{11}=0$，其余三个系数同理为零，后四列线性无关，秩至少是 $4$。另一方面前五列都由后四列线性表示，这正是 (1) 式到 (3) 式的内容，所以列空间的维数不超过 $4$。两头一夹，$R(X)=4$。两条路各自走一遍都得到 $4$，与课件第 39 页那句 $R(X)=ab=4$ 一致，而列数 $9$ 与秩 $4$ 相差 $5$，正是 $1+a+b=5$。</p>
+<h2 id="sec-4">零空间的五个基向量</h2>
+<p>把零空间解出来，可以独立复核那个 $5$。按 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.2-%E6%9C%89%E4%BA%A4%E4%BA%92%E4%B8%A4%E5%90%91%E5%88%86%E7%B1%BB%E8%AE%BE%E8%AE%A1%E9%98%B5%E7%9A%84%E7%A7%A9.html">证明过程 1.3.2 有交互两向分类设计阵的秩</a> 的记号，零空间由方程 $\mu+\alpha_i+\beta_j+\gamma_{ij}$ 的那组坐标满足 $s+u_i+v_j+w_{ij}=0$ 刻划，取 $s$、$u_1$、$u_2$、$v_1$、$v_2$ 各为自由参数，把 $w_{ij}$ 按方程定出来，得到五个线性无关的零向量，按 $v_1$ 到 $v_5$ 的次序排成矩阵</p>
+<p>$$V=\begin{pmatrix}1&amp;0&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0&amp;0\\0&amp;0&amp;1&amp;0&amp;0\\0&amp;0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;0&amp;1\\-1&amp;-1&amp;0&amp;-1&amp;0\\-1&amp;-1&amp;0&amp;0&amp;-1\\-1&amp;0&amp;-1&amp;-1&amp;0\\-1&amp;0&amp;-1&amp;0&amp;-1\end{pmatrix},$$</p>
+<p>九行依次是 $\mu,\alpha_1,\alpha_2,\beta_1,\beta_2,\gamma_{11},\gamma_{12},\gamma_{21},\gamma_{22}$ 的系数，五列依次是 $v_1,\dots,v_5$。前五行构成 $I_5$，所以这五个列向量线性无关，零空间的维数至少是 $5$。再验它们确实落在零空间里，把 $X$ 乘上去。第 $1$ 行与 $v_1$ 的内积是 $\mu$ 位置的 $1$ 加上 $\gamma_{11}$ 位置的 $-1$，等于 $0$；与 $v_2$ 的内积是 $\alpha_1$ 位置的 $1$ 加上 $\gamma_{11}$ 位置的 $-1$，等于 $0$；与 $v_4$ 的内积是 $\beta_1$ 位置的 $1$ 加上 $\gamma_{11}$ 位置的 $-1$，等于 $0$；与 $v_3$、$v_5$ 的内积里没有非零项相交，等于 $0$。第 $2$ 行与 $v_1$ 的内积是 $1-1=0$，与 $v_2$ 的内积是 $\alpha_1$ 位置的 $1$ 加上 $\gamma_{12}$ 位置的 $-1$，等于 $0$，与 $v_5$ 的内积是 $\beta_2$ 位置的 $1$ 加上 $\gamma_{12}$ 位置的 $-1$，等于 $0$，与 $v_3$、$v_4$ 的内积是 $0$。第 $3$ 行与 $v_1$ 的内积是 $1-1=0$，与 $v_3$ 的内积是 $\alpha_2$ 位置的 $1$ 加上 $\gamma_{21}$ 位置的 $-1$，等于 $0$，与 $v_4$ 的内积是 $\beta_1$ 位置的 $1$ 加上 $\gamma_{21}$ 位置的 $-1$，等于 $0$。第 $4$ 行与 $v_1$ 的内积是 $1-1=0$，与 $v_3$ 的内积是 $\alpha_2$ 位置的 $1$ 加上 $\gamma_{22}$ 位置的 $-1$，等于 $0$，与 $v_5$ 的内积是 $\beta_2$ 位置的 $1$ 加上 $\gamma_{22}$ 位置的 $-1$，等于 $0$。二十个分量逐个核对下来全是零，$XV$ 是 $4\times5$ 的零矩阵。零空间维数至少是 $5$，由秩与零化度的关系它等于 $9-4=5$，两个数目相合，于是这五个向量张满了零空间。</p>
+<p>$9$ 个参数里有 $5$ 个自由度是冗余的，用统计的话说，参数的取值有五个方向的数据看不见。最直观的一个是 $v_1$，它对应把 $\mu$ 增加 $1$ 而把四个 $\gamma_{ij}$ 各减去 $1$，格子平均值 $\mu+\alpha_i+\beta_j+\gamma_{ij}$ 分毫不动。$v_2$ 是把 $\alpha_1$ 增加 $1$ 而把 $\gamma_{11}$、$\gamma_{12}$ 各减去 $1$，第一行的两个格子平均值同样不动。另外三个方向的意思相仿，两两之间还可以叠加。</p>
+<h2 id="sec-5">这次对拍查出了什么</h2>
+<p>本例有四处核对，秩按两条独立的路各算一遍，零向量的条数与秩零化度对一次，二十个内积再逐项验算一次。查出错误的能力集中在 $\gamma$ 块上面。若把第 $2$ 行那个 $1$ 从 $\gamma_{12}$ 列挪到 $\gamma_{22}$ 列，后四列就不再是 $I_4$，行方向那一步因而不成立，而且第 $2$ 行乘 $v_2$ 会得 $\alpha_1$ 位置的 $1$ 加上 $\gamma_{12}$ 位置的 $0$，等于 $1$，二十个内积里立刻出现非零值。若把 $\beta$ 的次序改成先排 $\gamma_{11},\gamma_{21},\gamma_{12},\gamma_{22}$，而设计阵的列没有跟着改，(2) 式与 (3) 式就对不上号，$XV$ 同样不再是零矩阵。反过来，(1) 式到 (3) 式的形式本身也把列数管住了，(1) 式一条、(2) 式两条、(3) 式两条一共五条，与 $9-4=5$ 相等，若少写一条，关系条数与冗余维数就对不上，若多写一条独立关系，秩会掉到 $3$ 以下，两种情形都躲不过。</p>
+<p>查不出来的是重复次数 $c$ 与水平的次序。把 $c$ 改成 $2$，每个格子多一件样品，设计阵的每一行重复一遍，后四列变成 $I_4\otimes\mathbf 1_2$，行方向的论证照旧成立，秩仍是 $4$，冗余仍是 $5$，与 $R(X)=ab$ 只依赖 $ab$、不依赖 $c$ 这一点相符。把测定法的两种方法名互换、或者把食品的两种种类名互换，设计阵的对应列同步互换，秩与零空间维数都不变。这一例还有一个附带的结果值得留意，$X$ 的行数是 $4$、秩也是 $4$，行满秩意味着对任何一组 $y$，方程 $X\beta=y$ 都有解，最小二乘的残差恒为零，所以这个例子完全没有余地去检验模型是否合适，它只能用来看设计阵的排布。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=5106 --><nav class="pager"><a href="eg.1.3.1-%E5%8D%95%E5%90%91%E5%88%86%E7%B1%BB%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1%E9%98%B5.html" title="eg.1.3.1 单向分类模型的完整设计阵">← eg.1.3.1 单向分类模型的完整设计阵</a><a class="pager-home" href="./">目录</a><a href="eg.2.1.1-%E4%BA%8C%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E7%9A%84%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5.html" title="eg.2.1.1 二维随机向量的协方差阵">eg.2.1.1 二维随机向量的协方差阵 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.2-%E6%9C%89%E4%BA%A4%E4%BA%92%E4%B8%A4%E5%90%91%E5%88%86%E7%B1%BB%E8%AE%BE%E8%AE%A1%E9%98%B5%E7%9A%84%E7%A7%A9.html">证明过程 1.3.2 有交互两向分类设计阵的秩</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

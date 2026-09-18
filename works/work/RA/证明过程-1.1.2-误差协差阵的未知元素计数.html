@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 1.1.2 误差协差阵的未知元素计数">
+  <title>证明过程 1.1.2 误差协差阵的未知元素计数 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.1.2 误差协差阵的未知元素计数</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">第一步，$\Sigma$ 是对称阵</a></li>
+          <li><a href="#sec-2">第二步，对称阵的自由元素个数</a></li>
+          <li><a href="#sec-3">第三步，把它与观测个数作比较</a></li>
+          <li><a href="#sec-4">第四步，"计数亏空"到底意味着什么</a></li>
+          <li><a href="#sec-5">用一组数字对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.1.2 误差协差阵的未知元素计数</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a> 1.1 节里那句"迫不得已的假设"，课件第 13 页。课件写道，因为现在总共只有 $n$ 个观测数据，无论如何不可能对 $\beta$ 的 $p$ 个分量和 $\Sigma$ 的 $n(n+1)/2$ 个元素 $\sigma_{ij}$（$i\ge j$）作出估计，所以只能假定 $\Sigma$ 已知。这句话里有两件事值得算清楚，一件是 $n(n+1)/2$ 这个数是怎么来的，另一件是这个数与 $n$ 的对比为什么可以说成"不可能"。前者是一次纯粹的计数，后者要稍微谨慎，因为"参数比数据多所以估不出来"严格说来只是一个启发式的论证，但它指向的困难是真实的，下面把两件事都说清楚。</p>
+<p>记号沿用 1.1 节。$e=(e_1,\dots,e_n)'$ 是随机误差向量，$E(e)=0$，$\operatorname{Cov}(e)=\Sigma=(\sigma_{ij})$，其中 $\sigma_{ij}=\operatorname{Cov}(e_i,e_j)$。$\beta$ 有 $p$ 个分量，$y$ 有 $n$ 个分量。下面凡不带课件编号的式子，编号是本篇自己按出现次序排的。</p>
+<hr>
+<h2 id="sec-1">第一步，$\Sigma$ 是对称阵</h2>
+<p>对称性有两条路可以走到，两条都写一遍，因为第二条在别处也常用。</p>
+<p>第一条路直接从元素看。协差阵的第 $(i,j)$ 元是 $\sigma_{ij}=\operatorname{Cov}(e_i,e_j)$，第 $(j,i)$ 元是 $\sigma_{ji}=\operatorname{Cov}(e_j,e_i)$，而协方差对两个变量的次序是对称的，右端两个数相等，于是 $\sigma_{ij}=\sigma_{ji}$ 对一切 $i,j$ 成立，$\Sigma'=\Sigma$。</p>
+<p>第二条路从矩阵整体看。因为 $E(e)=0$，协差阵可以写成没有中心化的外积期望，</p>
+<p>$$\Sigma=E\big[(e-Ee)(e-Ee)'\big]=E(ee'). \tag{1}$$</p>
+<p>对 (1) 两边取转置，注意 $ee'$ 是列向量乘行向量，转置之后两个因子互换次序，得到 $(ee')'=ee'$，于是</p>
+<p>$$\Sigma'=\big[E(ee')\big]'=E\big[(ee')'\big]=E(ee')=\Sigma. \tag{2}$$</p>
+<p>中间那一步把转置与期望交换了次序，可以这样做是因为转置作用在矩阵上也是逐元素的，与期望逐元素取的规矩相容。两条路都给出 $\Sigma$ 对称，结论一致。</p>
+<p>顺带说，对称性是 (2) 式的推论，不是新的假定。若把 $\Sigma$ 换成一般的 $n$ 阶方阵，$\operatorname{Cov}(e_i,e_j)$ 与 $\operatorname{Cov}(e_j,e_i)$ 各写各的，就会出现两个数描述同一个协方差的情形，后面对 $\Sigma$ 作分解与求逆时都要多带一批冗余的自由度。对称性把这份冗余提前消掉了。</p>
+<hr>
+<h2 id="sec-2">第二步，对称阵的自由元素个数</h2>
+<p>设 $A=(a_{ij})$ 是一个 $n$ 阶对称阵，$a_{ij}=a_{ji}$。要定下整个 $A$，只需要定下那些满足 $i\le j$ 的元素，也就是对角线与上三角的元素，其余元素由对称性自动补上。这些元素的个数记为 $N$，下面用两条互不相同的路线算它。</p>
+<p>第一条路线逐行清点。第 $k$ 行里满足 $j\ge k$ 的列有 $k,k+1,\dots,n$，一共 $n-k+1$ 个，把 $k$ 从 $1$ 加到 $n$ 得</p>
+<p>$$N=\sum_{k=1}^{n}(n-k+1)=n+(n-1)+\cdots+1=\frac{n(n+1)}{2}. \tag{3}$$</p>
+<p>第二条路线先数总数再扣掉重复。$A$ 一共有 $n^2$ 个元素，其中对角线上的 $n$ 个不与别的元素配对，剩下的 $n^2-n=n(n-1)$ 个非对角元素两两成对，每一对由对称性写成同一个数，所以非对角线上独立的个数是 $\frac{n(n-1)}{2}$，加起来</p>
+<p>$$N=n+\frac{n(n-1)}{2}=\frac{2n+n^2-n}{2}=\frac{n(n+1)}{2}. \tag{4}$$</p>
+<p>(3) 与 (4) 给的是同一个数。代到误差协差阵上，$\Sigma$ 的独立未知元素就是 $n$ 个方差 $\sigma_{ii}$ 与 $\frac{n(n-1)}{2}$ 个不同的协方差 $\sigma_{ij}$（$i&lt;j$），一共 $n(n+1)/2$ 个，正是课件第 13 页写的那个数。</p>
+<hr>
+<h2 id="sec-3">第三步，把它与观测个数作比较</h2>
+<p>模型里未知的实参数一共是 $p+\frac{n(n+1)}{2}$ 个，$\beta$ 占 $p$ 个，$\Sigma$ 占 $\frac{n(n+1)}{2}$ 个。数据只有 $n$ 个，就是 $y$ 的 $n$ 个分量，因为 $X$ 是已知的常数阵，不提供任何关于参数的新信息。课件说估不出来，依据是这个不等式</p>
+<p>$$p+\frac{n(n+1)}{2}&gt;n,\qquad \text{对一切 } n\ge1,\ p\ge1. \tag{5}$$</p>
+<p>先看 $\frac{n(n+1)}{2}$ 与 $n$ 的关系。两者之差是</p>
+<p>$$\frac{n(n+1)}{2}-n=\frac{n(n-1)}{2}, \tag{6}$$</p>
+<p>当 $n=1$ 时它等于零，当 $n\ge2$ 时它是正的。所以 $n=1$ 时 (5) 式左端是 $1+p$，右端是 $1$，因为 $p\ge1$ 而严格大于；$n\ge2$ 时左端至少是 $n+p$，也严格大于 $n$。两个情形合起来，(5) 式成立。</p>
+<p>再看得失的规模。右端按 $n$ 线性增长，左端里 $\frac{n(n+1)}{2}$ 这一块按 $n$ 的平方增长，样本量越大，缺口反而拉得越快。这与"多收集数据就能解决问题"的直觉相反，原因在于要估的对象也跟着 $n$ 涨了，每增加一个观测，$\Sigma$ 就多出一整行一整列的新协方差要定。10 个观测对应 55 个协方差，100 个观测对应 5050 个协方差，前者还能勉强想象，后者与 $100$ 个数据点放在一起就显得荒唐了。</p>
+<hr>
+<h2 id="sec-4">第四步，"计数亏空"到底意味着什么</h2>
+<p>参数比数据多，严格说来并不自动等于估不出来，因为一个约束得当的估计量未必需要为每个参数各配一个数据点。比如在 $\Sigma=\sigma^2I_n$ 的情形下，$p+1$ 个参数用 $p+1$ 个观测就能估出来，靠的是 $X$ 的结构把信息摊开了。所以下面把"估不出来"这件事单独说清楚，免得把它当成一句口诀。</p>
+<p>第一层理由是结构上的。若 $\Sigma$ 完全自由，则对任意一个候选的 $\beta$ 都存在相容的 $\Sigma$。办法是取 $\Sigma$ 为任一正定阵，再构造一个均值为零、协差阵为 $\Sigma$ 的分布作为 $e$ 的分布，把 $y-X\beta$ 当作它的一次实现即可。数据不会对 $\beta$ 提出任何限制，观测到的 $y$ 与每一个 $\beta$ 都能配上，于是 $\beta$ 在数据面前没有区别，估计问题失去了目标。这是"识别"意义上的失败，它比计数更根本。</p>
+<p>第二层理由是自由度上的。若坚持把 $\Sigma$ 也交给数据去定，唯一能与数据完全对上的做法是取 $\hat\Sigma=(y-X\hat\beta)(y-X\hat\beta)'$，也就是拿一个观测向量与自己的外积当作协差阵的估计。这个矩阵把 $n$ 个数据所能提供的 $n^2$ 个乘积全部用尽，等于把噪声也当成信号收了下来，剩下的自由度是零，任何检验、任何置信区间都无从谈起。1.3 节往后会看到，估计误差方差时要除以 $n-p$，这个分母正是从数据里扣掉参数消耗的那些自由度；$\Sigma$ 有 $\frac{n(n+1)}{2}$ 个自由参数时，这个分母会变成负的，式子连写都写不出来。</p>
+<p>第三层理由说的是修不过来的地方。要想估计 $\sigma_{ij}$，需要同一个均值位置上有重复的观测，也就是同一个 $x_i$ 上重复测量若干次，用组内散布去估计那一处的方差。若设计阵没有这种重复结构，每个样本单位的 $x_i$ 各不相同，那么 $e_i$ 一次也没有被重复观察到，$\sigma_{ij}$ 的估计量就无从构造。$\Sigma=\sigma^2I_n$ 之所以可救，靠的正是把 $n$ 个不同位置上的方差强行拉成同一个数，用 $n-p$ 个残差平方的平均去估计它。</p>
+<p>这三层理由合起来，就是课件第 13 页那句"迫不得已"的来历。把 $\Sigma$ 当作已知不是偷懒，而是在这个模型框架下唯一能把分析推进下去的做法。</p>
+<hr>
+<h2 id="sec-5">用一组数字对拍</h2>
+<p>取 $n=5$、$p=3$，也就是 1.1 节例题 <a class="wikilink" href="eg.1.1.1-%E5%90%8C%E4%B8%80%E7%BB%84%E6%95%B0%E6%8D%AE%E7%9A%84%E4%B8%A4%E7%A7%8D%E5%86%99%E6%B3%95.html">eg.1.1.1 同一组数据的两种写法</a> 里那组数据的规模。按 (3) 与 (4) 两条路线分别算 $\Sigma$ 的自由元素个数。逐行清点是 $5+4+3+2+1=15$。先数总数再扣重复是 $5+\frac{5\cdot4}{2}=5+10=15$。两条路线一致，$N=15$。加上 $\beta$ 的 $3$ 个分量，未知参数一共 $18$ 个，而数据只有 $5$ 个，$18&gt;5$ 与 (5) 式相符。再核一遍恒等式 $n^2=N+\frac{n(n-1)}{2}$，左边是 $25$，右边是 $15+10=25$，两条计数路线确实是同一个数的两种数法。</p>
+<p>把 $\Sigma$ 换成 $\sigma^2I_5$，情况立刻不同。未知参数只剩 $\beta$ 的 $3$ 个分量与 $\sigma^2$ 这 $1$ 个，共 $4$ 个；$4\le5$，门槛过了，残差自由度 $n-p=2&gt;0$，误差方差可以估计。同一个不等式 (5) 在代入 $15$ 时给出 $18&gt;5$，代入 $1$ 之后给出 $5\le5$，差别全在 $\Sigma$ 的那一批参数上。</p>
+<p>这次对拍查出的是对角线的归属。若只把非对角元素算作未知量，逐行清点会给出 $4+3+2+1=10$，而 $N$ 与总数核对时 $10+10=20\ne25$，立刻暴露出漏掉了 $n=5$ 个方差；反过来若把 $\Sigma$ 当成一般方阵，两条路线都会给出 $25$，与"对称"这一条假定直接冲突。恒等式 $n^2=N+\frac{n(n-1)}{2}$ 把对角线、上三角、下三角三块的归属一次性锁住，任何一块算错都会破坏这个等式。</p>
+<blockquote>
+<p>关于 $n&gt;p+1$ 这个条件留一句说明。课件第 14 页写的是"在 $n&gt;p+1$ 时，我们可以对 $\beta$ 或者线性参数 $c'\beta$ 以及 $\sigma^2$ 作出估计或者检验"。按上面的算法，未知参数是 $p+1$ 个，只要 $n\ge p+1$ 就能让 $X'X$ 可逆的同时留下正的残差自由度 $n-p\ge1$，课件多要了一个观测。这一点是笔记对照记号的读法，课件本身没有解释，姑且记下，1.2 节引入最小二乘之后再回来看会更清楚。</p>
+</blockquote>
+<p>$\square$</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=4786 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.1-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%88%86%E9%87%8F%E5%BD%A2%E5%BC%8F%E4%B8%8E%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F%E7%AD%89%E4%BB%B7.html" title="证明过程 1.1.1 线性模型的分量形式与矩阵形式等价">← 证明过程 1.1.1 线性模型的分量形式与矩阵形式等价</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.1-%E4%B8%80%E9%98%B6%E8%87%AA%E5%9B%9E%E5%BD%92%E8%AF%AF%E5%B7%AE%E7%9A%84%E5%8D%8F%E5%B7%AE%E9%98%B5.html" title="证明过程 1.2.1 一阶自回归误差的协差阵">证明过程 1.2.1 一阶自回归误差的协差阵 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.1-%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%88%86%E9%87%8F%E5%BD%A2%E5%BC%8F%E4%B8%8E%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F%E7%AD%89%E4%BB%B7.html">证明过程 1.1.1 线性模型的分量形式与矩阵形式等价</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

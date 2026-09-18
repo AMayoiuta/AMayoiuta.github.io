@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.1.3.1 单向分类模型的完整设计阵">
+  <title>eg.1.3.1 单向分类模型的完整设计阵 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.1.3.1 单向分类模型的完整设计阵</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">模型与设计阵</a></li>
+          <li><a href="#sec-2">逐行核对</a></li>
+          <li><a href="#sec-3">列之间的线性关系</a></li>
+          <li><a href="#sec-4">两组参数给出同一个拟合值</a></li>
+          <li><a href="#sec-5">秩</a></li>
+          <li><a href="#sec-6">与 $X'X$ 对拍</a></li>
+          <li><a href="#sec-7">这次对拍查出了什么</a></li>
+  </ol>
+</nav>
+<h1>eg.1.3.1 单向分类模型的完整设计阵</h1>
+<p>本例把 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a> 1.3 节 (7) 式的设计阵写全，取 $a=3$、$n=2$，也就是三种药各两名病人，一共 $6$ 个观测。选这么小的数字是为了让矩阵能够完整排开，$X$ 是 $6\times4$ 的。课件第 32 页给的是 $a$ 与 $n$ 取一般值时的行块写法，这里把数字代进去，先逐行逐列把矩阵核对一遍，再算它的秩，末尾与 $X'X$ 的行列式对拍一次。</p>
+<h2 id="sec-1">模型与设计阵</h2>
+<p>三种药记为 $A_1,A_2,A_3$，第 $i$ 种药的药效观测值记为 $y_{i1},y_{i2}$，$i=1,2,3$。按观测的次序 $(1,1),(1,2),(2,1),(2,2),(3,1),(3,2)$ 把 (1.3.1) 式写成矩阵形式 $y=X\beta+e$，其中</p>
+<p>$$X=\begin{pmatrix}1&amp;1&amp;0&amp;0\\1&amp;1&amp;0&amp;0\\1&amp;0&amp;1&amp;0\\1&amp;0&amp;1&amp;0\\1&amp;0&amp;0&amp;1\\1&amp;0&amp;0&amp;1\end{pmatrix},\qquad \beta=\begin{pmatrix}\mu\\\alpha_1\\\alpha_2\\\alpha_3\end{pmatrix},\qquad y=\begin{pmatrix}y_{11}\\y_{12}\\y_{21}\\y_{22}\\y_{31}\\y_{32}\end{pmatrix},\qquad e=\begin{pmatrix}e_{11}\\e_{12}\\e_{21}\\e_{22}\\e_{31}\\e_{32}\end{pmatrix}.$$</p>
+<p>第一列记作 $c_0$，后面三列依次记作 $c_1,c_2,c_3$。</p>
+<h2 id="sec-2">逐行核对</h2>
+<p>前两行对应第一种药，形状是 $(1,1,0,0)$；第 $3$ 行与第 $4$ 行对应第二种药，形状是 $(1,0,1,0)$；最后两行对应第三种药，形状是 $(1,0,0,1)$。每一行里都有四个位置，第一个位置上恒为 $1$，后面三个位置里恰好有一个为 $1$，它落在该行所属的那一种药上面。拿第 $1$ 行乘 $\beta$，得到 $\mu+\alpha_1$，与 (1.3.1) 式在第一组里的系统性部分一致；第 $3$ 行乘 $\beta$ 得 $\mu+\alpha_2$，第 $5$ 行乘 $\beta$ 得 $\mu+\alpha_3$，行块内部的另一行给出同一个数，因为同一组的两名病人在模型里的角色完全相同。</p>
+<h2 id="sec-3">列之间的线性关系</h2>
+<p>把四列写成分量形式，$c_0=(1,1,1,1,1,1)'$，$c_1=(1,1,0,0,0,0)'$，$c_2=(0,0,1,1,0,0)'$，$c_3=(0,0,0,0,1,1)'$。逐分量相加得</p>
+<p>$$c_1+c_2+c_3=(1+0+0,\ 1+0+0,\ 0+1+0,\ 0+1+0,\ 0+0+1,\ 0+0+1)'=(1,1,1,1,1,1)'=c_0. \tag{1}$$</p>
+<p>六个分量逐个对上，所以 $c_0=c_1+c_2+c_3$，第一列等于后三列的列和。这与 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.1-%E5%8D%95%E5%90%91%E5%88%86%E7%B1%BB%E8%AE%BE%E8%AE%A1%E9%98%B5%E7%9A%84%E7%A7%A9.html">证明过程 1.3.1 单向分类设计阵的秩</a> 里一般情形下的结论一致，那里的 $a$ 在这里取到 $3$。</p>
+<h2 id="sec-4">两组参数给出同一个拟合值</h2>
+<p>(1) 式还有一个统计上的后果，两组不同的参数可以给出完全一样的 $\mu+\alpha_i$。取</p>
+<p>$$\beta=(2,\ 1,\ 0,\ -1)',\qquad \tilde\beta=(3,\ 0,\ -1,\ -2)',$$</p>
+<p>两者的差是 $\tilde\beta-\beta=(1,-1,-1,-1)'$，正是 (1) 式那个系数向量。把它们分别代进模型，$\beta$ 给出的三组平均水平是 $2+1=3$、$2+0=2$、$2-1=1$；$\tilde\beta$ 给出的是 $3+0=3$、$3-1=2$、$3-2=1$。按行块展开，两边的 $X\beta$ 与 $X\tilde\beta$ 都是</p>
+<p>$$(3,\ 3,\ 2,\ 2,\ 1,\ 1)',$$</p>
+<p>一个字都不差。所以单看观测值，数据没有办法分辨这两组参数，$\mu$ 与各个 $\alpha_i$ 单独的取值没有意义，有意义的是三组平均水平 $\mu+\alpha_1$、$\mu+\alpha_2$、$\mu+\alpha_3$，这两组参数给出的值都是 $3$、$2$、$1$。</p>
+<h2 id="sec-5">秩</h2>
+<p>由 (1) 式，$c_0$ 是后三列的线性组合，$X$ 的列空间由 $c_1,c_2,c_3$ 张成，秩不超过 $3$。反过来取第 $1$、$3$、$5$ 行与后三列构成一个 $3\times3$ 子阵，</p>
+<p>$$\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;1\end{pmatrix}=I_3, \tag{2}$$</p>
+<p>它的行列式等于 $1$，不为零，所以后三列线性无关，秩至少是 $3$。两头一夹，$R(X)=3$，比列数 $4$ 少 $1$。另记一句，由秩与零化度的关系，$X$ 的零空间维数是 $4-3=1$，它的基向量可以取成 $v=(1,-1,-1,-1)'$，逐行验算 $Xv$ 的第 $1$ 行是 $1\cdot1+1\cdot(-1)=0$，第 $3$ 行是 $1\cdot1+1\cdot(-1)=0$，其余各行同理，$Xv=0$ 成立，与维数为 $1$ 相符。</p>
+<h2 id="sec-6">与 $X'X$ 对拍</h2>
+<p>把 $X$ 的各列两两求内积。$c_0'c_0=6$；$c_0$ 与 $c_1$ 只在第 $1$、$2$ 个分量上同时为 $1$，得 $c_0'c_1=2$，同样地 $c_0'c_2=2$，$c_0'c_3=2$；三个 $0$ 与 $1$ 列各自有 $2$ 个 $1$，所以 $c_1'c_1=c_2'c_2=c_3'c_3=2$；不同 $0$ 与 $1$ 列之间没有一个分量同时为 $1$，$c_1'c_2=c_1'c_3=c_2'c_3=0$。合起来</p>
+<p>$$X'X=\begin{pmatrix}6&amp;2&amp;2&amp;2\\2&amp;2&amp;0&amp;0\\2&amp;0&amp;2&amp;0\\2&amp;0&amp;0&amp;2\end{pmatrix}. \tag{3}$$</p>
+<p>矩阵是 $4$ 阶的。把 (3) 式的第一行与后三行比较，后三行逐行相加得 $(2+2+2,\ 2+0+0,\ 0+2+0,\ 0+0+2)=(6,2,2,2)$，正是第一行，所以第一行是后三行的线性组合，</p>
+<p>$$\det(X'X)=0, \tag{4}$$</p>
+<p>与 (1) 式给出的列关系一脉相承，(1) 式在左乘 $X'$ 之后正好变成 (3) 式里这条行关系。再看 (3) 式去掉第一行第一列后剩下的 $3$ 阶主子阵，它是 $2I_3$，行列式为</p>
+<p>$$2^3=8\ne0, \tag{5}$$</p>
+<p>所以 $X'X$ 的秩恰好是 $3$，既不少于 $3$，也不可能是 $4$。由 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E8%AE%BE%E8%AE%A1%E9%98%B5%E5%88%97%E6%BB%A1%E7%A7%A9%E4%B8%8E%E5%8F%82%E6%95%B0%E5%8F%AF%E4%BC%B0.html">证明过程 1.2.2 设计阵列满秩与参数可估</a> 里证明的 $R(X'X)=R(X)$，$R(X)=3$ 得到独立复核。</p>
+<h2 id="sec-7">这次对拍查出了什么</h2>
+<p>本例有三处核对，它们管的不是同一件事。(1) 式管的是列之间的关系，走的是分量逐项相加；(2) 式的子式管的是秩的下界，走的是行列式不为零；(3) 式到 (5) 式管的是秩的上界与 $X'X$ 的性质，走的是矩阵相乘。三者互相独立，任何一处与另外两处不一致都说明有一步抄错或者算错。</p>
+<p>查得出的错误有几类。若把某个行块里的 $1$ 写错位置，例如把第 $3$ 行误写成 $(1,1,0,0)$，那么 $c_1$ 与 $c_2$ 在第 $3$ 个分量上同时为 $1$，$X'X$ 的 $(2,3)$ 元变成 $1$ 而不再是 $0$，(2) 式的子式也变成零，两处同时报警。若把 (1) 式的关系记错，例如漏掉一个水平写成 $c_0=c_1+c_2$，那么 (3) 式的第一行不再等于后三行之和，(4) 式就不成立，行列式算出来不为零，这一步也拦得住。若把某个 $0$ 与 $1$ 列的次序与 $\alpha$ 的下标配错，$X'X$ 里那些 $0$ 的位置会跟着挪动，(3) 式的形状改变，同样会被发现。</p>
+<p>查不出来的也有两类。一类是水平次序的重排，把 $A_2$ 与 $A_3$ 的名字互换，设计阵的后两列跟着互换，$X'X$ 只是行与列同步重排，秩、行列式、零空间维数全部不变。另一类是参数基准的选取，$\mu$ 与 $\alpha_i$ 之间怎么分摊那个可以自由挪动的份额，设计阵完全不关心，上面两组参数给出同一个拟合值就是这件事的样本。前一类错误要回到原始数据核对每一行属于哪一组，后一类不是错误，是模型本身的自由。</p>
+<p>观测有 $6$ 个而设计阵的秩只有 $3$，两者相差的 $3$ 是留给随机误差的那一份，后面讲参数估计时会用到这个数。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=3767 --><nav class="pager"><a href="eg.1.2.2-%E5%A4%9A%E9%A1%B9%E5%BC%8F%E5%9B%9E%E5%BD%92%E6%94%B9%E5%86%99%E4%B8%BA%E5%A4%9A%E5%85%83%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92.html" title="eg.1.2.2 多项式回归改写为多元线性回归">← eg.1.2.2 多项式回归改写为多元线性回归</a><a class="pager-home" href="./">目录</a><a href="eg.1.3.2-%E6%9C%89%E4%BA%A4%E4%BA%92%E4%B8%A4%E5%90%91%E5%88%86%E7%B1%BB%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%AE%BE%E8%AE%A1%E9%98%B5.html" title="eg.1.3.2 有交互两向分类模型的设计阵">eg.1.3.2 有交互两向分类模型的设计阵 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.1-%E5%8D%95%E5%90%91%E5%88%86%E7%B1%BB%E8%AE%BE%E8%AE%A1%E9%98%B5%E7%9A%84%E7%A7%A9.html">证明过程 1.3.1 单向分类设计阵的秩</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

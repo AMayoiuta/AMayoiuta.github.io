@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.2.4.2 样本均值与样本方差独立">
+  <title>eg.2.4.2 样本均值与样本方差独立 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.4.2 样本均值与样本方差独立</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理的条件在例中的对应</a></li>
+          <li><a href="#sec-2">把 $C$ 写出来并核对</a></li>
+          <li><a href="#sec-3">$C$ 的特征分解</a></li>
+          <li><a href="#sec-4">$BQ$ 的形状</a></li>
+          <li><a href="#sec-5">落到独立性上</a></li>
+          <li><a href="#sec-6">带一组数值走一遍</a></li>
+          <li><a href="#sec-7">换成 $\boldsymbol{N(\mu,\sigma^2)}$ 的样本</a></li>
+  </ol>
+</nav>
+<h1>eg.2.4.2 样本均值与样本方差独立</h1>
+<p>这是课件第 33 页的例 2.4.2。课件用四行把 $\bar X$ 与 $S^2$ 的独立性挂到定理 2.4.5 上，写了 $\bar X=\frac1n1_n'X$、$(n-1)S^2=X'CX$ 与 $1_n'C=0$ 三行，随即宣布结论。本例取 $n=3$，把 $C$ 的特征分解算出来，看定理证明里那个形状 $BQ=(0\ D_2)$ 究竟是怎么落下来的，再取一组 $Y$ 值对拍一次。编号是本篇自己的连续编号。</p>
+<h2 id="sec-1">定理的条件在例中的对应</h2>
+<p>先把定理 2.4.5 的条件摆成对照。定理要求 $X\sim N_n(0,I_n)$，$A$ 为对称阵，$B$ 为 $m\times n$ 阵，$BA=0$，结论是 $BX$ 与 $X'AX$ 相互独立。</p>
+<p>例 2.4.2 里取 $n=3$，样本 $X_1,X_2,X_3$ 独立同分布于 $N(0,1)$，堆成列向量 $X=(X_1,X_2,X_3)'\sim N_3(0,I_3)$。样本均值与样本方差分别是</p>
+<p>$$\bar X=\frac131_3'X,\qquad (n-1)S^2=2S^2=\sum_{i=1}^3(X_i-\bar X)^2=X'CX,\qquad C=I_3-\frac131_31_3'. \tag{1}$$</p>
+<p>对照下来，$A$ 取 $C$，它是 $3\times3$ 对称阵，$B$ 取 $1_3'=(1,1,1)$。取 $B$ 为 $1_3'$ 而不是 $\frac131_3'$ 是方便的，一来差一个正常数因子不影响 $BA=0$ 是否成立，二来 $B$ 无非对称要求，$1\times3$ 的 $1_3'$ 就够用了。验证条件，</p>
+<p>$$BA=1_3'C=1_3'\left(I_3-\frac131_31_3'\right)=1_3'-\frac13(1_3'1_3)1_3'=1_3'-1_3'=0, \tag{2}$$</p>
+<p>中间一步用到 $1_3'1_3=3$。这个结果也可以直接读出来，$1_3'C$ 是 $C$ 的各列之和排成一行，而 $C$ 的行和与列和都为零，所以它是零向量。</p>
+<h2 id="sec-2">把 $C$ 写出来并核对</h2>
+<p>$$C=I_3-\frac131_31_3'=\begin{pmatrix}
+\frac23 &amp; -\frac13 &amp; -\frac13\\[2pt]
+-\frac13 &amp; \frac23 &amp; -\frac13\\[2pt]
+-\frac13 &amp; -\frac13 &amp; \frac23
+\end{pmatrix}. \tag{3}$$</p>
+<p>四条性质逐条核对如下。对称性是显然的。行和为零，第一行 $\frac23-\frac13-\frac13=0$，其余两行同理，于是 $C1_3=0$，由对称性又有 $1_3'C=0$，(2) 式里的条件成立。迹为 $\operatorname{tr}(C)=3\times\frac23=2$。幂等这一条取一个非对角位置验算，$(C^2)_{12}$ 由三项组成，</p>
+<p>$$(C^2)_{12}=\left(\frac23\right)\left(-\frac13\right)+\left(-\frac13\right)\left(\frac23\right)+\left(-\frac13\right)\left(-\frac13\right)=-\frac29-\frac29+\frac19=-\frac39=-\frac13=C_{12}, \tag{4}$$</p>
+<p>与 $C$ 的 $(1,2)$ 号元一致，其余位置同法可验。于是 $C$ 是对称幂等阵，秩等于迹，$r=\operatorname{rank}(C)=2$。这里的 $r$ 就是定理 2.4.5 证明里的那个 $r$，$n-r=1$。</p>
+<h2 id="sec-3">$C$ 的特征分解</h2>
+<p>特征值由幂等性直接读出，只有 $1$ 与 $0$，个数分别是 $2$ 与 $1$。对应特征值 $0$ 的特征向量由 $C1_3=0$ 给出，取单位化的 $1_3/\sqrt3$。对应特征值 $1$ 的那一维子空间是 $1_3$ 的正交补，取两个互相正交的单位向量。三个向量一并写下，</p>
+<p>$$q_1=\frac{1}{\sqrt2}\begin{pmatrix}1\\-1\\0\end{pmatrix},\qquad q_2=\frac{1}{\sqrt6}\begin{pmatrix}1\\1\\-2\end{pmatrix},\qquad q_3=\frac{1}{\sqrt3}\begin{pmatrix}1\\1\\1\end{pmatrix}. \tag{5}$$</p>
+<p>逐个验算特征关系。对 $q_1$，</p>
+<p>$$Cq_1=\frac{1}{\sqrt2}\begin{pmatrix}\frac23+\frac13\\-\frac13-\frac23\\-\frac13+\frac13\end{pmatrix}=\frac{1}{\sqrt2}\begin{pmatrix}1\\-1\\0\end{pmatrix}=q_1, \tag{6}$$</p>
+<p>对 $q_2$ 同样有 $Cq_2=q_2$，对 $q_3$ 有 $Cq_3=(1/\sqrt3)(C1_3)=0$。三个向量两两正交，以 $q_1$ 与 $q_2$ 为例，$q_1'q_2=\frac{1\cdot1+(-1)\cdot1+0\cdot(-2)}{\sqrt{12}}=0$，其余两对同理。把三列拼成 $Q=(q_1\ q_2\ q_3)$，则 $Q$ 为正交阵，并且</p>
+<p>$$C=Q\operatorname{diag}(1,1,0)Q'. \tag{7}$$</p>
+<p>(7) 式与定理证明里的 $A=Q\operatorname{diag}(\Lambda,0)Q'$ 是同一个分解，只因 $A$ 幂等而 $\Lambda$ 退化成 $I_2$。</p>
+<h2 id="sec-4">$BQ$ 的形状</h2>
+<p>现在算 $BQ$ 的三列。$B=1_3'=(1,1,1)$，与 $q_1$ 与 $q_2$ 的内积都是零，因为这两个向量的分量之和为零；与 $q_3$ 的内积是三个 $1$ 之和再除以 $\sqrt3$，等于 $\sqrt3$。所以</p>
+<p>$$BQ=(1_3'q_1\ \ 1_3'q_2\ \ 1_3'q_3)=(0\ \ 0\ \ \sqrt3)=\left(0\ \ D_2\right),\qquad D_2=(\sqrt3). \tag{8}$$</p>
+<p>$r=2$，所以 $BQ$ 的前两列构成 $D_1$，它确实为零；后一列是 $D_2$，只有一个数 $\sqrt3$。这正是定理 2.4.5 证明第二步得到的形状，那里由 $D_1\Lambda=0$ 与 $\Lambda$ 可逆推出 $D_1=0$，本例里可以把它看成一目了然的事，$q_1$ 与 $q_2$ 张成 $C$ 的值域，而 $B$ 作用在 $C$ 的值域上恒为零，这件事与 $1_3'C=0$ 是同一句话。</p>
+<h2 id="sec-5">落到独立性上</h2>
+<p>令 $Y=Q'X$。$Q$ 正交，$X\sim N_3(0,I_3)$，由 2.3 节的定理 2.3.2 与定理 2.1.3，</p>
+<p>$$Y\sim N_3(0,I_3), \tag{9}$$</p>
+<p>也就是 $Y_1,Y_2,Y_3$ 独立同分布于 $N(0,1)$。代入两个对象，</p>
+<p>$$X'CX=Y'\operatorname{diag}(1,1,0)Y=Y_1^2+Y_2^2,\qquad BX=1_3'X=(0\ \ 0\ \ \sqrt3)Y=\sqrt3\,Y_3. \tag{10}$$</p>
+<p>于是 $2S^2=X'CX$ 只依赖 $Y_1$ 与 $Y_2$，而 $3\bar X=1_3'X$ 只依赖 $Y_3$，两组分量相互独立，(9) 式里三条分量又相互独立，所以 $S^2$ 与 $\bar X$ 相互独立。顺带把 $\bar X$ 的分布读出来，$\bar X=\frac13\sqrt3Y_3=\frac{1}{\sqrt3}Y_3$，方差是 $\frac13$，与 2.3 节例 2.3.2 给出的 $\frac{\sigma^2}{n}=\frac13$ 一致；$2S^2\sim\chi^2_2$ 也由定理 2.4.4 直接得到，因为 $C$ 的秩是 $2$。</p>
+<h2 id="sec-6">带一组数值走一遍</h2>
+<p>上面每一步都是符号运算，可以取一组具体的 $Y$ 看数字是否对得上。取</p>
+<p>$$Y=(\sqrt2,\ \sqrt6,\ 3)', \tag{11}$$</p>
+<p>三个分量取这三个数是为了让下面的平方和干净。由 $X=QY=\sqrt2\,q_1+\sqrt6\,q_2+3q_3$ 逐个相加，</p>
+<p>$$X=\begin{pmatrix}1\\-1\\0\end{pmatrix}+\begin{pmatrix}1\\1\\-2\end{pmatrix}+\begin{pmatrix}\sqrt3\\\sqrt3\\\sqrt3\end{pmatrix}=\begin{pmatrix}2+\sqrt3\\ \sqrt3\\ \sqrt3-2\end{pmatrix}. \tag{12}$$</p>
+<p>第一步里 $\sqrt2q_1=(1,-1,0)'$，$\sqrt6q_2=(1,1,-2)'$，都用上了 (5) 式里的归一化因子。这组数据的和与平方和分别是</p>
+<p>$$\sum_ix_i=(2+\sqrt3)+\sqrt3+(\sqrt3-2)=3\sqrt3,\qquad \sum_ix_i^2=(7+4\sqrt3)+3+(7-4\sqrt3)=17, \tag{13}$$</p>
+<p>第二个式子里 $(2+\sqrt3)^2=7+4\sqrt3$ 与 $(\sqrt3-2)^2=7-4\sqrt3$ 里的无理项互相抵消，剩下 $17$。</p>
+<p>先走矩阵那条路。$\bar x=\sqrt3$，三个偏差是 $2,0,-2$，于是</p>
+<p>$$\sum_i(x_i-\bar x)^2=4+0+4=8. \tag{14}$$</p>
+<p>也可以按 (1) 式那个形式算，$x'Cx=\sum_ix_i^2-\frac13(1_3'x)^2=17-\frac13\times27=17-9=8$，两种写法一致。再走 $Q$ 那条路，由 (10) 式，</p>
+<p>$$x'Cx=Y_1^2+Y_2^2=2+6=8, \tag{15}$$</p>
+<p>与 (14) 式相同。另一头核对均值的换算，</p>
+<p>$$1_3'x=3\sqrt3=\sqrt3\,Y_3, \tag{16}$$</p>
+<p>也与 (10) 式一致。</p>
+<p>这次对拍查出了什么，值得说清楚。(14) 与 (15) 两式给出同一个 $8$，这一步其实不稀奇，只要 $q_1,q_2$ 确实张成 $C$ 的值域，二次型的值就与子空间内基底怎么选无关，换一组正交补的基底照样得 $8$。真正被这次对拍盯住的是 (16) 式，它检验的是 $q_3$ 有没有取对。假如把 $q_3$ 写成 $(1,1,1)'$ 而漏掉 $\frac{1}{\sqrt3}$ 这个归一化，$q_1,q_2$ 没变，(15) 式仍然给出 $8$，但 $1_3'x$ 与 $Y_3$ 之间的换算会从 $3\sqrt3$ 变成 $3$，差的就是那个 $\sqrt3$。所以 (16) 式这一次核对的不是二次型，而是 $C$ 的零空间那一个方向。定理证明里 $BQ=(0\ D_2)$ 的那一列 $\sqrt3$ 是什么东西，也由 (8) 式与 (16) 式一并交代了。</p>
+<h2 id="sec-7">换成 $\boldsymbol{N(\mu,\sigma^2)}$ 的样本</h2>
+<p>课件在例 2.4.2 里写的是取自 $N(0,1)$ 的样本，结论对一般的正态总体同样成立。设 $X_1,\dots,X_n$ 独立同分布于 $N(\mu,\sigma^2)$，令</p>
+<p>$$Y=\frac{1}{\sigma}(X-\mu1_n), \tag{17}$$</p>
+<p>则 $Y\sim N_n(0,I_n)$，而 $\bar X=\mu+\sigma\bar Y$ 与 $S^2=\sigma^2S_Y^2$ 分别是 $\bar Y$ 与 $S_Y^2$ 的函数。$\bar Y$ 与 $S_Y^2$ 相互独立，所以 $\bar X$ 与 $S^2$ 也相互独立。从矩阵这一头看，位置参数 $\mu$ 之所以不起作用，靠的是 $C1_n=0$，尺度参数 $\sigma$ 之所以不起作用，靠的是它在两个对象里都作为公共因子出现。本例这两句话在数字上的样子就是 (12) 式那组数据的平移与伸缩，平移不改变 $x'Cx$，伸缩只是把 $x'Cx$ 按比例的平方放大，独立性本身不受影响。</p><nav class="pager"><a href="eg.2.4.1-%E6%A0%B7%E6%9C%AC%E6%96%B9%E5%B7%AE%E7%9A%84-%CF%87%C2%B2-%E5%88%86%E5%B8%83.html" title="eg.2.4.1 样本方差的 χ² 分布">← eg.2.4.1 样本方差的 χ² 分布</a><a class="pager-home" href="./">目录</a><a href="%E4%B9%A0%E9%A2%98-2.3-%E4%B8%8D%E7%9B%B8%E5%85%B3%E4%B8%8E%E7%8B%AC%E7%AB%8B.html" title="习题 2.3 不相关与独立">习题 2.3 不相关与独立 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

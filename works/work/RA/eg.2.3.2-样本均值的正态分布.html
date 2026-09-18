@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.2.3.2 样本均值的正态分布">
+  <title>eg.2.3.2 样本均值的正态分布 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.3.2 样本均值的正态分布</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">把样本均值写成线性组合</a></li>
+          <li><a href="#sec-2">用推论 2.3.3 算分布</a></li>
+          <li><a href="#sec-3">用方差的运算法则对拍</a></li>
+          <li><a href="#sec-4">对拍查出了什么</a></li>
+          <li><a href="#sec-5">样本均值与单个观测的相关性</a></li>
+  </ol>
+</nav>
+<h1>eg.2.3.2 样本均值的正态分布</h1>
+<p>这是课件第 24 页的例 2.3.2，也是推论 2.3.3 的一次演练。课件把 $X\sim N_n(\mu1_n,\sigma^2I_n)$ 与 $\bar X=\frac1n1_n'X$ 两行摆出来，随即写出 $\bar X\sim N(\mu,\sigma^2/n)$，中间没有代过任何一个数字。下面取 $n=10$、$\mu=3$、$\sigma^2=4$，逐步算一遍，再用一条独立的算法对拍，末尾说明这次对拍查出了什么。编号是本篇自己的连续编号。</p>
+<h2 id="sec-1">把样本均值写成线性组合</h2>
+<p>样本 $X_1,\dots,X_{10}$ 相互独立，都服从 $N(3,4)$。把它们堆成列向量</p>
+<p>$$X=(X_1,\dots,X_{10})',\qquad X\sim N_{10}(3\cdot1_{10},4I_{10}), \tag{1}$$</p>
+<p>其中 $3\cdot1_{10}$ 是十个 $3$ 竖起来排成的向量，$4I_{10}$ 的对角元全为 $4$，非对角元全为 $0$。样本均值是一个线性组合，</p>
+<p>$$\bar X=\frac{1}{10}\sum_{i=1}^{10}X_i=\frac{1}{10}1_{10}'X=c'X,\qquad c=\frac{1}{10}1_{10}=\left(\frac{1}{10},\dots,\frac{1}{10}\right)', \tag{2}$$</p>
+<p>$c$ 是十个分量全为 $\frac{1}{10}$ 的向量，各分量之和为 $1$，这是"平均"这个词的代数含义。</p>
+<h2 id="sec-2">用推论 2.3.3 算分布</h2>
+<p>把推论 2.3.3 里的 $c$ 取作 (2) 式那个向量，逐个对应项算一遍。均值这一边，</p>
+<p>$$c'\mu=\frac{1}{10}1_{10}'(3\cdot1_{10})=\frac{1}{10}\times10\times3=3, \tag{3}$$</p>
+<p>末一步用到 $1_{10}'1_{10}=10$。方差这一边，</p>
+<p>$$c'\Sigma c=\frac{1}{100}1_{10}'(4I_{10})1_{10}=\frac{1}{100}\times4\times10=0.4, \tag{4}$$</p>
+<p>末一步用到 $1_{10}'I_{10}1_{10}=1_{10}'1_{10}=10$，这里的 $I_{10}$ 起了作用，把 $1_{10}'4I_{10}1_{10}$ 化成 $4\times10$。于是</p>
+<p>$$\bar X\sim N(3,0.4). \tag{5}$$</p>
+<p>顺带把标准差写出来，$\sqrt{0.4}\approx0.6325$，也可以写成 $\sigma/\sqrt n=2/\sqrt{10}\approx0.6325$，两种写法是同一个数。</p>
+<h2 id="sec-3">用方差的运算法则对拍</h2>
+<p>(4) 式那一步走的是矩阵的路子，把整个 $\Sigma$ 夹在 $1_{10}$ 的两边。还有一条只使用方差与协方差性质的路，两条路得到的答案应当相同。按定义展开，</p>
+<p>$$\operatorname{Var}(\bar X)=\operatorname{Var}\left(\frac{1}{10}\sum_{i=1}^{10}X_i\right)=\frac{1}{100}\sum_{i=1}^{10}\sum_{j=1}^{10}\operatorname{Cov}(X_i,X_j). \tag{6}$$</p>
+<p>右端的双重和里，当 $i=j$ 时有 $10$ 项，每项是 $\operatorname{Var}(X_i)=4$，合计 $40$；当 $i\ne j$ 时有 $10\times9=90$ 项，每项是 $\operatorname{Cov}(X_i,X_j)=0$（由 (1) 式的 $4I_{10}$，非对角元为零），合计 $0$。所以</p>
+<p>$$\operatorname{Var}(\bar X)=\frac{1}{100}(40+0)=0.4, \tag{7}$$</p>
+<p>与 (4) 式相同。这条路也可以写成熟悉的形式 $\sigma^2/n=4/10=0.4$。</p>
+<h2 id="sec-4">对拍查出了什么</h2>
+<p>两条路在 (5) 式处碰头，看起来像是白算一遍，其实不然。它们的分工并不相同，把 $4I_{10}$ 换成一个非对角的协差阵就能分出高下。设</p>
+<p>$$\Sigma=\begin{pmatrix}4&amp;0.2&amp;\cdots&amp;0.2\\0.2&amp;4&amp;\cdots&amp;0.2\\\vdots&amp;\vdots&amp;\ddots&amp;\vdots\\0.2&amp;0.2&amp;\cdots&amp;4\end{pmatrix}, \tag{8}$$</p>
+<p>也就是对角元仍为 $4$，非对角元全取 $0.2$。这个矩阵是正定的，它的形状可以写成 $3.8I_{10}+0.2\,1_{10}1_{10}'$，特征值为 $3.8$（九重）与 $3.8+0.2\times10=5.8$（一重），全为正。</p>
+<p>这时按 (6) 式那条路算，当 $i\ne j$ 的那 $90$ 项不再为零，每项贡献 $0.2$，</p>
+<p>$$\operatorname{Var}(\bar X)=\frac{1}{100}(10\times4+90\times0.2)=\frac{1}{100}(40+18)=\frac{58}{100}=0.58. \tag{9}$$</p>
+<p>而 $\sigma^2/n=0.4$ 这个公式给出的是 $0.4$，比 $0.58$ 小了 $0.18$，相对误差约 $45\%$。结论是，$\sigma^2/n$ 这个简明公式只在分量互不相关时才成立，它的来历正是 (7) 式里那 $90$ 项为零。矩阵那条路把整个 $\Sigma$ 都夹了进去，无论非对角元是否为零都算得对，这就是它对拍的价值。第一章 1.2 节里那个一阶自回归的误差协差阵就是非对角的，<a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.1-%E4%B8%80%E9%98%B6%E8%87%AA%E5%9B%9E%E5%BD%92%E8%AF%AF%E5%B7%AE%E7%9A%84%E5%8D%8F%E5%B7%AE%E9%98%B5.html">证明过程 1.2.1 一阶自回归误差的协差阵</a> 算出的矩阵副对角元不为零，用在那里就不能照搬 $\sigma^2/n$。</p>
+<p>推论 2.3.3 本身没有出问题，它给出的 $c'\Sigma c$ 对 (8) 式这种非对角的 $\Sigma$ 照样成立，出错的是把 $c'\Sigma c$ 随手简化成 $\sigma^2/n$ 这一步。</p>
+<h2 id="sec-5">样本均值与单个观测的相关性</h2>
+<p>还有一件事值得算一下。样本均值与每一个观测都相关，取第一个观测为例，</p>
+<p>$$\operatorname{Cov}(\bar X,X_1)=\frac{1}{10}\sum_{i=1}^{10}\operatorname{Cov}(X_i,X_1)=\frac{1}{10}\times4=0.4, \tag{10}$$</p>
+<p>末一步只留下 $i=1$ 那一项，其余九项因独立而为零。相关系数是</p>
+<p>$$\operatorname{Corr}(\bar X,X_1)=\frac{0.4}{\sqrt{0.4\times4}}=\frac{0.4}{1.2649}\approx0.3162=\frac{1}{\sqrt{10}}, \tag{11}$$</p>
+<p>分母上 $0.4$ 是 $\bar X$ 的方差，$4$ 是 $X_1$ 的方差。这个相关系数与 $n$ 有关，$n$ 越大越接近零，$n=4$ 时是 $0.5$，$n=100$ 时是 $0.1$。相关这件事不影响推论 2.3.3 的使用，那条推论对系数固定的一批分量都成立，并不要求参与组合的分量相互独立。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=3142 --><nav class="pager"><a href="eg.2.3.1-%E4%BA%8C%E5%85%83%E6%AD%A3%E6%80%81%E5%AF%86%E5%BA%A6%E7%9A%84%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F.html" title="eg.2.3.1 二元正态密度的矩阵形式">← eg.2.3.1 二元正态密度的矩阵形式</a><a class="pager-home" href="./">目录</a><a href="eg.2.3.3-%E8%BE%B9%E9%99%85%E6%AD%A3%E6%80%81%E8%80%8C%E8%81%94%E5%90%88%E9%9D%9E%E6%AD%A3%E6%80%81%E7%9A%84%E5%8F%8D%E4%BE%8B.html" title="eg.2.3.3 边际正态而联合非正态的反例">eg.2.3.3 边际正态而联合非正态的反例 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

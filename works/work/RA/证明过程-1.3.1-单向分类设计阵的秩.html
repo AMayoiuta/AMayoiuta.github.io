@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 1.3.1 单向分类设计阵的秩">
+  <title>证明过程 1.3.1 单向分类设计阵的秩 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.3.1 单向分类设计阵的秩</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">第一列等于后面各列的列和</a></li>
+          <li><a href="#sec-2">秩降不到 $a$ 以下</a></li>
+          <li><a href="#sec-3">结论与零空间</a></li>
+          <li><a href="#sec-4">零空间与参数的可估性</a></li>
+          <li><a href="#sec-5">一个数值核对</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.3.1 单向分类设计阵的秩</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a> 1.3 节里课件第 39 页的第二条特点。课件在那里说，方差分析模型的设计矩阵一般是列降秩的，并且在单向分类模型 (7) 中 $R(X)=a&lt;a+1$。这句结论课件只给了数字，没有给推导。要得到 $R(X)=a$ 需要两件事，一是 $X$ 的秩达不到列数 $a+1$，二是 $X$ 的秩也不会掉到 $a$ 以下。前一件事来自列之间的线性关系，后一件事来自一个非零子式，两件事合起来才把秩夹死在 $a$ 上。</p>
+<p>记号沿用 1.3 节。$y=X\beta+e$，设计阵 $X$ 是 $an\times(a+1)$ 的，参数向量是 $\beta=(\mu,\alpha_1,\dots,\alpha_a)'$。把 $X$ 的列按从左到右的次序记为 $c_0,c_1,\dots,c_a$，其中 $c_0$ 是常数项列，$c_i$ 是第 $i$ 种药对应的 $0$ 与 $1$ 组成的列。用 $\mathbf 1_m$ 表示 $m$ 个 $1$ 组成的列向量，用 $\otimes$ 表示 Kronecker 乘积，$X$ 可以简写为</p>
+<p>$$X=\bigl(\mathbf 1_a\otimes\mathbf 1_n,\ \ I_a\otimes\mathbf 1_n\bigr),$$</p>
+<p>它的行按 $a$ 个行块排列，行块 $i$ 有 $n$ 行。把 $X$ 写到纸上是</p>
+<p>$$X=\begin{pmatrix}\mathbf 1_n&amp;\mathbf 1_n&amp;0&amp;\cdots&amp;0\\\mathbf 1_n&amp;0&amp;\mathbf 1_n&amp;\cdots&amp;0\\\vdots&amp;\vdots&amp;\vdots&amp;&amp;\vdots\\\mathbf 1_n&amp;0&amp;0&amp;\cdots&amp;\mathbf 1_n\end{pmatrix},$$</p>
+<p>其中 $0$ 表示 $n$ 个 $0$ 组成的列向量。本证明里所有不带课件编号的式子，编号按出现次序连续排下去。</p>
+<hr>
+<h2 id="sec-1">第一列等于后面各列的列和</h2>
+<p>把 $X$ 的每一行单独取出来核对。行落在第 $i$ 个行块里，它的第 $1$ 个位置，也就是常数项列上的分量是 $1$；在后面的 $a$ 个 $0$ 与 $1$ 列里，它恰好在第 $i$ 列上取 $1$，在其余 $a-1$ 列上取 $0$。于是对这一行而言，$c_0$ 上的分量等于 $c_1+\cdots+c_a$ 上的分量，两边都是 $1$。逐行核对下来，所有 $an$ 行都满足同一条等式，按列写出来就是</p>
+<p>$$c_0=c_1+c_2+\cdots+c_a. \tag{1}$$</p>
+<p>(1) 式的等价写法是把系数向量取成 $(1,-1,-1,\dots,-1)'$，它就是 $X$ 的零空间里的一个非零向量，</p>
+<p>$$X\begin{pmatrix}1\\-1\\-1\\\vdots\\-1\end{pmatrix}=0. \tag{2}$$</p>
+<p>(1) 式说明 $c_0$ 是后面 $a$ 列的线性组合，所以 $X$ 的列空间由 $c_1,\dots,c_a$ 这 $a$ 列张成，$c_0$ 列在这组生成元里是多余的。张成空间的维数不会超过生成元的个数，于是</p>
+<p>$$C(X)=C(c_1,\dots,c_a),\qquad R(X)\le a. \tag{3}$$</p>
+<p>这一步同时把零空间的维数往下压了一格。$\beta$ 的空间是 $a+1$ 维的，秩最多是 $a$，由秩与零化度的关系，零空间的维数至少是 $1$，而 (2) 式已经给出了一个非零向量，与这个下界吻合。</p>
+<hr>
+<h2 id="sec-2">秩降不到 $a$ 以下</h2>
+<p>再说明后面 $a$ 列是线性无关的。从 $X$ 的每个行块里各挑出第一行，也就是取第 $1$、$n+1$、$2n+1$、$\dots$、$(a-1)n+1$ 行，一共 $a$ 行。把这 $a$ 行与后面的 $a$ 列取出来，得到一个 $a\times a$ 的子阵。第 $(i-1)n+1$ 行落在第 $i$ 个行块里，它在第 $i$ 个 $0$ 与 $1$ 列上取 $1$，在其余 $a-1$ 个这样的列上取 $0$，所以这个子阵恰好是单位阵</p>
+<p>$$I_a. \tag{4}$$</p>
+<p>现在设 $\lambda_1c_1+\cdots+\lambda_ac_a=0$，只看第 $(i-1)n+1$ 行的那个分量。左端在这些行上只剩 $\lambda_i$，因为 (4) 式说这一行只有一个 $0$ 与 $1$ 列取到 $1$，右端是 $0$，于是 $\lambda_i=0$。这对每一个 $i$ 都成立，所以 $\lambda_1=\cdots=\lambda_a=0$，后 $a$ 列线性无关。列无关的向量组张成的空间维数等于向量个数，于是一方面 $R(c_1,\dots,c_a)=a$，另一方面 $R(X)$ 不会小于 $R(c_1,\dots,c_a)$，因为去掉若干行只会让秩不增，</p>
+<p>$$R(X)\ge a. \tag{5}$$</p>
+<p>在这一段里 (4) 式是支点。若把设计阵的行块次序与 $0$ 与 $1$ 列的位置错配，例如让第 $i$ 个行块在别的 $0$ 与 $1$ 列上取 $1$，那么挑出来的子阵就不是单位阵，第一步的论证立刻失效。反过来，只要每个行块在自己的那一列上取 $1$，子阵就一定是 $I_a$，(4) 式成立。</p>
+<hr>
+<h2 id="sec-3">结论与零空间</h2>
+<p>把 (3) 式与 (5) 式合起来，</p>
+<p>$$R(X)=a&lt;a+1, \tag{6}$$</p>
+<p>与课件第 39 页给出的数字一致。列数 $a+1$ 与秩 $a$ 相差 $1$，这个差额就是列之间独立线性关系的条数。由秩与零化度的关系，零空间的维数是</p>
+<p>$$\dim N(X)=(a+1)-R(X)=1, \tag{7}$$</p>
+<p>而 (2) 式里的那个向量非零，单独一个非零向量张成 $1$ 维空间，所以 $X$ 的零空间正好由它张成，除 (1) 式以外再没有第二条独立的列关系。这一步是 (6) 式的一次内部核对，它说明 (1) 式已经写全了设计阵列之间的全部线性关系，不存在我们漏掉的第二条。</p>
+<hr>
+<h2 id="sec-4">零空间与参数的可估性</h2>
+<p>零空间张成的那个向量正好指出了模型里说不清的部分。把 $\mu$ 换成 $\mu+c$，同时把每个 $\alpha_i$ 换成 $\alpha_i-c$，参数向量的变动量是 $c(1,-1,-1,\dots,-1)'$，它落在零空间里，所以 $X\beta$ 一点不变，各组的平均水平 $\mu+\alpha_i$ 也一点不变。两组参数给出完全相同的观测分布，数据没有办法在它们之间做出选择，这就是 $\mu$ 与每一个 $\alpha_i$ 各自无法估计的根源。</p>
+<p>那么哪些线性组合是可以估计的。记线性函数为 $c_\mu\mu+c_{\alpha_1}\alpha_1+\cdots+c_{\alpha_a}\alpha_a$，它的系数向量记作 $(c_\mu,c_{\alpha_1},\dots,c_{\alpha_a})'$。这个线性函数可估的充要条件是它的系数向量落在 $X'$ 的列空间里，而 $X'$ 的列空间是零空间的正交补，所以条件等价于系数向量与 (2) 式那个向量正交，</p>
+<p>$$c_\mu-c_{\alpha_1}-\cdots-c_{\alpha_a}=0. \tag{8}$$</p>
+<p>按 (8) 式逐个检查。$\mu+\alpha_i$ 的系数向量是 $e_0+e_i$，其中 $e_0$ 是常数项位置上的单位向量，$e_i$ 是第 $i$ 个 $\alpha$ 位置上的单位向量，代入 (8) 式左端得 $1-1=0$，可估，它是第 $i$ 组病人的平均药效。$\alpha_i-\alpha_j$ 的系数向量是 $e_i-e_j$，常数项位置的系数为 $0$，代入 (8) 式左端得 $0-1+1=0$，可估，它度量两种药效的平均差别。$\mu$ 单独的系数向量是 $e_0$，代入得 $1$，不可估；$\alpha_i$ 单独的系数向量是 $e_i$，代入得 $-1$，同样不可估。课件把这类落在 $X'$ 列空间里的线性组合称为可估函数，1.3 节里说设计阵列降秩使参数估计问题复杂起来，复杂的正是这一层，单个参数没有唯一的含义，能谈的只有 (8) 式挑出来的那些组合。</p>
+<hr>
+<h2 id="sec-5">一个数值核对</h2>
+<p>取 $a=3$、$n=2$，也就是三种药各两名病人。此时 (1) 式写成 $c_0=c_1+c_2+c_3$，逐行核对 $6$ 行都成立；$X'X$ 的第一行等于后三行之和，因而行列式为零，与 $R(X)\le3$ 相符；$X'X$ 去掉第一行第一列之后剩下 $2I_3$，行列式为 $8$，与 $R(X'X)=R(X)=3$ 相符，因为 $X'X$ 与 $X$ 的秩相同这一条已经由 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E8%AE%BE%E8%AE%A1%E9%98%B5%E5%88%97%E6%BB%A1%E7%A7%A9%E4%B8%8E%E5%8F%82%E6%95%B0%E5%8F%AF%E4%BC%B0.html">证明过程 1.2.2 设计阵列满秩与参数可估</a> 证过，$3\times3$ 主子式不为零说明秩没有掉到 $2$。全部数字与逐步核对见 <a class="wikilink" href="eg.1.3.1-%E5%8D%95%E5%90%91%E5%88%86%E7%B1%BB%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1%E9%98%B5.html">eg.1.3.1 单向分类模型的完整设计阵</a>。</p>
+<p>$\square$</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=3878 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E8%AE%BE%E8%AE%A1%E9%98%B5%E5%88%97%E6%BB%A1%E7%A7%A9%E4%B8%8E%E5%8F%82%E6%95%B0%E5%8F%AF%E4%BC%B0.html" title="证明过程 1.2.2 设计阵列满秩与参数可估">← 证明过程 1.2.2 设计阵列满秩与参数可估</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.2-%E6%9C%89%E4%BA%A4%E4%BA%92%E4%B8%A4%E5%90%91%E5%88%86%E7%B1%BB%E8%AE%BE%E8%AE%A1%E9%98%B5%E7%9A%84%E7%A7%A9.html" title="证明过程 1.3.2 有交互两向分类设计阵的秩">证明过程 1.3.2 有交互两向分类设计阵的秩 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E5%BC%95%E8%AE%BA.html">第 1 章 引论</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

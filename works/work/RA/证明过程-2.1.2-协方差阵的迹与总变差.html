@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 2.1.2 协方差阵的迹与总变差">
+  <title>证明过程 2.1.2 协方差阵的迹与总变差 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.1.2 协方差阵的迹与总变差</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">(1) 式的证明</a></li>
+          <li><a href="#sec-2">为什么可以当作总变差</a></li>
+          <li><a href="#sec-3">这个指标丢掉了什么</a></li>
+          <li><a href="#sec-4">用两条路线对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.1.2 协方差阵的迹与总变差</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a> 2.1 节里的推论 2.1.1，课件第 4 页。课件的原文只有一行，</p>
+<p>$$\operatorname{tr}(\operatorname{Cov}(X))=\sum_{i=1}^{n}\operatorname{Var}(X_i), \tag{1}$$</p>
+<p>既没有证明也没有解释。这个式子本身不难，迹就是对角元之和，而协差阵的对角元按定义恰是各分量的方差，两边逐项对上就完了。真正需要说明的是另一件事，课件为什么要把这个数单独提出来叫做总变差，它凭什么可以当作 $X$ 全部分量分散程度的一个总和指标。下面先把 (1) 式用两条路线证明一遍，再把这个数值得单独起名字的四层理由交代清楚，顺便指一指它做不到的事情，因为一个摘要指标能被信任到什么程度，取决于我们知道它丢掉了什么。</p>
+<hr>
+<h2 id="sec-1">(1) 式的证明</h2>
+<p>第一条路线直接从定义出发。矩阵的迹是对角元之和，按 (1) 式的左端写开就是</p>
+<p>$$\operatorname{tr}(\operatorname{Cov}(X))=\sum_{i=1}^{n}\left(\operatorname{Cov}(X)\right)_{ii}. \tag{2}$$</p>
+<p>协差阵的第 $(i,i)$ 元是 $E(X_i-EX_i)^2$，也就是 $\operatorname{Var}(X_i)$，把它代进 (2) 式就得到 (1) 式。整个证明只有两行，没有任何技巧。</p>
+<p>第二条路线换一个写法，把迹的轮换性质用上，结果是同一个式子，但它给出的读法更有用。记 $u=X-EX$，则 $u'u$ 是 $1\times1$ 的矩阵，因而等于它自己的迹，</p>
+<p>$$u'u=\operatorname{tr}(u'u)=\operatorname{tr}(uu'), \tag{3}$$</p>
+<p>第二个等号用了迹的轮换性质 $\operatorname{tr}(PQR)=\operatorname{tr}(QRP)$。取 $P=u'$、$Q=I_n$、$R=u$，左端是 $\operatorname{tr}(u'u)$，右端是 $\operatorname{tr}(u u' I_n)=\operatorname{tr}(uu')$。两边取期望，期望与迹的次序可以互换，再把 $-EX$ 是常数这件事用上，</p>
+<p>$$E(u'u)=E\operatorname{tr}(uu')=\operatorname{tr}E(uu')=\operatorname{tr}\operatorname{Cov}(X). \tag{4}$$</p>
+<p>左端 $E(u'u)$ 按分量展开是 $E\sum_{i=1}^{n}(X_i-EX_i)^2=\sum_i\operatorname{Var}(X_i)$，所以 (4) 式又是 (1) 式。第二条约路线比第一条多绕几圈，但它把左端读成了"$X$ 偏离均值向量的平方欧氏长度的期望"，这个读法下面还要用。</p>
+<p>两条路线放在一起看，其实说明了同一件事。$\operatorname{tr}\operatorname{Cov}(X)$ 从矩阵那一侧看是 $\operatorname{Cov}(X)$ 的对角元之和，从随机变量那一侧看是 $X$ 到 $EX$ 的平方距离的期望，两侧相等是因为 $u'u$ 的对角元恰好就是 $uu'$ 的对角元，而 $uu'$ 的对角元正是各分量的平方偏差。迹这个运算的作用在于它只取对角元，与 $u'u$ 相比它把交叉项 $u_iu_j$ 全部丢掉，所以它给出的数天然是"逐个分量分别计算再相加"。</p>
+<hr>
+<h2 id="sec-2">为什么可以当作总变差</h2>
+<p>课件的叫法来自 (1) 式右端的形状，全部方差相加。这个叫法要站得住，需要几条性质，下面逐条说明。</p>
+<p>第一条是非负性，并且取零的情形完全清楚。每个 $\operatorname{Var}(X_i)\ge0$，所以 $\operatorname{tr}\operatorname{Cov}(X)\ge0$。它等于零，按 (1) 式就要求每个 $\operatorname{Var}(X_i)=0$，也就是每个 $X_i$ 都几乎必然等于自己的期望。把 $n$ 个分量合起来说，就是 $X$ 几乎必然等于均值向量 $EX$。这正是"没有任何分散"的准确含义，一个向量的散布程度为零，就是它退化成一个常数向量。若只想验证这一点，也可以走 (4) 式，$E\|X-EX\|^2=0$ 当且仅当 $\|X-EX\|=0$ 几乎必然，即 $X=EX$ 几乎必然，用的是非负随机变量期望为零则几乎必然为零那一条。</p>
+<p>第二条是各项互不抵消。$\operatorname{tr}\operatorname{Cov}(X)$ 里的每一项都是非负数，非负数相加不可能出现正负相消，所以某个分量散布得厉害，这个数就一定跟着变大，不会因为另一个分量散布得厉害反而被拉回来。这一条听起来平常，却是"总和指标"必不可少的。协差阵的非对角元有可能取负值，两个分量负相关时 $\sigma_{12}&lt;0$，若把这些量也加进去，得到的数就不再随分散程度单调变化了。迹的作用正是把非对角元排除在外。</p>
+<p>第三条是与欧氏长度的对应，见 (4) 式。$\operatorname{tr}\operatorname{Cov}(X)=E\|X-EX\|^2$，它是 $X$ 到其均值向量的平方距离的期望。这个读法把抽象矩阵与几何量接上，也解释了它为什么是可加的。$n$ 个坐标各自贡献自己那一份平方偏差，坐标之间的夹角信息完全不出现在模长平方里，与 (1) 式右端那种简单相加是一回事。</p>
+<p>第四条是它在正交变换下不变。设 $Q$ 为 $n$ 阶正交阵，则 $QX$ 的协差阵按 2.1 节的定理 2.1.3 是 $Q\operatorname{Cov}(X)Q'$，取迹得</p>
+<p>$$\operatorname{tr}\left(Q\operatorname{Cov}(X)Q'\right)=\operatorname{tr}\left(\operatorname{Cov}(X)Q'Q\right)=\operatorname{tr}\left(\operatorname{Cov}(X)I_n\right)=\operatorname{tr}\operatorname{Cov}(X), \tag{5}$$</p>
+<p>中间那一步用了迹的轮换性质与正交阵的定义 $Q'Q=I_n$。所以把坐标轴旋转或者反射一下，总变差不变。这一条很重要，它说明这个指标描述的是散布本身，不依赖我们选哪一组坐标去观察 $X$。一般的线性变换没有这个好处，取任意 $n$ 阶矩阵 $A$，</p>
+<p>$$\operatorname{tr}\left(A\operatorname{Cov}(X)A'\right)=\operatorname{tr}\left(\operatorname{Cov}(X)A'A\right), \tag{6}$$</p>
+<p>这个数一般不等于 $\operatorname{tr}\operatorname{Cov}(X)$，而是按 $A$ 的伸缩程度被放大或缩小。用 2.1 节的语言说，总变差只对合同变换里的正交那一部分免疫。</p>
+<p>还有一层看法值得一提。$\operatorname{Cov}(X)$ 半正定，有谱分解 $\operatorname{Cov}(X)=Q\Lambda Q'$，其中 $\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$，$\lambda_i\ge0$。代入 (5) 式的思路直接可得</p>
+<p>$$\operatorname{tr}\operatorname{Cov}(X)=\operatorname{tr}(Q\Lambda Q')=\operatorname{tr}(\Lambda)=\sum_{i=1}^{n}\lambda_i. \tag{7}$$</p>
+<p>特征值是一批非负数，迹是它们的和，与 (1) 式一样没有相消。这个写法把总变差读成"沿 $n$ 个互相垂直的主方向各摊到多少散布"的总和，与第四条的正交不变性配着看，指向的是同一件事。</p>
+<hr>
+<h2 id="sec-3">这个指标丢掉了什么</h2>
+<p>一个摘要指标的价值一半在它给出了什么，一半在它掩盖了什么。(1) 式的右端只用到协差阵的对角元，非对角元一个也没有出现，所以分量之间的关联结构它完全看不见。举一对极端的例子，取</p>
+<p>$$\Sigma_a=\begin{pmatrix}2&amp;0\\0&amp;2\end{pmatrix},\qquad \Sigma_b=\begin{pmatrix}2&amp;2\\2&amp;2\end{pmatrix}, \tag{8}$$</p>
+<p>则 $\operatorname{tr}\Sigma_a=\operatorname{tr}\Sigma_b=4$，两个协差阵的总变差一样大。可是它们的联合散布结构差别很大。$\Sigma_a$ 给出的是两个互不相关的分量，散布在平面上是一个正圆形的等密度区域；$\Sigma_b$ 的秩只有 $1$，它实际上是 $X=(Z,Z)'$ 那一类退化的情形，全部概率压在直线 $x_1=x_2$ 上。同样的总变差，一个铺满整个平面，一个挤在一条线上。要区分这两种情形，靠的是行列式而不是迹。$\Sigma$ 的行列式 $|\Sigma|=\prod_i\lambda_i$ 在文献里称为广义方差，它也在正交变换下不变，但它对关联结构敏感，$\Sigma_b$ 的行列式为零而 $\Sigma_a$ 的行列式为 $4$。课件没有引入广义方差，这一句是笔记补的，补的理由是它恰好补上迹丢掉的那一半信息。两个指标各管一头，迹管总量，行列式管形状，都不必偏废。</p>
+<p>与 2.2 节的接口也可以在这里顺手接上。定理 2.2.1 说，若 $EX=\mu$、$\operatorname{Cov}(X)=\Sigma$，则 $E(X'AX)=\mu'A\mu+\operatorname{tr}(A\Sigma)$。取 $A=I_n$，得</p>
+<p>$$E(X'X)=\mu'\mu+\operatorname{tr}(\Sigma). \tag{9}$$</p>
+<p>把右端的 $\mu'\mu$ 移到左边，得到 $\operatorname{tr}(\Sigma)=E(X'X)-\mu'\mu=E(X'X)-EX'\,EX=E\left[X'X-(EX)'EX\right]$，括号里是 $X'X-(EX)'EX=E\|X-EX\|^2$，与 (4) 式一致。取 $A=I_n$ 这条特例因此不必单独记，它就是 (4) 式的矩阵写法，但它的用处不小，因为它把 $\operatorname{tr}(\Sigma)$ 的计算转化成了"算 $\sum_iE(X_i^2)$ 再减去 $\sum_i(EX_i)^2$"这样一件可以带数字逐项做完的事，下面的对拍用的正是这条路。</p>
+<hr>
+<h2 id="sec-4">用两条路线对拍</h2>
+<p>拿 <a class="wikilink" href="eg.2.1.1-%E4%BA%8C%E7%BB%B4%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E7%9A%84%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5.html">eg.2.1.1 二维随机向量的协方差阵</a> 里那组数据走一遍。$(X_1,X_2)$ 在四个点上等概率取值 $(0,0)$、$(1,2)$、$(2,1)$、$(3,3)$，每个点概率 $1/4$。该例算出 $EX_1=EX_2=3/2$，协差阵</p>
+<p>$$\Sigma=\begin{pmatrix}5/4&amp;1\\1&amp;5/4\end{pmatrix}. \tag{10}$$</p>
+<p>第一条路线，把对角元相加，$\operatorname{tr}\Sigma=5/4+5/4=5/2$。第二条路线，逐点算平方欧氏偏差。四个点相对均值的偏差依次是 $(-3/2,-3/2)$、$(-1/2,1/2)$、$(1/2,-1/2)$、$(3/2,3/2)$，平方长度依次是 $9/2$、$1/2$、$1/2$、$9/2$，四个点等概率，所以</p>
+<p>$$E\|X-EX\|^2=\frac14\left(\frac92+\frac12+\frac12+\frac92\right)=\frac14\cdot10=\frac52. \tag{11}$$</p>
+<p>两条路线都落在 $5/2$ 上。再走第三条路线，(9) 式的形式。$E(X_1^2)=(0+1+4+9)/4=7/2$，$E(X_2^2)$ 由四个点的对称性也是 $7/2$，所以 $E(X_1^2+X_2^2)=7$；而 $(EX_1)^2+(EX_2)^2=(3/2)^2\cdot2=9/2$。两者相减</p>
+<p>$$\operatorname{tr}\Sigma=7-\frac92=\frac52, \tag{12}$$</p>
+<p>与前面一致。</p>
+<p>这次对拍查出的东西可以说明白。三条路线里，第一条只读协差阵的对角元，第二条只读原始数据点的偏差，第三条读原始数据点的平方和，它们用到的信息各不相同，却必须给出同一个数。若协差阵的非对角元算错了，(10) 式的迹不会受影响，因为这个指标压根不看非对角元，所以这次对拍查不出 $\sigma_{12}$ 的错误。它盯住的是另一类错误，即对角元本身是否算对。举个具体的，若把 $\operatorname{Var}(X_1)$ 错算成 $E(X_1^2)-(EX_1)^2$ 里漏掉后一项，得到 $7/2$ 而不是 $5/4$，第三路线立刻会与第一路线差出 $9/4$，也就是 $(EX_1)^2$ 那么大。这条对拍因此同时充当了均值与方差两处的检查，而 $\sigma_{12}$ 的正误要靠 2.1 节那道线性变换的对拍去管，两道检查合起来才把协差阵的三个独立元素全部覆盖住。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=5688 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.1-%E5%8D%8F%E6%96%B9%E5%B7%AE%E9%98%B5%E7%9A%84%E5%8D%8A%E6%AD%A3%E5%AE%9A%E6%80%A7.html" title="证明过程 2.1.1 协方差阵的半正定性">← 证明过程 2.1.1 协方差阵的半正定性</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.1-%E6%AD%A3%E6%80%81%E5%AF%86%E5%BA%A6%E7%9A%84%E6%A0%87%E5%87%86%E5%8C%96%E4%B8%8E%E9%9B%85%E5%8F%AF%E6%AF%94%E8%A1%8C%E5%88%97%E5%BC%8F.html" title="证明过程 2.3.1 正态密度的标准化与雅可比行列式">证明过程 2.3.1 正态密度的标准化与雅可比行列式 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

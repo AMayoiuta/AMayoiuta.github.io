@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 习题 2.3 不相关与独立">
+  <title>习题 2.3 不相关与独立 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>习题 2.3 不相关与独立</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">(1) 等方差时和与差的协方差为零</a></li>
+          <li><a href="#sec-2">(2) 把 $Y$ 减去它在 $X$ 上的线性投影</a></li>
+          <li><a href="#sec-3">(3) 三个反例</a></li>
+          <li><a href="#sec-4">这题要人说出来的结论</a></li>
+  </ol>
+</nav>
+<h1>习题 2.3 不相关与独立</h1>
+<p>这是第 2 章布置作业里的第 3 题。三小问连成一条线，第一问给出一台造零相关变量对的机械，第二问把这台机器推广到随机向量，第三问要求拿前两问的结论造出不相关却不独立的例子。用到的工具只有协方差的线性性质、2.1 节的定理 2.1.4，以及 2.3 节关于正态的几条结论作参照。式子的编号是这份题解自己的连续编号，与课件没有对应关系。</p>
+<p>题面按作业本上的原样复述一遍。</p>
+<blockquote>
+<p>2.3 (1) 设 $X$ 和 $Y$ 为具有相同方差的任意两个随机变量，证明 $\operatorname{Cov}(X+Y,X-Y)=0$。</p>
+<p>(2) 设 $X_{n\times1}$、$Y_{m\times1}$ 均为随机向量，$\operatorname{Cov}(X)&gt;0$（即 $\operatorname{Cov}(X)$ 是正定矩阵），求常数矩阵 $A_{m\times n}$，使得 $\operatorname{Cov}(X,Y-AX)=0$。</p>
+<p>(3) 利用 (1) 和 (2)，试构造例子说明不相关的随机变量或向量不一定相互独立。</p>
+</blockquote>
+<hr>
+<h2 id="sec-1">(1) 等方差时和与差的协方差为零</h2>
+<p>协方差关于两个变元都是线性的，把 $X+Y$ 与 $X-Y$ 乘开，得到的四项里有两项是方差、两项是交叉的协方差，</p>
+<p>$$\operatorname{Cov}(X+Y,X-Y)=\operatorname{Cov}(X,X)-\operatorname{Cov}(X,Y)+\operatorname{Cov}(Y,X)-\operatorname{Cov}(Y,Y). \tag{1}$$</p>
+<p>一维情形下 $\operatorname{Cov}(X,Y)=\operatorname{Cov}(Y,X)$，中间两项互相抵消，剩下的是两个方差之差，</p>
+<p>$$\operatorname{Cov}(X+Y,X-Y)=\operatorname{Var}(X)-\operatorname{Var}(Y)=0. \tag{2}$$</p>
+<p>题设给了 $\operatorname{Var}(X)=\operatorname{Var}(Y)$，所以结论成立。整个证明只用到协方差的线性性与对称性两条，除了等方差之外对 $X$ 与 $Y$ 的分布没有任何要求，两者可以相关、可以非正态、也不必独立。</p>
+<h3>为什么这一问只对随机变量成立</h3>
+<p>如果 $X$ 与 $Y$ 是随机向量，(1) 式里的四项就变成四个矩阵，中间两项不再抵消。设 $X$ 与 $Y$ 都是 $n$ 维，把 $\operatorname{Cov}(X)=\operatorname{Cov}(Y)$ 代入 (1) 式，剩下的是</p>
+<p>$$\operatorname{Cov}(X+Y,X-Y)=\operatorname{Cov}(Y,X)-\operatorname{Cov}(X,Y), \tag{3}$$</p>
+<p>这是两个协方差阵的差，一般不为零。要让它为零，还得额外要求 $\operatorname{Cov}(X,Y)$ 对称，也就是 2.1 节末尾问的那个条件。补这一句是因为第 (2) 问正是向量的情形，容易顺手把 (1) 的结论照搬过去。</p>
+<hr>
+<h2 id="sec-2">(2) 把 $Y$ 减去它在 $X$ 上的线性投影</h2>
+<p>记 $\Sigma_{XX}=\operatorname{Cov}(X)$，$\Sigma_{XY}=\operatorname{Cov}(X,Y)$。按定义把左边乘开，</p>
+<p>$$\operatorname{Cov}(X,Y-AX)=\operatorname{Cov}(X,Y)-\operatorname{Cov}(X,AX). \tag{4}$$</p>
+<p>第二项用定理 2.1.4 计算，取那里的两个左乘阵为 $I_n$ 与 $A$，右端两个随机向量都取 $X$，得到</p>
+<p>$$\operatorname{Cov}(X,AX)=\Sigma_{XX}A'. \tag{5}$$</p>
+<p>把 (5) 代回 (4) 并命其为零，问题化成解一个矩阵方程，</p>
+<p>$$\Sigma_{XX}A'=\Sigma_{XY}. \tag{6}$$</p>
+<p>$\Sigma_{XX}$ 正定因而可逆，两边左乘它的逆即可解出</p>
+<p>$$A'=\Sigma_{XX}^{-1}\Sigma_{XY},\qquad A=\Sigma_{YX}\Sigma_{XX}^{-1}. \tag{7}$$</p>
+<p>末一步用了转置关系 $\Sigma_{XY}'=\Sigma_{YX}$，这一条在 2.1 节末尾交代过。维数核对一遍。$\Sigma_{YX}$ 是 $m\times n$，$\Sigma_{XX}^{-1}$ 是 $n\times n$，乘起来是 $m\times n$，与 $A$ 的规格相符。另外要留意 (4) 式右端那个零是 $n\times m$ 的零矩阵而不是数零，这一点在第 (3) 问里还会提到。</p>
+<h3>唯一性与它在最小二乘里的身份</h3>
+<p>$\Sigma_{XX}$ 可逆，(7) 式给出的 $A$ 是唯一解。若把正定性放宽到半正定，(6) 式就变成一组相容即可的线性方程组，解不唯一，但任何一个解都能让残差与 $X$ 不相关。</p>
+<p>(7) 式这个形状在回归里眼熟，它就是最小二乘的系数矩阵。把 $Y$ 对 $X$ 做线性拟合 $Y=AX+e$，要求残差 $e=Y-AX$ 与 $X$ 不相关，解出来的正是它。所以这一问的结论可以这样读，在不相关的意义下，$AX$ 是 $Y$ 在 $X$ 的分量张成的线性空间上的投影，$Y-AX$ 是投影剩下的部分。</p>
+<h3>回代核对</h3>
+<p>把 (7) 式代回去验一遍。由 $\Sigma_{XX}$ 对称，$(\Sigma_{YX}\Sigma_{XX}^{-1})'=\Sigma_{XX}^{-1}\Sigma_{XY}$，于是</p>
+<p>$$\operatorname{Cov}(X,Y-AX)=\Sigma_{XY}-\Sigma_{XX}A'=\Sigma_{XY}-\Sigma_{XX}\Sigma_{XX}^{-1}\Sigma_{XY}=\Sigma_{XY}-\Sigma_{XY}=0. \tag{8}$$</p>
+<p>这个对拍只用到 $\Sigma_{XX}$ 的对称性与可逆性两条，没有别的假设。它还说明 (6) 式左乘逆那一步没有把次序弄反，倘若把 (7) 式写成 $\Sigma_{XX}^{-1}\Sigma_{YX}$，维数立刻对不上，那是一个 $n\times n$ 乘 $m\times n$ 的式子。</p>
+<hr>
+<h2 id="sec-3">(3) 三个反例</h2>
+<p>(2) 的结论已经把要害点出来了。总可以找到一个 $A$，把 $X$ 能从 $Y$ 里线性解释的那一部分完全扣掉，剩下的残差与 $X$ 零相关。零相关说的是没有线性关系，它管不住非线性关系。下面按 (1) 与 (2) 各造一个例子，向量版另起一段。</p>
+<h3>用 (1) 造的例子</h3>
+<p>令 $X$ 与 $Y$ 相互独立且都服从 $(0,1)$ 上的均匀分布，两者的方差同为 $\frac{1}{12}$，(1) 的条件满足，于是</p>
+<p>$$\operatorname{Cov}(X+Y,X-Y)=\frac{1}{12}-\frac{1}{12}=0. \tag{9}$$</p>
+<p>$U=X+Y$ 与 $V=X-Y$ 是一对不相关的随机变量，可它们并不独立。把支撑集写出来最容易看清楚，从 $(X,Y)$ 到 $(U,V)$ 是一个旋转四十五度的线性变换，$(X,Y)$ 的支撑集是单位正方形，$(U,V)$ 的支撑集是它转过去之后的菱形，四条边分别落在 $u+v=2$、$u-v=2$、$u+v=0$、$u-v=0$ 上。这个集合写不成「$u$ 的一个区间」与「$v$ 的一个区间」的乘积，独立性在支撑集这一层就已经不成立。</p>
+<p>用数字再核一遍依赖关系。菱形关于 $u=1$ 与 $v=0$ 都对称，总面积是 $2$。先算两个边缘概率。$u&gt;1.5$ 那一截的截线长度是 $2(2-u)$，积分得到的面积是 $\frac{1}{4}$，除以总面积得</p>
+<p>$$P(U&gt;1.5)=\frac{1}{2}\int_{1.5}^{2}2(2-u)\,du=\frac18. \tag{10}$$</p>
+<p>同理 $P(V&gt;0.5)=\frac18$。而两个事件同时发生时要求 $u+v&gt;2$，这已经越出支撑集，</p>
+<p>$$P(U&gt;1.5,\ V&gt;0.5)=0\ne\frac18\cdot\frac18=\frac{1}{64}. \tag{11}$$</p>
+<p>不等的两端就是依赖的证据。</p>
+<p>顺带提一句正态的情形作对照。若把均匀分布换成独立的标准正态，(1) 仍然给出零相关，可是此时 $(U,V)'$ 是正态向量的线性变换，由定理 2.3.2 它仍是正态向量，而正态向量里零相关与独立等价，$U$ 与 $V$ 真的独立。所以这个反例必须离开正态，这一点与 2.3 节末那个反例的用意相通。</p>
+<h3>用 (2) 造的例子</h3>
+<p>令 $X$ 服从 $(-1,1)$ 上的均匀分布，$Y=X^2$，此时 $m=n=1$。先计算协方差，</p>
+<p>$$\operatorname{Cov}(X,Y)=E(X^3)-(EX)(EX^2)=0-0=0. \tag{12}$$</p>
+<p>$EX=0$ 与 $EX^3=0$ 都是奇函数在对称区间上的积分。(7) 式于是给出 $A=0$，而 (8) 式本来就成立，$X$ 与 $Y-AX=Y$ 不相关。可是 $Y=X^2$ 完全由 $X$ 决定，两者当然不独立，用数字核对一遍依赖关系。$P(X&gt;\frac12)=\frac14$，$P(Y&gt;\frac14)=P(|X|&gt;\frac12)=\frac12$，而</p>
+<p>$$P\left(X&gt;\frac12,\ Y&gt;\frac14\right)=P\left(X&gt;\frac12\right)=\frac14\ne\frac14\cdot\frac12=\frac18. \tag{13}$$</p>
+<h3>用 (2) 造的例子，向量版</h3>
+<p>令 $X=(X_1,X_2)'$ 的两个分量独立同分布于 $N(0,1)$，此时 $\operatorname{Cov}(X)=I_2$ 正定，再令 $Y=X_1^2$，于是 $m=1$、$n=2$。协方差阵按分量计算，</p>
+<p>$$\operatorname{Cov}(X,Y)=\begin{pmatrix}\operatorname{Cov}(X_1,X_1^2)\\ \operatorname{Cov}(X_2,X_1^2)\end{pmatrix}=\begin{pmatrix}E(X_1^3)-E(X_1)E(X_1^2)\\ 0\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}. \tag{14}$$</p>
+<p>第一个分量由 $X_1$ 的对称性得零，第二个分量由 $X_1$ 与 $X_2$ 独立得零。(7) 式于是给出 $A=(0\ \ 0)$，这是一个 $1\times2$ 的零矩阵，$X$ 与 $Y-AX=Y$ 不相关。而 $Y=X_1^2$ 是 $X_1$ 的确定性函数，给定 $X_1$ 之后 $Y$ 不再有随机性，独立无从谈起。</p>
+<hr>
+<h2 id="sec-4">这题要人说出来的结论</h2>
+<p>两台机器合起来说明一件事。不相关只约束二阶矩，也就是只约束线性部分。(1) 给的那台机器最省事，它连两个变量的分布都不看，只要方差相等，把和与差摆出来就得到一对零相关的变量。(2) 给的那台机器多做了一步，先把 $Y$ 里能被 $X$ 线性解释的部分扣干净，再谈残差与 $X$ 的关系。两台机器都约束不到剩下的非线性部分，所以零相关之后还能剩下任意复杂的依赖结构。反过来说，正态情形是个例外，那里二阶矩足够描述全部依赖，零相关与独立重合，2.3 节的定理 2.3.1 说的正是这件事。</p><nav class="pager"><a href="eg.2.4.2-%E6%A0%B7%E6%9C%AC%E5%9D%87%E5%80%BC%E4%B8%8E%E6%A0%B7%E6%9C%AC%E6%96%B9%E5%B7%AE%E7%8B%AC%E7%AB%8B.html" title="eg.2.4.2 样本均值与样本方差独立">← eg.2.4.2 样本均值与样本方差独立</a><a class="pager-home" href="./">目录</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

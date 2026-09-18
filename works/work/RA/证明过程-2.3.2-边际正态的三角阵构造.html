@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 2.3.2 边际正态的三角阵构造">
+  <title>证明过程 2.3.2 边际正态的三角阵构造 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.3.2 边际正态的三角阵构造</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">$A$ 可逆</a></li>
+          <li><a href="#sec-2">逐块计算 $A\Sigma A'$</a></li>
+          <li><a href="#sec-3">$S$ 的来历与另一种算法</a></li>
+          <li><a href="#sec-4">与定理 2.3.1 接上</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.3.2 边际正态的三角阵构造</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a> 2.3 节里定理 2.3.3 的证明，课件第 21 页。课件写下</p>
+<p>$$A=\begin{pmatrix}I_m&amp;0\\-\Sigma_{21}\Sigma_{11}^{-1}&amp;I_{n-m}\end{pmatrix},\qquad A\Sigma A'=\begin{pmatrix}\Sigma_{11}&amp;0\\0&amp;\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}\end{pmatrix} \tag{1}$$</p>
+<p>两行之后就说"再由定理 2.3.1 可知 $X_1\sim N_m(\mu_1,\Sigma_{11})$"，中间那一步 $A\Sigma A'$ 的逐块计算，以及右下角那个陌生组合的来历，都没有写。下面把 $A$ 的可逆性与四个块各自的值算全，补一条独立的算法核验右下角那一块，再说明这一块与定理 2.3.1 是怎么接上的。编号是本篇自己的连续编号。</p>
+<p>先把前提摆清楚。$X\sim N_n(\mu,\Sigma)$，且按连续的两段分块，</p>
+<p>$$X=\begin{pmatrix}X_1\\X_2\end{pmatrix},\qquad \mu=\begin{pmatrix}\mu_1\\\mu_2\end{pmatrix},\qquad \Sigma=\begin{pmatrix}\Sigma_{11}&amp;\Sigma_{12}\\\Sigma_{21}&amp;\Sigma_{22}\end{pmatrix}, \tag{2}$$</p>
+<p>其中 $X_1$ 与 $\mu_1$ 为 $m\times1$，$\Sigma_{11}$ 为 $m\times m$，$\Sigma_{22}$ 为 $(n-m)\times(n-m)$。$\Sigma$ 正定还带出一条我们要用的推论，它的主子阵 $\Sigma_{11}$ 也正定。任取 $c\in\mathbb R^m$ 且 $c\ne0$，把 $c$ 补成 $\mathbb R^n$ 里的向量 $(c',0)'$，由 $\Sigma$ 正定得</p>
+<p>$$(c'\ 0)\Sigma\begin{pmatrix}c\\0\end{pmatrix}=c'\Sigma_{11}c&gt;0, \tag{3}$$</p>
+<p>所以 $\Sigma_{11}$ 正定，$\Sigma_{11}^{-1}$ 存在。$\Sigma_{11}$ 对称，它的逆也对称，这一点在下面把 $\Sigma_{21}\Sigma_{11}^{-1}$ 转置时要用到。同一个道理，后面出现的 $A\Sigma A'$ 正定，它的对角块 $\Sigma_{11}$ 与右下块也都正定。</p>
+<hr>
+<h2 id="sec-1">$A$ 可逆</h2>
+<p>(1) 式的 $A$ 是分块下三角阵，对角块分别为 $I_m$ 与 $I_{n-m}$。分块三角阵的行列式等于对角块行列式之积，这条性质由对块作拉普拉斯展开得到，也可以先把左下块消掉再看，结论是</p>
+<p>$$|A|=|I_m|\cdot|I_{n-m}|=1, \tag{4}$$</p>
+<p>行列式不为零，$A$ 可逆。它的逆可以显式写出来，把左下块的符号翻过来即可，</p>
+<p>$$A^{-1}=\begin{pmatrix}I_m&amp;0\\ \Sigma_{21}\Sigma_{11}^{-1}&amp;I_{n-m}\end{pmatrix}. \tag{5}$$</p>
+<p>直接乘一遍核对。$A A^{-1}$ 的右上块是 $I_m\cdot 0+0\cdot I=0$，左下块是 $(-\Sigma_{21}\Sigma_{11}^{-1})I_m+I_{n-m}\Sigma_{21}\Sigma_{11}^{-1}=0$，两个对角块都是单位阵，所以 (5) 式确实是 $A$ 的逆。$A$ 可逆这一条是能用定理 2.3.2 的前提，少了它整条路都走不通，而它成立的原因只是 (1) 式那个左下块的位置摆得对，$A$ 的对角线上全是单位阵。</p>
+<hr>
+<h2 id="sec-2">逐块计算 $A\Sigma A'$</h2>
+<p>分两步走，先算 $A\Sigma$，再在右边乘上 $A'$。为此先把 $A'$ 写出来。由 $\Sigma_{11}^{-1}$ 的对称性与 $\Sigma_{21}'=\Sigma_{12}$，</p>
+<p>$$A'=\begin{pmatrix}I_m&amp;(-\Sigma_{21}\Sigma_{11}^{-1})'\\0&amp;I_{n-m}\end{pmatrix}=\begin{pmatrix}I_m&amp;-\Sigma_{11}^{-1}\Sigma_{12}\\0&amp;I_{n-m}\end{pmatrix}. \tag{6}$$</p>
+<p>先算 $A\Sigma$。左上块与右上块各是一行乘一列，</p>
+<p>$$(A\Sigma)_{11}=I_m\Sigma_{11}+0\cdot\Sigma_{21}=\Sigma_{11},\qquad (A\Sigma)_{12}=I_m\Sigma_{12}+0\cdot\Sigma_{22}=\Sigma_{12}. \tag{7}$$</p>
+<p>左下块是这一步的关键，两项各算一位再相加，</p>
+<p>$$(A\Sigma)_{21}=-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{11}+I_{n-m}\Sigma_{21}=-\Sigma_{21}+\Sigma_{21}=0. \tag{8}$$</p>
+<p>右下块同样展开，</p>
+<p>$$(A\Sigma)_{22}=-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}+I_{n-m}\Sigma_{22}=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}. \tag{9}$$</p>
+<p>(8) 式说明 $A$ 的左下块 $-\Sigma_{21}\Sigma_{11}^{-1}$ 是专门挑出来消掉 $\Sigma_{21}$ 的，挑法唯一，就是用 $\Sigma_{21}$ 右乘 $\Sigma_{11}^{-1}$。记 (9) 式那个组合为</p>
+<p>$$S=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}, \tag{10}$$</p>
+<p>于是 $A\Sigma=\begin{pmatrix}\Sigma_{11}&amp;\Sigma_{12}\\0&amp;S\end{pmatrix}$。$\Sigma_{12}$ 与 $\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$ 都跑到了右上块与右下块里，还没有消掉，消它们的那一步在右边乘 $A'$ 的时候完成。</p>
+<p>右乘 $A'$，按 (6) 式的分块做乘法，</p>
+<p>$$A\Sigma A'=\begin{pmatrix}\Sigma_{11}&amp;\Sigma_{12}\\0&amp;S\end{pmatrix}\begin{pmatrix}I_m&amp;-\Sigma_{11}^{-1}\Sigma_{12}\\0&amp;I_{n-m}\end{pmatrix}. \tag{11}$$</p>
+<p>左上块是 $\Sigma_{11}I_m+\Sigma_{12}\cdot0=\Sigma_{11}$。右上块两项各算一位，</p>
+<p>$$\Sigma_{11}(-\Sigma_{11}^{-1}\Sigma_{12})+\Sigma_{12}I_{n-m}=-\Sigma_{12}+\Sigma_{12}=0. \tag{12}$$</p>
+<p>(12) 式说右上块也被消掉了，消它用到的是 (6) 式里那个 $-\Sigma_{11}^{-1}\Sigma_{12}$，它是 (8) 式那一招的转置版本，两处是同一个想法。左下块是 $0\cdot I_m+S\cdot0=0$。右下块是 $0\cdot(-\Sigma_{11}^{-1}\Sigma_{12})+SI_{n-m}=S$。四块拼起来就得到 (1) 式的第二个等号，</p>
+<p>$$A\Sigma A'=\begin{pmatrix}\Sigma_{11}&amp;0\\0&amp;S\end{pmatrix}. \tag{13}$$</p>
+<hr>
+<h2 id="sec-3">$S$ 的来历与另一种算法</h2>
+<p>$S$ 这个组合不是从矩阵乘法里凭空冒出来的，它本来就有概率意义，值得单独算一遍。观察 $X$ 的这样一个线性组合，</p>
+<p>$$V=X_2-\Sigma_{21}\Sigma_{11}^{-1}X_1, \tag{14}$$</p>
+<p>它就是定理 2.3.3 的证明里 $AX$ 的下块。先算 $V$ 与 $X_1$ 的协差阵，用定理 2.1.3 与定理 2.1.4，</p>
+<p>$$\operatorname{Cov}(V,X_1)=\operatorname{Cov}(X_2,X_1)-\Sigma_{21}\Sigma_{11}^{-1}\operatorname{Cov}(X_1,X_1)=\Sigma_{21}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{11}=0, \tag{15}$$</p>
+<p>所以 $V$ 与 $X_1$ 不相关。再由定理 2.1.3 直接算 $V$ 自己的协差阵，</p>
+<p>$$\operatorname{Cov}(V)=\operatorname{Cov}(X_2)-\Sigma_{21}\Sigma_{11}^{-1}\operatorname{Cov}(X_1,X_2)-\operatorname{Cov}(X_2,X_1)\Sigma_{11}^{-1}\Sigma_{21}+\Sigma_{21}\Sigma_{11}^{-1}\operatorname{Cov}(X_1)\Sigma_{11}^{-1}\Sigma_{21}. \tag{16}$$</p>
+<p>四项逐一代入，第一项是 $\Sigma_{22}$，第二与第三项各是 $-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$，第四项是 $+\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{11}\Sigma_{11}^{-1}\Sigma_{12}=+\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$，于是</p>
+<p>$$\operatorname{Cov}(V)=\Sigma_{22}-2\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}+\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}=S. \tag{17}$$</p>
+<p>这一路算法与 (9)、(11) 两式那一趟分块乘法走的路完全不同，一个用协差阵的运算法则逐项展开，一个用矩阵分块乘法消元，两边都落在 (10) 式的 $S$ 上，这就是本篇的对拍。它顺手说明了两件事。第一件，$S$ 是 $V$ 的协差阵，而定理 2.3.3 的证明里那句对 $AX$ 的分块说明 $V$ 就是 $AX$ 的下块，所以 $A\Sigma A'$ 的右下块等于它该有的值，分块乘法没有算错。第二件，(15) 式说 $V$ 与 $X_1$ 不相关，而 $X$ 是正态的，由定理 2.3.1 的读法，不相关在正态情形里就是独立，所以在正态这个前提之下 $V$ 与 $X_1$ 相互独立。这一条是定理 2.3.3 与定理 2.3.1 能够接上的真正原因，$A$ 既要消掉协差阵的非对角块，又要保住正态性，能做这件事的候选矩阵不多。</p>
+<p>$S$ 在正态情形下还有一个身份。给定 $X_1$ 时 $X_2$ 的条件协差阵等于 $S$，理由是由 (15) 式 $V$ 与 $X_1$ 独立，而 $X_2=V+\Sigma_{21}\Sigma_{11}^{-1}X_1$ 在给定 $X_1$ 的条件下只差一个常数项，条件协差阵就是 $\operatorname{Cov}(V)=S$。二元正态里这个数有现成的公式，$S=\sigma_2^2(1-\rho^2)$，<a class="wikilink" href="eg.2.3.1-%E4%BA%8C%E5%85%83%E6%AD%A3%E6%80%81%E5%AF%86%E5%BA%A6%E7%9A%84%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F.html">eg.2.3.1 二元正态密度的矩阵形式</a> 里会把两边算成同一个数来核验一次。$S$ 正定这一条也可以顺手取得，$A\Sigma A'$ 与 $\Sigma$ 合同且 $A$ 可逆，因而正定，它的对角块 $S$ 作为主子阵也正定。</p>
+<hr>
+<h2 id="sec-4">与定理 2.3.1 接上</h2>
+<p>由 $|A|=1\ne0$ 与定理 2.3.2，</p>
+<p>$$AX=\begin{pmatrix}X_1\\V\end{pmatrix}\sim N_n\left(\begin{pmatrix}\mu_1\\\mu_2-\Sigma_{21}\Sigma_{11}^{-1}\mu_1\end{pmatrix},\begin{pmatrix}\Sigma_{11}&amp;0\\0&amp;S\end{pmatrix}\right), \tag{18}$$</p>
+<p>右端那个均值的下块由 $A\mu$ 逐块算出，与 $V$ 的期望一致。现在协差阵是分块对角阵，定理 2.3.1 的条件满足，它的 (a) 条给出 $AX$ 的上块服从 $N_m(\mu_1,\Sigma_{11})$，这就是 $X_1\sim N_m(\mu_1,\Sigma_{11})$，定理 2.3.3 证完。同一条还说明 (18) 式那两段相互独立，下块的分布是 $N_{n-m}(\mu_2-\Sigma_{21}\Sigma_{11}^{-1}\mu_1,S)$，这正是课件第 22 页那句"类似地可以证明 $X_2\sim N_{n-m}(\mu_2,\Sigma_{22})$"要绕的一小圈，先得到 $V$ 的分布，再由 $X_2=V+\Sigma_{21}\Sigma_{11}^{-1}X_1$ 是一次线性变换回推。把 $A$ 换成用 $\Sigma_{22}^{-1}$ 构造的上三角阵即可。</p>
+<p>整条推导有两处值得记住的方法。一处是消元用分块三角阵，把要留下的那一块摆在左上角，用左下块抵消掉协差阵的非对角部分，行列式因此等于 $1$，可逆性白送。另一处是目的在创造一组互不相关的线性组合，$X_1$ 与 $V$ 恰好满足 (15) 式，而正态前提把不相关升级成独立，于是可以用定理 2.3.1 分块读出分布。这两个动作后面在处理条件分布、偏相关与回归系数的分布时会以同样的形状再出现一次。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=6035 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.1-%E6%AD%A3%E6%80%81%E5%AF%86%E5%BA%A6%E7%9A%84%E6%A0%87%E5%87%86%E5%8C%96%E4%B8%8E%E9%9B%85%E5%8F%AF%E6%AF%94%E8%A1%8C%E5%88%97%E5%BC%8F.html" title="证明过程 2.3.1 正态密度的标准化与雅可比行列式">← 证明过程 2.3.1 正态密度的标准化与雅可比行列式</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.1-%CF%87%C2%B2-%E5%88%86%E5%B8%83%E7%9A%84%E5%8F%AF%E5%8A%A0%E6%80%A7.html" title="证明过程 2.4.1 χ² 分布的可加性">证明过程 2.4.1 χ² 分布的可加性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

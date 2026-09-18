@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — eg.2.3.3 边际正态而联合非正态的反例">
+  <title>eg.2.3.3 边际正态而联合非正态的反例 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.3.3 边际正态而联合非正态的反例</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">构造</a></li>
+          <li><a href="#sec-2">$X$ 的分布</a></li>
+          <li><a href="#sec-3">几个 $t$ 上的数值验算</a></li>
+          <li><a href="#sec-4">$(X,Y)'$ 落在哪里</a></li>
+          <li><a href="#sec-5">联合密度</a></li>
+          <li><a href="#sec-6">$\operatorname{Cov}(X,Y)$ 与一条容易误解的地方</a></li>
+          <li><a href="#sec-7">两条独立算法对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.2.3.3 边际正态而联合非正态的反例</h1>
+<p>这是课件第 25 到 26 页的例 2.3.3，用来给"正态随机向量的再生性不能反推"这句话做注解。课件的证明分两段，一段说明 $X$ 的分布函数与 $\xi$ 相同，一段指出 $(X,Y)'$ 的取值范围只有两个象限。第一段里有一处集合运算写得压缩了，下面按集合运算写回正确的分解，再把分布函数相等的部分用数值验算几个点，最后算出 $\operatorname{Cov}(X,Y)$，说明这个例子针对的到底是什么问题。编号是本篇自己的连续编号。</p>
+<h2 id="sec-1">构造</h2>
+<p>取一对相互独立的标准正态随机变量 $\xi$ 与 $\eta$，即 $(\xi,\eta)'\sim N(0,I_2)$。令</p>
+<p>$$X=\begin{cases}\xi,&amp;\xi\eta\ge0,\\-\xi,&amp;\xi\eta&lt;0,\end{cases}\qquad Y=\eta. \tag{1}$$</p>
+<p>这个构造可以读成两步，先取一对独立的标准正态，再按 $\xi\eta$ 的符号决定要不要给 $\xi$ 翻一个号。$\xi\eta\ge0$ 的意思是两个乘积因子同号，也就是 $(\xi,\eta)$ 落在第一或第三象限，此时 $X$ 保留原值；落在第二或第四象限时 $X$ 取相反数。翻号这个动作在每个象限内部都是线性的，跨象限却换了一套规则。</p>
+<h2 id="sec-2">$X$ 的分布</h2>
+<p>以 $t&gt;0$ 为例。事件 $\{X\in(0,t)\}$ 可以按 $\eta$ 的符号拆成两块，因为 $\eta=0$ 是零概率事件，不必单独处理，</p>
+<p>$$P\{X\in(0,t)\}=P\{X\in(0,t),Y\ge0\}+P\{X\in(0,t),Y&lt;0\}. \tag{2}$$</p>
+<p>第一块里 $\eta\ge0$，此时 $\xi\eta\ge0$ 与 $\xi\ge0$ 等价，于是 $X=\xi$，这个事件就是 $\{\xi\in(0,t),\eta\ge0\}$。第二块里 $\eta&lt;0$，此时 $\xi\eta\ge0$ 与 $\xi&lt;0$ 等价，于是 $X=-\xi$，事件 $\{X\in(0,t)\}$ 在其中就是 $\{-\xi\in(0,t)\}$，也就是 $\{\xi\in(-t,0)\}$，所以第二块是 $\{\xi\in(-t,0),\eta&lt;0\}$。两块各自代入 $\xi$ 与 $\eta$ 的独立性，</p>
+<p>$$P\{X\in(0,t)\}=P\{\xi\in(0,t)\}P\{\eta\ge0\}+P\{\xi\in(-t,0)\}P\{\eta&lt;0\}. \tag{3}$$</p>
+<p>两个概率因子都是 $\frac12$，而 $\xi$ 的密度 $N(0,1)$ 关于原点对称，$P\{\xi\in(-t,0)\}=P\{\xi\in(0,t)\}$，于是</p>
+<p>$$P\{X\in(0,t)\}=\frac12P\{\xi\in(0,t)\}+\frac12P\{\xi\in(0,t)\}=P\{\xi\in(0,t)\}. \tag{4}$$</p>
+<p>$t&lt;0$ 的情形走同一条路，把 (2) 到 (4) 里的 $(0,t)$ 与 $(-t,0)$ 互换即可，得到 $P\{X\in(t,0)\}=P\{\xi\in(t,0)\}$。$t=0$ 处两边的概率都是零，因为 $X=0$ 当且仅当 $\xi=0$。把三段合起来，$X$ 与 $\xi$ 的分布函数处处相等，而 $\xi$ 服从 $N(0,1)$，所以</p>
+<p>$$X\sim N(0,1). \tag{5}$$</p>
+<p>$Y$ 的分布不用算，它本来就是 $\eta$，故 $Y\sim N(0,1)$。</p>
+<blockquote>
+<p>课件第 26 页把中间那一步写成了 $P\{\xi\in(-t,t),\eta\ge0\}=P\{\xi\in(-t,t)\}P\{\eta\ge0\}$。这一行读起来像是把 (2) 式那两块并成了一个事件，作为集合等式它并不成立，那两块上 $\eta$ 的符号相反，一块是 $\eta\ge0$，另一块是 $\eta&lt;0$。两边的数值恰好相等，因为无论用哪种写法，每一侧都带着一个 $\frac12$ 的因子，最后的结论 (4) 与课件相同。上面按集合运算写回了正确的分解。</p>
+</blockquote>
+<h2 id="sec-3">几个 $t$ 上的数值验算</h2>
+<p>(4) 式说的是两件事相等，一件是 $X$ 落在 $(0,t)$ 内的概率，一件是 $\xi$ 落在同一区间内的概率。把 $P\{\xi\in(0,t)\}=\Phi(t)-0.5$ 与 (3) 式右端两项分别算出来，可以逐个 $t$ 核对。两项分别是 $\frac12[\Phi(t)-0.5]$ 与 $\frac12[0.5-\Phi(-t)]$，而 $\Phi(-t)=1-\Phi(t)$，所以两项数值相同，都等于 $\frac12[\Phi(t)-0.5]$。</p>
+<table>
+<thead>
+<tr>
+<th>$t$</th>
+<th>$\Phi(t)$</th>
+<th>$P\{\xi\in(0,t)\}$</th>
+<th>第一块</th>
+<th>第二块</th>
+<th>两块之和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$0.5$</td>
+<td>$0.6915$</td>
+<td>$0.1915$</td>
+<td>$0.0957$</td>
+<td>$0.0957$</td>
+<td>$0.1915$</td>
+</tr>
+<tr>
+<td>$1$</td>
+<td>$0.8413$</td>
+<td>$0.3413$</td>
+<td>$0.1707$</td>
+<td>$0.1707$</td>
+<td>$0.3413$</td>
+</tr>
+<tr>
+<td>$1.5$</td>
+<td>$0.9332$</td>
+<td>$0.4332$</td>
+<td>$0.2166$</td>
+<td>$0.2166$</td>
+<td>$0.4332$</td>
+</tr>
+<tr>
+<td>$2$</td>
+<td>$0.9772$</td>
+<td>$0.4772$</td>
+<td>$0.2386$</td>
+<td>$0.2386$</td>
+<td>$0.4772$</td>
+</tr>
+<tr>
+<td>$2.5$</td>
+<td>$0.9938$</td>
+<td>$0.4938$</td>
+<td>$0.2469$</td>
+<td>$0.2469$</td>
+<td>$0.4938$</td>
+</tr>
+</tbody>
+</table>
+<p>五个 $t$ 上两块之和都等于 $P\{\xi\in(0,t)\}$，末尾一列与第三列逐行相同，概率值大约保留到小数点后第四位。$t$ 增大到 $2.5$ 时这个概率已经接近 $0.5$，因为标准正态的密度集中在原点附近，$(-2.5,0)$ 与 $(2.5,\infty)$ 两块加起来只剩 $0.0062$ 的质量。</p>
+<p>$t&lt;0$ 的方向也核一个点。把 $t$ 取作 $-1$，由 (3) 式的对称版本，</p>
+<p>$$P\{X\in(-1,0)\}=P\{\xi\in(-1,0)\}=\Phi(0)-\Phi(-1)=0.5-0.1587=0.3413, \tag{6}$$</p>
+<p>与表里 $t=1$ 那一行的 $0.3413$ 相同，这正是分布的对称性在起作用。绕了一圈，$X$ 的分布与 $\xi$ 一模一样。到这里可以看到，翻号这个操作虽然跨象限不一致，落到 $X$ 的单变量边际上却被两个 $\frac12$ 抹平了，边际完全看不出联合分布里藏着的那些规则。</p>
+<h2 id="sec-4">$(X,Y)'$ 落在哪里</h2>
+<p>从 (1) 式出发判断 $(X,Y)$ 的取值范围。若 $\eta&lt;0$，则 $\xi$ 无论正负都有 $X&lt;0$，因为 $\xi&lt;0$ 时 $X=\xi&lt;0$，$\xi&gt;0$ 时 $X=-\xi&lt;0$。所以事件 $\{Y&lt;0\}$ 整个被包含在 $\{X&lt;0\}$ 里，</p>
+<p>$$P(X&lt;0,Y&lt;0)=P(Y&lt;0)=\frac12, \tag{7}$$</p>
+<p>对称地有 $P(X&gt;0,Y&gt;0)=P(Y&gt;0)=\frac12$。另外两类事件一个点都装不进，因为</p>
+<p>$$XY=|\xi\eta|\ge0 \tag{8}$$</p>
+<p>恒成立，乘积为负的情形不可能出现，于是</p>
+<p>$$P(X&lt;0,Y&gt;0)=P(X&gt;0,Y&lt;0)=0. \tag{9}$$</p>
+<p>(8) 式的来历是分两种情形核一遍，$\xi\eta\ge0$ 时 $X=\xi$，故 $XY=\xi\eta=|\xi\eta|$；$\xi\eta&lt;0$ 时 $X=-\xi$，故 $XY=-\xi\eta=|\xi\eta|$。两类加起来覆盖了全部样本点。(7) 到 (9) 三行合起来说明 $(X,Y)$ 只落在第一象限与第三象限，第二象限与第四象限是空的。</p>
+<p>二元正态分布的密度在平面上每一点都取正值，$|\Sigma|&gt;0$ 保证了指数部分处处有限而分母处处为正，所以它的支撑集是整个平面。(9) 式说这个反例在两个象限上的概率为零，仅此一条就可以否定二元正态，不必再去算密度，也不必去核对协差阵。</p>
+<h2 id="sec-5">联合密度</h2>
+<p>沿着上面的路子还可以把 $(X,Y)$ 的密度写出来，写出来之后那两块空缺看得更清楚。从 $(\xi,\eta)$ 到 $(X,Y)$ 的映射在每个象限内都是一对一的线性映射，第一、第三象限上是恒等映射，第二象限经 $(x,y)=(-\xi,\eta)$ 映到第一象限，第四象限映到第三象限。于是第一象限里每个点都有两个原像，每个原像上的密度都是 $\varphi(x)\varphi(y)$，其中 $\varphi$ 是一维标准正态密度，$(\xi,\eta)$ 的密度关于两个坐标分别对称，两个原像贡献的数相同。所以</p>
+<p>$$f(x,y)=\begin{cases}2\varphi(x)\varphi(y),&amp;xy&gt;0,\\0,&amp;xy\le0.\end{cases} \tag{10}$$</p>
+<p>这个函数的积分确实是 $1$，因为 $P(\xi\eta&gt;0)=\frac12$，乘上那个因子 $2$ 之后恰好补齐。若漏掉那个 $2$，全平面的积分就只有 $\frac12$，那就不是密度了，这一步是核对 (10) 式最省力的办法。</p>
+<p>在 $(1,1)$ 这个点上核对一下数值。一维标准正态密度在 $1$ 处取值 $\varphi(1)\approx0.2420$，(10) 式给出 $2\times0.2420^2\approx0.1171$。二元标准正态分布在同一点的密度是 $\frac{1}{2\pi}e^{-1}\approx0.0586$，正好是前者的一半。这个比例不是巧合，(10) 式在支撑集上处处等于二元标准正态密度的两倍，多出来的那一倍正是补在第二、第四两个空象限上的。</p>
+<h2 id="sec-6">$\operatorname{Cov}(X,Y)$ 与一条容易误解的地方</h2>
+<p>由 (8) 式，$XY=|\xi\eta|$，于是</p>
+<p>$$E(XY)=E|\xi\eta|=E|\xi|\cdot E|\eta|=\left(\sqrt{\frac{2}{\pi}}\right)^2=\frac{2}{\pi}\approx0.6366, \tag{11}$$</p>
+<p>中间一步用到 $\xi$ 与 $\eta$ 独立，末一步用到一维标准正态的一阶绝对矩</p>
+<p>$$E|\xi|=\int_{-\infty}^{\infty}|x|\varphi(x)dx=2\int_0^{\infty}x\frac{1}{\sqrt{2\pi}}e^{-x^2/2}dx=\frac{2}{\sqrt{2\pi}}\left[-e^{-x^2/2}\right]_0^{\infty}=\sqrt{\frac{2}{\pi}}\approx0.7979. \tag{12}$$</p>
+<p>(12) 式里的积分可以直接积出来，因为 $x e^{-x^2/2}$ 的原函数是 $-e^{-x^2/2}$。由 $EX=0$、$EY=0$，</p>
+<p>$$\operatorname{Cov}(X,Y)=E(XY)-EX\cdot EY=\frac{2}{\pi}\approx0.6366,\qquad \operatorname{Corr}(X,Y)=\frac{2/\pi}{1\times1}=\frac{2}{\pi}\approx0.6366, \tag{13}$$</p>
+<p>分母上两个 $1$ 是两个分量的方差。这个相关系数落在 $(-1,1)$ 内，数值上说得过去；(8) 式说 $XY$ 恒不为负，也支持一个偏大的正相关。</p>
+<p>(13) 式顺带说明这个例子不是"不相关却不独立"的样本。$X$ 与 $Y$ 的协方差是 $\frac{2}{\pi}$ 而非零，两个分量本来就不但不独立而且相关，相关系数还不小。</p>
+<blockquote>
+<p>到这里可以把这个反例的靶子交代清楚。它针对的是再生性的逆命题，也就是"每个分量正态则向量正态"这句话不成立，它并不与 2.3 节里"正态情形下不相关与独立重合"那条结论冲突。不冲突有两条理由。第一条在前提上，2.3 节那条结论的前提是 $(X,Y)'$ 本身服从正态分布，这里的前提不成立。第二条在数值上，由 (13) 式这里的两个分量是相关的，这个例子描述的根本不是不相关的情形，它落在那一类情形的外面。所以拿它去质疑定理 2.3.1 或者例 2.3.1 里"$\rho=0$ 等价于独立"是找错了对象。</p>
+</blockquote>
+<h2 id="sec-7">两条独立算法对拍</h2>
+<p>最后用两条彼此独立的线索把上面的结论核一遍。第一条线索是边际。由 (5) 式与 $Y\sim N(0,1)$，两个边际的均值为零、方差为 $1$，如果 $(X,Y)'$ 真是二元正态，那么它的协差阵对角元必须是两个 $1$，而由 (9) 式支撑集只有两个象限，这与二元正态密度处处为正冲突。两条线索一条来自矩，一条来自支撑集，都指向同一个否定的结论，彼此不矛盾。</p>
+<p>第二条线索是相关系数。若 $(X,Y)'$ 是二元正态，则 $X$ 与 $Y$ 的联合分布由两个均值、两个方差与相关系数这四个数完全决定，边际已经定死为 $N(0,1)$，只剩相关系数可以变。而由 2.3 节定理 2.3.3，二元正态的任一边际都是一元正态，这一条对这个反例也成立，所以矩这一侧看不出任何毛病，能看出毛病的地方只在支撑集上。这说明检验一个二元分布是否为二元正态，只看两个边际是不够的，还要看联合的形状。</p>
+<p>这次对拍查出的是一件容易想错的事。翻号这个操作把 $\xi$ 的负半轴整段搬到了正半轴上，$X$ 的边际因此完全不变，两个分量看上去都很正常，联合分布却少了一半的支撑集。若只是把 (1) 式的构造记成"两个标准正态拼起来"，会以为 $(X,Y)'$ 的协差阵就是单位阵而分布就是二元标准正态，那样 (9) 式那两个为零的象限就被看漏了。数值上的证据是 $P(X&lt;0,Y&gt;0)=0$ 这个严格为零的数，而不是某个很小的正数，它与二元正态密度处处为正的形状无法调和。</p>
+<!-- 自检：bold=0 破折=0 冒号=0 setext=0 ___贴合行=0 嵌入=0 字符数=5976 --><nav class="pager"><a href="eg.2.3.2-%E6%A0%B7%E6%9C%AC%E5%9D%87%E5%80%BC%E7%9A%84%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html" title="eg.2.3.2 样本均值的正态分布">← eg.2.3.2 样本均值的正态分布</a><a class="pager-home" href="./">目录</a><a href="eg.2.4.1-%E6%A0%B7%E6%9C%AC%E6%96%B9%E5%B7%AE%E7%9A%84-%CF%87%C2%B2-%E5%88%86%E5%B8%83.html" title="eg.2.4.1 样本方差的 χ² 分布">eg.2.4.1 样本方差的 χ² 分布 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>
