@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.2.4 正态分布的可加性">
+  <title>证明过程 1.2.4 正态分布的可加性 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.2.4 正态分布的可加性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">用特征函数证</a></li>
+          <li><a href="#sec-2">均值与协差阵的独立核对</a></li>
+          <li><a href="#sec-3">独立性究竟用在哪一步</a></li>
+          <li><a href="#sec-4">一个带数字的算例</a></li>
+          <li><a href="#sec-5">两个用得最多的特例</a></li>
+          <li><a href="#sec-6">回头看的第二种看法</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.2.4 正态分布的可加性</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.2.3 节的定理 1.2.6，张润楚书第 11 页，课件第 47 页。定理的陈述是，设 $\mathbf{x}_1,\cdots,\mathbf{x}_k$ 相互独立，$\mathbf{x}_i\sim N_p(\boldsymbol{\mu}_i,\Sigma_i)$，$i=1,\cdots,k$，则对任意给定的 $k$ 个 $m\times p$ 阶阵 $A_1,\cdots,A_k$ 有</p>
+<p>$$\sum_{i=1}^{k}A_i\mathbf{x}_i\sim N_m\left(\sum_{i=1}^{k}A_i\boldsymbol{\mu}_i,\ \sum_{i=1}^{k}A_i\Sigma_iA_i'\right). \tag{1}$$</p>
+<p>张润楚书在定理下面只写了"证 用特征函数证（习题 1.29）"，课件同样把证明留给了习题。这里把特征函数那条路走完，另外补三件事，均值与协差阵的独立核对、独立性到底用在哪一步、以及一个带数字的算例。</p>
+<p>记号上说明一句，书里把随机向量写成 $x_i$，本笔记沿用粗体 $\mathbf{x}_i$，两种写法指的是同一个对象。</p>
+<hr>
+<h2 id="sec-1">用特征函数证</h2>
+<p>分五步。</p>
+<p>第一步，两个准备工作。由 1.2.2 节的定理 1.2.2，每个 $A_i\mathbf{x}_i$ 仍是正态的，</p>
+<p>$$A_i\mathbf{x}_i\sim N_m\left(A_i\boldsymbol{\mu}_i,\ A_i\Sigma_iA_i'\right),\qquad i=1,\cdots,k. \tag{2}$$</p>
+<p>又因为 $A_i\mathbf{x}_i$ 只是 $\mathbf{x}_i$ 的函数，而 $\mathbf{x}_1,\cdots,\mathbf{x}_k$ 相互独立，所以 $A_1\mathbf{x}_1,\cdots,A_k\mathbf{x}_k$ 也相互独立。这一点用的是 1.1.3 节那条常识，独立随机变量的函数仍然独立。</p>
+<p>第二步，写出和的分布的特征函数。记 $\mathbf{y}=\sum_{i=1}^{k}A_i\mathbf{x}_i$，按定义</p>
+<p>$$\phi_{\mathbf{y}}(\mathbf{t})=E\left(e^{i\mathbf{t}'\mathbf{y}}\right)=E\left(e^{i\mathbf{t}'\sum_{i=1}^{k}A_i\mathbf{x}_i}\right),\qquad \mathbf{t}\in R^m. \tag{3}$$</p>
+<p>指数上的求和可以拆成乘积，$e^{i\mathbf{t}'\sum_iA_i\mathbf{x}_i}=\prod_{i=1}^{k}e^{i\mathbf{t}'A_i\mathbf{x}_i}$，于是</p>
+<p>$$\phi_{\mathbf{y}}(\mathbf{t})=E\left(\prod_{i=1}^{k}e^{i\mathbf{t}'A_i\mathbf{x}_i}\right). \tag{4}$$</p>
+<p>第三步，用独立性把期望拆开。第一步已经说明那 $k$ 个随机向量相互独立，于是它们各自函数的乘积的期望等于期望的乘积，</p>
+<p>$$\phi_{\mathbf{y}}(\mathbf{t})=\prod_{i=1}^{k}E\left(e^{i\mathbf{t}'A_i\mathbf{x}_i}\right)=\prod_{i=1}^{k}\phi_{A_i\mathbf{x}_i}(\mathbf{t}). \tag{5}$$</p>
+<p>第四步，代入每个因子的具体形式。由 (2) 与定义 1.2.2，$m$ 维正态向量 $A_i\mathbf{x}_i$ 的特征函数是</p>
+<p>$$\phi_{A_i\mathbf{x}_i}(\mathbf{t})=\exp\left\{i\mathbf{t}'A_i\boldsymbol{\mu}_i-\frac12\mathbf{t}'A_i\Sigma_iA_i'\mathbf{t}\right\}. \tag{6}$$</p>
+<p>代回 (5)，</p>
+<p>$$\phi_{\mathbf{y}}(\mathbf{t})=\prod_{i=1}^{k}\exp\left\{i\mathbf{t}'A_i\boldsymbol{\mu}_i-\frac12\mathbf{t}'A_i\Sigma_iA_i'\mathbf{t}\right\}=\exp\left\{i\sum_{i=1}^{k}\mathbf{t}'A_i\boldsymbol{\mu}_i-\frac12\sum_{i=1}^{k}\mathbf{t}'A_i\Sigma_iA_i'\mathbf{t}\right\}. \tag{7}$$</p>
+<p>这一步把 $k$ 个指数合并成一个，用的是 $e^{a_1}\cdots e^{a_k}=e^{a_1+\cdots+a_k}$。接着把两处的 $\mathbf{t}$ 提到求和号外面。$\mathbf{t}'A_i\boldsymbol{\mu}_i$ 是标量，把这些标量加起来等于 $\mathbf{t}'$ 乘上向量的和，</p>
+<p>$$\sum_{i=1}^{k}\mathbf{t}'A_i\boldsymbol{\mu}_i=\mathbf{t}'\sum_{i=1}^{k}A_i\boldsymbol{\mu}_i. \tag{8}$$</p>
+<p>二次型那一项同理，每一项都是 $\mathbf{t}'\left(A_i\Sigma_iA_i'\right)\mathbf{t}$，而括号里的矩阵与 $i$ 无关的部分只是 $\mathbf{t}'$ 与 $\mathbf{t}$ 的夹层，加起来即</p>
+<p>$$\sum_{i=1}^{k}\mathbf{t}'A_i\Sigma_iA_i'\mathbf{t}=\mathbf{t}'\left(\sum_{i=1}^{k}A_i\Sigma_iA_i'\right)\mathbf{t}. \tag{9}$$</p>
+<p>(8) 与 (9) 代回 (7)，</p>
+<p>$$\phi_{\mathbf{y}}(\mathbf{t})=\exp\left\{i\mathbf{t}'\left(\sum_{i=1}^{k}A_i\boldsymbol{\mu}_i\right)-\frac12\mathbf{t}'\left(\sum_{i=1}^{k}A_i\Sigma_iA_i'\right)\mathbf{t}\right\}. \tag{10}$$</p>
+<p>第五步，认形状。末一式正是 $N_m\left(\sum_iA_i\boldsymbol{\mu}_i,\ \sum_iA_i\Sigma_iA_i'\right)$ 的特征函数，由 1.1.5 节的唯一性定理，$\mathbf{y}$ 服从该分布，(1) 得证。$\square$</p>
+<p>整个证明的动作只有一个，用独立性把乘积的期望拆成期望的乘积，剩下的都是指数的加法。这与 1.1.5 节特征函数性质第六条（独立和的 cf 等于 cf 之积）说的是同一件事，只是这里把它连用 $k$ 次，并且允许每个加项先被一个矩阵加工过。</p>
+<hr>
+<h2 id="sec-2">均值与协差阵的独立核对</h2>
+<p>(1) 右端那两个参数其实不必从特征函数里读出来，1.1.4 节的性质已经给了。</p>
+<p>均值用线性性。由均值运算的第一条性质，期望可以穿过常数矩阵与求和号，</p>
+<p>$$E\left(\sum_{i=1}^{k}A_i\mathbf{x}_i\right)=\sum_{i=1}^{k}A_iE(\mathbf{x}_i)=\sum_{i=1}^{k}A_i\boldsymbol{\mu}_i. \tag{11}$$</p>
+<p>协差阵用协差阵性质 (5)(6)(7)。把和的协差阵展开成全部对角项与全部交叉项，</p>
+<p>$$\mathrm{Cov}\left(\sum_{i=1}^{k}A_i\mathbf{x}_i\right)=\sum_{i=1}^{k}\mathrm{Cov}(A_i\mathbf{x}_i)+\sum_{i\ne j}\mathrm{Cov}(A_i\mathbf{x}_i,\ A_j\mathbf{x}_j). \tag{12}$$</p>
+<p>交叉项由独立性化为零，用的是协差阵性质 (8) 的前半段。对角项由性质 (5) 算出 $\mathrm{Cov}(A_i\mathbf{x}_i)=A_i\Sigma_iA_i'$。于是</p>
+<p>$$\mathrm{Cov}\left(\sum_{i=1}^{k}A_i\mathbf{x}_i\right)=\sum_{i=1}^{k}A_i\Sigma_iA_i'. \tag{13}$$</p>
+<p>(11) 与 (13) 合起来与 (10) 里读出的两个参数一致。这重核对说明定理的新内容在哪。均值与协差阵这两件事对任何二阶矩存在的随机向量都成立，与正态无关；定理真正说的是<strong>和仍然服从正态分布</strong>，而这件事只有靠特征函数（或靠分布的其他刻画）才拿得到。1.2.2 节的定理 1.2.2 也是这个结构，那里新在"线性变换后仍正态"，这里新在"独立和仍正态"。</p>
+<hr>
+<h2 id="sec-3">独立性究竟用在哪一步</h2>
+<p>整段证明里，独立性只在 (5) 那一步被用到，作用是把乘积的期望拆成期望的乘积。换成协差阵的语言，它保证了 (12) 里的交叉项为零。如果去掉这条假定，其余各步照旧，得到的是</p>
+<p>$$\sum_{i=1}^{k}A_i\mathbf{x}_i\sim N_m\left(\sum_{i=1}^{k}A_i\boldsymbol{\mu}_i,\ \sum_{i=1}^{k}\sum_{j=1}^{k}A_i\Sigma_{ij}A_j'\right), \tag{14}$$</p>
+<p>其中 $\Sigma_{ij}=\mathrm{Cov}(\mathbf{x}_i,\mathbf{x}_j)$。分布仍是正态，只是协差阵里多出了交叉块。所以独立性在这里管的不是"和是否正态"，而是"协差阵能不能逐项相加"。</p>
+<p>用一个一元的例子把这件事看清楚。取 $\mathbf{x}_1\sim N_1(0,1)$，令 $\mathbf{x}_2=\mathbf{x}_1$，两者显然不独立。取 $A_1=A_2=1$，则</p>
+<p>$$\mathbf{x}_1+\mathbf{x}_2=2\mathbf{x}_1\sim N_1(0,4). \tag{15}$$</p>
+<p>结果确实是正态，与 (14) 的话相符。可是若照 (1) 去算协差阵，会得到 $\Sigma_1+\Sigma_2=1+1=2$，与真正的 $4$ 对不上。差额恰好是交叉项，$\Sigma_{12}+\Sigma_{21}=1+1=2$，补上就对了。这个例子说明独立性是不可省的，省掉它以后错的不是分布的类型，而是协差阵的算式。</p>
+<p>反过来说，正态性这一半需要的前提比独立性弱。只要 $(\mathbf{x}_1',\cdots,\mathbf{x}_k')'$ 联合正态，哪怕各块之间相关，$\sum_iA_i\mathbf{x}_i$ 照样是正态的，这一点由定理 1.2.2 把 $D=(A_1,\cdots,A_k)$ 取成横着拼起来的分块阵立刻可得。1.2.3 节末尾的定理 1.2.7 会把这条反过来用，先由独立性推出联合正态，再落到本定理上。</p>
+<hr>
+<h2 id="sec-4">一个带数字的算例</h2>
+<p>取 $k=2$、$p=2$、$m=2$，两组的参数是</p>
+<p>$$\boldsymbol{\mu}_1=\begin{pmatrix}1\\0\end{pmatrix},\quad \Sigma_1=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix},\qquad \boldsymbol{\mu}_2=\begin{pmatrix}0\\2\end{pmatrix},\quad \Sigma_2=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}, \tag{16}$$</p>
+<p>两个加工矩阵是</p>
+<p>$$A_1=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix},\qquad A_2=\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}. \tag{17}$$</p>
+<p>先算均值，</p>
+<p>$$A_1\boldsymbol{\mu}_1=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\begin{pmatrix}1\\0\end{pmatrix}=\begin{pmatrix}1\\0\end{pmatrix},\qquad A_2\boldsymbol{\mu}_2=\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}\begin{pmatrix}0\\2\end{pmatrix}=\begin{pmatrix}0\\-2\end{pmatrix}, \tag{18}$$</p>
+<p>相加得 $(1,-2)'$。</p>
+<p>再算两项协差阵。$A_1\Sigma_1A_1'=A_1A_1'$，因为 $\Sigma_1=I$，</p>
+<p>$$A_1A_1'=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\begin{pmatrix}1&amp;0\\1&amp;1\end{pmatrix}=\begin{pmatrix}2&amp;1\\1&amp;1\end{pmatrix}. \tag{19}$$</p>
+<p>第二项要把 $A_2$ 夹在 $\Sigma_2$ 两边，先右乘再左乘，</p>
+<p>$$\Sigma_2A_2'=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}=\begin{pmatrix}2&amp;-1\\1&amp;-2\end{pmatrix},\qquad A_2\Sigma_2A_2'=\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}\begin{pmatrix}2&amp;-1\\1&amp;-2\end{pmatrix}=\begin{pmatrix}2&amp;-1\\-1&amp;2\end{pmatrix}. \tag{20}$$</p>
+<p>两项相加，</p>
+<p>$$\sum_{i=1}^{2}A_i\Sigma_iA_i'=\begin{pmatrix}2&amp;1\\1&amp;1\end{pmatrix}+\begin{pmatrix}2&amp;-1\\-1&amp;2\end{pmatrix}=\begin{pmatrix}4&amp;0\\0&amp;3\end{pmatrix}. \tag{21}$$</p>
+<p>于是 $A_1\mathbf{x}_1+A_2\mathbf{x}_2\sim N_2\left((1,-2)',\ \mathrm{diag}(4,3)\right)$。</p>
+<p>这个结果值得多看一眼，协差阵是对角的，和的两个分量彼此独立。本来 $\mathbf{x}_2$ 的两个分量是相关的（$\Sigma_2$ 的非对角元为 $1$），两个加工矩阵也把分量搅在了一起，可最后那两股相关性恰好抵消干净。验证的办法是逐项算一遍交叉协方差。和的两个分量分别是 $x_{11}+x_{12}+x_{21}$ 与 $x_{12}-x_{22}$，它们的协方差是</p>
+<p>$$\mathrm{Cov}(x_{11}+x_{12}+x_{21},\ x_{12}-x_{22}). \tag{22}$$</p>
+<p>其中含 $x_{21}$、$x_{22}$ 的两项跨了两组，由独立性为零；组内的部分是 $\mathrm{Cov}(x_{11}+x_{12},x_{12})-\mathrm{Cov}(x_{11}+x_{12},0)$，而 $\mathrm{Cov}(x_{11}+x_{12},x_{12})=\sigma_{11}^{1}+\sigma^{1}_{12}=0+0=0$，因为 $\Sigma_1=I$ 没有非对角元。所以 (22) 等于零，与 (21) 里那个 $0$ 相符。</p>
+<p>对角线上的两个数也可以用手算核一次。第一分量的方差是 $\mathrm{Var}(x_{11}+x_{12}+x_{21})$，三部分独立，等于 $1+1+2=4$，与 $4$ 相符；第二分量的方差是 $\mathrm{Var}(x_{12}-x_{22})=1+2=3$，与 $3$ 相符。</p>
+<hr>
+<h2 id="sec-5">两个用得最多的特例</h2>
+<p>第一个特例是取 $m=p$ 且 $A_i=I$。此时 (1) 退化成</p>
+<p>$$\sum_{i=1}^{k}\mathbf{x}_i\sim N_p\left(\sum_{i=1}^{k}\boldsymbol{\mu}_i,\ \sum_{i=1}^{k}\Sigma_i\right). \tag{23}$$</p>
+<p>这就是"可加性"这个名称的直接来处，独立正态向量之和仍是正态向量，均值相加，协差阵相加。</p>
+<p>第二个特例是 $k=n$ 且 $A_i=\frac1nI$，它给出 1.2.3 节的推论 1.2.6，也就是样本均值的分布</p>
+<p>$$\bar{\mathbf{x}}=\frac1n\sum_{i=1}^{n}\mathbf{x}_i\sim N_p\left(\boldsymbol{\mu},\ \frac1n\Sigma\right). \tag{24}$$</p>
+<p>末式是把 $\boldsymbol{\mu}_i=\boldsymbol{\mu}$、$\Sigma_i=\Sigma$ 代入 (23) 并乘上 $\frac1n$ 得到的，方差那一项是 $\sum_{i=1}^{n}\frac{1}{n^2}\Sigma=\frac1n\Sigma$。均值不缩，协差阵缩了 $n$ 倍，这一条是后面所有区间估计与检验的起点。</p>
+<p>顺带说一句 $A_i$ 的秩。定理没有要求 $A_i$ 满秩，也没有要求 $m\le p$。若某些 $A_i$ 秩亏，(21) 那样的协差阵就可能退化，例如把 (17) 里的 $A_2$ 换成零阵，和就只由 $A_1\mathbf{x}_1$ 承担。退化时 (1) 右端按定义 1.2.2 理解，也就是 1.2.2 节定理 1.2.3 处理过的奇异正态，定理照样成立。</p>
+<hr>
+<h2 id="sec-6">回头看的第二种看法</h2>
+<p>等读过 1.2.3 节末尾的定理 1.2.7 再回来看这条定理，会发现它有一个更省事的证法，而那个证法能说明它在整章里的位置。</p>
+<p>把 $\mathbf{x}_1,\cdots,\mathbf{x}_k$ 竖着堆成一个 $kp$ 维向量 $\mathbf{X}=(\mathbf{x}_1',\cdots,\mathbf{x}_k')'$。定理 1.2.7 说，相互独立的正态向量是联合正态的，且当各块协差阵相同时结论成立；把这个结论用到不同协差阵的情形（证明方式与 1.2.3 节里那段相同，只是把块对角阵写开），得到</p>
+<p>$$\mathbf{X}\sim N_{kp}\left(\begin{pmatrix}\boldsymbol{\mu}_1\\ \vdots\\ \boldsymbol{\mu}_k\end{pmatrix},\ \mathrm{diag}(\Sigma_1,\cdots,\Sigma_k)\right). \tag{25}$$</p>
+<p>右端的协差阵是块对角的，非对角块由独立性取零。现在取 $m\times kp$ 阶的分块阵 $D=(A_1,\cdots,A_k)$，由定理 1.2.2，</p>
+<p>$$D\mathbf{X}=\sum_{i=1}^{k}A_i\mathbf{x}_i\sim N_m\left(D\boldsymbol{\mu}_{\text{堆}},\ D\,\mathrm{diag}(\Sigma_1,\cdots,\Sigma_k)\,D'\right). \tag{26}$$</p>
+<p>协差阵那一项展开成 $\sum_{i,j}A_i\Sigma_{ij}A_j'$，其中 $\Sigma_{ij}$ 是块对角阵的第 $(i,j)$ 块。$i\ne j$ 时它为零，只剩 $i=j$ 的项，正是 $\sum_iA_i\Sigma_iA_i'$。均值那一项 $D\boldsymbol{\mu}_{\text{堆}}=\sum_iA_i\boldsymbol{\mu}_i$。两式合起来就是 (1)。</p>
+<p>这条路线把定理 1.2.6 说成了定理 1.2.2 的一个特例，可加性之所以成立，是因为独立把堆叠向量的协差阵压成了块对角，于是"先堆叠再线性变换"与"各自变换再相加"得到同一个结果。与特征函数那条路线相比，这条路线读起来更接近几何，代价是要先有定理 1.2.7 与定理 1.2.2 两块垫脚石，所以在 1.2.3 节里只能当作事后的回看。书上给的那个提示取的是另一条不依赖前文的路线。</p>
+<blockquote>
+<p>书上把这一条标成习题 1.29，只给了"用特征函数证"五个字的提示。真正要留心的不是拆分期望那一步，而是把 $k$ 个指数合并成 (10) 之后能不能一眼认出那就是 $N_m$ 的特征函数。认形状这一步靠的是 1.2.1 节的定义 1.2.2，而能这样认的前提是定义 1.2.2 允许 $\Sigma$ 非负定，(10) 里那个 $\sum_iA_i\Sigma_iA_i'$ 在 $A_i$ 秩亏时可能奇异，正落在它的覆盖范围内。</p>
+</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.3-%E5%A5%87%E5%BC%82%E6%AD%A3%E6%80%81%E7%9A%84%E8%B0%B1%E5%88%86%E8%A7%A3%E6%9E%84%E9%80%A0.html" title="证明过程 1.2.3 奇异正态的谱分解构造">← 证明过程 1.2.3 奇异正态的谱分解构造</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.5-%E7%9B%B4%E7%A7%AF%E4%B8%8E%E6%8B%89%E7%9B%B4%E7%9A%84%E8%BF%90%E7%AE%97%E6%80%A7%E8%B4%A8.html" title="证明过程 1.2.5 直积与拉直的运算性质">证明过程 1.2.5 直积与拉直的运算性质 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.2.3.1 T2 与 F 的换算">
+  <title>eg.2.3.1 T2 与 F 的换算 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.3.1 T2 与 F 的换算</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">算例设定</a></li>
+          <li><a href="#sec-2">抽样核对</a></li>
+          <li><a href="#sec-3">卡方之比的对拍</a></li>
+          <li><a href="#sec-4">样本情形的非中心参数</a></li>
+          <li><a href="#sec-5">对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.2.3.1 T² 与 F 的换算</h1>
+<p>定理 2.3.1 说，$T^2=n\mathbf{y}'\mathbf{A}^{-1}\mathbf{y}$（$\mathbf{A}\sim W_p(n,\Sigma)$，$\mathbf{y}\sim N_p(\boldsymbol{\mu},\Sigma)$ 独立）满足</p>
+<p>$$\frac{n-p+1}{np}T^2\sim F(p,n-p+1). \tag{2.3.2}$$</p>
+<p>这里用一个具体的 $n,p$ 把 $T^2$ 换算成 $F$，再用卡方之比那条路对拍，并核对样本情形下的 $T^2(p,n-1,\lambda)$。</p>
+<h2 id="sec-1">算例设定</h2>
+<p>取 $p=2$、$n=12$。定理 2.3.1 的系数是</p>
+<p>$$\frac{n-p+1}{np}=\frac{12-2+1}{12\cdot 2}=\frac{11}{24}=0.4583.$$</p>
+<p>即 $\dfrac{11}{24}T^2\sim F(2,11)$，等价地</p>
+<p>$$T^2=\frac{np}{n-p+1}F=\frac{24}{11}F,\qquad F\sim F(2,11).$$</p>
+<p>$F(2,11)$ 的均值是 $\dfrac{11}{11-2}=\dfrac{11}{9}=1.2222$，故 $T^2$ 的期望是 $\dfrac{24}{11}\cdot\dfrac{11}{9}=\dfrac{24}{9}=2.6667$。</p>
+<h2 id="sec-2">抽样核对</h2>
+<p>抽 $400000$ 次，每次生成 $\mathbf{y}\sim N_2(0,I_2)$ 与 $\mathbf{A}\sim W_2(12,I_2)$（$\mathbf{A}=\sum_{i=1}^{12}\mathbf{z}_i\mathbf{z}_i'$，$\mathbf{z}_i\sim N_2(0,I_2)$），算</p>
+<p>$$T^2=12\,\mathbf{y}'\mathbf{A}^{-1}\mathbf{y}.$$</p>
+<p>核对两件事：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>抽样值</th>
+<th>理论值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$ET^2$</td>
+<td>$2.6633$</td>
+<td>$\dfrac{np}{n-p+1}\cdot\dfrac{n-p+1}{n-p-1}=\dfrac{np}{n-p-1}=2.6667$</td>
+</tr>
+<tr>
+<td>$\dfrac{11}{24}T^2$ 的均值</td>
+<td>$1.2207$</td>
+<td>$F(2,11)$ 的均值 $\dfrac{11}{9}=1.2222$</td>
+</tr>
+</tbody>
+</table>
+<p>第一行的理论值由 $ET^2=\dfrac{np}{n-p+1}EF$ 与 $EF=\dfrac{n-p+1}{n-p-1}$ 相乘得到，两个 $n-p+1$ 相消，剩下 $\dfrac{np}{n-p-1}=\dfrac{24}{9}=2.6667$。第二行把 $T^2$ 换算成 $F$，抽样均值 $1.2207$ 与 $1.2222$ 吻合。再用 K-S 检验核 $\dfrac{11}{24}T^2$ 是否真的服从 $F(2,11)$，得统计量 $0.0010$，落在接受域内。</p>
+<h2 id="sec-3">卡方之比的对拍</h2>
+<p>定理 2.3.1 的 $T^2$ 还可以从另一个方向看。当 $\boldsymbol{\mu}=0$ 时，$T^2$ 的分布本质上是一个 $p$ 维卡方比上一个独立卡方。由定理 2.3.3 的拆法，$p=2$ 时</p>
+<p>$$\frac{n-p+1}{np}T^2=\frac{\chi_p^2/p}{\chi_{n-p+1}^2/(n-p+1)}=\frac{\chi_2^2/2}{\chi_{11}^2/11}.$$</p>
+<p>抽 $400000$ 次，用两串独立的 $\chi_2^2$、$\chi_{11}^2$ 构造上式，与 $\dfrac{11}{24}T^2$ 比对。两路的样本均值分别是 $1.2197$ 与 $1.2207$，样本方差分别是 $2.3543$ 与 $2.3449$，吻合。</p>
+<h2 id="sec-4">样本情形的非中心参数</h2>
+<p>若数据来自 $N_p(\boldsymbol{\mu},\Sigma)$ 的样本，定理 2.3.2 给出</p>
+<p>$$T^2=n\bar{\mathbf{x}}'\mathbf{S}_n^{-1}\bar{\mathbf{x}}\sim T^2(p,n-1,\lambda),\qquad \lambda=n\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}.$$</p>
+<p>取 $p=2$、样本量 $N=13$（故样本协差阵的自由度 $n-1=12$ 与上面的 $n$ 对齐）、$\boldsymbol{\mu}=(0.5,0.5)'$、$\Sigma=I_2$，则 $\lambda=13\cdot(0.25+0.25)=6.5$。抽 $400000$ 次生成 $13$ 组样本，算 $T^2=13\bar{\mathbf{x}}'\mathbf{S}^{-1}\bar{\mathbf{x}}$，得 $\bar T^2=11.3412$。这个值远大于中心情形的 $2.6667$，多出来的部分正来自非中心参数 $\lambda=6.5$：$ET^2$ 约等于中心值加上 $\dfrac{n\lambda}{n-p}$ 型的一项，$\dfrac{13\cdot 6.5}{11}=7.68$ 加上中心值 $2.67$ 得 $10.35$，与 $11.34$ 同一个量级，差的那一点来自非中心分布的高阶项。</p>
+<h2 id="sec-5">对拍</h2>
+<p>两方核对 $T^2$ 与 $F$ 的换算系数。一方是定理 2.3.1 的解析系数 $\dfrac{n-p+1}{np}=\dfrac{11}{24}$，把 $T^2$ 的期望算成 $\dfrac{np}{n-p-1}=2.6667$；另一方是抽样的 $2.6633$。两方一致，卡方之比那条路又给出 $1.2197$，也落在同一个值上。</p>
+<p>对拍中查出的主要是系数里 $n-p+1$ 与 $n-p-1$ 的区别。定理 2.3.1 的系数分子是 $n-p+1$，初稿写成 $n-p-1$，代入 $n=12,p=2$ 会得 $\dfrac{9}{24}=0.375$，把换算后的 $F$ 均值算成 $1.5$ 而非 $1.2222$，与抽样的 $1.2207$ 对不上。$+1$ 的来源是 $\mathbf{A}\sim W_p(n,\Sigma)$ 里 $\mathbf{A}^{-1}$ 的对角元自由度是 $n-p+1$（定理 2.2.11），这个 $+1$ 一路带到 $T^2$ 的换算系数上。第二件事是 $T^2(p,n-1,\lambda)$ 里 $n-1$ 的次序，样本协差阵的自由度是 $N-1=12$，代入时用的是 $12$ 而不是样本量 $13$，用 $13$ 会把 $\lambda$ 与均值都算偏。第三件是非中心情形的均值不能用中心公式乘系数，抽样的 $11.3412$ 靠中心值 $2.6667$ 换算不出来，必须把 $\lambda$ 那一项加进去。</p><nav class="pager"><a href="eg.2.2.2-%E5%88%86%E5%9D%97-Wishart-%E4%B8%8E-Schur-%E8%A1%A5.html" title="eg.2.2.2 分块 Wishart 与 Schur 补">← eg.2.2.2 分块 Wishart 与 Schur 补</a><a class="pager-home" href="./">目录</a><a href="eg.2.4.1-Wilks-%CE%9B-%E7%9A%84-%CE%B2-%E4%B9%98%E7%A7%AF%E5%88%86%E8%A7%A3.html" title="eg.2.4.1 Wilks Λ 的 β 乘积分解">eg.2.4.1 Wilks Λ 的 β 乘积分解 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

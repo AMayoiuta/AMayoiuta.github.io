@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.4.2 Λ 统计量的乘积分解">
+  <title>证明过程 2.4.2 Λ 统计量的乘积分解 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.4.2 Λ 统计量的乘积分解</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号与两条结论</a></li>
+          <li><a href="#sec-2">定理 2.4.4 的证明</a></li>
+          <li><a href="#sec-3">定理 2.4.5 的证明</a></li>
+          <li><a href="#sec-4">数字验算</a></li>
+          <li><a href="#sec-5">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.4.2 Λ 统计量的乘积分解</h1>
+<p>对应张润楚书定义 2.4.2、定理 2.4.4、定理 2.4.5。课件第 51 页给了 $\Lambda$ 的定义，编号是 (2.4.6)，与张润楚书第 65 页的 (2.4.12) 是同一条（课件把 2.4 节的定义重新编了号）。定理 2.4.4 的乘积分解是本章后面几节反复要用的，课件没有展开，这里把它与定理 2.3.3、2.3.5 接起来。</p>
+<h2 id="sec-1">记号与两条结论</h2>
+<p>设 $\mathbf{A}\sim W_p(n,\Sigma)$，$n\geqslant p$，$\Sigma&gt;0$；$\mathbf{B}\sim W_p(m,\Sigma)$，$\mathbf{A}$ 与 $\mathbf{B}$ 独立。</p>
+<blockquote>
+<p>定义 2.4.2 $\Lambda=\dfrac{|\mathbf{A}|}{|\mathbf{A}+\mathbf{B}|}=|I+\mathbf{A}^{-1}\mathbf{B}|^{-1}$ 称为 $\Lambda$ 变量或 $\Lambda$ 统计量，其分布也叫 Wilks $\Lambda$ 分布。分布记为 $\Lambda(p,n,m)$。 \tag{2.4.12}</p>
+<p>定理 2.4.4 $\Lambda(p,n,m)\sim\prod_{i=1}^{m}u_i$，其中 $u_i\sim B\left(\frac{1}{2}(n+i-p),\frac{1}{2}p\right)$，$i=1,\cdots,m$，相互独立。</p>
+<p>定理 2.4.5 $\Lambda(p,n,m)$ 和 $\Lambda(m,n+m-p,p)$ 有相同的分布。</p>
+</blockquote>
+<h2 id="sec-2">定理 2.4.4 的证明</h2>
+<p>先注意 $\Lambda$ 对 $\Sigma$ 的标度不变性，因此不妨设 $\Sigma=I_p$，这样 $|A|$ 与 $|A+B|$ 都落在干净的形式上。</p>
+<p>设 $\mathbf{X}_{(m\times p)}=(\mathbf{x}_1,\cdots,\mathbf{x}_m)'$ 是来自 $N_p(0,I_p)$ 的数据阵，即 $\mathbf{X}$ 的行是 $N_p(0,I_p)$ 的独立样本，$\mathbf{B}=\mathbf{X}'\mathbf{X}\sim W_p(m,I_p)$。令 $\mathbf{X}_i$ 为 $\mathbf{X}$ 的前 $i$ 行组成的数据阵，记</p>
+<p>$$\mathbf{M}_i=\mathbf{A}+\mathbf{X}_i'\mathbf{X}_i,\qquad i=0,1,\cdots,m.$$</p>
+<p>则 $\mathbf{M}_0=\mathbf{A}$、$\mathbf{M}_m=\mathbf{A}+\mathbf{B}$，且</p>
+<p>$$\mathbf{M}_i=\mathbf{M}_{i-1}+\mathbf{x}_i\mathbf{x}_i'.$$</p>
+<p>把 $\Lambda$ 的分子分母用 $\mathbf{M}_i$ 串起来：</p>
+<p>$$\Lambda(p,n,m)=\frac{|\mathbf{A}|}{|\mathbf{A}+\mathbf{B}|}=\frac{|\mathbf{M}_0|}{|\mathbf{M}_m|}=\prod_{i=1}^{m}\frac{|\mathbf{M}_{i-1}|}{|\mathbf{M}_i|}=\prod_{i=1}^{m}u_i,$$</p>
+<p>其中</p>
+<p>$$u_i=\frac{|\mathbf{M}_{i-1}|}{|\mathbf{M}_i|}=\frac{|\mathbf{M}_{i-1}|}{|\mathbf{M}_{i-1}+\mathbf{x}_i\mathbf{x}_i'|}. \tag{2.4.13}$$</p>
+<p>这一步的关键是把一个 $m$ 行的 Wishart 阵按行逐步加进去，每一步多出一个 $\mathbf{x}_i\mathbf{x}_i'$。</p>
+<h3>各个 $u_i$ 的分布</h3>
+<p>先用 $\mathbf{x}_i$ 与 $\mathbf{M}_{i-1}$ 的独立性把 $u_i$ 的分布定出来。$\mathbf{M}_{i-1}=\mathbf{A}+\mathbf{X}_{i-1}'\mathbf{X}_{i-1}$ 只用到 $\mathbf{X}$ 的前 $i-1$ 行，故与 $\mathbf{x}_i$ 独立。$u_i$ 的形式与定理 2.3.3 完全一样：定理 2.3.3 说，若 $\mathbf{d}\sim N_p(0,I_p)$、$\mathbf{M}_0\sim W_p(m,I_p)$ 且独立，则</p>
+<p>$$\frac{|\mathbf{M}_0|}{|\mathbf{M}_0+\mathbf{d}\mathbf{d}'|}\sim B\left(\frac{1}{2}(m-p+1),\frac{1}{2}p\right).$$</p>
+<p>在 $u_i$ 里，$\mathbf{x}_i$ 扮演 $\mathbf{d}$ 的角色，$\mathbf{M}_{i-1}$ 扮演 $\mathbf{M}_0$ 的角色，而 $\mathbf{M}_{i-1}\sim W_p(n+i-1,I_p)$（$\mathbf{A}\sim W_p(n,I_p)$ 加上 $\mathbf{X}_{i-1}'\mathbf{X}_{i-1}\sim W_p(i-1,I_p)$，由 Wishart 可加性），故 $u_i$ 里的自由度是 $m_{\text{eff}}=n+i-1$。代进定理 2.3.3 的参数，</p>
+<p>$$u_i\sim B\left(\frac{1}{2}\big((n+i-1)-p+1\big),\frac{1}{2}p\right)=B\left(\frac{1}{2}(n+i-p),\frac{1}{2}p\right).$$</p>
+<p>这正是定理 2.4.4 里的参数。</p>
+<h3>各个 $u_i$ 的独立性</h3>
+<p>这一步用定理 2.3.5。定理 2.3.5 说，$\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与 $\mathbf{M}_0+\mathbf{d}\mathbf{d}'$ 独立。而</p>
+<p>$$u_i=\frac{|\mathbf{M}_{i-1}|}{|\mathbf{M}_{i-1}+\mathbf{x}_i\mathbf{x}_i'|}=\frac{1}{1+\mathbf{x}_i'\mathbf{M}_{i-1}^{-1}\mathbf{x}_i},$$</p>
+<p>右端是 $\mathbf{x}_i'\mathbf{M}_{i-1}^{-1}\mathbf{x}_i$ 的函数，故 $u_i$ 与 $\mathbf{M}_i=\mathbf{M}_{i-1}+\mathbf{x}_i\mathbf{x}_i'$ 独立。</p>
+<p>再看 $u_i$ 与后面那些 $u_j$（$j&gt;i$）的关系。$u_i$ 是 $\mathbf{M}_{i-1}$ 与 $\mathbf{x}_i$ 的函数，而 $\mathbf{M}_{i-1}$、$\mathbf{x}_i$ 与 $\mathbf{x}_{i+1},\cdots,\mathbf{x}_m$ 独立，于是 $u_i$ 与 $\mathbf{x}_{i+1},\cdots,\mathbf{x}_m$ 独立，也就与它们生成的 $\mathbf{M}_{i+1},\cdots,\mathbf{M}_m$ 独立。对任意 $j=i+1,\cdots,m$，</p>
+<p>$$\mathbf{M}_{i+j}=\mathbf{M}_i+\sum_{k=1}^{j}\mathbf{x}_{i+k}\mathbf{x}_{i+k}',$$</p>
+<p>它由 $\mathbf{M}_i$ 与 $\mathbf{x}_{i+1},\cdots,\mathbf{x}_{i+j}$ 决定，因此 $u_i$ 与 $\mathbf{M}_{i+1},\cdots,\mathbf{M}_m$ 独立，从而与 $u_{i+1},\cdots,u_m$ 独立。</p>
+<p>逐个 $i$ 推下去，$u_1,\cdots,u_m$ 相互独立。定理 2.4.4 得证。</p>
+<h2 id="sec-3">定理 2.4.5 的证明</h2>
+<p>定理 2.4.5 用的是定理 2.4.2 的对称性。记定义 2.4.2 里 $\mathbf{A}^{-1}\mathbf{B}$ 的特征值为 $\tilde{\phi}_1\geqslant\cdots\geqslant\tilde{\phi}_p$，令 $k=\min(m,p)$ 为非零特征值个数。$\mathbf{A}^{-1}\mathbf{B}$ 的特征值与 $I+\mathbf{A}^{-1}\mathbf{B}$ 的特征值逐项相差 $1$，故 $1+\tilde{\phi}_1\geqslant\cdots\geqslant 1+\tilde{\phi}_p$ 是 $I+\mathbf{A}^{-1}\mathbf{B}$ 的特征值，其中不等于 $1$ 的有 $k$ 个。行列式等于特征值之积，于是</p>
+<p>$$\Lambda(p,n,m)=|I+\mathbf{A}^{-1}\mathbf{B}|^{-1}=\prod_{i=1}^{p}(1+\tilde{\phi}_i)^{-1}=\prod_{i=1}^{k}(1+\tilde{\phi}_i)^{-1}, \tag{2.4.14}$$</p>
+<p>最后一步把那些 $\tilde{\phi}_i=0$ 的因子（对应 $1+\tilde{\phi}_i=1$）丢掉了，不影响乘积。</p>
+<p>由推论 2.4.1，$\tilde{\psi}(p,n,m)$ 与 $\tilde{\psi}(m,n+m-p,p)$ 有相同的分布。$\Lambda(p,n,m)$ 是 $\tilde{\phi}_1,\cdots,\tilde{\phi}_p$ 的非零部分的一个函数（就是 (2.4.14) 那个连乘），$\Lambda(m,n+m-p,p)$ 是另一组非零特征值的同一个函数。两组特征值联合分布相同，作为同一函数也就有相同的分布。定理 2.4.5 得证。</p>
+<h2 id="sec-4">数字验算</h2>
+<h3>例一：$p=2$ 的乘积分解</h3>
+<p>取 $p=2$、$n=8$、$m=6$。定理 2.4.4 说 $\Lambda(2,8,6)\sim\prod_{i=1}^{6}u_i$，其中</p>
+<p>$$u_i\sim B\left(\frac{1}{2}(8+i-2),\frac{1}{2}\cdot 2\right)=B\left(\frac{i+6}{2},1\right),\qquad i=1,\cdots,6.$$</p>
+<p>抽 $400000$ 次，每次生成 $\mathbf{A}\sim W_2(8,I_2)$、$\mathbf{B}\sim W_2(6,I_2)$，算 $\Lambda=\dfrac{|\mathbf{A}|}{|\mathbf{A}+\mathbf{B}|}$；另一路用六个独立的 $B\left(\frac{i+6}{2},1\right)$ 抽样相乘。两路的样本均值与方差：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>$\Lambda$ 直接抽样</th>
+<th>六因子乘积抽样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均值</td>
+<td>$0.3076$</td>
+<td>$0.3076$</td>
+</tr>
+<tr>
+<td>方差</td>
+<td>$0.0207$</td>
+<td>$0.0207$</td>
+</tr>
+</tbody>
+</table>
+<p>两路完全吻合。</p>
+<h3>例二：六因子期望的解析核对</h3>
+<p>$B(a,1)$ 的期望是 $\dfrac{a}{a+1}$，故</p>
+<p>$$E\Lambda=\prod_{i=1}^{6}\frac{(i+6)/2}{(i+6)/2+1}=\frac{3.5}{4.5}\cdot\frac{4}{5}\cdot\frac{4.5}{5.5}\cdot\frac{5}{6}\cdot\frac{5.5}{6.5}\cdot\frac{6}{7}.$$</p>
+<p>逐项是 $0.7778$、$0.8000$、$0.8182$、$0.8333$、$0.8462$、$0.8571$。连乘得 $0.3077$，与例一直接抽样的 $0.3076$ 一致。注意每个因子都小于 $1$，六个连乘把结果压到 $\dfrac13$ 上下，只取前两个因子会得到 $0.6222$，与真实值差出一倍。</p>
+<h3>例三：定理 2.4.5 的对称性</h3>
+<p>取 $p=2$、$n=8$、$m=6$。定理 2.4.5 说 $\Lambda(2,8,6)$ 与 $\Lambda(6,8+6-2,2)=\Lambda(6,12,2)$ 同分布。第二组里 $\mathbf{A}'\sim W_6(12,I)$、$\mathbf{B}'\sim W_6(2,I)$，两者都是 $6\times 6$ 阵，$\mathbf{B}'$ 的秩只有 $2$。抽 $400000$ 次直接按定义 $|\mathbf{A}'|/|\mathbf{A}'+\mathbf{B}'|$ 算，得均值 $0.3079$、方差 $0.0206$，与例一的 $0.3076$、$0.0207$ 吻合。这一条说明参数换过以后分布确实不动。</p>
+<h2 id="sec-5">对拍</h2>
+<p>四方核对 $\Lambda$ 的期望。定理 2.4.4 的六因子连乘算出 $0.3077$、六因子抽样算得 $0.3076$、直接按定义抽样算得 $0.3076$、用定理 2.4.5 换参数后算得 $0.3079$，四者一致。</p>
+<p>对拍中查出的主要是两件事。第一件是六因子里 $i$ 与自由度的对应。定理 2.4.4 的 $i$ 从 $1$ 走到 $m$，第 $i$ 个参数是 $\frac{1}{2}(n+i-p)$，初稿把 $i$ 当成了 $i-1$，写成 $\frac{1}{2}(n+i-1-p)$。用 $m=1$ 的特例一核就露馅：$m=1$ 时定理给 $u_1\sim B\left(\frac{1}{2}(n+1-p),\frac{1}{2}p\right)$，这正是定理 2.3.3 的参数，而 $i=1$ 时 $\frac{1}{2}(n+i-p)=\frac{1}{2}(n+1-p)$ 才对得上，写成 $i-1$ 会差一个 $\frac{1}{2}$，抽样均值随之偏离 $0.05$ 以上。</p>
+<p>第二件是直接算 $\Lambda$ 时 $|\mathbf{A}+\mathbf{B}|$ 与 $\prod_i(1+\tilde\phi_i)$ 的对应。$\Lambda$ 的定义式里分母是 $|\mathbf{A}+\mathbf{B}|$，初稿一度按 $\prod_i(1+\tilde\phi_i)^{-1}$ 算，其中 $\tilde\phi_i$ 是 $\mathbf{A}^{-1}\mathbf{B}$ 的特征值，这一条本身没错，但当 $m&lt;p$ 时 $\mathbf{A}^{-1}\mathbf{B}$ 有 $p-m$ 个零特征值，对应的因子 $1+\tilde\phi_i=1$ 要丢掉，否则会多乘一圈 $1$ 之外的量。例三里 $\mathbf{B}'$ 的秩 $2$，非零特征值只有 $2$ 个，剩下的 $4$ 个因子都是 $1$，丢掉它们才得到 $0.3079$。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.1-%CE%A6-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E6%80%A7%E8%B4%A8.html" title="证明过程 2.4.1 Φ 统计量的性质">← 证明过程 2.4.1 Φ 统计量的性质</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.3-%E5%A4%9A%E5%85%83-Beta-%E5%AF%86%E5%BA%A6%E7%9A%84%E6%8E%A8%E5%AF%BC.html" title="证明过程 2.4.3 多元 Beta 密度的推导">证明过程 2.4.3 多元 Beta 密度的推导 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

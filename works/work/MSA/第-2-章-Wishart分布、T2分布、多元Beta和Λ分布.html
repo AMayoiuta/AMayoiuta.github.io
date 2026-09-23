@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 第 2 章 Wishart分布、T2分布、多元Beta和Λ分布">
+  <title>第 2 章 Wishart分布、T2分布、多元Beta和Λ分布 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">2.1 正态向量的二次型</a></li>
+          <li><a href="#sec-2">2.2 Wishart 分布及其性质</a></li>
+          <li><a href="#sec-3">2.3 Hotelling $T^2$ 分布</a></li>
+          <li><a href="#sec-4">2.4 多元 Beta 分布及有关统计量</a></li>
+  </ol>
+</nav>
+<h1>第 2 章 Wishart 分布、$T^2$ 分布、多元 Beta 和 $\Lambda$ 分布</h1>
+<p>第 1 章把随机向量与多元正态分布这套基础铺完了，接下来的问题自然是：从正态总体里抽出样本，我们能造出哪些统计量，它们各服从什么分布。一元情形里这个问题的答案是 $\chi^2$、$t$、$F$ 与 Beta 四族分布，它们支撑起了后面所有的区间估计与假设检验。多元情形有一份对应的清单，只是每一族都换成了矩阵或向量版本：标量二次型 $x'Ax$ 对应的仍是 $\chi^2$ 分布，样本离差阵对应的换成了 Wishart 分布，$t^2$ 对应 Hotelling $T^2$ 分布，方差比对应的换成 Wilks $\Lambda$ 分布，Beta 分布则推广成多元 Beta。这一章把这几族分布的定义与性质一个一个立起来。</p>
+<p>本章的课件是杨建峰老师 2026 年的版本，共 52 页，分四节，与张润楚书第 2 章的 §2.1 至 §2.4 逐节对应。课件上的公式编号与张润楚书依旧完全一致，(2.1.1) 就是张润楚书上的 (2.1.1)，(2.4.6) 就是书上的 (2.4.6)，所以笔记里凡引用一个编号，翻到张润楚书的同一处就能找到。两本参考书的分工在这一章有点变化。张润楚书这一章写得比课件厚，§2.5 是一整节附注，把定理 2.2.1 与定理 2.4.1 的证明、以及最大根统计量都收了进去，其中前两份正是课件写着"证见本章的附录"而没展开的推导。李高荣书把同一批内容放在第 4 章，编号另起一套，定理一律编成"性质 4.x.x"，另外多给了非中心 Wishart 的定义、Bartlett 分解以及 Wilks 分布在小 $p$、小 $m$ 下化归 $F$ 分布的几条换算，这几样课件都没有。</p>
+<p>课件与两本参考书都是他人的出版物，只在本地留档，不随本笔记一并分发，所以这一篇里没有附任何原件。底下每一处引用都写明了页码，写法是"课件第 X 页""张润楚书第 X 页""李高荣书第 X 页"。这一章的 slide 号与 PDF 页号一一对应，没有第 1 章那种分段错位，引用第 X 页就是第 X 页。课件第 9 页夹了一篇文献的首页截图，是罗玉芳《正态变量的二次型的数字特征》一文的开头，对应正文里求二次型一二阶矩的那几步；那页本身不是讲义内容，翻到可以径直跳过。</p>
+<p>有两处编号上的空缺要提前交代，免得对照教材时以为漏印。课件第 33 页是定理 2.2.8，翻过去直接就是第 34 页的定理 2.2.10，中间少了一条定理 2.2.9。张润楚书第 23 页有这一条，是矩阵形式的 Cochran 定理，连同它的狭义推论 2.2.4，课件整条删去没有讲，本书把它们补在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.1-%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F%E7%9A%84-Cochran-%E5%AE%9A%E7%90%86.html">证明过程 2.2.1 矩阵形式的 Cochran 定理</a> 里。另一处是公式编号 (2.2.4)，课件上也找不到，它出现在张润楚书第 27 页，是定理 2.2.11 证明途中用到的 $(\mathbf{m}^{pp})^{-1}$ 的分布。这两处的处理办法与第 1 章一致，凡课件略过而教材补上的地方，证明写进 <code>proof/</code>，正文只在相应位置留一句提示。</p>
+<hr>
+<h2 id="sec-1">2.1 正态向量的二次型</h2>
+<p>这一节要回答的问题是：正态向量 $\mathbf{x}$ 的二次型 $\mathbf{x}'A\mathbf{x}$ 服从什么分布。答案的形式很干净，二次型服从（非中心）$\chi^2$ 分布当且仅当 $A$ 满足某个与协差阵有关的幂等条件，而多个二次型之间相互独立，也可以用矩阵乘积为零这件事来刻画。Cochran 定理是这一节的总结，它把"分解成若干个独立卡方分量"这件事的形式条件一次讲完。</p>
+<p>课件第 3 页先列了四条预备知识，都是下面要用到的一元结论：$x_1,\cdots,x_n$ 独立同分布于 $N(0,\sigma^2)$ 时 $\sum_{i=1}^n x_i^2\sim\sigma^2\chi_n^2$；各 $x_i$ 独立但分别服从 $N(\mu_i,\sigma^2)$ 时 $\sum_{i=1}^n x_i^2\sim\sigma^2\chi_n^2(\lambda_0)$，非中心参数 $\lambda_0=\sum_{i=1}^n\mu_i^2/\sigma^2$；以及 $\chi_r^2$ 与 $\chi_r^2(\lambda)$ 的特征函数分别是 $(1-2it)^{-r/2}$ 与</p>
+<p>$$(1-2it)^{-r/2}\exp\left\{\frac{it\lambda}{1-2it}\right\}.$$</p>
+<p>第四条是定理 2.1.2 的入口，第三条是定理 2.1.1 的入口。后面所有的推导都靠特征函数做，理由是二次型的分布直接算密度很麻烦，而它的特征函数有封闭形式。</p>
+<h3>2.1.1 标准正态向量的二次型</h3>
+<p>设随机向量 $\mathbf{x}\sim N_p(0,I_p)$，$A$ 为 $p$ 阶对称阵，考虑二次型 $y=\mathbf{x}'A\mathbf{x}$ 的分布。先来计算它的特征函数。由谱分解有</p>
+<p>$$A=\Gamma\Lambda\Gamma',$$</p>
+<p>其中 $\Gamma$ 为正交阵，$\Lambda=\operatorname{diag}\{\lambda_1,\cdots,\lambda_r,0,\cdots,0\}$，$\lambda_1,\cdots,\lambda_r$ 为 $A$ 的非零特征值，$r=\operatorname{rk}(A)$。记 $\mathbf{z}=\Gamma'\mathbf{x}$，正交变换下 $\mathbf{z}\sim N_p(0,I_p)$ 仍成立，于是</p>
+<p>$$y=\mathbf{x}'A\mathbf{x}=\mathbf{z}'\Lambda\mathbf{z}=\sum_{j=1}^{r}\lambda_j z_j^2.$$</p>
+<p>这一步是整节的支点。它把二次型化成了一组独立标准正态变量平方的加权和，权就是 $A$ 的特征值。既然 $z_j^2\sim\chi_1^2$ 且各 $z_j$ 独立，由特征函数的乘法性质得</p>
+<p>$$\phi_y(t)=Ee^{ity}=Ee^{it\sum_{j=1}^r\lambda_j z_j^2}=\prod_{j=1}^r\phi_{z_j^2}(t\lambda_j)=\prod_{j=1}^r(1-2it\lambda_j)^{-1/2}=|I-2itA|^{-1/2}, \tag{2.1.1}$$</p>
+<p>最后一个等式是因为 $|I-2itA|=|\Gamma||I-2it\Lambda||\Gamma'|=\prod_{j=1}^r(1-2it\lambda_j)$。这个结果只依赖 $A$ 本身，与 $\Gamma$ 的取法无关。</p>
+<p>有了 (2.1.1)，定理 2.1.1 的证明变成一次系数比较。</p>
+<p>定理 2.1.1 设 $\mathbf{x}\sim N_p(0,I_p)$，$y=\mathbf{x}'A\mathbf{x}$，$A$ 为对称阵，则</p>
+<p>$$y\sim\chi_s^2\iff A^2=A,\ s=\operatorname{rk}(A).$$</p>
+<p>证。由上推导，$y$ 的特征函数为 $\prod_{j=1}^r(1-2it\lambda_j)^{-1/2}$。一个自由度为 $s$ 的 $\chi^2$ 分布的特征函数是 $(1-2it)^{-s/2}$，因此</p>
+<p>$$y\sim\chi_s^2\iff\prod_{j=1}^r(1-2it\lambda_j)^{-1/2}=(1-2it)^{-s/2}.$$</p>
+<p>两边都是 $t$ 的多项式，恒等就必须各项系数相等，比下来得 $r=s$ 且 $\lambda_j=1$，$j=1,\cdots,r$。代回去有 $\Lambda=\begin{pmatrix}I_r&amp;0\\0&amp;0\end{pmatrix}$，于是</p>
+<p>$$A=\Gamma\Lambda\Gamma'=\Gamma\Lambda\Gamma'\Gamma\Lambda\Gamma'=A^2,$$</p>
+<p>定理得证。</p>
+<p>系数比较这一步值得停一下。它看上去只是"多项式恒等则系数相等"这句老话，但正因为 $t$ 的多项式恒等是唯一的分解，特征函数才能反过来锁定分布。特征函数与分布函数一一对应这件事，是整节所有"$\iff$"的来源。</p>
+<p>顺带一提，比较系数时只用到 $r=s$ 与 $\lambda_j=1$，用的是 $t\to0$ 展开的首项与重根数，并不需要用整个多项式。课件第 6 页写的"通过系数比较"就是这个意思。</p>
+<p>定理 2.1.1 的判据在实际中常有人和 $A^2=A$ 混淆，二者的差别可以代入具体矩阵看得很清楚，一正一反两个算例见 <a class="wikilink" href="eg.2.1.1-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E6%88%90%E4%B8%BA%E5%8D%A1%E6%96%B9%E7%9A%84%E5%88%A4%E5%AE%9A.html">eg.2.1.1 二次型成为卡方的判定</a>。</p>
+<h3>2.1.2 一般正态向量的二次型</h3>
+<p>把 $\mathbf{x}$ 的分布从 $N_p(0,I_p)$ 放宽到 $N_p(\boldsymbol{\mu},\Sigma)$，结论要多带一个非中心参数。</p>
+<p>定理 2.1.2 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$\Sigma&gt;0$，$A$ 为对称阵，则</p>
+<p>$$\mathbf{x}'A\mathbf{x}\sim\chi_r^2(\lambda)\iff A=A\Sigma A,\ r=\operatorname{rk}(A)\ \text{并且}\ \lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}.$$</p>
+<p>课件第 7 页把这条定理的证明标作"留作练习（习题 2.1）"，只给了一句提示：用非中心 $\chi_r^2(\lambda)$ 分布的特征函数，做法与定理 2.1.1 类似。张润楚书第 9 页的处理相同，也是留作练习。这条证明本身不长，关键是先做一次白化把 $\Sigma$ 消掉，再复用定理 2.1.1 的系数比较。完整推导见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.1-%E4%B8%80%E8%88%AC%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E5%88%86%E5%B8%83.html">证明过程 2.1.1 一般正态向量二次型的分布</a>，那里还带了两个数字算例，一个让条件成立、一个让它不成立，用来说明 $A=A\Sigma A$ 与 $A^2=A$ 的区别在哪里。</p>
+<p>定理 2.1.3 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$A$ 为对称阵，则</p>
+<p>$$E(\mathbf{x}'A\mathbf{x})=\operatorname{tr}A\Sigma+\boldsymbol{\mu}'A\boldsymbol{\mu},$$</p>
+<p>$$\operatorname{Var}(\mathbf{x}'A\mathbf{x})=2\operatorname{tr}(A\Sigma)^2+4\boldsymbol{\mu}'A\Sigma A\boldsymbol{\mu},$$</p>
+<p>$$\operatorname{Cov}(\mathbf{x},\mathbf{x}'A\mathbf{x})=2\Sigma A\boldsymbol{\mu}.$$</p>
+<p>这三条是二次型的一二阶矩。第三条给出二次型与 $\mathbf{x}$ 自身的协方差，它在后面判断二次型与线性型是否独立时会反复用到。第一条第 (a) 款在第 1 章讲一般随机向量性质时已经证过，课件第 7 页注明"在 §1.1 对一般随机向量的性质中已给出"，这里直接引用。</p>
+<p>第 (b) 款的推导是全节最需耐心的一段。把 Var 按定义展开，</p>
+<p>$$\operatorname{Var}(\mathbf{x}'A\mathbf{x})=E[\mathbf{x}'A\mathbf{x}-E(\mathbf{x}'A\mathbf{x})]^2=E[\mathbf{x}'A\mathbf{x}-\operatorname{tr}(A\Sigma)-\boldsymbol{\mu}'A\boldsymbol{\mu}]^2=E\left[\sum_{i,j}a_{ij}(\mathbf{x}_i\mathbf{x}_j-\sigma_{ij}-\mu_i\mu_j)\right]^2,$$</p>
+<p>中间一步把标量写成迹，再用 $\operatorname{tr}A(\mathbf{xx}'-\Sigma-\boldsymbol{\mu}\boldsymbol{\mu}')$ 把它摊成双重和。展开这个平方会得到四阶矩，于是需要两条用特征函数求得的矩公式：</p>
+<p>$$E(\mathbf{x}_i-\mu_i)(\mathbf{x}_j-\mu_j)(\mathbf{x}_k-\mu_k)=0,$$</p>
+<p>$$E(\mathbf{x}_i-\mu_i)(\mathbf{x}_j-\mu_j)(\mathbf{x}_k-\mu_k)(\mathbf{x}_l-\mu_l)=\sigma_{ij}\sigma_{kl}+\sigma_{ik}\sigma_{jl}+\sigma_{il}\sigma_{jk}.$$</p>
+<p>前一条说三阶中心矩为零，这正是正态分布对称性的体现；后一条是正态的四阶矩分解，三个乘积项分别对应把四个指标两两配对的三种方式。把这两条代回去整理，就得到 (b) 的表达式。</p>
+<p>第 (c) 款走一遍也有好处，它展示了怎么把中心化用得干净：</p>
+<p>$$\operatorname{Cov}(\mathbf{x},\mathbf{x}'A\mathbf{x})=E\{(\mathbf{x}-\boldsymbol{\mu})[\mathbf{x}'A\mathbf{x}-\boldsymbol{\mu}'A\boldsymbol{\mu}-\operatorname{tr}(A\Sigma)]\}=E\{(\mathbf{x}-\boldsymbol{\mu})[(\mathbf{x}-\boldsymbol{\mu})'A(\mathbf{x}-\boldsymbol{\mu})+2(\mathbf{x}-\boldsymbol{\mu})'A\boldsymbol{\mu}-\operatorname{tr}(A\Sigma)]\}=2E\{(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})'A\boldsymbol{\mu}\}=2\Sigma A\boldsymbol{\mu}.$$</p>
+<p>第二行把 $\mathbf{x}'A\mathbf{x}$ 在 $\boldsymbol{\mu}$ 处展开成三项，其中第一项是纯二次型，第三项是常数。夹在其中的一次项 $2(\mathbf{x}-\boldsymbol{\mu})'A\boldsymbol{\mu}$ 是唯一与 $\mathbf{x}-\boldsymbol{\mu}$ 有非零协方差的部分，另两项一个含三阶矩为零、一个与 $\mathbf{x}-\boldsymbol{\mu}$ 的期望为零，都消掉了。</p>
+<h3>2.1.3 二次型的独立性及 Cochran 定理</h3>
+<p>这一小节换一个方向，不问单个二次型服从什么分布，改问两个二次型什么时候独立。</p>
+<p>定理 2.1.4 设 $\mathbf{x}\sim N_p(0,I_p)$，$A_1,A_2$ 为对称幂等阵，则 $\mathbf{x}'A_1\mathbf{x}$ 和 $\mathbf{x}'A_2\mathbf{x}$ 独立的充分必要条件是 $A_1A_2=0$。</p>
+<p>证。先看充分性。因为 $\mathbf{x}'A_i\mathbf{x}=(A_i\mathbf{x})'A_i\mathbf{x}$，把二次型写成了 $A_i\mathbf{x}$ 的函数，于是只要 $A_1\mathbf{x}$ 与 $A_2\mathbf{x}$ 独立，二次型就独立。而两个正态向量的独立性由协方差刻画，$A_1A_2=0$ 时 $\operatorname{Cov}(A_1\mathbf{x},A_2\mathbf{x})=A_1A_2'=A_1A_2=0$，充分性得证。</p>
+<p>必要性麻烦一些。由 $A_1,A_2$ 的对称幂等性，定理 2.1.1 给出 $\mathbf{x}'A_i\mathbf{x}\sim\chi_{r_i}^2$，$r_i=\operatorname{rk}(A_i)$。既然两者独立，$\chi^2$ 分布的可加性给出</p>
+<p>$$\mathbf{x}'(A_1+A_2)\mathbf{x}=\mathbf{x}'A_1\mathbf{x}+\mathbf{x}'A_2\mathbf{x}\sim\chi_{r_1+r_2}^2.$$</p>
+<p>再用一次定理 2.1.1，知 $A_1+A_2$ 幂等，即 $(A_1+A_2)^2=A_1+A_2$，展开得 $A_1A_2+A_2A_1=0$。接下来这一步是技巧所在：用 $A_1$ 分别左乘和右乘这个等式，借 $A_1$ 的幂等性得</p>
+<p>$$A_1A_2+A_1A_2A_1=0,\qquad A_1A_2A_1+A_2A_1=0,$$</p>
+<p>两式相减立刻有 $A_1A_2A_1=0$，代回第一式得 $A_1A_2=0$。证毕。</p>
+<p>这里的关键是"可加性"这一步用到了独立性，方向不能反过来。独立性给的是和的分布形式，和的分布形式又反过来约束了矩阵的乘积结构，链条是这样闭合的。</p>
+<p>推论 2.1.1 把 $\Sigma$ 一般化后的独立性条件给出来。</p>
+<p>推论 2.1.1 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$\Sigma&gt;0$，二次型 $\mathbf{x}'A_1\mathbf{x}$ 和 $\mathbf{x}'A_2\mathbf{x}$ 服从 $\chi^2$ 分布，则两者独立的充要条件是 $A_1\Sigma A_2=0$。</p>
+<p>证明的思路与定理 2.1.4 平行。充分性仍走协方差：$A_1\Sigma A_2=0$ 意味着 $A_1\mathbf{x}$ 与 $A_2\mathbf{x}$ 独立，于是二次型独立。必要性则由定理 2.1.2 先把条件翻译成 $A_1=A_1\Sigma A_1$、$A_2=A_2\Sigma A_2$，再由独立性与 $\chi^2$ 可加性得 $\mathbf{x}'(A_1+A_2)\mathbf{x}\sim\chi_{r_1+r_2}^2(\lambda_1+\lambda_2)$，其中 $r_i=\operatorname{rk}(A_i)$，$\lambda_i=\boldsymbol{\mu}'A_i\boldsymbol{\mu}$，同时还有 $A_1+A_2=(A_1+A_2)\Sigma(A_1+A_2)$。最后仿照定理 2.1.4 的做法，两次左乘右乘就能提出 $A_1\Sigma A_2=0$。课件第 12 至 13 页把这两步压缩得很短，展开的写法与定理 2.1.4 逐字对应，读起来比课件的省略版本容易。</p>
+<p>至此得到的条件都要求二次型本身服从 $\chi^2$ 分布。去掉这个要求，就是 Cochran 定理要处理的情形。</p>
+<p>定理 2.1.5 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},I_p)$，又 $A_i\ (i=1,\cdots,k)$ 为对称阵，$A=\sum_{i=1}^k A_i$，考虑以下四个条件：</p>
+<p>(a) $\mathbf{x}'A_i\mathbf{x}\sim\chi_{r_i}^2(\lambda_i)$，$i=1,\cdots,k$，其中 $r_i=\operatorname{rk}(A_i)$，$\lambda_i=\boldsymbol{\mu}'A_i\boldsymbol{\mu}$；</p>
+<p>(b) $\mathbf{x}'A_i\mathbf{x}$，$i=1,\cdots,k$，相互独立；</p>
+<p>(c) $\mathbf{x}'A\mathbf{x}\sim\chi_r^2(\lambda)$，其中 $r=\sum_{i=1}^k r_i$，$\lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}$；</p>
+<p>(d) $\operatorname{rk}(A)=\sum_{i=1}^k\operatorname{rk}(A_i)$。</p>
+<p>则 (a)、(b)、(c) 中任意两者可推出四者中的其他两者，(c)、(d) 可推出 (a)、(b)。</p>
+<p>课件的证明只有一句"（略）"，说明它是附录 A 中定理 A.3.5 的代数形式的翻版，"只要注意那里条件 (b) 中的 $\operatorname{rk}(A_i^2)=\operatorname{rk}(A_i)$ 在这里是显然成立的，因为这里假定了 $A_i$ 为对称阵，从而 $\mathcal{M}(A_i^2)=\mathcal{M}(A_iA_i')=\mathcal{M}(A_i)$"。这段话点出了对称性在这里的作用，把条件中的秩限制自动满足了。展开的证明见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-Cochran-%E5%AE%9A%E7%90%86%E7%9A%84%E5%8F%A6%E4%B8%80%E5%8D%8A.html">证明过程 2.1.2 Cochran 定理的另一半</a>，做法是从 (c)、(d) 出发，用对称阵的秩加法性质</p>
+<p>$$\operatorname{rk}(A+B)=\operatorname{rk}(A)+\operatorname{rk}(B)\iff\mathcal{M}(A)\cap\mathcal{M}(B)=\{0\}$$</p>
+<p>逐层把 $A$ 拆成 $A_i$ 的和，再用定理 2.1.1 与 2.1.4 收尾。</p>
+<p>推论 2.1.2 是它最常用的特例，早期意义上的 Cochran 定理指的就是这一条。</p>
+<p>推论 2.1.2 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},I_p)$，$\mathbf{x}'\mathbf{x}=\sum_{i=1}^k\mathbf{x}'A_i\mathbf{x}$，$A_i$ 为对称阵，则</p>
+<p>$$\mathbf{x}'A_i\mathbf{x}\sim\chi_{r_i}^2(\lambda_i)\ \text{且相互独立}\iff\sum_{i=1}^k\operatorname{rk}(A_i)=p.$$</p>
+<p>证。只要注意 $\mathbf{x}'\mathbf{x}\sim\chi_p^2(\lambda)$，其中 $\lambda=\boldsymbol{\mu}'\boldsymbol{\mu}$，于是定理 2.1.5 中的条件 (c) 已经满足，由该定理直接得此推论。注意这里 (c) 之所以自动满足，是因为 $A=\sum A_i=I_p$ 时 $\mathbf{x}'A\mathbf{x}=\mathbf{x}'\mathbf{x}$ 本身就是卡方，而 $r=\operatorname{rk}(I_p)=p=\sum_i r_i$ 恰好就是条件 (d)。所以推论的条件 $\sum_i r_i=p$ 实际上是在补条件 (d)。</p>
+<p>课件第 15 页有一句话说得很准：这个推论是狭义意义下的 Cochran 定理，"而定理 2.1.5 以及下面的定理 2.1.9 都是这种初始形式的推广，我们把这一类的定理都叫做 Cochran 定理"。也就是说 Cochran 定理并非单独一条定理，而是一族把"二次型分解成独立卡方分量"的形式条件讲清楚的命题。一个 $p=3$ 的三块分解算例，连同秩和满足而乘积不为零的反例，见 <a class="wikilink" href="eg.2.1.2-Cochran-%E5%88%86%E8%A7%A3%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%89%E5%9D%97%E4%BE%8B%E5%AD%90.html">eg.2.1.2 Cochran 分解的一个三块例子</a>。</p>
+<h3>2.1.4 二次型和线性型的独立性</h3>
+<p>前一小节处理两个二次型之间的关系，这一小节把其中一个换成线性型 $P\mathbf{x}$。</p>
+<p>定理 2.1.6 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$\Sigma&gt;0$，$A$ 为 $p$ 阶对称阵，$P$ 为 $k\times p$ 阶阵，$\operatorname{rk}(P)=k$，二次型 $\mathbf{x}'A\mathbf{x}$ 服从 $\chi^2$ 分布，则 $\mathbf{x}'A\mathbf{x}$ 与线性型 $P\mathbf{x}$ 独立 $\iff P\Sigma A=0$。</p>
+<p>证明走奇异值分解。考虑矩阵 $P\Sigma^{1/2}$ 的奇异值分解 $P\Sigma^{1/2}=U\Lambda V'$，其中 $\Lambda$ 为正数元对角阵，$U'U=I$，$V'V=I$。令 $\mathbf{z}=\Sigma^{-1/2}\mathbf{x}$，则 $\mathbf{z}\sim N_p(\Sigma^{-1/2}\boldsymbol{\mu},I_p)$，且 $V'\mathbf{z}\sim N_k(V'\Sigma^{-1/2}\boldsymbol{\mu},I_k)$，于是 $\mathbf{z}'VV'\mathbf{z}\sim\chi_k^2(\lambda_0)$，$\lambda_0=\boldsymbol{\mu}'\Sigma^{-1/2}VV'\Sigma^{-1/2}\boldsymbol{\mu}$。</p>
+<p>先证必要性。假设 $\mathbf{x}'A\mathbf{x}$ 与 $P\mathbf{x}$ 独立，即 $\mathbf{z}'\Sigma^{1/2}A\Sigma^{1/2}\mathbf{z}$ 与 $P\Sigma^{1/2}\mathbf{z}=U\Lambda V'\mathbf{z}$ 独立。$U$ 有左逆、$\Lambda$ 可逆，从这里可以推得前者与 $V'\mathbf{z}$ 的函数 $\mathbf{z}'VV'\mathbf{z}$ 独立，再用定理 2.1.4 得 $VV'\Sigma^{1/2}A\Sigma^{1/2}=0$。用 $V'$ 左乘得 $V'\Sigma^{1/2}A=0$，再用 $U\Lambda$ 左乘它，左边就是 $U\Lambda V'\Sigma^{1/2}A=P\Sigma A$，于是 $P\Sigma A=0$。</p>
+<p>再证充分性。若 $P\Sigma A=0$，由上述分解即有 $V'\Sigma^{1/2}A=0$。由推论 1.2.3 知 $V'\mathbf{z}$ 与 $A\Sigma^{1/2}\mathbf{z}$ 独立，于是 $U\Lambda V'\mathbf{z}=P\mathbf{x}$ 与 $\mathbf{z}'\Sigma^{1/2}A\Sigma A\Sigma^{1/2}\mathbf{z}$ 独立，即 $P\mathbf{x}$ 与 $\mathbf{x}'A\mathbf{x}$ 独立。课件第 17 页另附了一句更短的充分性写法：由 $P\Sigma A=0$ 可推出 $A\mathbf{x}$ 与 $P\mathbf{x}$ 独立，从而 $\mathbf{x}'A\mathbf{x}$ 与 $P\mathbf{x}$ 独立。这一句走的是协方差，绕过了分解，但只给出充分性。</p>
+<p>奇异值分解这一步的作用是把 $\Sigma$ 的"形状"和 $P$ 的方向分开：$\Sigma^{1/2}$ 先把数据白化，$V$ 再把 $P$ 的作用方向旋到坐标轴上，$\Lambda$ 是这些方向上的拉伸倍数。条件 $P\Sigma A=0$ 说的就是拉伸方向与 $A$ 的作用范围正交。</p>
+<h3>2.1.5 一般二次型有关结果</h3>
+<p>前面几条定理都要求二次型服从 $\chi^2$ 分布。去掉这个要求，独立性条件会放宽一些。</p>
+<p>定理 2.1.7 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$A$、$B$ 为对称阵，则对一切 $\boldsymbol{\mu}$，$\mathbf{x}'A\mathbf{x}$ 与 $\mathbf{x}'B\mathbf{x}$ 独立 $\iff A\Sigma B=B\Sigma A=0$。</p>
+<p>定理 2.1.8 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$A$ 为 $p$ 阶对称阵，$B$ 为 $q\times p$ 阶阵，则对一切 $\boldsymbol{\mu}$，$\mathbf{x}'A\mathbf{x}$ 与 $B\mathbf{x}$ 独立 $\iff B\Sigma A=0$。</p>
+<p>这两条的证明课件第 18 页标作"留作练习（见习题 2.2）"，张润楚书第 18 页同样留作练习。注意这里的"对一切 $\boldsymbol{\mu}$"是必要条件的一部分，意思是独立性要在所有均值向量上都成立，而不只是某一个 $\boldsymbol{\mu}$ 处。正因为要对一切 $\boldsymbol{\mu}$ 成立，条件才能从 $\chi^2$ 情形下的 $A\Sigma A=A$ 一类幂等要求放松成一个纯粹的正交性条件。证明见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.3-%E4%B8%80%E8%88%AC%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E7%8B%AC%E7%AB%8B%E6%80%A7.html">证明过程 2.1.3 一般二次型的独立性</a>。</p>
+<p>定理 2.1.9 是把 Cochran 定理推广到一般协差阵的情形，课件第 18 页注了一句"（可略）"。</p>
+<p>定理 2.1.9 设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$\Sigma&gt;0$，$A_i$ 为对称阵，$\operatorname{rk}(A_i)=r_i$，$i=1,\cdots,k$，又 $A=\sum_{i=1}^k A_i$，$\operatorname{rk}(A)=r$，则 $\mathbf{x}'A_i\mathbf{x}\sim\chi_{r_i}^2(\lambda_i)$，$i=1,\cdots,k$，相互独立，其中 $\lambda_i=\boldsymbol{\mu}'A_i\boldsymbol{\mu}$，而且 $\mathbf{x}'A\mathbf{x}\sim\chi_r^2(\lambda)$，$\lambda=\sum_{i=1}^k\lambda_i$ 的充要条件是下列条件的 (a)、(b)、(c) 中任何两者，或是 (c) 和 (d)：</p>
+<p>(a) $(A_i\Sigma)^2=A_i\Sigma$，$i=1,\cdots,k$；</p>
+<p>(b) $A_i\Sigma A_j\Sigma=0$，$i\ne j$，并对所有 $i$，$\operatorname{rk}((A_i\Sigma)^2)=\operatorname{rk}(A_i\Sigma)$；</p>
+<p>(c) $(A\Sigma)^2=A\Sigma$；</p>
+<p>(d) $r=\sum_{i=1}^k r_i$。</p>
+<p>证明的思路是仿照附录 A 中定理 A.3.5 先证代数形式，再转化过来。把定理 2.1.5 与这一条对照着看，差别只在条件的形式：$I_p$ 换成了 $\Sigma$，幂等要求从 $A_i^2=A_i$ 换成了 $(A_i\Sigma)^2=A_i\Sigma$，正交性从 $A_iA_j=0$ 换成了 $A_i\Sigma A_j\Sigma=0$。这套替换的规律是：凡出现 $A$ 的地方，右乘一个 $\Sigma$。记住这条规律，后面 Wishart 分布那一节里成串的类似条件就不必逐条硬记了。</p>
+<hr>
+<p>课件第 9 页夹的那篇罗玉芳《正态变量的二次型的数字特征》一文，对应的正是 2.1.2 小节里求期望与方差的那几步。那篇文章的摘要说"本文介绍了正态随机变量的二次型的期望和协方差阵"，做法是从特征函数求矩，与我们上面用的两条矩公式路子一致。课件把它插在定理 2.1.3 之前，大约是给学生留个可查的出处。</p>
+<h2 id="sec-2">2.2 Wishart 分布及其性质</h2>
+<p>一元统计里，$n$ 个独立正态变量平方和 $\sum x_i^2$ 服从 $\chi^2$ 分布，这件事支撑了后面所有的方差推断。样本离差平方和 $\sum(x_i-\bar{x})^2$ 也有同样干净的分布结论。到了多元情形，样本离差阵 $\mathbf{V}=\sum(\mathbf{x}_i-\bar{\mathbf{x}})(\mathbf{x}_i-\bar{\mathbf{x}})'$ 是一个矩阵，它的"分布"该怎么写？Wishart 分布就是答案，它是 $\chi^2$ 分布在矩阵层面的推广。这一节先把定义立起来，再逐条列出它继承自 $\chi^2$ 的性质。</p>
+<h3>2.2.1 Wishart 分布的定义</h3>
+<p>课件第 20 页先回顾 $\chi^2$ 的推广路径。$x_i\ (i=1,\cdots,n)$ 独立同分布于 $N(0,\sigma^2)$ 时 $\sum_{i=1}^n x_i^2\sim\sigma^2\chi_n^2$；各 $x_i$ 独立但分布为 $N(\mu_i,\sigma^2)$ 时 $\sum_{i=1}^n x_i^2\sim\sigma^2\chi_n^2(\lambda_0)$，$\lambda_0=\sum_{i=1}^n\mu_i^2$。把标量 $x_i^2$ 换成外积 $\mathbf{x}_i\mathbf{x}_i'$，和号换成矩阵和，就得到 Wishart 分布。</p>
+<p>定义 2.2.1（矩阵形式的定义）设 $\mathbf{x}_1,\cdots,\mathbf{x}_n$ 独立，分别服从 $N_p(\boldsymbol{\mu}_i,\Sigma)$，$i=1,\cdots,n$，$\Sigma&gt;0$，$n\ge p$，即 $\mathbf{X}=(\mathbf{x}_1,\cdots,\mathbf{x}_n)'\sim N_{n,p}(M,\Sigma,I)$，其中 $M=(\boldsymbol{\mu}_1,\cdots,\boldsymbol{\mu}_n)'$，则称随机矩阵</p>
+<p>$$\mathbf{A}=\mathbf{X}'\mathbf{X}=\sum_{i=1}^n\mathbf{x}_i\mathbf{x}_i'=(a_{ij})_{p\times p} \tag{2.2.1}$$</p>
+<p>有 Wishart 分布，$n$ 和 $p$ 称为分布的自由度，$Q=M'M$ 称为分布的非中心参数，并记之为 $\mathbf{A}\sim W_p(n,\Sigma,Q)$。当 $Q=0$ 时，该分布称为中心 Wishart 分布，记为 $W_p(n,\Sigma)$。</p>
+<p>这个定义与 $\chi^2$ 的对应关系可以逐项对上：自由度 $n$ 对应卡方的自由度，也是求和项数；$\Sigma$ 对应 $\sigma^2$，是每个外积项的"尺度"；$Q$ 对应 $\lambda_0$，是均值贡献的那部分。当 $p=1$ 时，$W_1(n,\sigma^2,Q)$ 就是 $\sigma^2\chi_n^2(Q)$，其中 $Q=\sum_{i=1}^n\mu_i^2$ 为非中心参数，这正是定义 2.2.1 应当退化成的样子。</p>
+<p>定义 2.2.1 是从"生成方式"给定义：只要你能把一个矩阵写成 $\sum\mathbf{x}_i\mathbf{x}_i'$ 的形式，它就服从 Wishart。这种做法唯一的好处是性质好推，凡是能写成数据阵乘积的结论都可以用数据阵来证。缺点是看不出密度长什么样。所以还要补一个密度形式的定义。</p>
+<p>定义 2.2.2（密度形式定义）设 $\mathbf{A}=(a_{ij})_{p\times p}$ 为 $p$ 阶对称随机矩阵，并以概率 $1$ 正定。如果其上三角块元素 $a_{11},a_{12},\cdots,a_{pp}$ 有密度函数</p>
+<p>$$f(a_{11},a_{12},\cdots,a_{pp})=\frac{|A|^{\frac{1}{2}(n-p-1)}\exp\left\{-\frac{1}{2}\operatorname{tr}(\Sigma^{-1}A)\right\}}{2^{np/2}\pi^{p(p-1)/4}|\Sigma|^{n/2}\prod_{i=1}^p\Gamma\left(\frac{1}{2}(n-i+1)\right)},\qquad A&gt;0, \tag{2.2.2}$$</p>
+<p>其中 $\Gamma(\cdot)$ 为 $\Gamma$ 函数，$\Gamma(a)=\int_0^\infty x^{a-1}e^{-x}dx$，$\Sigma$ 为正定阵，则称 $\mathbf{A}$ 服从 Wishart 分布，记为 $W_p(n,\Sigma)$。</p>
+<p>对照着看 (2.2.2) 与一元的 $\chi^2$ 密度，相似之处很明显。分母上的 $|\Sigma|^{n/2}$ 对应一元里的 $\sigma^{-n}$，指数上的 $\operatorname{tr}(\Sigma^{-1}A)$ 对应一元里的 $x^2/\sigma^2$，前面的 $|A|^{\frac{1}{2}(n-p-1)}$ 是一元 $x^{n-1}$ 的矩阵版本。剩下的 $\pi^{p(p-1)/4}\prod_i\Gamma(\frac{1}{2}(n-i+1))$ 是 $p$ 维正定矩阵空间上的体积元所必需的归一化常数，它随 $p$ 增大而迅速变成一个很大的数，这也是高维 Wishart 密度直接算起来数值上不稳定的原因。定义 2.2.2 只给了中心分布的密度，非中心情形的密度要复杂得多，课件第 21 页说明了这一点，后面讲性质时两种情形一并讨论。</p>
+<p>在中心情形，两个定义等价。</p>
+<p>定理 2.2.1 设 $\mathbf{X}=(\mathbf{x}_1,\cdots,\mathbf{x}_n)'\sim N_{n,p}(0,\Sigma,I)$，其中 $\Sigma&gt;0$，$n\ge p$，则 $A=X'X$ 有 (2.2.2) 形式的密度函数。</p>
+<p>课件第 23 页对这一条的证明只写了"证见本章附录"。张润楚书第 189 页起的 §2.5 附注给出了完整推导，用的是 Gram-Schmidt 正交化把 $\mathbf{X}$ 变成下三角阵 $\mathbf{T}$，再对 $\mathbf{T}$ 的各元素求联合密度。这份推导是本章技术含量最高的一段，完整过程见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.4-Wishart-%E5%AF%86%E5%BA%A6%E5%87%BD%E6%95%B0%E7%9A%84%E6%8E%A8%E5%AF%BC.html">证明过程 2.2.4 Wishart 密度函数的推导</a>，其中的关键结论是引理 2.5.1，它说 $\mathbf{T}$ 的下三角元素相互独立，非对角元服从 $N(0,1)$，对角元的平方服从 $\chi_{n-i+1}^2$。这个分解结构本身就是后面若干条性质的来源。</p>
+<p>$\Sigma=I$ 时 (2.2.2) 退化成</p>
+<p>$$f(A)=\frac{|A|^{\frac{1}{2}(n-p-1)}\exp\left\{-\frac{1}{2}\operatorname{tr}A\right\}}{2^{np/2}\pi^{p(p-1)/4}\prod_{i=1}^p\Gamma\left(\frac{1}{2}(n-i+1)\right)},\qquad A&gt;0, \tag{2.2.3}$$</p>
+<p>这就是定理 2.2.2 的内容。逐项去掉 $\Sigma$ 之后，密度只剩一个含 $A$ 的部分，这一点在后面推导 $\Lambda$ 统计量的分布时会用到：只要 $\Sigma$ 相同，两个独立 Wishart 矩阵的比值分布就与 $\Sigma$ 无关。</p>
+<h3>2.2.2 Wishart 分布的性质</h3>
+<p>性质这一节的主线是"能用数据阵证的结论，就用数据阵证"。课件第 24 页先把这条思路点明：由定理 2.2.1 与 2.2.2 可知，若 $\mathbf{M}\sim W_p(n,\Sigma)$，则存在来自 $N_p(0,\Sigma)$ 的数据阵 $\mathbf{X}$ 使 $\mathbf{M}\stackrel{d}{=}\mathbf{X}'\mathbf{X}$，其中 $\stackrel{d}{=}$ 表示依分布相等。有了这个"表示"，凡是 Wishart 的性质都可以转成对数据阵的操作来推。</p>
+<p>定理 2.2.3 设 $\mathbf{M}\sim W_p(n,\Sigma)$，$C$ 为 $p\times q$ 阶满秩阵，则</p>
+<p>$$C\mathbf{M}C'\sim W_q(n,C\Sigma C'),$$</p>
+<p>$$C'\mathbf{M}C\sim W_p(n,C'\Sigma C).$$</p>
+<p>证 (a)。因为对来自 $N_p(0,\Sigma)$ 的数据阵 $\mathbf{X}$ 有 $\mathbf{M}=\mathbf{X}'\mathbf{X}$，故 $C\mathbf{M}C'=(C'\mathbf{X}')'\mathbf{X}'\cdot$ 这一处按数据阵计算：$\mathbf{X}C'$ 是来自 $N_q(0,C\Sigma C')$ 的数据阵，于是 $C\mathbf{M}C'=(\mathbf{X}C')'(\mathbf{X}C')\sim W_q(n,C\Sigma C')$。(b) 的思路相同，由 $\mathbf{X}C$ 是来自 $N_p(0,C'\Sigma C)$ 的数据阵即得。</p>
+<p>推论 2.2.1 把定理 2.2.3 的特殊取法收在一起，这几条在后面反复要用。</p>
+<p>推论 2.2.1 设 $\mathbf{M}\sim W_p(n,\Sigma)$，则</p>
+<p>(a) $\mathbf{M}'=\mathbf{M}\sim W_p(n,\Sigma)$，即 $\mathbf{M}$ 对称且同分布；</p>
+<p>(b) 对任意非零向量 $\alpha$，有 $\alpha'\mathbf{M}\alpha\sim(\alpha'\Sigma\alpha)\chi_n^2$；</p>
+<p>(c) $\mathbf{M}$ 的任意对角子块有 Wishart 分布，特别地 $m_{ii}\sim\sigma_{ii}\chi_n^2$；</p>
+<p>(d) $a\mathbf{M}\sim W_p(n,a\Sigma)$（$a$ 为常数）。</p>
+<p>其中 (a) 与 (c) 直接验证即可，(b) 是定理 2.2.3 中取 $C=\alpha'$ 的情形，(d) 是取 $C=\sqrt{a}I$ 的情形。第 (b) 款把矩阵分布压缩成一元卡方，是后面几乎所有"矩阵结论退化到一元"的入口；(c) 款说对角元单独拿出来也是卡方，这件事看着自然，其实并不平凡，因为 Wishart 的各元素之间是相关的，随机矩阵的边缘分布能保持同一族并非必然。</p>
+<p>推论 2.2.2 $\mathbf{M}\sim W_p(n,I)$，$B$ 为 $p\times q$ 列正交阵，则 $B'\mathbf{M}B\sim W_q(n,I)$。</p>
+<p>这一条说标准 Wishart 在列正交变换下不变，对应一元里的"正交变换不改变 $\sum x_i^2$ 的分布"。课件第 25 页标作"留作习题（习题 2.16）"，张润楚书第 27 页同样留作练习。做法是把 $I$ 代进定理 2.2.3 的 $C\Sigma C'$，得 $B'IB=I$。</p>
+<p>定理 2.2.4（关于自由度具有独立可加性）设 $\mathbf{M}_i\sim W_p(n_i,\Sigma)$，$i=1,\cdots,k$，且相互独立，则 $\sum_{i=1}^k\mathbf{M}_i\sim W_p(\sum_{i=1}^k n_i,\Sigma)$。</p>
+<p>证。设 $\mathbf{X}_i$ 为来自 $N_p(0,\Sigma)$ 的 $n_i\times p$ 阶样本阵，则 $\mathbf{M}_i\stackrel{d}{=}\mathbf{X}_i'\mathbf{X}_i$。把各 $\mathbf{X}_i$ 纵向摞起来得到 $(\sum n_i)\times p$ 的数据阵，它仍来自 $N_p(0,\Sigma)$，其 $\mathbf{X}'\mathbf{X}$ 就是 $\sum\mathbf{X}_i'\mathbf{X}_i=\sum\mathbf{M}_i$，故 $\sum\mathbf{M}_i\sim W_p(\sum n_i,\Sigma)$。</p>
+<p>可加性这条与 $\chi^2$ 的可加性完全对应，也是把一个大自由度 Wishart 拆成若干小自由度之和的依据。线性变换 $C\mathbf{M}C'$ 与可加性这两条，配一个 $n=5$、$p=2$ 的具体样本阵走一遍，可以看到自由度 $2+3=5$ 是怎么在数字上对上的，见 <a class="wikilink" href="eg.2.2.1-Wishart-%E7%9A%84%E7%BA%BF%E6%80%A7%E5%8F%98%E6%8D%A2%E4%B8%8E%E5%8F%AF%E5%8A%A0%E6%80%A7.html">eg.2.2.1 Wishart 的线性变换与可加性</a>。</p>
+<p>接下来的定理 2.2.5 给出"矩阵二次型服从 Wishart"的判定条件。</p>
+<p>定理 2.2.5 设 $\mathbf{X}$ 为来自 $N_p(0,\Sigma)$ 的 $n\times p$ 阶数据阵，$A$ 为 $n\times n$ 对称阵，$\operatorname{rk}(A)=r$，则 $\mathbf{X}'A\mathbf{X}\sim W_p(r,\Sigma)$ 的充要条件是下列条件之一：</p>
+<p>(a) 对任意非零向量 $\alpha$，有 $\alpha'\mathbf{X}'A\mathbf{X}\alpha\sim(\alpha'\Sigma\alpha)\chi_r^2$；</p>
+<p>(b) $A^2=A$。</p>
+<p>课件第 28 页只证了 (a)，(b) 标作习题 2.17。</p>
+<p>必要性方面，(a) 由推论 2.2.1(b) 立得。充分性方面，设对任意 $\alpha\ne0$ 有 $\alpha'\mathbf{X}'A\mathbf{X}\alpha\sim(\alpha'\Sigma\alpha)\chi_r^2$。由定理 1.4.1 知 $\mathbf{X}'A\mathbf{X}$ 仍服从 Wishart 分布，再由定理 2.1.1 知 $A$ 必为幂等阵。于是由谱分解 $A=\Gamma\Gamma'$，其中 $\Gamma$ 为 $A$ 的 $n\times r$ 阶列正交阵，再由定理 1.4.1，$\Gamma'\mathbf{X}$ 为正态数据阵，仍来自总体 $N_p(0,\Sigma)$，从而 $\mathbf{X}'A\mathbf{X}=\mathbf{X}'\Gamma\Gamma'\mathbf{X}=(\Gamma'\mathbf{X})'(\Gamma'\mathbf{X})\sim W_p(r,\Sigma)$。这里"把 $A$ 写成 $\Gamma\Gamma'$"是幂等对称阵的标准分解，$r$ 个列向量给出 $r$ 个独立样本，自由度就是它们的个数。</p>
+<p>推论 2.2.3 是样本协差阵的分布，这是本节与统计实践关系最近的一条。</p>
+<p>推论 2.2.3 设 $\mathbf{X}$ 为来自 $N_p(0,\Sigma)$ 的 $n\times p$ 阶数据阵，则样本协方差阵</p>
+<p>$$S_n=n^{-1}\mathbf{X}'H\mathbf{X}\sim W_p\left(n-1,\frac{1}{n}\Sigma\right),$$</p>
+<p>其中 $H=I-\frac{1}{n}\mathbf{1}\mathbf{1}'$。</p>
+<p>证。由于 $\mathbf{X}'H\mathbf{X}=\mathbf{X}'\mathbf{X}-\frac{1}{n}(\mathbf{1}'\mathbf{X})'(\mathbf{1}'\mathbf{X})$ 且 $H$ 对称幂等、$\operatorname{rk}(H)=n-1$，由定理 2.2.5 有 $\mathbf{X}'H\mathbf{X}\sim W_p(n-1,\Sigma)$，再乘以常数 $1/n$ 并用推论 2.2.1(d) 即得。</p>
+<p>课件第 29 页补了一句：对来自一般 $N_p(\boldsymbol{\mu},\Sigma)$ 总体的 $\mathbf{X}$ 也有相同结果，因为在 $H\mathbf{1}=0$ 的条件下中心化与否不影响离差阵。这一句很实用，它意味着样本协差阵的分布与均值 $\boldsymbol{\mu}$ 无关，所以 $\boldsymbol{\mu}$ 未知时照样能用。以上结论对非中心 Wishart 分布也成立。</p>
+<p>定理 2.2.6 把矩阵二次型按特征值做分解，是与 2.1 节 $(2.1.1)$ 平行的一条。</p>
+<p>定理 2.2.6 设 $\mathbf{X}_{(n\times p)}$ 为来自 $N_p(0,\Sigma)$ 的数据阵，$C$ 为对称阵，$r=\operatorname{rk}(C)$，则二次型阵 $\mathbf{X}'C\mathbf{X}$ 可分解为 $r$ 个独立的 $W_p(1,\Sigma)$ 的加权和，其权值为 $C$ 的特征值。</p>
+<p>证。由谱分解 $C=\sum_{i=1}^r\lambda_i\gamma_i\gamma_i'$，其中 $\gamma_i$ 为 $\Gamma$ 的第 $i$ 个列向量。于是</p>
+<p>$$\mathbf{X}'C\mathbf{X}=\mathbf{X}'\left(\sum_{i=1}^r\lambda_i\gamma_i\gamma_i'\right)\mathbf{X}=\sum_{i=1}^r\lambda_i(\gamma_i'\mathbf{X})'(\gamma_i'\mathbf{X}).$$</p>
+<p>各 $\gamma_i'\mathbf{X}\sim N_p(0,\Sigma)$ 且相互独立，因此 $(\gamma_i'\mathbf{X})'(\gamma_i'\mathbf{X})\sim W_p(1,\Sigma)$ 也相互独立，定理得证。把这条与 $(2.1.1)$ 并排看，结构完全一样：都是先谱分解把矩阵对角化，再把二次型拆成独立的单位分量，只是加权和的项从卡方换成了自由度 1 的 Wishart。</p>
+<p>定理 2.2.7 说三个条件等价，它是把"独立性"在三层上打通。</p>
+<p>定理 2.2.7 设 $\mathbf{X}\sim N_{n,p}(M,\Sigma,I)$，$A$、$B$ 为两个 $n$ 阶对称阵，分别有秩 $r$ 和 $s$，则以下三条件等价：</p>
+<p>(a) $\mathbf{X}'A\mathbf{X}\sim W_p(r,\Sigma,Q_1)$，$\mathbf{X}'B\mathbf{X}\sim W_p(s,\Sigma,Q_2)$，且相互独立，其中 $Q_1$、$Q_2$ 为其非中心参数；</p>
+<p>(b) 对任意非零向量 $\alpha$，有 $\alpha'\mathbf{X}'A\mathbf{X}\alpha\sim(\alpha'\Sigma\alpha)\chi_r^2(\lambda_1)$ 和 $\alpha'\mathbf{X}'B\mathbf{X}\alpha\sim(\alpha'\Sigma\alpha)\chi_s^2(\lambda_2)$，且独立，其中非中心参数为 $\lambda_i=\alpha'Q_i\alpha/(\alpha'\Sigma\alpha)$，$i=1,2$；</p>
+<p>(c) $A^2=A$，$B^2=B$，$AB=0$，$Q_1=M'AM$，$Q_2=M'BM$。</p>
+<p>课件第 31 页注明只证 (a) 与 (c) 等价，其余留作习题 2.22。</p>
+<p>先证 (a) $\Rightarrow$ (c)。由两个 Wishart 的分布，定理 2.1.2 与 2.2.5 给出 $A=A^2$、$B^2=B$。又由于两者独立，对任意非零 $\alpha$ 有 $\alpha'\mathbf{X}'A\mathbf{X}\alpha$ 与 $\alpha'\mathbf{X}'B\mathbf{X}\alpha$ 独立，且都服从 $\chi^2$，从而由正态向量二次型的性质得 $AB=0$。</p>
+<p>再证 (c) $\Rightarrow$ (a)。由 $A^2=A$、$B^2=B$、$AB=0$ 推知 $A\mathbf{X}$ 与 $B\mathbf{X}$ 独立，从而它们的函数 $\mathbf{X}'A\mathbf{X}$ 与 $\mathbf{X}'B\mathbf{X}$ 独立。又由谱分解 $A=\Gamma\Gamma'$、$B=QQ'$，其中 $\Gamma$、$Q$ 分别为 $n\times r$ 与 $n\times s$ 阶列正交阵，故 $\Gamma'\mathbf{X}\sim N_{r,p}(\Gamma'M,\Sigma,I)$、$Q'\mathbf{X}\sim N_{s,p}(Q'M,\Sigma,I)$。于是</p>
+<p>$$\mathbf{X}'A\mathbf{X}=(\Gamma'\mathbf{X})'(\Gamma'\mathbf{X})\sim W_p(r,\Sigma,Q_1),\qquad Q_1=(\Gamma'M)'(\Gamma'M)=M'AM,$$</p>
+<p>以及 $\mathbf{X}'B\mathbf{X}\sim W_p(s,\Sigma,Q_2)$，$Q_2=M'BM$。</p>
+<p>这条定理的用处在于把"两个矩阵二次型独立"这件事化归成一条纯粹的矩阵乘积条件 $AB=0$，验证时不必碰分布。</p>
+<p>定理 2.2.8 把其中一个二次型换成线性型。</p>
+<p>定理 2.2.8 设 $\mathbf{X}\sim N_{n,p}(M,\Sigma,I)$，$A$ 为 $n$ 阶对称阵，$P$ 为 $q\times n$ 阵，则 $\mathbf{X}'A\mathbf{X}$ 有 Wishart 分布且与 $P\mathbf{X}$ 独立的充要条件是 $A^2=A$，$PA=0$。</p>
+<p>课件第 33 页注明"证明跟向量二次型与向量线性型的关系（定理 2.1.6）类似"，张润楚书第 29 页的处理相同。由这条定理容易推得样本协方差阵 $\mathbf{S}=n^{-1}\mathbf{X}'H\mathbf{X}$ 与样本均值 $\bar{\mathbf{x}}'=n^{-1}\mathbf{1}'\mathbf{X}$ 独立，因为 $H\mathbf{1}=0$。这个结论在一元统计里就是"$\bar{x}$ 与 $s^2$ 独立"，多元情形下它同样成立，而且是后面 $T^2$ 统计量能定出分布的前提。</p>
+<p>到这里，课件跳过了定理 2.2.9。张润楚书第 23 页的定理 2.2.9 是矩阵形式的 Cochran 定理，它把定理 2.2.5 与 2.2.7 汇总成一份"分解成独立 Wishart 分量"的完整判据，连同一个狭义推论 2.2.4。课件第 33 页末句写的是"由此定理容易推得样本协方差阵与样本均值独立"，紧接着第 34 页就进了分块性质，中间那条定理被整条略去。补写的证明见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.1-%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F%E7%9A%84-Cochran-%E5%AE%9A%E7%90%86.html">证明过程 2.2.1 矩阵形式的 Cochran 定理</a>。</p>
+<p>下面的三条定理处理分块矩阵，课件第 33 页说得直接："这些结果是推导 $T^2$ 分布和 $\Lambda$ 分布的基础。"</p>
+<p>定理 2.2.10 设 $\mathbf{M}\sim W_p(n,\Sigma)$，$n\ge p$，$\Sigma&gt;0$，并记</p>
+<p>$$\mathbf{M}=\begin{pmatrix}\mathbf{M}_{11}&amp;\mathbf{M}_{12}\\ \mathbf{M}_{21}&amp;\mathbf{M}_{22}\end{pmatrix},\qquad \Sigma=\begin{pmatrix}\Sigma_{11}&amp;\Sigma_{12}\\ \Sigma_{21}&amp;\Sigma_{22}\end{pmatrix},$$</p>
+<p>其中 $\mathbf{M}_{11}$ 为 $a\times a$ 阶的，$\mathbf{M}_{22}$ 为 $b\times b$ 阶的，$a+b=p$。并记 $\mathbf{M}_{2\cdot1}=\mathbf{M}_{22}-\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}$，$\Sigma_{2\cdot1}=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$，则有</p>
+<p>(a) $\mathbf{M}_{2\cdot1}\sim W_b(n-a,\Sigma_{2\cdot1})$，且与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立；</p>
+<p>(b) 如果 $\Sigma_{12}=0$，还有 $\mathbf{M}_{22}-\mathbf{M}_{2\cdot1}=\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}\sim W_b(a,\Sigma_{22})$，并且 $\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}$、$\mathbf{M}_{11}$ 和 $\mathbf{M}_{2\cdot1}$ 相互独立；</p>
+<p>(c) 在给定 $\mathbf{M}_{11}$ 下，$\mathbf{M}_{21}\sim N_{b,a}(\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11},\Sigma_{2\cdot1},\mathbf{M}_{11})$。</p>
+<p>这里的 $\mathbf{M}_{2\cdot1}$ 就是分块矩阵的 Schur 补，$\Sigma_{2\cdot1}$ 是它在总体层面的对应物。注意课件的记法把下标小的那一块 $\mathbf{M}_{11}$ 消掉，得到 $\mathbf{M}_{2\cdot1}$；李高荣书第 4.2.6 节的记法反过来，消掉 $\mathbf{M}_{22}$ 得到 $\mathbf{W}_{11\cdot2}$，两种写法只是消去的块不同，结论一一对应。第 1 章讲正态向量分块时用过同样的 Schur 补，那里是 $\Sigma_{1\cdot2}$，与这里的 $\Sigma_{2\cdot1}$ 是转置对称的关系。</p>
+<p>证明 (a)。由于 $\mathbf{M}\sim W_p(n,\Sigma)$，存在来自 $N_p(0,\Sigma)$ 的 $n\times p$ 阶数据阵 $\mathbf{X}$ 使 $\mathbf{M}\stackrel{d}{=}\mathbf{X}'\mathbf{X}$，记 $\mathbf{X}=(\mathbf{X}_1,\mathbf{X}_2)$，其中 $\mathbf{X}_1$ 为 $n\times a$ 阶、$\mathbf{X}_2$ 为 $n\times b$ 阶，则 $\mathbf{M}_{ij}=\mathbf{X}_i'\mathbf{X}_j$，且</p>
+<p>$$\mathbf{M}_{2\cdot1}=\mathbf{X}_2'(I-\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1')\mathbf{X}_2.$$</p>
+<p>记 $\mathbf{X}_{2\cdot1}=\mathbf{X}_2-\mathbf{X}_1\Sigma_{11}^{-1}\Sigma_{12}$，由推论 1.4.2 知它与 $\mathbf{X}_1$ 独立，代进去化简得 $\mathbf{M}_{2\cdot1}=\mathbf{X}_{2\cdot1}'(I-\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1')\mathbf{X}_{2\cdot1}$。记 $\mathbf{P}=I-\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1'$，$\mathbf{P}$ 以概率 $1$ 为对称幂等阵，秩为 $n-a$，写成 $\mathbf{P}=\Gamma\Gamma'$，其中 $\Gamma'\Gamma=I_{n-a}$。由定理 1.4.1 知 $\Gamma'\mathbf{X}_{2\cdot1}$ 为来自 $N_b(0,\Sigma_{2\cdot1})$ 的数据阵，于是</p>
+<p>$$\mathbf{M}_{2\cdot1}\mid\mathbf{X}_1=(\Gamma'\mathbf{X}_{2\cdot1})'(\Gamma'\mathbf{X}_{2\cdot1})\sim W_b(n-a,\Sigma_{2\cdot1}).$$</p>
+<p>这个条件分布与 $\mathbf{X}_1$ 无关，所以它也是无条件分布，且 $\mathbf{M}_{2\cdot1}$ 与 $\mathbf{X}_1$ 独立，从而与 $\mathbf{M}_{11}=\mathbf{X}_1'\mathbf{X}_1$ 独立。至于 $\mathbf{M}_{12}$ 那一块，用到 $\mathbf{P}(I-\mathbf{P})=0$ 给出的 $\mathbf{P}\mathbf{X}_{2\cdot1}$ 与 $(I-\mathbf{P})\mathbf{X}_{2\cdot1}$ 独立，把 $\mathbf{M}_{12}=\mathbf{X}_1'\mathbf{X}_{2\cdot1}+\mathbf{M}_{11}\Sigma_{11}^{-1}\Sigma_{12}$ 拆开后即知 $\mathbf{M}_{2\cdot1}$ 与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立。</p>
+<p>(b) 的证明用 $\Sigma_{12}=0$ 时的化简。此时 $\mathbf{X}_1$ 与 $\mathbf{X}_2$ 独立，$\Sigma_{2\cdot1}=\Sigma_{22}$，$\mathbf{X}_{2\cdot1}=\mathbf{X}_2$，且 $\operatorname{rk}(I-\mathbf{P})=a$ 以概率 $1$ 成立，故</p>
+<p>$$\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}=\mathbf{M}_{22}-\mathbf{M}_{2\cdot1}=\mathbf{X}_2'(I-\mathbf{P})\mathbf{X}_2\sim W_b(a,\Sigma_{22}),$$</p>
+<p>且与 $\mathbf{X}_1$ 独立。再由 $\mathbf{P}(I-\mathbf{P})=0$ 与定理 2.2.7 知 $\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}$ 与 $\mathbf{M}_{2\cdot1}$ 独立，于是三者相互独立。(c) 的证明较复杂，课件与书都略过。</p>
+<p>定理 2.2.10 的意义可以这样理解：把 $\mathbf{M}_{22}$ 分成"与 $\mathbf{M}_{11}$ 相关的部分" $\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}$ 和"扣除之后剩下的部分" $\mathbf{M}_{2\cdot1}$，两部分独立，自由度也恰好分干净：$a+(n-a)=n$。这正是下面对 $\Lambda$ 统计量做分解时能逐层剥出 Beta 变量的原因。</p>
+<p>用分块求逆公式可以把 (a)、(b) 换一种写法。记 $A^{-1}=\begin{pmatrix}A^{11}&amp;A^{12}\\ A^{21}&amp;A^{22}\end{pmatrix}$，其中 $A^{22}=(A_{22}-A_{21}A_{11}^{-1}A_{12})^{-1}$，于是 $A_{2\cdot1}=(A^{22})^{-1}$，定理 2.2.10 的结论可改写成下面的推论。</p>
+<p>推论 2.2.5 假设同定理 2.2.10，有</p>
+<p>(a) $(\mathbf{M}^{22})^{-1}\sim W_b(m-a,(\Sigma^{22})^{-1})$，且与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立；</p>
+<p>(b) 如果 $\Sigma_{12}=0$，则 $\mathbf{M}_{22}-(\mathbf{M}^{22})^{-1}\sim W_b(a,\Sigma_{22})$，且 $\mathbf{M}_{11}$、$(\mathbf{M}^{22})^{-1}$、$\mathbf{M}_{22}-(\mathbf{M}^{22})^{-1}$ 三者相互独立。</p>
+<p>课件上没有这一条，张润楚书第 63 页有。补写的推导与 (2.2.4) 一起放在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.3-Wishart-%E5%88%86%E5%9D%97%E6%80%A7%E8%B4%A8%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E5%86%99%E6%B3%95.html">证明过程 2.2.3 Wishart 分块性质的另一种写法</a>。Schur 补的抽样验算，包括它与 $\mathbf{M}_{11}$ 各元素的独立性、以及 $(\mathbf{M}^{22})^{-1}=\mathbf{M}_{2\cdot1}$ 这个恒等式，见 <a class="wikilink" href="eg.2.2.2-%E5%88%86%E5%9D%97-Wishart-%E4%B8%8E-Schur-%E8%A1%A5.html">eg.2.2.2 分块 Wishart 与 Schur 补</a>。</p>
+<p>定理 2.2.11 是 $T^2$ 分布的直接来源。</p>
+<p>定理 2.2.11 设 $\mathbf{M}\sim W_p(n,\Sigma)$，$n\ge p$，$\Sigma&gt;0$，则</p>
+<p>(a) 对任意非零向量 $\alpha$，有 $\alpha'\Sigma^{-1}\alpha/\alpha'\mathbf{M}^{-1}\alpha\sim\chi_{n-p+1}^2$，特别地有 $\sigma^{ii}/m^{ii}\sim\chi_{n-p+1}^2$，$i=1,\cdots,p$；</p>
+<p>(b) $m^{ii}$ 与 $\mathbf{M}$ 中除 $m_{ii}$ 以外的所有元素独立。</p>
+<p>证。在推论 2.2.5 中取 $a=p-1$、$b=1$，于是</p>
+<p>$$(\mathbf{m}^{pp})^{-1}\sim W_1(n-p+1,(\sigma^{pp})^{-1}),\quad\text{即}\quad(\sigma^{pp})^{-1}\chi_{n-p+1}^2, \tag{2.2.4}$$</p>
+<p>这就证得了 $\alpha=(0,\cdots,0,1)'$ 时的 (a)。对一般的 $\alpha$，取一个非异阵 $A$ 以 $\alpha$ 为其最后一列，令 $\mathbf{N}=A^{-1}\mathbf{M}(A^{-1})'$，则 $\mathbf{N}\sim W_p(n,A^{-1}\Sigma(A^{-1})')$。由于 $\mathbf{N}^{-1}=A'\mathbf{M}^{-1}A$，把 (2.2.4) 用于 $\mathbf{N}$ 便得 $(\alpha'\mathbf{M}^{-1}\alpha)^{-1}\sim(\alpha'\Sigma^{-1}\alpha)^{-1}\chi_{n-p+1}^2$，即 (a) 的第一部分。再取 $\alpha$ 为第 $i$ 个单位向量即得后半部分。</p>
+<p>(b) 由 $(\mathbf{M}^{22})^{-1}$ 与 $\mathbf{M}_{11}$、$\mathbf{M}_{12}$ 独立推出 $\mathbf{M}^{22}$ 也与它们独立，取 $m^{pp}$ 时即知它与除 $m_{pp}$ 外 $\mathbf{M}$ 中所有元素独立，各 $i$ 依次同理。</p>
+<p>课件第 35 页把 (2.2.4) 这个编号漏掉了，它只在定理 2.2.11 的证明过程中出现过。对照张润楚书第 27 页可以看到，(2.2.4) 就是上面那一行。这里按书的编号补上。</p>
+<p>定理 2.2.12 给出 Wishart 矩阵行列式的分布。</p>
+<p>定理 2.2.12 设 $\mathbf{M}\sim W_p(n,\Sigma)$，$n\ge p$，$\Sigma&gt;0$，则</p>
+<p>$$|\mathbf{M}|\sim|\Sigma|\prod_{i=1}^p u_i,$$</p>
+<p>其中 $u_i\sim\chi_{n-i+1}^2$，$i=1,\cdots,p$，相互独立。</p>
+<p>这条的证明要借 Bartlett 分解，把 $\mathbf{M}$ 写成 $\mathbf{M}=\mathbf{T}\mathbf{T}'$ 的形式，其中 $\mathbf{T}$ 是下三角阵，对角元平方恰好是那些卡方变量。课件第 36 页在这里注了一句"[3.2.2 节用于求'样本广义方差的分布']"，点出了它的用途：样本广义方差是 $|S|$，而 $|S|$ 是 Wishart 行列式乘一个常数，所以它的分布直接由此得出。李高荣书第 4.2.11 节把 Bartlett 分解的构造写得更细，$\mathbf{T}$ 的非对角元服从正态、对角元平方服从卡方，与 (2.2.2) 的推导用的是同一套 Gram-Schmidt 结构。</p>
+<p>课件讲到这里就结束了 §2.2。张润楚书在这一节末尾还有三条关于特征函数的定理，是 2.2 节性质的另一种讲法。</p>
+<p>定理 2.2.14 设 $\mathbf{A}\sim W_p(n,\Sigma)$，则 $\mathbf{A}$ 的特征函数为</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=E\operatorname{etr}(i\Theta\mathbf{A})=|I-2i\Theta\Sigma|^{-n/2},$$</p>
+<p>其中 $\operatorname{etr}$ 表示矩阵指数上的迹，$\Theta$ 为对称阵。非中心情形下（定理 2.2.15），特征函数多一个指数因子 $\operatorname{etr}\left\{i\Theta(I-2i\Theta\Sigma)^{-1}Q\right\}$，当 $Q=0$ 时退化为中心情形。定理 2.2.16 则说，若 $\mathbf{A}_j\sim W_p(n_j,\Sigma,Q_j)$ 相互独立，则 $\sum_j\mathbf{A}_j$ 的特征函数等于各特征函数之积，这正是可加性（定理 2.2.4）在特征函数层面的重述。把这三条与 $(2.1.1)$ 对照，可以看到矩阵情形下的特征函数就是标量情形把 $2it$ 换成 $-2i\Theta$、把绝对值换成行列式的结果，结构完全平行。补写的推导见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.2-Wishart-%E5%88%86%E5%B8%83%E7%9A%84%E7%89%B9%E5%BE%81%E5%87%BD%E6%95%B0.html">证明过程 2.2.2 Wishart 分布的特征函数</a>，那里用 §2.5 附录的 Bartlett 分解来算特征函数，避开了直接对密度积分。</p>
+<p>到这里，这一节关于 Wishart 的性质就齐了。回头看一下清单，会发现它几乎是 $\chi^2$ 那一套性质的逐条对译：</p>
+<table>
+<thead>
+<tr>
+<th>一元 $\chi^2$ 的性质</th>
+<th>多元 Wishart 的对应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$x'x\sim\sigma^2\chi_n^2$</td>
+<td>$\mathbf{X}'\mathbf{X}\sim W_p(n,\Sigma)$</td>
+</tr>
+<tr>
+<td>线性变换 $c^2\chi_n^2$</td>
+<td>$C\mathbf{M}C'\sim W_q(n,C\Sigma C')$</td>
+</tr>
+<tr>
+<td>可加性 $\chi_{n_1}^2+\chi_{n_2}^2$</td>
+<td>$W_p(n_1,\Sigma)+W_p(n_2,\Sigma)$</td>
+</tr>
+<tr>
+<td>幂等分解 $\sum A_i$</td>
+<td>定理 2.2.5、2.2.7、2.2.9</td>
+</tr>
+<tr>
+<td>$s^2$ 与 $\bar{x}$ 独立</td>
+<td>$S$ 与 $\bar{\mathbf{x}}$ 独立</td>
+</tr>
+</tbody>
+</table>
+<p>最后一行在多元情形下是定理 2.2.8 的推论，它把"离差阵"与"均值"这两块信息彻底分开，也为下一节的 $T^2$ 统计量准备好了两块独立的分量。</p>
+<h2 id="sec-3">2.3 Hotelling $T^2$ 分布</h2>
+<p>一元统计里，判断一个样本均值与已知值是否相符用 $t$ 统计量，$t=({\bar x-\mu})/({s/\sqrt{n}})$，它服从自由度为 $n-1$ 的 $t$ 分布。多元情形要把这个统计量推广到向量均值 $\boldsymbol{\mu}$ 上，推广的对象不是 $t$ 本身，而是 $t^2$。理由是 $t$ 的分子是一个带符号的偏差，多元情形下偏差是一个向量，没有"正负"可言，而 $t^2$ 可以写成 $({\bar x-\mu})'(\cdot)^{-1}({\bar x-\mu})$ 这种二次型形式，换成向量就是 $(\bar{\mathbf{x}}-\boldsymbol{\mu})'(\cdot)^{-1}(\bar{\mathbf{x}}-\boldsymbol{\mu})$。这么做出来的统计量服从 Hotelling $T^2$ 分布。</p>
+<p>课件第 37 页先列了两条预备知识：$X\sim N(0,1)$ 且与 $Y\sim\chi_n^2$ 独立时 $X^2/Y/n$ 服从自由度为 $n$、非中心参数为 $\lambda$ 的分布；以及 $F$ 分布与卡方之比的关系。这两条是理解定义与定理 2.3.1 的入口。</p>
+<h3>2.3.1 $T^2$ 分布的定义</h3>
+<p>定义 2.3.1（一般形式）设 $\mathbf{A}\sim W_p(n,\Sigma)$，$n\ge p$，$\Sigma&gt;0$，$\mathbf{y}\sim N_p(\boldsymbol{\mu},\Sigma)$，并且 $\mathbf{y}$ 与 $\mathbf{A}$ 相互独立，则称</p>
+<p>$$\mathbf{T}^2=n\mathbf{y}'\mathbf{A}^{-1}\mathbf{y} \tag{2.3.1}$$</p>
+<p>为具有自由度 $n$ 和 $p$ 的 Hotelling $T^2$ 分布，记为 $T^2(p,n,\boldsymbol{\mu}'Q\boldsymbol{\mu})$，其中 $\boldsymbol{\mu}$ 为非中心参数。当 $\boldsymbol{\mu}=0$ 时为中心 $T^2$ 分布，记为 $T^2(p,n)$。</p>
+<p>课件第 38 页注明，这个统计量首先由 Hotelling (1931) 在检验均值向量时提出，所以又称 Hotelling $T^2$ 统计量。定义里的两块材料恰好来自上一节末尾的两个独立结论：$\mathbf{y}$ 是均值那块信息，$\mathbf{A}$ 是离差那块信息，两者独立正是定理 2.2.8 给出的。</p>
+<p>$T^2$ 分布有一个重要的不变性：它与任意非异线性变换无关。对任意非异 $p$ 阶方阵 $C$ 有</p>
+<p>$$T^2(p,n,\boldsymbol{\mu}'Q\boldsymbol{\mu})=T^2(p,n,\cdot)\quad\text{在 }C\text{ 的变换下不变}.$$</p>
+<p>课件第 39 页的写法是：Hotelling $T^2$ 分布与任意非异线性变换无关，因此也可以直接从标准 Wishart 分布出发来定义。这个不变性来自 $\mathbf{y}'\mathbf{A}^{-1}\mathbf{y}$ 的结构：把 $\mathbf{y}$ 换成 $C\mathbf{y}$、$\mathbf{A}$ 换成 $C\mathbf{A}C'$，逆矩阵随之变成 $(C')^{-1}\mathbf{A}^{-1}C^{-1}$，中间两个 $C$ 与 $(C')^{-1}$ 抵消，$\mathbf{y}'\mathbf{A}^{-1}\mathbf{y}$ 分毫不动。既然 $\Sigma$ 可以通过线性变换消掉，就不妨假设它是单位阵。</p>
+<p>定义 2.3.2（标准形式）设 $\mathbf{d}\sim N_p(0,I)$，$\mathbf{M}_0\sim W_p(n,I)$，并且 $\mathbf{d}$ 与 $\mathbf{M}_0$ 相互独立，则</p>
+<p>$$\mathbf{T}^2=n\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$$</p>
+<p>为具有自由度 $n$ 和 $p$ 的 Hotelling $T^2$ 分布，记为 $T^2(p,n,\boldsymbol{\mu}'\boldsymbol{\mu})$，其中 $\boldsymbol{\mu}'\boldsymbol{\mu}$ 为非中心参数。这一定义称为标准形式。只要对定义 2.3.1 取变换 $\mathbf{d}=\Sigma^{-1/2}\mathbf{y}$、$\mathbf{M}_0=\Sigma^{-1/2}\mathbf{A}\Sigma^{-1/2}$ 即得。标准形式用起来方便，因为 $\Sigma$ 已经不在公式里；一般形式用起来直接，因为 $\Sigma$ 往往是要估的对象，写成一般形式才知道怎么用样本去替。</p>
+<h3>2.3.2 $T^2$ 分布的性质</h3>
+<p>定理 2.3.1 如果 $\mathbf{T}^2\sim T^2(p,n,\lambda)$，则</p>
+<p>$$\frac{n-p+1}{np}\mathbf{T}^2\sim F(p,n-p+1,\lambda). \tag{2.3.2}$$</p>
+<p>这条把 $T^2$ 化成 $F$ 分布，是 $T^2$ 能被实际使用的关键：$F$ 分布的临界值表随处可见，$T^2$ 的却没有。</p>
+<p>证。取标准形式来证。把 $\mathbf{T}^2$ 写成</p>
+<p>$$\mathbf{T}^2=\left(\frac{n\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}{\mathbf{d}'\mathbf{d}}\right)\mathbf{d}'\mathbf{d},$$</p>
+<p>其中 $\lambda=\boldsymbol{\mu}'\boldsymbol{\mu}$。记 $\beta=\mathbf{d}'\mathbf{d}/\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$，则 $\mathbf{T}^2=n\mathbf{d}'\mathbf{d}/\beta$。由于 $\mathbf{d}$ 与 $\mathbf{M}_0$（从而与 $\mathbf{M}_0^{-1}$）独立，由定理 2.2.11(a) 在给定 $\mathbf{d}$ 的条件下有 $\beta\sim\chi_{n-p+1}^2$。</p>
+<p>接下来的两步是这条证明的精髓。课件第 42 页指出，这个条件分布与 $\mathbf{d}$ 无关，也就是说在给定 $\mathbf{d}$ 下 $\beta$ 的条件分布就是它的无条件分布，于是 $\beta$ 与 $\mathbf{d}$ 独立。又由于 $\mathbf{d}'\mathbf{d}\sim\chi_p^2(\lambda)$，把 $\beta$ 与 $\mathbf{d}'\mathbf{d}$ 两个独立的卡方变量代进 $F$ 分布的定义，整理系数即得 (2.3.2)。</p>
+<p>"条件分布与条件变量无关，故独立"这一步值得记下来。它不是一句套话，而是说条件分布不依赖条件是<strong>函数形式的</strong>不依赖，因此对条件变量的任何可测函数都独立。这类论证在后面推导 $\Lambda$ 分布时还会出现一次。</p>
+<p>定理 2.3.2 是这条统计量在样本上的具体形式，也是实际使用时要算的那一个。</p>
+<p>定理 2.3.2 设 $\mathbf{X}=(\mathbf{x}_1,\cdots,\mathbf{x}_n)'$ 是来自 $N_p(\boldsymbol{\mu},\Sigma)$ 的样本阵，$n&gt;p$，$\Sigma&gt;0$，则</p>
+<p>$$\mathbf{T}^2=n(\bar{\mathbf{x}}-\boldsymbol{\mu})'\mathbf{S}^{-1}(\bar{\mathbf{x}}-\boldsymbol{\mu})\sim T^2(p,n-1,\lambda), \tag{2.3.3}$$</p>
+<p>其中 $\bar{\mathbf{x}}$ 为样本均值，$\mathbf{S}$ 为样本协方差阵，$\lambda=n\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}$。</p>
+<p>证。因为 $\sqrt{n}\bar{\mathbf{x}}\sim N_p(\sqrt{n}\boldsymbol{\mu},\Sigma)$，且 $(n-1)\tilde{\mathbf{S}}_n=\mathbf{X}'H\mathbf{X}\sim W_p(n-1,\Sigma)$，两者相互独立，故由 $T^2$ 分布的定义有</p>
+<p>$$\mathbf{T}^2=n\bar{\mathbf{x}}'\tilde{\mathbf{S}}_n^{-1}\bar{\mathbf{x}}=(n-1)(\sqrt{n}\bar{\mathbf{x}})'((n-1)\tilde{\mathbf{S}}_n)^{-1}(\sqrt{n}\bar{\mathbf{x}})\sim T^2(p,n-1,\lambda),$$</p>
+<p>其中 $\lambda=\sqrt{n}\boldsymbol{\mu}'\Sigma^{-1}\sqrt{n}\boldsymbol{\mu}=n\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}$。</p>
+<p>课件第 43 页还给了另一种写法。如果采用 $\mathbf{S}_n=n^{-1}\mathbf{X}'H\mathbf{X}\sim W_p(n-1,\frac{1}{n}\Sigma)$ 及 $\bar{\mathbf{x}}\sim N_p(\boldsymbol{\mu},\frac{1}{n}\Sigma)$，则 $\mathbf{T}^2=(n-1)\bar{\mathbf{x}}\mathbf{S}_n^{-1}\bar{\mathbf{x}}\sim T^2(p,n-1,\lambda)$。两种写法的差别在于 $\mathbf{S}$ 用不用 $n-1$ 做无偏修正，系数相应地在 $n$ 与 $n-1$ 之间换一下。实际计算中要注意用的是哪一种，否则 (2.3.2) 里的换算系数会差一个因子。</p>
+<p>自由度这里容易记错，注意 $\mathbf{T}^2$ 的第二个自由度是 $n-1$ 而不是 $n$。原因是 $\mathbf{S}$ 用的是离差阵，它消耗掉了一个自由度，这一点与一元情形下 $s^2$ 的自由度是 $n-1$ 完全一致。$T^2$ 与 $F$ 的换算 (2.3.2) 代数字走一遍，并用抽样核对卡方之比与 $F$ 的一致性，见 <a class="wikilink" href="eg.2.3.1-T2-%E4%B8%8E-F-%E7%9A%84%E6%8D%A2%E7%AE%97.html">eg.2.3.1 T2 与 F 的换算</a>。</p>
+<p>课件第 42 至 43 页的页眉把这一节印成了"2.4 多元 Beta 分布及有关统计量"，而内容仍是定理 2.3.2 的证明与推论，这是排版时的页眉错误，不影响内容。翻到第 44 页才真正进入 2.4 节。</p>
+<p>张润楚书在 §2.3.3 还给了一段马氏距离的分解，课件没有讲。</p>
+<p>定理 2.3.3 设 $\mathbf{d}\sim N_p(0,I)$，$\mathbf{M}_0\sim W_p(m,I)$，且独立，则</p>
+<p>$$\frac{|\mathbf{M}_0|}{|\mathbf{M}_0+\mathbf{d}\mathbf{d}'|}\sim B\left(\frac{1}{2}(m-p+1),\frac{1}{2}p\right),$$</p>
+<p>其中 $B(\cdot,\cdot)$ 为 Beta 分布。定理 2.3.4 说 $\mathbf{d}'\mathbf{d}(1+1/\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d})\sim\chi_{m+1}^2$，且与 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 独立。定理 2.3.5 则说 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与 $\mathbf{M}_0+\mathbf{d}\mathbf{d}'$ 独立，证明中用到的引理 2.3.1 给出一个把"与任意正交阵的二次型独立"升级成"与整个矩阵独立"的技巧：设 $\mathbf{W}$ 为 $p\times p$ 阶对称随机矩阵，$\mathbf{x}$ 为 $p$ 维随机向量，如果对一切非随机正交阵 $G=(g_1,\cdots,g_p)'$ 有 $\mathbf{x}$ 与 $(g_1'\mathbf{W}g_1,\cdots,g_p'\mathbf{W}g_p)$ 独立，那么必有 $\mathbf{x}$ 与 $\mathbf{W}$ 独立。</p>
+<p>这几条合起来说明的是：马氏距离 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 可以按后面要讲的 Wilks $\Lambda$ 分解的方式拆开，拆出来的各因子相互独立。它们是 $\Lambda$ 分布那一套分解在 $p$ 维正态向量上的先声。完整证明见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.1-%E9%A9%AC%E6%B0%8F%E8%B7%9D%E7%A6%BB%E7%9A%84%E5%88%86%E8%A7%A3.html">证明过程 2.3.1 马氏距离的分解</a>。</p>
+<p>这两条定理落在 §2.3.3，标题是"马氏（Mahalanobis）距离的分解"。课件从定义直接走到定理 2.3.2 就停了，把这一小节整节略去，所以课件上 2.3 节比书短了一截。</p>
+<hr>
+<h2 id="sec-4">2.4 多元 Beta 分布及有关统计量</h2>
+<p>一元 Beta 分布有两个来源，一是独立卡方之比 $\frac{\chi_a^2}{\chi_a^2+\chi_b^2}$，一是独立的样本方差之比。多元情形也要做类似推广，推广的路径有两条，一条是把 $\chi^2$ 换成独立的 Wishart 矩阵，得到多元 Beta 分布；另一条是只取行列式，得到 $\Phi$ 统计量与 $\Lambda$ 统计量。后者在假设检验里用得更多，尤其 $\Lambda$ 是线性假设似然比检验的统计量，地位相当于一元情形下的 $F$。</p>
+<p>课件第 44 页先把一元 Beta 的两类定义复习一遍。I 型 Beta 变量由 $\chi_a^2/(\chi_a^2+\chi_b^2)$ 定义，参数为 $a$、$b$，记为 $\beta(a,b)$；II 型 Beta 变量由两个独立卡方之比 $\chi_a^2/\chi_b^2$ 定义，参数也是 $a$、$b$。两类之间有一一对应关系 $\beta_{II}=\beta_I/(1-\beta_I)$。这个对应在推广到多元时会出现分化，需要留意。</p>
+<h3>2.4.1 多元 Beta 分布定义</h3>
+<p>推广的办法是把 $\chi^2$ 换成相互独立的非异 Wishart 矩阵。设 $\mathbf{A}\sim W_p(n,\Sigma)$、$\mathbf{B}\sim W_p(m,\Sigma)$ 且二者独立。最直接的类比是把 $V=\frac{\mathbf{A}}{\mathbf{A}+\mathbf{B}}$ 这样的式子写出来，但 $\mathbf{A}(\mathbf{A}+\mathbf{B})^{-1}$ 与 $(\mathbf{A}+\mathbf{B})^{-1}\mathbf{A}$ 不相等，这样得到的推广式不对称，会给应用和导出密度函数带来困难。</p>
+<p>课件第 45 至 46 页给出了两种恢复对称性的办法。</p>
+<p>一是利用 Cholesky 分解。由于 $\mathbf{A}$、$\mathbf{B}$ 与 $\mathbf{A}+\mathbf{B}$ 都以概率 $1$ 正定，可写 $\mathbf{A}+\mathbf{B}=\mathbf{L}'\mathbf{L}=\mathbf{U}'\mathbf{U}$，其中 $\mathbf{L}$、$\mathbf{U}$ 分别是下三角与上三角阵，对角元为正数，于是可令</p>
+<p>$$V=(\mathbf{L}')^{-1}\mathbf{A}\mathbf{L}^{-1}\quad\text{或}\quad V=(\mathbf{U}')^{-1}\mathbf{A}\mathbf{U}^{-1}.$$</p>
+<p>对相应的 II 型 Beta 分布也可以这样做。</p>
+<p>二是利用平方根。因有 $\left[(\mathbf{A}+\mathbf{B})^{1/2}\right]^2=\mathbf{A}+\mathbf{B}$，可令</p>
+<p>$$V=(\mathbf{A}+\mathbf{B})^{-1/2}\mathbf{A}(\mathbf{A}+\mathbf{B})^{-1/2}, \tag{2.4.1}$$</p>
+<p>类似地令</p>
+<p>$$\mathbf{T}=\mathbf{B}^{-1/2}\mathbf{A}\mathbf{B}^{-1/2}. \tag{2.4.2}$$</p>
+<p>这两种做法都保证了 $V$ 的对称性：$(\mathbf{A}+\mathbf{B})^{-1/2}$ 对称，乘在 $\mathbf{A}$ 两边自然对称。课件第 47 页指出一个关键差别：对于 I 型，三种推广式会导致相同的密度函数（见 Muirhead (1982)、Seber (1984)）；对于 II 型，三种推广式会导致不同的密度函数（见 Olkin, Rubin (1964)）。所以后面讲到 II 型的密度时要特别注明用的是哪一种推广式。我们采用 (2.4.1) 与 (2.4.2) 的推广式，称这样得到的随机矩阵为多元 Beta 矩阵，相应的分布称为多元 Beta 分布，也分为 I 型和 II 型。</p>
+<p>定理 2.4.1 设 $\mathbf{A}\sim W_p(n,\Sigma)$，$\mathbf{B}\sim W_p(m,\Sigma)$，且它们相互独立，则 (2.4.1) 式给出的 $V$ 的 $\frac{1}{2}p(p+1)$ 个不同元素的联合密度函数为</p>
+<p>$$g(V)=\frac{\Gamma_p(n/2+m/2)}{\Gamma_p(n/2)\Gamma_p(m/2)}|V|^{(n-p-1)/2}|I-V|^{(m-p-1)/2},\qquad 0\le V\le I, \tag{2.4.3}$$</p>
+<p>其中</p>
+<p>$$\Gamma_p\left(\frac{1}{2}a\right)=\pi^{p(p-1)/4}\prod_{j=1}^p\Gamma\left(\frac{1}{2}(a-j+1)\right).$$</p>
+<p>注意"$\frac{1}{2}p(p+1)$ 个不同元素"这个说法。$V$ 是 $p$ 阶对称阵，独立的元素个数就是上三角的个数 $\frac{1}{2}p(p+1)$，密度是这一组元素的联合密度，而不是矩阵意义上的密度。$\Gamma_p$ 是多元 Gamma 函数，它在 (2.4.3) 里起归一化常数的作用，形式与 (2.2.2) 分母上的那串 $\Gamma$ 是同一族。</p>
+<p>课件第 48 页对这一条的证明只写了"证见本章的附录"，张润楚书第 20 至 22 页给出了完整推导，用的仍是 Bartlett 分解：先把 $\mathbf{A}$ 与 $\mathbf{B}$ 分别分解成下三角阵的乘积，再换元到 $V$ 的各个元素上，Jacobi 行列式里出现的就是 (2.4.3) 的那些指数。完整过程见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.3-%E5%A4%9A%E5%85%83-Beta-%E5%AF%86%E5%BA%A6%E7%9A%84%E6%8E%A8%E5%AF%BC.html">证明过程 2.4.3 多元 Beta 密度的推导</a>。</p>
+<p>(2.4.3) 有两点值得留意。一是 $V$ 的密度与 $\Sigma$ 无关，所以当 $\Sigma=I$ 时仍有密度 (2.4.3)，这一点与 (2.2.3) 那里的情形一样。二是分母的 $\Gamma_p$ 形式，它使得 $p=1$ 时 (2.4.3) 退化成普通的 Beta 密度 $B(n/2,m/2)$。</p>
+<p>将 (2.4.3) 的分布记为 $B_p(n/2,m/2)$。当 $\Sigma=I$ 时可以导出 (2.4.2) 所示 $\mathbf{T}$ 的密度函数为</p>
+<p>$$q(T)=\frac{\Gamma_p(n/2+m/2)}{\Gamma_p(n/2)\Gamma_p(m/2)}|T|^{(n-p-1)/2}|I+T|^{-(n+m)/2},\qquad T&gt;0. \tag{2.4.4}$$</p>
+<p>课件第 49 页紧接着注了一句：但对于一般的 $\Sigma$，(2.4.4) 并不成立（参见 Olkin, Rubin (1964)）。这就是前面说的 II 型推广的麻烦之处：三种推广式在 I 型下给出同一个密度，在 II 型下给出不同的密度，(2.4.4) 只是 (2.4.2) 这一种推广式的密度，换一种推广式就换一个式子。实际使用 II 型 Beta 时要交代清楚用的是哪一种。</p>
+<h3>2.4.2 $\Phi$ 统计量和 $\Lambda$ 统计量</h3>
+<p>一元 Beta 在多元情形还有两种推广，就是下面的 $\Phi$ 统计量与 $\Lambda$ 统计量。两者的做法都是不取整个矩阵，而是取行列式，这样得到的是一元统计量，处理起来方便得多。</p>
+<p>定义 2.4.1 设 $\mathbf{A}\sim W_p(n,\Sigma)$，$\mathbf{B}\sim W_p(m,\Sigma)$，$n,m\ge p$，我们称</p>
+<p>$$\Phi=|\mathbf{B}^{-1}\mathbf{A}|=|\mathbf{A}|/|\mathbf{B}| \tag{2.4.5}$$</p>
+<p>为多元 $\Phi$ 统计量，它是 $F$ 变量（同时也是 II 型 Beta 变量）的多元推广。</p>
+<p>这里有一处编号上的差异要交代清楚。$\Phi$ 与 $\Lambda$ 这两条定义，张润楚书上的编号是 (2.4.11) 与 (2.4.12)，课件重编成了 (2.4.5) 与 (2.4.6)。差错的原因是书在 (2.4.3) 之后先插了一段多元 Beta 特征根的分布推导，占了 (2.4.7) 到 (2.4.10) 四个编号，才轮到 $\Phi$ 与 $\Lambda$；课件把那段推导略去，编号就顺势前移了六位。这一节其余各条，(2.4.1) 到 (2.4.4) 在课件与书上是一致的。本笔记以课件为主线，(2.4.5) 与 (2.4.6) 指的就是书上 (2.4.11) 与 (2.4.12) 那两条定义，引用时按哪一套都不算错，只是要说明。</p>
+<p>$\Phi$ 只是两个 Wishart 行列式之比，看起来比多元 Beta 简单，性质也直接。张润楚书在定理 2.4.2 与推论 2.4.1 里给出了它的对称性：</p>
+<p>$$\psi(p,n,m)=\psi(n,p,n+m-p),\qquad \tilde{\psi}(p,n,m)=\tilde{\psi}(m,n+m-p,p),$$</p>
+<p>其中 $\psi$ 与 $\tilde{\psi}$ 分别是 $\Phi$ 与它的某种标准化形式的分布记号。定理 2.4.3 进一步说，$\Phi$ 变量正比于 $p$ 个独立的 $F$ 变量的乘积，其中第 $i$ 个变量的自由度为 $n-i+1$ 和 $m-i+1$。</p>
+<p>$\Phi$ 的对称性在实用上有个用处：当 $p$ 比 $m$ 大时，直接算 $\Phi(p,n,m)$ 的分布不方便，可以用 $\Phi(m,n+m-p,p)$ 换过来，把参数较小的那一维放到前面。这与 $\Lambda$ 的对称性（定理 2.4.5）是同一个道理。完整证明见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.1-%CE%A6-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E6%80%A7%E8%B4%A8.html">证明过程 2.4.1 Φ 统计量的性质</a>。</p>
+<p>定义 2.4.2 设 $\mathbf{A}\sim W_p(n,\Sigma)$，$n\ge p$，$\Sigma&gt;0$，又 $\mathbf{B}\sim W_p(m,\Sigma)$，且 $\mathbf{A}$ 与 $\mathbf{B}$ 独立，则称</p>
+<p>$$\Lambda=\frac{|\mathbf{A}|}{|\mathbf{A}+\mathbf{B}|}=|I+\mathbf{A}^{-1}\mathbf{B}|^{-1} \tag{2.4.6}$$</p>
+<p>这一条即书上编号 (2.4.12) 的定义。</p>
+<p>为 $\Lambda$ 变量或 $\Lambda$ 统计量，其分布也叫 Wilks $\Lambda$ 分布。</p>
+<p>两个等号的写法值得说一句。第一个等号是定义，第二个等号用的是行列式的乘法性质：$|\mathbf{A}+\mathbf{B}|=|\mathbf{A}||I+\mathbf{A}^{-1}\mathbf{B}|$。第二个形式的好处是把 $\Lambda$ 写成了 $|I+\mathbf{A}^{-1}\mathbf{B}|^{-1}$，与总体参数 $\Sigma$ 完全无关。</p>
+<p>课件第 50 至 51 页交代了这条统计量的来龙去脉。它最初是 Wilks (1932) 作为线性假设检验的似然比统计量引进的，这是它在多元统计中占有重要地位的原因；当 $p=1$ 时，$\Lambda$ 正好是一元统计中的 Beta 分布。$\Lambda$ 对于标度参数 $\Sigma$ 的变换，即对于 $\mathbf{A}$ 和 $\mathbf{B}$ 的相同满秩线性变换是不变的，因此可以简单地令 $\mathbf{A}\sim W_p(n,I)$、$\mathbf{B}\sim W_p(m,I)$ 且两者独立来考虑 (2.4.6)。由于该分布与 $\Sigma$ 无关，所以将分布记为 $\Lambda(p,n,m)$。</p>
+<p>$\Lambda$ 分布最基本的一条性质是它的乘积分解。</p>
+<p>定理 2.4.4 $\Lambda(p,n,m)\sim\prod_{i=1}^m u_i$，其中 $u_i\sim B\left(\frac{1}{2}(n+i-p),\frac{1}{2}p\right)$，$i=1,\cdots,m$，相互独立。</p>
+<p>定理 2.4.5 $\Lambda(p,n,m)$ 和 $\Lambda(m,n+m-p,p)$ 有相同的分布。</p>
+<p>这里出现了一处两种教材写法不一致的地方，需要说清楚。张润楚书定理 2.4.4 把 $\Lambda$ 写成 $m$ 个 $u_i$ 的乘积，$u_i\sim B\left(\frac{1}{2}(n+i-p),\frac{1}{2}p\right)$；李高荣书第 4.4 节的性质 4.4.1 则写成 $p$ 个 $B_i$ 的乘积，$B_i\sim\beta\left(\frac{1}{2}(n-i+1),\frac{1}{2}m\right)$。两种写法给出的分布是同一个，只是拆的层数与顺序不同：张润楚书是从 $i=1$ 到 $m$ 逐层剥，李高荣书是从 $i=1$ 到 $p$ 逐层剥，两者的乘积在分布上相等。笔记里默认采用李高荣书的写法，因为它与 Bartlett 分解的层次对应得更直观：第 $i$ 层剥掉一个 $i\times i$ 的块，剩下的自由度是 $n-i+1$ 与 $m$。用张润楚书写法时按上面的换算即可。</p>
+<p>定理 2.4.5 的对称性在实用上很重要：当 $m&lt;p$ 时，直接算 $\Lambda(p,n,m)$ 不方便，可以换成 $\Lambda(m,n+m-p,p)$，把较小的那一维换到前面。这与前面 $\Phi$ 的对称性是同一回事。</p>
+<p>这两条定理的证明靠 Bartlett 分解逐层剥出 Beta 变量，与定理 2.2.10 的分块结构一一对应，完整推导见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.2-%CE%9B-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E4%B9%98%E7%A7%AF%E5%88%86%E8%A7%A3.html">证明过程 2.4.2 Λ 统计量的乘积分解</a>，那里也把两种教材的写法换算关系核实了一遍。乘积分解的具体数值验算放在 <a class="wikilink" href="eg.2.4.1-Wilks-%CE%9B-%E7%9A%84-%CE%B2-%E4%B9%98%E7%A7%AF%E5%88%86%E8%A7%A3.html">eg.2.4.1 Wilks Λ 的 β 乘积分解</a>。</p>
+<p>课件在 2.4 节只给出了定义，没有展开化归 $F$ 分布的换算，这一部分由两本教材补上。张润楚书把它们编成 (2.4.14) 至 (2.4.16)，李高荣书第 4.4 节的性质 4.4.3 也收了同一批结果，两条来源基本一致，只有一处要紧的差别，下面注明。</p>
+<p>当 $p=1$ 时，$\Lambda(1,n,m)\stackrel{d}{=}\beta(n/2,m/2)$，由 Beta 与 $F$ 的关系得</p>
+<p>$$\frac{n}{m}\cdot\frac{1-\Lambda(1,n,m)}{\Lambda(1,n,m)}\sim F_{m,n}. \tag{2.4.14}$$</p>
+<p>当 $m=1$ 时，由定理 2.4.5 的对称性有 $\Lambda(p,n,1)\stackrel{d}{=}\Lambda(1,n+1-p,p)\stackrel{d}{=}\beta((n+1-p)/2,p/2)$，于是</p>
+<p>$$\frac{n-p+1}{p}\cdot\frac{1-\Lambda(p,n,1)}{\Lambda(p,n,1)}\sim F_{p,\,n-p+1}. \tag{2.4.15}$$</p>
+<p>当 $p=2$ 时，$\sqrt{\Lambda(2,n,m)}\stackrel{d}{=}\beta(n-1,m)$，于是</p>
+<p>$$\frac{n-1}{m}\cdot\frac{1-\sqrt{\Lambda(2,n,m)}}{\sqrt{\Lambda(2,n,m)}}\sim F_{2m,\,2(n-1)}. \tag{2.4.16}$$</p>
+<p>当 $m=2$ 时，由对称性有 $\Lambda(p,n,2)\stackrel{d}{=}\Lambda(2,n+2-p,p)$，再用一次 $p=2$ 的结果，得 $\sqrt{\Lambda(p,n,2)}\stackrel{d}{=}\beta(n+1-p,p)$，于是</p>
+<p>$$\frac{n-p+1}{p}\cdot\frac{1-\sqrt{\Lambda(p,n,2)}}{\sqrt{\Lambda(p,n,2)}}\sim F_{2p,\,2(n-p+1)}. \tag{2.4.16'}$$</p>
+<p>这四式在 $p\le2$ 或 $m\le2$ 时能把 $\Lambda$ 精确化成 $F$，其余情形只能查 Wilks $\Lambda$ 的表，或当 $n$ 充分大时用 Bartlett 逼近 $-r\ln\Lambda\to\chi_{pm}^2$，其中 $r=n-\frac{1}{2}(p-m+1)$。四条换算代具体数字走一遍并做抽样核对的例子见 <a class="wikilink" href="eg.2.4.2-%E5%B0%8F-p-%E5%B0%8F-m-%E4%B8%8B-%CE%9B-%E5%8C%96-F.html">eg.2.4.2 小 p 小 m 下 Λ 化 F</a>。</p>
+<p>上面最后一式要单独说一句，因为张润楚书在这里印错了。书上的 (2.4.16) 第二条与表 2.4.1 的 $m=2$ 那一行都写成</p>
+<p>$$\frac{n-p}{p}\cdot\frac{1-\sqrt{\Lambda(p,n,2)}}{\sqrt{\Lambda(p,n,2)}}\sim F_{2p,\,2(n-p)},$$</p>
+<p>系数与自由度都漏了一个 $+1$。用 $\beta(a,b)$ 与 $F$ 的换算式验一下就能看出问题。若 $B\sim\beta(a,b)$，则 $\frac{a}{b}\cdot\frac{1-B}{B}\sim F_{2b,2a}$，把 $a=n+1-p$、$b=p$ 代进去得到的是 $\frac{n-p+1}{p}\cdot\frac{1-B}{B}\sim F_{2p,\,2(n-p+1)}$，与李高荣书第 4.4 节的性质 4.4.3 一致，与张润楚书那个式子差一个 1。</p>
+<p>数值上验一遍更清楚。按定义抽 $\Lambda=|\mathbf{A}|/|\mathbf{A}+\mathbf{B}|$，取 $p=3$、$n=10$、$m=2$ 各抽 $40000$ 组，把 $\frac{n-p+1}{p}\cdot\frac{1-\sqrt{\Lambda}}{\sqrt{\Lambda}}$ 与 $\frac{n-p}{p}\cdot\frac{1-\sqrt{\Lambda}}{\sqrt{\Lambda}}$ 分别拿去和 $F_{6,16}$、$F_{6,14}$ 比，前者的 K-S 统计量是 $0.0067$（$p$ 值 $0.055$），后者是 $0.0849$（$p$ 值远小于 $10^{-200}$）。换 $p=5$、$n=12$ 重做一遍，前者 $0.0036$，后者 $0.0949$，结论不变。同一次抽样里把 $m=1$ 与 $p=1$ 两条换算也验了，K-S 统计量分别是 $0.0034$ 与 $0.0035$，都落在正常范围内，说明判定方法本身没有偏。所以这一处是书上的笔误，笔记采用 $\frac{n-p+1}{p}$ 与 $F_{2p,\,2(n-p+1)}$ 这一套。</p>
+<h3>2.4.3 其他有关统计量</h3>
+<p>课件到这里就结束了，张润楚书第 61 至 63 页还有一小节讲最大特征根统计量，课件整节没有提。既然它与 $\Phi$、$\Lambda$ 同属"一元统计量的多元推广"这一族，这里补一句。</p>
+<p>定义 2.4.3 设 $\mathbf{A}\sim W_p(a,I)$，$\mathbf{B}\sim W_p(b,I)$，且相互独立，又设 $b\ge p$，则 $(\mathbf{A}+\mathbf{B})^{-1}\mathbf{B}$ 的最大特征根 $\theta_{\max}$ 称为最大特征根（简称最大根）统计量，并记它的分布为 $\theta(p,a,b)$。</p>
+<p>它的来处是方程 $\left|(\mathbf{A}+\mathbf{B})^{-1}\mathbf{B}-\theta I\right|=0$ 的根。如果记 $\Phi$ 为 $\mathbf{A}^{-1}\mathbf{B}$ 的特征根、$\lambda$ 为 $(\mathbf{A}+\mathbf{B})^{-1}\mathbf{A}$ 的特征根、$\tilde{\Phi}$ 为 $\mathbf{B}^{-1}\mathbf{A}$ 的特征根，三者之间有关系式</p>
+<p>$$\Phi=\frac{\theta}{1-\theta}=\frac{1-\lambda}{\lambda}=\frac{1}{\tilde{\Phi}}. \tag{2.4.17}$$</p>
+<p>这条关系式说明三种特征根统计量互相决定，知道其中一个就知道其余。特别地，当 $\min\{p,a\}=1$ 时方程只有一个根，由矩阵特征根之和等于迹，有 $\theta_{\max}=\operatorname{tr}\left[\mathbf{A}(\mathbf{A}+\mathbf{B})^{-1}\right]$，且它的分布就是一元的 Beta 分布。当 $\min\{p,m\}\ge2$ 时 $\theta_{\max}$ 的分布不再是 Beta，此时临界值要查 $\theta_{\max}$ 的表，Pearson, Hartley (1972) 与 Johnson, Kotz (1972) 都给出了百分点表。</p>
+<p>这一族统计量与 $\Lambda$ 的关系可以用一句话概括：$\Lambda$ 是所有特征根之积，$\theta_{\max}$ 是最大的那个特征根，其他几个（如 Lawley-Hotelling 迹、Pillai 迹）则是特征根的其他对称函数。它们出自同一个似然比检验的不同近似，区别在于对"对立假设方向"的敏感程度，具体的选择属于假设检验一章的内容。</p><nav class="pager"><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html" title="第 1 章 随机向量和多元正态分布">← 第 1 章 随机向量和多元正态分布</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.1-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html" title="证明过程 1.1.1 独立性充要条件的验证">证明过程 1.1.1 独立性充要条件的验证 →</a></nav>
+    </article>
+
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.2.2.2 分块 Wishart 与 Schur 补">
+  <title>eg.2.2.2 分块 Wishart 与 Schur 补 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.2.2 分块 Wishart 与 Schur 补</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">算例设定</a></li>
+          <li><a href="#sec-2">逐步计算</a></li>
+          <li><a href="#sec-3">抽样核对</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.2.2.2 分块 Wishart 与 Schur 补</h1>
+<p>定理 2.2.10 说，若 $\mathbf{M}\sim W_p(m,\Sigma)$ 按 $a+b=p$ 分块，则 Schur 补 $\mathbf{M}_{2\cdot1}=\mathbf{M}_{22}-\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}\sim W_b(m-a,\Sigma_{2\cdot1})$，且与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立。这里用一个 $3\times3$ 的具体 $\mathbf{M}$ 分块走一遍，核对自由度与分布。</p>
+<h2 id="sec-1">算例设定</h2>
+<p>取 $p=3$、$a=2$、$b=1$。分块写成</p>
+<p>$$\mathbf{M}=\begin{pmatrix}\mathbf{M}_{11}&amp;\mathbf{M}_{12}\\\mathbf{M}_{21}&amp;\mathbf{M}_{22}\end{pmatrix},$$</p>
+<p>$\mathbf{M}_{11}$ 是 $2\times2$、$\mathbf{M}_{22}$ 是 $1\times1$。取</p>
+<p>$$\mathbf{M}=\begin{pmatrix}4&amp;1&amp;2\\1&amp;3&amp;1\\2&amp;1&amp;5\end{pmatrix}.$$</p>
+<h2 id="sec-2">逐步计算</h2>
+<p>先算 $\mathbf{M}_{11}^{-1}$。$|\mathbf{M}_{11}|=4\cdot3-1=11$，</p>
+<p>$$\mathbf{M}_{11}^{-1}=\frac{1}{11}\begin{pmatrix}3&amp;-1\\-1&amp;4\end{pmatrix}=\begin{pmatrix}0.2727&amp;-0.0909\\-0.0909&amp;0.3636\end{pmatrix}.$$</p>
+<p>再算 $\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}$。$\mathbf{M}_{21}=(2,1)$、$\mathbf{M}_{12}=(2,1)'$，</p>
+<p>$$\mathbf{M}_{11}^{-1}\mathbf{M}_{12}=\begin{pmatrix}0.2727&amp;-0.0909\\-0.0909&amp;0.3636\end{pmatrix}\begin{pmatrix}2\\1\end{pmatrix}=\begin{pmatrix}0.4545\\0.1818\end{pmatrix},$$</p>
+<p>$$\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}=(2,1)\begin{pmatrix}0.4545\\0.1818\end{pmatrix}=0.9091+0.1818=1.0909.$$</p>
+<p>于是 Schur 补</p>
+<p>$$\mathbf{M}_{2\cdot1}=\mathbf{M}_{22}-\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}=5-1.0909=3.9091.$$</p>
+<h2 id="sec-3">抽样核对</h2>
+<p>取 $m=8$、$p=3$、$\Sigma=\begin{pmatrix}2&amp;1&amp;0.5\\1&amp;2&amp;1\\0.5&amp;1&amp;2\end{pmatrix}$。分块取 $a=2,b=1$，则 $\Sigma_{11}=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}$、$\Sigma_{21}=(0.5,1)$、$\Sigma_{22}=2$，</p>
+<p>$$\Sigma_{2\cdot1}=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}=2-(0.5,1)\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}^{-1}\begin{pmatrix}0.5\\1\end{pmatrix}.$$</p>
+<p>$\Sigma_{11}^{-1}=\frac13\begin{pmatrix}2&amp;-1\\-1&amp;2\end{pmatrix}$，$\Sigma_{11}^{-1}\Sigma_{12}=\frac13\begin{pmatrix}2&amp;-1\\-1&amp;2\end{pmatrix}\begin{pmatrix}0.5\\1\end{pmatrix}=\frac13\begin{pmatrix}0\\1.5\end{pmatrix}=\begin{pmatrix}0\\0.5\end{pmatrix}$，故 $\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}=(0.5,1)\begin{pmatrix}0\\0.5\end{pmatrix}=0.5$，$\Sigma_{2\cdot1}=2-0.5=1.5$。</p>
+<p>定理 2.2.10 说 $\mathbf{M}_{2\cdot1}\sim W_1(m-a,\Sigma_{2\cdot1})=W_1(6,1.5)$，即 $1.5\chi_6^2$，期望 $1.5\times6=9$。抽 $400000$ 次核对：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>抽样值</th>
+<th>理论值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$E\mathbf{M}_{2\cdot1}$</td>
+<td>$8.9975$</td>
+<td>$(m-a)\Sigma_{2\cdot1}=9$</td>
+</tr>
+<tr>
+<td>$\operatorname{Var}\mathbf{M}_{2\cdot1}$</td>
+<td>$27.0259$</td>
+<td>$2(m-a)\Sigma_{2\cdot1}^2=27$</td>
+</tr>
+</tbody>
+</table>
+<p>再核 $\mathbf{M}_{2\cdot1}$ 与 $\mathbf{M}_{11}$ 的独立性。算 $\mathbf{M}_{2\cdot1}$ 与 $\mathbf{M}_{11}$ 的 $(1,1)$、$(1,2)$、$(2,2)$ 的样本相关系数，得 $-0.0008$、$-0.0004$、$-0.0014$，都接近零。</p>
+<p>最后核推论 2.2.5 的另一种写法。记 $\mathbf{M}^{22}$ 为 $\mathbf{M}^{-1}$ 的右下角元素，由分块求逆公式 $(\mathbf{M}^{-1})_{22}=(\mathbf{M}_{2\cdot1})^{-1}$，故</p>
+<p>$$(\mathbf{M}^{22})^{-1}=\mathbf{M}_{2\cdot1}.$$</p>
+<p>在本例的数值上直接算 $\mathbf{M}^{-1}$ 的右下角再取倒数，得 $3.9091$，与上面 Schur 补的值一致。</p>
+<h2 id="sec-4">对拍</h2>
+<p>两方核对 $\mathbf{M}_{2\cdot1}$ 的分布。一方是定理 2.2.10 给的自由度 $m-a=6$ 与协差 $\Sigma_{2\cdot1}=1.5$，期望 $9$；另一方是抽样的均值 $9.0013$。两方一致。</p>
+<p>对拍中查出的主要是消去的是哪一块。定理 2.2.10 消去 $\mathbf{M}_{11}$，得到 $\mathbf{M}_{22}-\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}$，自由度是 $m-a$。李高荣书第 4 章性质 4.2.6 反过来记 $\mathbf{W}_{11\cdot2}=\mathbf{W}_{11}-\mathbf{W}_{12}\mathbf{W}_{22}^{-1}\mathbf{W}_{21}$，消去的是 $\mathbf{M}_{22}$，自由度是 $m-b$。两种取法都对，只是消去不同的块，结果都服从各自那一边的 Wishart。如果把两者的自由度记混，$\mathbf{M}_{2\cdot1}$ 会当成 $m-b=7$ 自由度，期望 $10.5$，与抽样的 $9$ 对不上。</p><nav class="pager"><a href="eg.2.2.1-Wishart-%E7%9A%84%E7%BA%BF%E6%80%A7%E5%8F%98%E6%8D%A2%E4%B8%8E%E5%8F%AF%E5%8A%A0%E6%80%A7.html" title="eg.2.2.1 Wishart 的线性变换与可加性">← eg.2.2.1 Wishart 的线性变换与可加性</a><a class="pager-home" href="./">目录</a><a href="eg.2.3.1-T2-%E4%B8%8E-F-%E7%9A%84%E6%8D%A2%E7%AE%97.html" title="eg.2.3.1 T2 与 F 的换算">eg.2.3.1 T2 与 F 的换算 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

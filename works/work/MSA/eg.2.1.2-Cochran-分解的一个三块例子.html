@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.2.1.2 Cochran 分解的一个三块例子">
+  <title>eg.2.1.2 Cochran 分解的一个三块例子 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.1.2 Cochran 分解的一个三块例子</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">算例设定</a></li>
+          <li><a href="#sec-2">逐步核对</a></li>
+          <li><a href="#sec-3">抽样核对</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.2.1.2 Cochran 分解的一个三块例子</h1>
+<p>定理 2.1.5（Cochran 定理）说，把 $\mathbf{x}'\mathbf{x}$ 拆成 $\sum_i\mathbf{x}'A_i\mathbf{x}$ 时，若各 $A_i$ 对称幂等且两两乘积为零、秩之和等于 $p$，则各二次型独立且各为 $\chi_{r_i}^2$。这里用 $p=3$ 的一个具体正交分解把三个块算出来，核对秩、自由度与独立性。</p>
+<h2 id="sec-1">算例设定</h2>
+<p>取 $p=3$，$\mathbf{x}\sim N_3(0,I_3)$。用三个正交方向上的投影把 $I_3$ 拆开。取</p>
+<p>$$A_1=\begin{pmatrix}1&amp;0&amp;0\\0&amp;0&amp;0\\0&amp;0&amp;0\end{pmatrix},\qquad A_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1/2&amp;1/2\\0&amp;1/2&amp;1/2\end{pmatrix},\qquad A_3=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1/2&amp;-1/2\\0&amp;-1/2&amp;1/2\end{pmatrix}.$$</p>
+<p>$A_1$ 是到第一条轴的投影，$A_2$ 是到 $(0,1,1)/\sqrt2$ 方向的投影，$A_3$ 是到 $(0,1,-1)/\sqrt2$ 方向的投影。</p>
+<h2 id="sec-2">逐步核对</h2>
+<p>先看幂等。$A_1^2=A_1$ 显然。$A_2$ 的右下 $2\times 2$ 块是 $\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}$，它的平方是</p>
+<p>$$\left(\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}\right)^2=\frac14\begin{pmatrix}2&amp;2\\2&amp;2\end{pmatrix}=\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix},$$</p>
+<p>故 $A_2^2=A_2$。$A_3$ 同理，$\frac12\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}$ 的平方等于自身。三个都幂等。</p>
+<p>再看两两乘积。$A_1$ 只在第一行第一列有非零元，而后两个在第一个坐标上都是零，故 $A_1A_2=A_1A_3=0$。$A_2A_3$ 是</p>
+<p>$$A_2A_3=\frac14\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;1\\0&amp;1&amp;1\end{pmatrix}\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;-1\\0&amp;-1&amp;1\end{pmatrix}=\frac14\begin{pmatrix}0&amp;0&amp;0\\0&amp;0&amp;0\\0&amp;0&amp;0\end{pmatrix}=0.$$</p>
+<p>三个乘积全为零。</p>
+<p>再看秩。$\operatorname{rk}(A_1)=1$，$\operatorname{rk}(A_2)=1$（秩一投影），$\operatorname{rk}(A_3)=1$。三者之和 $r_1+r_2+r_3=3=p$。</p>
+<p>求和：$A_1+A_2+A_3$ 的右下块是 $\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}+\frac12\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}$，加上左上角的 $1$，得 $I_3$。于是</p>
+<p>$$\mathbf{x}'\mathbf{x}=\mathbf{x}'A_1\mathbf{x}+\mathbf{x}'A_2\mathbf{x}+\mathbf{x}'A_3\mathbf{x}.$$</p>
+<p>三个二次型分别是</p>
+<p>$$\mathbf{x}'A_1\mathbf{x}=x_1^2\sim\chi_1^2,\qquad \mathbf{x}'A_2\mathbf{x}=\frac{(x_2+x_3)^2}{2}\sim\chi_1^2,\qquad \mathbf{x}'A_3\mathbf{x}=\frac{(x_2-x_3)^2}{2}\sim\chi_1^2.$$</p>
+<p>第一个含 $x_1$，后两个只含 $x_2,x_3$，而 $x_1$ 与 $(x_2,x_3)$ 独立。再对 $x_2,x_3$ 作正交变换 $u=\frac{x_2+x_3}{\sqrt2}$、$v=\frac{x_2-x_3}{\sqrt2}$，正交变换保持独立标准正态，于是 $u,v\sim N(0,1)$ 且与 $x_1$ 相互独立。三个二次型分别是 $x_1^2,u^2,v^2$，三者独立，各服从 $\chi_1^2$。这正是定理 2.1.5 的结论。</p>
+<h2 id="sec-3">抽样核对</h2>
+<p>抽 $400000$ 组 $\mathbf{x}\sim N_3(0,I_3)$，算三个二次型：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>抽样均值</th>
+<th>理论均值</th>
+<th>抽样方差</th>
+<th>理论方差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$x_1^2$</td>
+<td>$0.9992$</td>
+<td>$1$</td>
+<td>$1.9886$</td>
+<td>$2$</td>
+</tr>
+<tr>
+<td>$(x_2+x_3)^2/2$</td>
+<td>$1.0052$</td>
+<td>$1$</td>
+<td>$2.0259$</td>
+<td>$2$</td>
+</tr>
+<tr>
+<td>$(x_2-x_3)^2/2$</td>
+<td>$0.9980$</td>
+<td>$1$</td>
+<td>$1.9931$</td>
+<td>$2$</td>
+</tr>
+</tbody>
+</table>
+<p>三项都是 $\chi_1^2$。两两样本相关系数分别是 $-0.0009$、$-0.0007$、$-0.0010$，都接近零。</p>
+<h2 id="sec-4">对拍</h2>
+<p>两方核对独立性。一方是定理 2.1.5 给的判据：$A_i$ 幂等、两两乘积为零、秩和为 $p$，三条都满足，故三个二次型独立。另一方是抽样的样本相关系数，三对都在 $0.001$ 上下。两方一致。</p>
+<p>对拍中查出的主要是秩条件的作用。把 $A_1,A_2,A_3$ 换成一组的反面例子，取 $D_1=\operatorname{diag}(1,0,0)$、$D_2=\operatorname{diag}(1,1,0)$，两者都幂等，秩之和 $1+2=3=p$ 也满足，但 $D_1D_2=D_1\ne0$。此时 $\mathbf{x}'D_1\mathbf{x}=x_1^2$、$\mathbf{x}'D_2\mathbf{x}=x_1^2+x_2^2$，两者共用 $x_1^2$，抽样相关系数 $0.7061$，远不是零。这个对照说明秩和 $\sum_i r_i=p$ 不能单独用来判定独立性，它必须与"两两乘积为零"合起来用。定理 2.1.2 把这两个条件并举，正是要堵住这一类只满足秩和、乘积不为零的情形。</p><nav class="pager"><a href="eg.2.1.1-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E6%88%90%E4%B8%BA%E5%8D%A1%E6%96%B9%E7%9A%84%E5%88%A4%E5%AE%9A.html" title="eg.2.1.1 二次型成为卡方的判定">← eg.2.1.1 二次型成为卡方的判定</a><a class="pager-home" href="./">目录</a><a href="eg.2.2.1-Wishart-%E7%9A%84%E7%BA%BF%E6%80%A7%E5%8F%98%E6%8D%A2%E4%B8%8E%E5%8F%AF%E5%8A%A0%E6%80%A7.html" title="eg.2.2.1 Wishart 的线性变换与可加性">eg.2.2.1 Wishart 的线性变换与可加性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

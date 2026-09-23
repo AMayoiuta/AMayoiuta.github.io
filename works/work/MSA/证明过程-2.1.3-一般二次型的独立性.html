@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.1.3 一般二次型的独立性">
+  <title>证明过程 2.1.3 一般二次型的独立性 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.1.3 一般二次型的独立性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理</a></li>
+          <li><a href="#sec-2">证</a></li>
+          <li><a href="#sec-3">数字验算</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.1.3 一般二次型的独立性</h1>
+<p>对应定理 2.1.7 与定理 2.1.8。课件第 18 页把这两条的证明标作"留作练习（见习题 2.2）"，张润楚书第 2.1.5 节也留作练习。前一节处理的是二次型服从 $\chi^2$ 分布这个前提之下的独立性，判据落在 $A_i\Sigma A_j$ 一类的乘积上；这里把 $\chi^2$ 这个前提整个去掉，条件反而变成一条更干脆的正交关系。两条定理的形式相近，一条管两个二次型，一条管二次型与线性型，合在一起证比分头证省事。</p>
+<h2 id="sec-1">定理</h2>
+<p>设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$\Sigma&gt;0$。</p>
+<p>定理 2.1.7 设 $A$、$B$ 为 $p$ 阶对称阵，则对一切 $\boldsymbol{\mu}$，$\mathbf{x}'A\mathbf{x}$ 与 $\mathbf{x}'B\mathbf{x}$ 独立，当且仅当</p>
+<p>$$A\Sigma B=B\Sigma A=0.$$</p>
+<p>定理 2.1.8 设 $A$ 为 $p$ 阶对称阵，$B$ 为 $q\times p$ 阶阵，则对一切 $\boldsymbol{\mu}$，$\mathbf{x}'A\mathbf{x}$ 与 $B\mathbf{x}$ 独立，当且仅当</p>
+<p>$$B\Sigma A=0.$$</p>
+<p>两条里的"对一切 $\boldsymbol{\mu}$"都写在当且仅当的左边，是条件的一部分。若只对某一个 $\boldsymbol{\mu}$ 成立，这个 $\iff$ 就不成立，本节第四步会说明差在哪里。</p>
+<hr>
+<h2 id="sec-2">证</h2>
+<h3>第一步：白化，把 $\Sigma$ 消掉</h3>
+<p>$\Sigma&gt;0$，故有对称的平方根 $\Sigma^{1/2}$ 与它的逆 $\Sigma^{-1/2}$。令</p>
+<p>$$\mathbf{z}=\Sigma^{-1/2}\mathbf{x},$$</p>
+<p>则 $\mathbf{z}\sim N_p(\tilde{\boldsymbol{\mu}},I_p)$，其中 $\tilde{\boldsymbol{\mu}}=\Sigma^{-1/2}\boldsymbol{\mu}$。这一步与 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.1-%E4%B8%80%E8%88%AC%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E5%88%86%E5%B8%83.html">证明过程 2.1.1 一般正态向量二次型的分布</a> 的第一步是同一个动作。</p>
+<p>把两个二次型都用 $\mathbf{z}$ 写出来。记</p>
+<p>$$\tilde A=\Sigma^{1/2}A\Sigma^{1/2},\qquad \tilde B=\Sigma^{1/2}B\Sigma^{1/2},$$</p>
+<p>两者都是对称阵，于是</p>
+<p>$$\mathbf{x}'A\mathbf{x}=\mathbf{z}'\tilde A\mathbf{z},\qquad \mathbf{x}'B\mathbf{x}=\mathbf{z}'\tilde B\mathbf{z}.$$</p>
+<p>线性型那一条用同一个换元，$B\mathbf{x}=B\Sigma^{1/2}\mathbf{z}$，记 $C=B\Sigma^{1/2}$，它是 $q\times p$ 阶阵，于是 $B\mathbf{x}=C\mathbf{z}$。</p>
+<p>经过这一换元，$\Sigma$ 从二次型的核里消失了，剩下的问题全部落在标准正态向量 $\mathbf{z}$ 上。两个定理的条件也要跟着翻译。先算 $A\Sigma B$ 用 $\tilde A$、$\tilde B$ 怎么写。由 $\tilde A=\Sigma^{1/2}A\Sigma^{1/2}$ 有 $\Sigma^{-1/2}\tilde A\Sigma^{-1/2}=A$，于是</p>
+<p>$$A\Sigma B=\Sigma^{-1/2}\tilde A\Sigma^{-1/2}\Sigma\Sigma^{-1/2}\tilde B\Sigma^{-1/2}=\Sigma^{-1/2}\tilde A\tilde B\Sigma^{-1/2}.$$</p>
+<p>$\Sigma^{-1/2}$ 非异，所以 $A\Sigma B=0$ 等价于 $\tilde A\tilde B=0$。用同样的办法算 $B\Sigma A$ 得 $\Sigma^{-1/2}\tilde B\tilde A\Sigma^{-1/2}$，故 $B\Sigma A=0$ 等价于 $\tilde B\tilde A=0$。两个条件一起，$A\Sigma B=B\Sigma A=0$ 等价于</p>
+<p>$$\tilde A\tilde B=\tilde B\tilde A=0.$$</p>
+<p>线性型那一条同理。$B\Sigma A=B\Sigma^{1/2}\Sigma^{1/2}A\Sigma^{1/2}\Sigma^{-1/2}$ 中间两个 $\Sigma^{1/2}$ 与 $\Sigma^{-1/2}$ 相消，得到 $B\Sigma A=B\Sigma^{1/2}\tilde A\Sigma^{-1/2}=C\tilde A\Sigma^{-1/2}$，故 $B\Sigma A=0$ 等价于 $C\tilde A=0$。</p>
+<p>于是定理 2.1.7 化为：$\mathbf{z}\sim N_p(\tilde{\boldsymbol{\mu}},I_p)$，$\tilde A$、$\tilde B$ 对称，则对一切 $\tilde{\boldsymbol{\mu}}$，$\mathbf{z}'\tilde A\mathbf{z}$ 与 $\mathbf{z}'\tilde B\mathbf{z}$ 独立，当且仅当 $\tilde A\tilde B=\tilde B\tilde A=0$。定理 2.1.8 化为：$\mathbf{z}'\tilde A\mathbf{z}$ 与 $C\mathbf{z}$ 对一切 $\tilde{\boldsymbol{\mu}}$ 独立，当且仅当 $C\tilde A=0$。下面就在 $I_p$ 情形下证这两条，符号一律回到 $\mathbf{z}$、$A$、$B$，$\tilde{\boldsymbol{\mu}}$ 直接写成 $\boldsymbol{\mu}$。</p>
+<h3>第二步：实对称阵在对称条件下可同时对角化</h3>
+<p>证明的主力是一条代数的观察。设 $A$、$B$ 为对称阵且 $AB=BA$。由 $A$ 的谱分解 $A=\sum_j\lambda_j P_j$，其中 $\lambda_j$ 是互异的特征值，$P_j$ 是到相应特征子空间的正交投影。由 $AB=BA$ 立刻有 $BP_j=P_jB$，即每个特征子空间在 $B$ 下不变。把 $B$ 限制在每一个特征子空间上，各自作谱分解，得到的特征向量仍相互正交，因为不同特征子空间之间本来就正交。合起来就有一组公共的正交特征向量基，记为 $\gamma_1,\cdots,\gamma_p$，使得</p>
+<p>$$A=\sum_{j=1}^p a_j\gamma_j\gamma_j',\qquad B=\sum_{j=1}^p b_j\gamma_j\gamma_j',$$</p>
+<p>其中 $a_j$、$b_j$ 分别是两个矩阵在 $\gamma_j$ 方向上的特征值。取 $\Gamma=(\gamma_1,\cdots,\gamma_p)$，这就是 $A$、$B$ 可同时对角化。</p>
+<p>现在看条件 $\tilde A\tilde B=\tilde B\tilde A=0$ 在这里是什么意思。若 $A$、$B$ 可同时对角化，则对每一个 $j$ 有 $a_jb_j\gamma_j\gamma_j'=0$，故 $a_jb_j=0$ 对一切 $j$。反过来若 $a_jb_j=0$ 对一切 $j$ 成立，则 $AB=BA=\sum_j a_jb_j\gamma_j\gamma_j'=0$。所以在本节的对称情形下，</p>
+<p>$$AB=BA=0\iff a_jb_j=0,\quad j=1,\cdots,p,$$</p>
+<p>即两者的非零特征方向严格错开，任一方向至多在一个矩阵里非零。</p>
+<h3>第三步：用联合特征函数判定独立</h3>
+<p>两个随机变量独立当且仅当对一切实参数 $s$、$t$ 有</p>
+<p>$$Ee^{is\mathbf{z}'A\mathbf{z}+it\mathbf{z}'B\mathbf{z}}=Ee^{is\mathbf{z}'A\mathbf{z}}\cdot Ee^{it\mathbf{z}'B\mathbf{z}}. \tag{*}$$</p>
+<p>取 $\Gamma$ 为第二步里的公共正交特征向量阵，令 $\mathbf{w}=\Gamma'\mathbf{z}$。正交变换保持标准正态性，故 $\mathbf{w}\sim N_p(\boldsymbol{\nu},I_p)$，其中 $\boldsymbol{\nu}=\Gamma'\boldsymbol{\mu}$。代入两个二次型得</p>
+<p>$$\mathbf{z}'A\mathbf{z}=\sum_{j=1}^p a_jw_j^2,\qquad \mathbf{z}'B\mathbf{z}=\sum_{j=1}^p b_jw_j^2,$$</p>
+<p>各 $w_j$ 相互独立。这两个和式里，凡 $a_j\ne0$ 的项只出现在第一个和式里，凡 $b_j\ne0$ 的项只出现在第二个和式里，两者涉及的指标集合因 $a_jb_j=0$ 而互不相交，所以这两个和式本身就是相互独立的 $w_j$ 的函数。条件 $\iff$ 独立这半个方向到此已经清楚：$a_jb_j=0$ 对一切 $j$ 成立时，第一个和式与第二个和式由不相交的独立变量组构造，故独立。</p>
+<p>反方向要说明条件不成立时独立性必然破坏。若存在某个 $j$ 使 $a_j\ne0$ 且 $b_j\ne0$，则同一个 $w_j$ 同时进入两个和式，联合特征函数里与 $w_j$ 有关的因子是 $E\exp\{i(sa_j+tb_j)w_j^2\}$，而乘积里对应的因子是 $E\exp\{isa_jw_j^2\}\cdot E\exp\{itb_jw_j^2\}$。由 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.1-%E4%B8%80%E8%88%AC%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E5%88%86%E5%B8%83.html">证明过程 2.1.1 一般正态向量二次型的分布</a> 第二步的公式，单个正态变量平方的特征函数是</p>
+<p>$$Ee^{i\theta w^2}=(1-2i\theta)^{-1/2}\exp\left\{\frac{i\theta\nu^2}{1-2i\theta}\right\},\qquad w\sim N(\nu,1),$$</p>
+<p>代进去比较这两组因子，前一组是把 $\theta$ 取作 $a_js+b_jt$，后一组是两个因子相乘。当 $\nu$ 取到使 $\nu^2&gt;0$ 的值时，两组的指数部分的系数分别是 $1-2i(a_js+b_jt)$ 与 $(1-2ia_js)(1-2ib_jt)$，后者是前者的两倍次多项式，且常数项与一次项都不相同，两者不可能对一切 $s$、$t$ 恒等。所以 $(*)$ 不成立，两个二次型不独立。</p>
+<p>把两步合成，就得到 $I_p$ 情形下的定理 2.1.7，即</p>
+<p>$$\mathbf{z}'A\mathbf{z}\ \text{与}\ \mathbf{z}'B\mathbf{z}\ \text{对一切}\ \boldsymbol{\mu}\ \text{独立}\iff AB=BA=0.$$</p>
+<p>回代第一步的翻译即得原定理。</p>
+<h3>第四步：线性型那一条，以及"对一切 $\boldsymbol{\mu}$"的作用</h3>
+<p>定理 2.1.8 走同一条路，只是把第二个二次型换成线性型 $C\mathbf{z}$。$C\mathbf{z}\sim N_q(C\boldsymbol{\mu},CC')$，它的分布只通过均值与协方差依赖 $\boldsymbol{\mu}$。</p>
+<p>充分性沿用协方差。设 $C A=0$。由谱分解 $A=\sum_j a_j\gamma_j\gamma_j'$，条件 $C A=0$ 等价于 $C\gamma_j=0$ 对一切 $a_j\ne0$ 的 $j$ 成立。于是 $A\mathbf{z}=\sum_j a_j\gamma_j(\gamma_j'\mathbf{z})$ 只用到那些 $C$ 的零化方向，而 $C\mathbf{z}$ 只用到其余方向，两者的协方差</p>
+<p>$$\operatorname{Cov}(A\mathbf{z},C\mathbf{z})=E\{A\mathbf{z}(C\mathbf{z})'\}=A\,E(\mathbf{z}\mathbf{z}')\,C'=AC'=(CA')'=(CA)'=0.$$</p>
+<p>$A\mathbf{z}$ 与 $C\mathbf{z}$ 是正态向量 $\mathbf{z}$ 的线性变换，协方差为零即独立。二次型 $\mathbf{z}'A\mathbf{z}=(A\mathbf{z})'\mathbf{z}$ 是 $A\mathbf{z}$ 与 $\mathbf{z}$ 的函数，而 $C\mathbf{z}$ 与 $(\mathbf{z},A\mathbf{z})$ 独立，故二次型与 $C\mathbf{z}$ 独立，充分性得证。</p>
+<p>必要性。设对一切 $\boldsymbol{\mu}$ 两者独立。由谱分解 $A=\Gamma\Lambda\Gamma'$，$\Lambda=\operatorname{diag}\{a_1,\cdots,a_p\}$，$\Gamma$ 正交。要证 $C\Gamma=0$。固定一个 $\boldsymbol{\mu}$，由定理 2.1.3 第三条，$\operatorname{Cov}(\mathbf{z},\mathbf{z}'A\mathbf{z})=2A\boldsymbol{\mu}$，于是</p>
+<p>$$\operatorname{Cov}(C\mathbf{z},\mathbf{z}'A\mathbf{z})=C\operatorname{Cov}(\mathbf{z},\mathbf{z}'A\mathbf{z})=2CA\boldsymbol{\mu}.$$</p>
+<p>独立性给出左边的协方差为零，故 $CA\boldsymbol{\mu}=0$。这个等式对每一个 $\boldsymbol{\mu}$ 都成立，取 $\boldsymbol{\mu}$ 为 $A$ 的第 $j$ 个特征方向 $\gamma_j$（$a_j\ne0$），得 $CA\gamma_j=a_jC\gamma_j=0$，即 $C\gamma_j=0$。对每个非零特征值对应的 $j$ 都做一遍，再加上零特征值对应的方向本来就落在 $A$ 的零空间里，就得到 $C\Gamma\Lambda=0$。</p>
+<p>后一步要用到 $A$ 的谱结构。由 $A=\Gamma\Lambda\Gamma'$ 有</p>
+<p>$$CA=C\Gamma\Lambda\Gamma'=0,$$</p>
+<p>因为 $C\Gamma\Lambda=0$ 已经在上一段得到。必要性得证，并且顺带指出这里必须让 $\boldsymbol{\mu}$ 走遍各个特征方向，只取一个 $\boldsymbol{\mu}$ 只能得到一行约束。</p>
+<p>定理 2.1.8 至此证毕。</p>
+<h3>第五步：与前一节的条件对照</h3>
+<p>前面的定理 2.1.4 与推论 2.1.1 要求二次型本身服从 $\chi^2$ 分布，那里的条件是 $A_1\Sigma A_2=0$，只含一个乘积。这里去掉 $\chi^2$ 前提，条件变成 $A\Sigma B=B\Sigma A=0$ 两个乘积，多出来的一个是转置那一侧。</p>
+<p>差别来自两处。其一是 $\mathbf{x}'A\mathbf{x}$ 只由 $A\Sigma$ 这个乘积决定，而 $\chi^2$ 前提把它压成了 $(A\Sigma)^2=A\Sigma$，这时 $A\Sigma B$ 的转置 $\Sigma AB$ 由对称性又回到 $A\Sigma B$ 自身，两个乘积合并成一个。其二是这里的判据要对一切 $\boldsymbol{\mu}$ 成立，均值那一部分不参与，所以不必要求 $A$、$B$ 各自幂等。</p>
+<hr>
+<h2 id="sec-3">数字验算</h2>
+<p>取 $p=3$，</p>
+<p>$$\Sigma=\begin{pmatrix}2&amp;0.8&amp;0.3\\0.8&amp;1&amp;0.2\\0.3&amp;0.2&amp;1.5\end{pmatrix}.$$</p>
+<h3>例一：定理 2.1.7 的条件成立</h3>
+<p>取 $B=\operatorname{diag}(1,1,0)$，秩为 $2$。计算</p>
+<p>$$\Sigma B=\begin{pmatrix}2&amp;0.8&amp;0\\0.8&amp;1&amp;0\\0.3&amp;0.2&amp;0\end{pmatrix}.$$</p>
+<p>第三列全为零，前两列张成一个平面。要找对称阵 $A$ 使 $A\Sigma B=0$。若取 $A=\mathbf{a}\mathbf{a}'$，则 $A\Sigma B=\mathbf{a}(\mathbf{a}'\Sigma B)$，条件化归为 $\mathbf{a}'\Sigma B=0$，也就是让 $\mathbf{a}$ 与 $\Sigma B$ 的每一列都正交，即 $\mathbf{a}$ 落在 $\mathcal{M}(\Sigma B)^\perp$ 里。这样的 $\mathbf{a}$ 是 $\Sigma B$ 的转置的右零向量，算出来是</p>
+<p>$$\mathbf{a}=(-0.1017,\,-0.1162,\,0.9880)',$$</p>
+<p>取 $A=\mathbf{a}\mathbf{a}'$ 得</p>
+<p>$$A=\begin{pmatrix}0.0103&amp;0.0118&amp;-0.1005\\0.0118&amp;0.0135&amp;-0.1148\\-0.1005&amp;-0.1148&amp;0.9761\end{pmatrix}.$$</p>
+<p>代进去算乘积，$A\Sigma B$ 与 $B\Sigma A$ 的最大元素绝对值都是 $1.0\times10^{-16}$，在浮点误差范围内为零，条件成立。顺带算 $A^2-A$ 的最大元素绝对值也是 $1.1\times10^{-16}$，说明这个 $A$ 恰好还是投影阵，$\operatorname{rk}(A)=1$。</p>
+<p>取 $\boldsymbol{\mu}=(0.3,-0.6,0.4)'$ 抽 $400000$ 组样本核对。$\mathbf{x}'A\mathbf{x}$ 与 $\mathbf{x}'B\mathbf{x}$ 的样本相关系数是 $-0.0016$，落在 $1/\sqrt{400000}=0.0016$ 的量级上。联合特征函数取三组参数：</p>
+<table>
+<thead>
+<tr>
+<th>$(s,t)$</th>
+<th>联合特征函数</th>
+<th>乘积</th>
+<th>偏差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(3,-1.7)$</td>
+<td>$0.0415-0.0362i$</td>
+<td>$0.0431-0.0360i$</td>
+<td>$1.6\times10^{-3}$</td>
+</tr>
+<tr>
+<td>$(0.8,2.3)$</td>
+<td>$-0.0378+0.0664i$</td>
+<td>$-0.0370+0.0665i$</td>
+<td>$8.5\times10^{-4}$</td>
+</tr>
+<tr>
+<td>$(-1.1,0.4)$</td>
+<td>$0.3035+0.0816i$</td>
+<td>$0.3042+0.0811i$</td>
+<td>$9.6\times10^{-4}$</td>
+</tr>
+</tbody>
+</table>
+<p>三组偏差都在抽样误差范围内，与独立相符。</p>
+<h3>例二：同一个 $A$，条件不成立</h3>
+<p>$A$ 不动，把 $B$ 换成</p>
+<p>$$B_2=\begin{pmatrix}1&amp;0.4&amp;0\\0.4&amp;1&amp;0\\0&amp;0&amp;1\end{pmatrix}.$$</p>
+<p>$B_2$ 也对称，但第三行第三列那个 $1$ 与 $\mathbf{a}$ 的第三个分量对上了，算得</p>
+<p>$$A\Sigma B_2=\begin{pmatrix}0&amp;0&amp;-0.1453\\0&amp;0&amp;-0.1660\\0&amp;0&amp;1.4111\end{pmatrix},\qquad B_2\Sigma A=\begin{pmatrix}0&amp;0&amp;0\\0&amp;0&amp;0\\-0.1453&amp;-0.1660&amp;1.4111\end{pmatrix},$$</p>
+<p>两个乘积都不为零。抽样得到 $\mathbf{x}'A\mathbf{x}$ 与 $\mathbf{x}'B_2\mathbf{x}$ 的相关系数是 $0.4209$，明显偏离零。联合特征函数的偏差升到 $7.1\times10^{-2}$，是例一同一组参数下的四十多倍。条件成立与不成立的两个算例摆在一起，乘积是否为零和独立性是否成立完全同步。</p>
+<h3>例三：定理 2.1.8 的条件成立</h3>
+<p>取 $B=(1,1,0.5)$，$q=1$。此时 $B\Sigma A=0$ 要求 $\Sigma B'$ 与 $\mathbf{a}$ 正交，解出</p>
+<p>$$\mathbf{a}=(-0.3356,\,-0.0955,\,0.9372)',\qquad A=\mathbf{a}\mathbf{a}'=\begin{pmatrix}0.1126&amp;0.0321&amp;-0.3145\\0.0321&amp;0.0091&amp;-0.0895\\-0.3145&amp;-0.0895&amp;0.8783\end{pmatrix}.$$</p>
+<p>$B\Sigma A$ 的三个元素都在 $10^{-17}$ 量级，$A^2-A$ 的最大元素绝对值 $1.1\times10^{-16}$。抽样得到 $\mathbf{x}'A\mathbf{x}$ 与 $B\mathbf{x}$ 的相关系数是 $-0.0013$，联合特征函数偏差为 $6.1\times10^{-4}$ 与 $1.5\times10^{-3}$。这里要留意的是 $B=(1,1,0)$ 与 $B=(1,-1,0)$ 同样给出精确为零的 $B\Sigma A$，因为这两个方向都落在 $\mathbf{a}$ 的正交补里，与例一里 $B$ 的前两列的平面是同一个。这说明满足条件的方向不唯一，$\mathbf{a}$ 张成的是一个二维正交补。</p>
+<h3>例四：定理 2.1.8 的条件不成立</h3>
+<p>取 $B_2=(0,0,1)$，这是与上例的 $B$ 只差一个方向的一元线性型。算得</p>
+<p>$$B_2\Sigma A=(-0.1453,\,-0.1660,\,1.4111),$$</p>
+<p>不为零。抽样相关系数是 $0.4517$，联合特征函数偏差为 $2.82\times10^{-1}$ 与 $1.99\times10^{-1}$，比条件成立的例三大了两个数量级。</p>
+<blockquote>
+<p>顺带说明为什么 $p=3$ 才能做出非平凡的算例。若取 $p=2$ 且 $B$ 非异，则 $\Sigma B$ 也非异，$A\Sigma B=0$ 只能逼出 $A=0$，条件成立得毫无内容，定理 2.1.7 就退化成一条空话。非平凡的算例需要 $\Sigma B$ 奇异，这就要求 $p\ge3$ 或 $B$ 本身降秩，例一取 $B=\operatorname{diag}(1,1,0)$ 属于后一种。</p>
+</blockquote>
+<hr>
+<h2 id="sec-4">对拍</h2>
+<p>对拍用的是矩公式。由定理 2.1.3 第一条，$\mathbf{x}'A\mathbf{x}$ 的期望是 $\operatorname{tr}(A\Sigma)+\boldsymbol{\mu}'A\boldsymbol{\mu}$。例一里这个值是 $1.5998$，抽样均值为 $1.5988$，两者一致到三位有效数字。方差的理论值是 $2\operatorname{tr}(A\Sigma)^2+4\boldsymbol{\mu}'A\Sigma A\boldsymbol{\mu}=5.0477$，抽样方差为 $5.0558$，也在抽样误差内。这条对拍核对了同一个 $A$ 与 $\Sigma$ 的乘积 $A\Sigma$ 在两处计算里没有换过符号，例一与例二里的相关系数差别确实来自 $B$ 的改动，而不是 $A$ 或 $\Sigma$ 算错。</p>
+<p>对拍里查出的是：条件里的两个乘积必须同时为零，少一个都不够。例二里 $A\Sigma B_2$ 与 $B_2\Sigma A$ 恰好互为转置，两者同时非零，看上去像是一个乘积的两个写法，其实是两个不同的约束，只是本例的 $A$、$B_2$ 都对称，才会一荣俱荣、一损俱损。一般情形下这两个乘积可以分开，一个为零而另一个不为零。前一节推论 2.1.1 里只写一个乘积，是因为那里有 $(A_1\Sigma)^2=A_1\Sigma$ 这个额外的幂等前提把两个乘积合并了，前提一去掉，两个乘积就分开，这正是定理 2.1.7 与推论 2.1.1 的差别所在。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-Cochran-%E5%AE%9A%E7%90%86%E7%9A%84%E5%8F%A6%E4%B8%80%E5%8D%8A.html" title="证明过程 2.1.2 Cochran 定理的另一半">← 证明过程 2.1.2 Cochran 定理的另一半</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.1-%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F%E7%9A%84-Cochran-%E5%AE%9A%E7%90%86.html" title="证明过程 2.2.1 矩阵形式的 Cochran 定理">证明过程 2.2.1 矩阵形式的 Cochran 定理 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

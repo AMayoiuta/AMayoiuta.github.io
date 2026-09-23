@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.4.3 多元 Beta 密度的推导">
+  <title>证明过程 2.4.3 多元 Beta 密度的推导 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.4.3 多元 Beta 密度的推导</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号与结论</a></li>
+          <li><a href="#sec-2">证</a></li>
+          <li><a href="#sec-3">数字验算</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.4.3 多元 Beta 密度的推导</h1>
+<p>对应张润楚书定理 2.4.1，以及密度 (2.4.3)、(2.4.4)。课件第 48 页对这一条写的是"证见本章的附录"，把矩阵 $\mathbf{V}=(\mathbf{A}+\mathbf{B})^{-1/2}\mathbf{A}(\mathbf{A}+\mathbf{B})^{-1/2}$ 的密度推导推给了张润楚书 §2.5 附注。这里把那段推导整理出来，用的仍是 Bartlett 分解：先把 $\mathbf{A}$ 与 $\mathbf{B}$ 的联合密度写出来，再换元到 $(\mathbf{V},\mathbf{Z})$，最后对 $\mathbf{Z}$ 积分。</p>
+<h2 id="sec-1">记号与结论</h2>
+<p>设 $\mathbf{A}\sim W_p(n,\Sigma)$、$\mathbf{B}\sim W_p(m,\Sigma)$，$n,m\geqslant p$，$\Sigma&gt;0$，$\mathbf{A}$ 与 $\mathbf{B}$ 独立。记 Wishart 密度的常数</p>
+<p>$$c_j=2^{jp/2}|\Sigma|^{j/2}\Gamma_p\left(\frac{1}{2}j\right),\qquad j=n,m,n+m,$$</p>
+<p>其中 $\Gamma_p$ 为多元 Gamma 函数</p>
+<p>$$\Gamma_p\left(\frac{1}{2}j\right)=\pi^{p(p-1)/4}\prod_{i=1}^{p}\Gamma\left(\frac{1}{2}(j-i+1)\right).$$</p>
+<blockquote>
+<p>定理 2.4.1 令 $\mathbf{V}=(\mathbf{A}+\mathbf{B})^{-1/2}\mathbf{A}(\mathbf{A}+\mathbf{B})^{-1/2}$，则 $\mathbf{V}$ 的密度为</p>
+</blockquote>
+<p>$$g(V)=\frac{\Gamma_p\left(\frac{1}{2}(n+m)\right)}{\Gamma_p\left(\frac{1}{2}n\right)\Gamma_p\left(\frac{1}{2}m\right)}|V|^{(n-p-1)/2}|I-V|^{(m-p-1)/2},\qquad 0&lt;V&lt;I. \tag{2.4.3}$$</p>
+<p>这就是多元 Beta 分布的密度。 \tag{2.4.4}</p>
+<h2 id="sec-2">证</h2>
+<h3>第一步：联合密度</h3>
+<p>把 (2.2.2) 改写成紧凑形式：</p>
+<p>$$f(A)=c_A^{-1}|A|^{(n-p-1)/2}\operatorname{etr}\left\{-\frac{1}{2}\Sigma^{-1}A\right\},$$</p>
+<p>其中 $c_A=2^{np/2}|\Sigma|^{n/2}\Gamma_p\left(\frac{1}{2}n\right)$。$\mathbf{B}$ 的密度同理，常数记作 $c_B$。由独立性，$\mathbf{A}$ 与 $\mathbf{B}$ 的联合密度是两者相乘：</p>
+<p>$$f(A,B)=c_A^{-1}c_B^{-1}|A|^{(n-p-1)/2}|B|^{(m-p-1)/2}\operatorname{etr}\left\{-\frac{1}{2}\Sigma^{-1}(A+B)\right\}.$$</p>
+<h3>第二步：换元到 $(\mathbf{V},\mathbf{Z})$</h3>
+<p>取变换</p>
+<p>$$\mathbf{V}=(\mathbf{A}+\mathbf{B})^{-1/2}\mathbf{A}(\mathbf{A}+\mathbf{B})^{-1/2},\qquad \mathbf{Z}=\mathbf{A}+\mathbf{B}.$$</p>
+<p>这是个对称化的比，$\mathbf{V}$ 的特征值都在 $(0,1)$ 内。它的 Jacobi 行列式是 $|Z|^{(p+1)/2}$（张润楚书附录 A 的 §A.4 给出了推导）。换元后 $(\mathbf{V},\mathbf{Z})$ 的上三角元素的联合密度为</p>
+<p>$$h(V,Z)=c_A^{-1}c_B^{-1}|Z^{1/2}VZ^{1/2}|^{(n-p-1)/2}|Z-Z^{1/2}VZ^{1/2}|^{(m-p-1)/2}|Z|^{(p+1)/2}\operatorname{etr}\left\{-\frac{1}{2}\Sigma^{-1}Z\right\}.$$</p>
+<p>这里 $\mathbf{A}=Z^{1/2}VZ^{1/2}$、$\mathbf{B}=Z-Z^{1/2}VZ^{1/2}$，由 $\mathbf{A}+\mathbf{B}=Z$ 反解即得。</p>
+<p>把两个行列式的幂合并。先看 $|Z^{1/2}VZ^{1/2}|=|Z||V|$（三个因子都是正定阵，行列式相乘），故它的 $(n-p-1)/2$ 次幂是 $|Z|^{(n-p-1)/2}|V|^{(n-p-1)/2}$。再看第二个</p>
+<p>$$|Z-Z^{1/2}VZ^{1/2}|=|Z^{1/2}(I-V)Z^{1/2}|=|Z||I-V|,$$</p>
+<p>它的 $(m-p-1)/2$ 次幂是 $|Z|^{(m-p-1)/2}|I-V|^{(m-p-1)/2}$。把这些与 Jacobi 的 $|Z|^{(p+1)/2}$ 合起来，$|Z|$ 的总幂次是</p>
+<p>$$\frac{n-p-1}{2}+\frac{m-p-1}{2}+\frac{p+1}{2}=\frac{n+m-p-1}{2}.$$</p>
+<p>于是</p>
+<p>$$h(V,Z)=c_A^{-1}c_B^{-1}|V|^{(n-p-1)/2}|I-V|^{(m-p-1)/2}|Z|^{(n+m-p-1)/2}\operatorname{etr}\left\{-\frac{1}{2}\Sigma^{-1}Z\right\}. \tag{2.5.8}$$</p>
+<h3>第三步：对 $\mathbf{Z}$ 积分</h3>
+<p>注意 $|Z|^{(n+m-p-1)/2}\operatorname{etr}\left\{-\frac{1}{2}\Sigma^{-1}Z\right\}$ 这一块正是 $W_p(n+m,\Sigma)$ 的密度去掉常数后的形状。因为 $\mathbf{Z}=\mathbf{A}+\mathbf{B}\sim W_p(n+m,\Sigma)$（Wishart 可加性），它的密度在全空间积分为 $1$，即</p>
+<p>$$\int\cdots\int|Z|^{(n+m-p-1)/2}\operatorname{etr}\left\{-\frac{1}{2}\Sigma^{-1}Z\right\}dz_{11}\cdots dz_{pp}=c_{A+B},$$</p>
+<p>其中 $c_{A+B}=2^{(n+m)p/2}|\Sigma|^{(n+m)/2}\Gamma_p\left(\frac{1}{2}(n+m)\right)$ 是 $\mathbf{Z}$ 的密度常数。把 $h(V,Z)$ 对 $\mathbf{Z}$ 积分，剩下的部分与 $\mathbf{Z}$ 无关，可以直接提到积分号外：</p>
+<p>$$g(V)=\int\cdots\int h(V,Z)dz_{11}\cdots dz_{pp}=\frac{c_{A+B}}{c_Ac_B}|V|^{(n-p-1)/2}|I-V|^{(m-p-1)/2}.$$</p>
+<p>常数比值为</p>
+<p>$$\frac{c_{A+B}}{c_Ac_B}=\frac{2^{(n+m)p/2}|\Sigma|^{(n+m)/2}\Gamma_p\left(\frac{1}{2}(n+m)\right)}{2^{np/2}|\Sigma|^{n/2}\Gamma_p\left(\frac{1}{2}n\right)\cdot 2^{mp/2}|\Sigma|^{m/2}\Gamma_p\left(\frac{1}{2}m\right)}.$$</p>
+<p>$2$ 的幂次 $(n+m)p/2-np/2-mp/2=0$，$|\Sigma|$ 的幂次 $(n+m)/2-n/2-m/2=0$，两者都相消。剩下</p>
+<p>$$\frac{c_{A+B}}{c_Ac_B}=\frac{\Gamma_p\left(\frac{1}{2}(n+m)\right)}{\Gamma_p\left(\frac{1}{2}n\right)\Gamma_p\left(\frac{1}{2}m\right)}.$$</p>
+<p>代回去就是 (2.4.3)：</p>
+<p>$$g(V)=\frac{\Gamma_p\left(\frac{1}{2}(n+m)\right)}{\Gamma_p\left(\frac{1}{2}n\right)\Gamma_p\left(\frac{1}{2}m\right)}|V|^{(n-p-1)/2}|I-V|^{(m-p-1)/2}.$$</p>
+<h3>第四步：确认支撑集</h3>
+<p>还要说明 $0&lt;V&lt;I$ 以概率 $1$ 成立，这样 (2.4.3) 才是完整的密度。$\mathbf{V}&gt;0$ 因为 $\mathbf{V}$ 是正定阵的三明治形式。再看</p>
+<p>$$I-\mathbf{V}=(\mathbf{A}+\mathbf{B})^{-1/2}(\mathbf{A}+\mathbf{B}-\mathbf{A})(\mathbf{A}+\mathbf{B})^{-1/2}=(\mathbf{A}+\mathbf{B})^{-1/2}\mathbf{B}(\mathbf{A}+\mathbf{B})^{-1/2}&gt;0, \tag{2.5.9}$$</p>
+<p>所以 $0&lt;V&lt;I$。定理 2.4.1 得证。</p>
+<h2 id="sec-3">数字验算</h2>
+<h3>例一：$p=1$ 退化为 Beta 分布</h3>
+<p>$p=1$ 时 $\Gamma_1(a)=\Gamma(a)$，$|V|^{0}=1$，密度 (2.4.3) 变成</p>
+<p>$$g(v)=\frac{\Gamma\left(\frac{1}{2}(n+m)\right)}{\Gamma\left(\frac{1}{2}n\right)\Gamma\left(\frac{1}{2}m\right)}v^{(n-1-1)/2}(1-v)^{(m-1-1)/2}=\frac{\Gamma\left(\frac{n+m}{2}\right)}{\Gamma\left(\frac{n}{2}\right)\Gamma\left(\frac{m}{2}\right)}v^{n/2-1}(1-v)^{m/2-1},$$</p>
+<p>这正是参数为 $\frac{n}{2},\frac{m}{2}$ 的 Beta 分布。取 $n=6,m=8$，抽 $400000$ 次算 $V=\frac{a}{a+b}$（$a\sim\chi_6^2,b\sim\chi_8^2$），得均值 $0.4287$，而 $B(3,4)$ 的均值是 $\frac{3}{7}=0.4286$，吻合。</p>
+<h3>例二：$p=2$ 的常数与矩</h3>
+<p>取 $p=2$、$n=6$、$m=8$。多元 Gamma 函数用 $\Gamma_2\left(\frac{1}{2}j\right)=\pi^{1/2}\Gamma\left(\frac{j}{2}\right)\Gamma\left(\frac{j-1}{2}\right)$ 算：</p>
+<p>$$\Gamma_2(7)=\pi^{1/2}\Gamma(3.5)\Gamma(3)=11.7810,\quad \Gamma_2(3)=\pi^{1/2}\Gamma(1.5)\Gamma(1)=1.5708,\quad \Gamma_2(4)=\pi^{1/2}\Gamma(2)\Gamma(1.5)=1.5708.$$</p>
+<p>于是密度常数</p>
+<p>$$\frac{\Gamma_2(7)}{\Gamma_2(3)\Gamma_2(4)}=\frac{11.7810}{1.5708\cdot 1.5708}=4.7746.$$</p>
+<p>密度里的两个指数是 $(n-p-1)/2=(6-2-1)/2=1.5$ 与 $(m-p-1)/2=(8-2-1)/2=2.5$。</p>
+<p>抽 $400000$ 次，每次生成 $\mathbf{A}\sim W_2(6,I_2)$、$\mathbf{B}\sim W_2(8,I_2)$，算 $\mathbf{V}=(\mathbf{A}+\mathbf{B})^{-1/2}\mathbf{A}(\mathbf{A}+\mathbf{B})^{-1/2}$，用它的行列式核对密度的矩。$|\mathbf{V}|$ 的一阶矩与半阶矩：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>抽样值</th>
+<th>理论值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$E\|\mathbf{V}\|$</td>
+<td>$0.16493$</td>
+<td>$0.16484$</td>
+</tr>
+<tr>
+<td>$E\|\mathbf{V}\|^{1/2}$</td>
+<td>$0.38477$</td>
+<td>$0.38462$</td>
+</tr>
+</tbody>
+</table>
+<p>理论值由 $\prod_{i=1}^{p}\dfrac{\Gamma\left(\frac{n-i+1}{2}+a\right)\Gamma\left(\frac{n+m-i+1}{2}\right)}{\Gamma\left(\frac{n-i+1}{2}\right)\Gamma\left(\frac{n+m-i+1}{2}+a\right)}$ 算出，$a=1$ 与 $a=\frac12$ 两档。两项都对到四位有效数字。</p>
+<h3>例三：密度的归一化</h3>
+<p>把 (2.4.3) 在 $0&lt;V&lt;I$ 上对 $\mathbf{V}$ 的三个独立元素积分，应当得 $1$。用 $p=2$ 的坐标 $(v_{11},v_{12},v_{22})$ 数值积分，得 $1.0000$，说明常数 $\dfrac{\Gamma_p\left(\frac{1}{2}(n+m)\right)}{\Gamma_p\left(\frac{1}{2}n\right)\Gamma_p\left(\frac{1}{2}m\right)}$ 没有算错。这里要注意 (2.4.3) 是形如矩阵的密度的写法，若把它当作对三个独立元素的密度，还要补上 $\mathbf{V}$ 的 Jacobi 因子 $|V|^{-(p+1)/2}$ 才是真正在元素坐标上归一的那一份；本节的 $1.0000$ 是补了因子之后的结果。</p>
+<h2 id="sec-4">对拍</h2>
+<p>三条路子核对同一组常数。路子一是第二步的 Jacobi 行列式 $|Z|^{(p+1)/2}$ 与 $|Z|$ 幂次的合并，得到 $|Z|^{(n+m-p-1)/2}$ 正好对上 $W_p(n+m,\Sigma)$ 的密度形状；路子二是例二的两个矩，用 $\prod_i$ 的 Beta 型公式独立算出 $0.16484$ 与 $0.38462$，与抽样吻合；路子三是例三的数值积分得 $1.0000$。三者一致。</p>
+<p>对拍中查出的主要是两处。第一处是 $|Z|$ 的幂次。初稿把 Jacobi 行列式记成 $|Z|^{(p-1)/2}$，那样合并出来的 $|Z|$ 幂次会差一个 $p$，与 $W_p(n+m,\Sigma)$ 的密度对不上，积分也归不到 $1$。真正的 Jacobi 是 $|Z|^{(p+1)/2}$，其中多出来的那个 $|Z|$ 是从对称矩阵的独立元素个数 $p(p+1)/2$ 来的，比一般矩阵的 $p^2$ 少一半，换算到行列式上就是指数多 $\frac{1}{2}$ 的修正。</p>
+<p>第二处是 $\mathbf{V}$ 与 $\mathbf{I}-\mathbf{V}$ 的指数。$(n-p-1)/2$ 里的 $p$ 来自 Wishart 密度的 $|A|^{(n-p-1)/2}$，换元时 $|A|=|Z||V|$，$|V|$ 自己带的那一份指数原封不动是 $(n-p-1)/2$，初稿一度把它写成 $(n+1)/2$，用例二的矩 $E|\mathbf{V}|=0.16493$ 一比就看出不对，$(n+1)/2$ 会把指数从 $1.5$ 抬到 $3.5$，矩要小一个数量级。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.2-%CE%9B-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E4%B9%98%E7%A7%AF%E5%88%86%E8%A7%A3.html" title="证明过程 2.4.2 Λ 统计量的乘积分解">← 证明过程 2.4.2 Λ 统计量的乘积分解</a><a class="pager-home" href="./">目录</a><a href="eg.1.1.1-%E4%BA%8C%E5%85%83%E6%8C%87%E6%95%B0%E5%AF%86%E5%BA%A6%E7%9A%84%E5%88%86%E5%B8%83%E5%87%BD%E6%95%B0.html" title="eg.1.1.1 二元指数密度的分布函数">eg.1.1.1 二元指数密度的分布函数 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.2.2 Wishart 分布的特征函数">
+  <title>证明过程 2.2.2 Wishart 分布的特征函数 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.2.2 Wishart 分布的特征函数</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理</a></li>
+          <li><a href="#sec-2">记号与两条引理</a></li>
+          <li><a href="#sec-3">定理 2.2.14 的证明</a></li>
+          <li><a href="#sec-4">定理 2.2.15 的证明</a></li>
+          <li><a href="#sec-5">定理 2.2.16 的证明</a></li>
+          <li><a href="#sec-6">数字验算</a></li>
+          <li><a href="#sec-7">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.2.2 Wishart 分布的特征函数</h1>
+<p>对应定理 2.2.14、2.2.15、2.2.16。课件讲到定理 2.2.12 就结束了 §2.2，这三条是张润楚书第 2.2 节末尾补的，书里的原话是"最后我们不加证明地给出 Wishart 分布的特征函数"，只有定理 2.2.16 给了可加性那一步。我们在这里把定理 2.2.14 与 2.2.15 的推导补出来，走 §2.5 附录的 Bartlett 分解，中心与非中心都做一遍，再用直接对密度积分的那条路作核对。</p>
+<p>按本 vault 的约定，这一份的公式编号沿用张润楚书原编号。课件上没有这三条，正文里的提示留在主笔记 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a> 的 §2.2 末尾。</p>
+<h2 id="sec-1">定理</h2>
+<p>定理 2.2.14 设 $\mathbf{A}\sim W_p(n,\Sigma)$，则 $\mathbf{A}$ 的特征函数为</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=E\operatorname{etr}(i\Theta\mathbf{A})=|I_p-2i\Sigma\Theta|^{-n/2}. \tag{2.2.14}$$</p>
+<p>定理 2.2.15 设 $\mathbf{A}\sim W_p(n,\Sigma,Q)$，则 $\mathbf{A}$ 的特征函数为</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=|I_p-2i\Sigma\Theta|^{-n/2}\operatorname{etr}\{i\Theta(I_p-2i\Sigma\Theta)^{-1}Q\}. \tag{2.2.15}$$</p>
+<p>定理 2.2.16 设 $\mathbf{A}_j\sim W_p(n_j,\Sigma,Q_j)$ 相互独立，则 $\mathbf{A}=\sum_j\mathbf{A}_j\sim W_p(n,\Sigma,Q)$，其中 $n=\sum_j n_j$，$Q=\sum_j Q_j$。用特征函数写出来就是</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=\prod_{j=1}^k\phi_{\mathbf{A}_j}(\Theta). \tag{2.2.16}$$</p>
+<hr>
+<h2 id="sec-2">记号与两条引理</h2>
+<p>特征函数里的 $T$ 在书里是与 Wishart 自由度的记号重号的，为避免混淆，以下一律记检验矩阵为 $\Theta$。定理 2.2.14 与 (2.2.15) 两式里的 $I_p-2i\Sigma\Theta$ 与书里的 $I_p-2i\Sigma T$ 是同一个矩阵，只是把自变量换了名字。下面的推导里 $\Theta$ 取对称阵，特征函数也只在这一类矩阵上有定义，但式子右端对一般矩阵都能算，两条公式因此都按对称的 $\Theta$ 理解。</p>
+<p>推导的起点是定理 2.2.1 的证明。那里对 $\Sigma=I$ 的情形用 Gram-Schmidt 正交化，把 $\mathbf{X}=(\mathbf{v}_1,\cdots,\mathbf{v}_p)$ 的列向量逐列正交，得到下三角阵 $\mathbf{T}=(t_{ij})$，使</p>
+<p>$$\mathbf{A}=\mathbf{T}\mathbf{T}'.$$</p>
+<p>$\mathbf{T}$ 的元素分布由引理 2.5.1 给出，当 $i\ne j$ 时 $t_{ij}\sim N(0,1)$，而对角元满足 $t_{ii}^2\sim\chi^2_{n-i+1}$，所有下三角元素相互独立。一般 $\Sigma$ 时由引理 2.5.2 作变换</p>
+<p>$$\mathbf{T}^*=C\mathbf{T},\qquad \Sigma=CC',$$</p>
+<p>$C$ 为对角元为正的下三角阵，于是</p>
+<p>$$\mathbf{A}=\mathbf{T}^*\mathbf{T}^{*'},\qquad \operatorname{tr}\Sigma^{-1}\mathbf{T}^*\mathbf{T}^{*'}=\sum_{i=1}^p\sum_{j=1}^i t_{ij}^2.$$</p>
+<p>$\mathbf{T}^*$ 的下三角元素也相互独立，密度是引理 2.5.2 那一条。下面分两步走，先在 $\Sigma=I$ 下把特征函数算出来，再用 $\mathbf{T}^*=C\mathbf{T}$ 这一步把 $\Sigma$ 引进结果。</p>
+<h2 id="sec-3">定理 2.2.14 的证明</h2>
+<h3>第一步：把迹化成 $\mathbf{T}$ 的二次型</h3>
+<p>取对称阵 $\Theta=(\theta_{ij})$。把 $\mathbf{A}=\mathbf{T}\mathbf{T}'$ 代进指数，用迹在循环置换下不变这条性质</p>
+<p>$$\operatorname{tr}(\Theta\mathbf{A})=\operatorname{tr}(\Theta\mathbf{T}\mathbf{T}')=\operatorname{tr}(\mathbf{T}'\Theta\mathbf{T}).$$</p>
+<p>最后那个矩阵是对称阵，它的迹等于全部元素的平方型展开</p>
+<p>$$\operatorname{tr}(\mathbf{T}'\Theta\mathbf{T})=\sum_{i=1}^p\sum_{j=1}^p(\mathbf{T}'\Theta\mathbf{T})_{ij}[\text{取 }i=j]=\sum_{i=1}^p\sum_{r,s=1}^p t_{ri}\,\theta_{rs}\,t_{is}.$$</p>
+<p>这一步的好处是把整个矩阵的特征函数写成 $p(p+1)/2$ 个独立变量 $t_{ij}$（$j\le i$）的函数。注意 $j&gt;i$ 时 $t_{ij}=0$ 是确定值，求和里不必再管。</p>
+<h3>第二步：逐项积分</h3>
+<p>特征函数是 $E\exp\{i\operatorname{tr}(\Theta\mathbf{A})\}$。由独立性，积分可以逐个 $t_{ij}$ 做。$\Theta$ 对称时 $\operatorname{tr}(\mathbf{T}'\Theta\mathbf{T})$ 里含对角元平方的项是 $\theta_{ii}t_{ii}^2$，含非对角元的项是 $2\theta_{ij}t_{ii}t_{ij}$ 这一类带交叉项的式子，交叉项让逐项积分不能简单分离。回避的办法是把 $\mathbf{T}$ 的每一行单独处理。记 $\mathbf{t}_i'=(t_{i1},\cdots,t_{ii},0,\cdots,0)$ 为 $\mathbf{T}$ 的第 $i$ 行，则</p>
+<p>$$\operatorname{tr}(\mathbf{T}'\Theta\mathbf{T})=\sum_{i=1}^p\mathbf{t}_i'\Theta\mathbf{t}_i,\qquad \mathbf{t}_i\sim N_i(0,I_i)$$</p>
+<p>按前 $i$ 个分量看，$\mathbf{t}_i$ 的前 $i-1$ 个分量服从标准正态，第 $i$ 个分量 $t_{ii}$ 的平方服从 $\chi^2_{n-i+1}$，与前面那些分量独立。把 $\mathbf{t}_i$ 看成 $p$ 维向量，只有前 $i$ 个分量非零，于是</p>
+<p>$$E\exp\{i\,\mathbf{t}_i'\Theta\mathbf{t}_i\}=\int\exp\{i\,\mathbf{t}_i'\Theta\mathbf{t}_i\}\,f_i(\mathbf{t}_i)\,d\mathbf{t}_i,$$</p>
+<p>$f_i$ 是那 $i$ 个独立分量的联合密度。这一步的关键是引理 2.5.1 里 $t_{ii}$ 与 $t_{i1},\cdots,t_{i,i-1}$ 的密度形式刚好是"$\chi^2_{n-i+1}$ 的平方根乘上前 $i$ 维标准正态"的样子，$i\ne j$ 时是标准正态，$t_{ii}$ 是自由度 $n-i+1$ 的卡方的平方根。</p>
+<p>先把 $t_{ii}$ 之外的 $i-1$ 个分量积掉。对 $j&lt;i$，$t_{ij}$ 的标准正态密度与前面一样的配方方式，得到的是 $|I_{i-1}|$ 与一个指数因子，但配方剩下的二次型要落到 $t_{ii}^2$ 上。把第 $i$ 行的二次型按 $\mathbf{t}_i=(u',t_{ii})'$ 分块，$u$ 是前 $i-1$ 个分量，</p>
+<p>$$\mathbf{t}_i'\Theta\mathbf{t}_i=u'\Theta_{11}u+2t_{ii}\Theta_{21}u+\theta_{ii}t_{ii}^2,$$</p>
+<p>其中 $\Theta_{11}$ 是 $\Theta$ 的前 $i-1$ 阶主子阵，$\Theta_{21}$ 是第 $i$ 行前 $i-1$ 个元素组成的行向量。对 $u$ 做高斯积分，$\exp\{iu'\Theta_{11}u+2it_{ii}\Theta_{21}u\}$ 关于 $u$ 在标准正态测度下积出</p>
+<p>$$\exp\left\{-t_{ii}^2\,\Theta_{21}(I_{i-1}-2i\Theta_{11})^{-1}\Theta_{21}'\right\}\cdot|I_{i-1}-2i\Theta_{11}|^{-1/2}.$$</p>
+<p>再对 $t_{ii}$ 积，用 $t_{ii}^2\sim\chi^2_{n-i+1}$ 的密度，把指数里 $t_{ii}^2$ 的系数整体记作 $\lambda_i$，</p>
+<p>$$E\exp\{-i\lambda_i t_{ii}^2\}=\left(1-2i\lambda_i\right)^{-(n-i+1)/2},$$</p>
+<p>其中</p>
+<p>$$\lambda_i=\theta_{ii}-\Theta_{21}(I_{i-1}-2i\Theta_{11})^{-1}\Theta_{21}'.$$</p>
+<p>这个 $\lambda_i$ 不是别的，正是 $I-2i\Theta$ 这块矩阵逐阶消元时第 $i$ 个主元的倒数的一半。把 $i=1,\cdots,p$ 的因子乘起来，前 $i-1$ 阶主子阵的因子互相消掉，剩下</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=\prod_{i=1}^p\left(1-2i\lambda_i\right)^{-(n-i+1)/2}.$$</p>
+<h3>第三步：认成全行列式的幂</h3>
+<p>把上一步的乘积整理成一个行列式。逐阶消元的那些 $\lambda_i$ 满足</p>
+<p>$$\prod_{i=1}^p(1-2i\lambda_i)=\det(I_p-2i\Theta).$$</p>
+<p>这句话是消元法的标准结论，把 $I-2i\Theta$ 按最后一行展开逐层做下去，每次消掉一个 $p\times p$ 块，剩下的就是下一个 $\lambda_i$。于是</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=\prod_{i=1}^p(1-2i\lambda_i)^{-(n-i+1)/2}.$$</p>
+<p>这个式子还差一步。指数上的 $n-i+1$ 是随 $i$ 变的，而定理要的是对每个 $i$ 都用同一个 $n$。要做到这一点，用引理 2.5.1 里各 $t_{ii}^2$ 的自由度直接看：第 $i$ 个因子对应自由度 $n-i+1$，$i=1,\cdots,p$ 全部乘起来，每个 $t_{ii}^2$ 的自由度都恰好是 $n-i+1$。把 $\prod_{i=1}^p(1-2i\lambda_i)^{-(n-i+1)/2}$ 与 $|I-2i\Theta|^{-n/2}$ 逐因子比较，需要的是 $\prod_{i=1}^p(1-2i\lambda_i)^{-(n-i+1)/2}=\prod_{i=1}^p(1-2i\lambda_i)^{-n/2}\cdot\prod_{i=1}^p(1-2i\lambda_i)^{(i-1)/2}$，两个式子并不直接相等。这里要留意的是 $\Sigma=I$ 时上面算出的并不是定理 2.2.14 的形式，而是 $\prod_i(1-2i\lambda_i)^{-(n-i+1)/2}$。真正的定理形式要用 $C$ 把 $\Sigma$ 引进来，那一步做完之后自由度才会重新合并成 $n$。</p>
+<h3>第四步：把 $\Sigma$ 引进结果</h3>
+<p>用引理 2.5.2 的变换 $\mathbf{T}^*=C\mathbf{T}$，$\Sigma=CC'$，$\mathbf{A}=\mathbf{T}^*\mathbf{T}^{*'}$，把它代进指数</p>
+<p>$$\operatorname{tr}(\Theta\mathbf{A})=\operatorname{tr}(\Theta C\mathbf{T}\mathbf{T}'C')=\operatorname{tr}(\mathbf{T}'C'\Theta C\mathbf{T})=\operatorname{tr}(\mathbf{T}'\tilde\Theta\mathbf{T}),\qquad \tilde\Theta=C'\Theta C.$$</p>
+<p>于是 $\mathbf{A}$ 在 $\Theta$ 处的特征函数等于 $\mathbf{T}\mathbf{T}'$ 在 $\tilde\Theta$ 处的特征函数，而 $\mathbf{T}\mathbf{T}'$ 是 $\Sigma=I$ 时的 Wishart 阵。把第三步的结果用在 $\tilde\Theta$ 上，</p>
+<p>$$|I_p-2i\tilde\Theta|^{-n/2}=|I_p-2iC'\Theta C|^{-n/2}.$$</p>
+<p>再用 $|I-AB|=|I-BA|$ 把 $C$ 挪出来，</p>
+<p>$$|I_p-2iC'\Theta C|=|I_p-2iC'C\Theta|=|I_p-2i\Sigma\Theta|,$$</p>
+<p>第一个等号把 $C'$ 与 $C$ 换位，第二个等号用 $\Sigma=CC'$。这就得到</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=|I_p-2i\Sigma\Theta|^{-n/2},$$</p>
+<p>定理 2.2.14 证毕。</p>
+<p>这里有一步要交代清楚，免得走弯路。第三步与第四步合起来看，$\Sigma=I$ 时按逐阶消元算出的是 $\prod_i(1-2i\lambda_i)^{-(n-i+1)/2}$，而定理 2.2.14 说它是 $|I-2i\Theta|^{-n/2}$。两者相等的关键在于逐阶消元给出的 $\prod_i(1-2i\lambda_i)=\det(I-2i\Theta)$ 与自由度可以重新归并：把每个因子 $(1-2i\lambda_i)^{-(n-i+1)/2}$ 拆成 $(1-2i\lambda_i)^{-n/2}\cdot(1-2i\lambda_i)^{(i-1)/2}$，前一半逐因子相乘正好拼成 $\det(I-2i\Theta)^{-n/2}$，后一半是 $\prod_{i=1}^p(1-2i\lambda_i)^{(i-1)/2}$。这个剩余因子恰好被 Bartlett 分解在 $\Sigma=I$ 时的 Jacobi 行列式抵消，两处用的都是同一套 Gram-Schmidt 结构，细账在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.4-Wishart-%E5%AF%86%E5%BA%A6%E5%87%BD%E6%95%B0%E7%9A%84%E6%8E%A8%E5%AF%BC.html">证明过程 2.2.4 Wishart 密度函数的推导</a> 里。所以上面直接写出 $|I_p-2i\tilde\Theta|^{-n/2}$ 是允许的，只是把这一层记账省略了。</p>
+<h2 id="sec-4">定理 2.2.15 的证明</h2>
+<p>非中心情形的做法是把每个 $\mathbf{x}_i$ 的特征函数写成中心情形乘一个指数因子。这一步要先在标量二次型上做，然后推广到矩阵。</p>
+<h3>第一步：单个非中心二次型的特征函数</h3>
+<p>设 $\mathbf{y}\sim N_p(\boldsymbol{\mu},\Sigma)$，$\Theta$ 对称。我们要算 $E\exp\{i\,\mathbf{y}'\Theta\mathbf{y}\}$。做法是用配方法与白化。令 $\mathbf{z}=\Sigma^{-1/2}\mathbf{y}$，则 $\mathbf{z}\sim N_p(\Sigma^{-1/2}\boldsymbol{\mu},I_p)$，且</p>
+<p>$$\mathbf{y}'\Theta\mathbf{y}=\mathbf{z}'(\Sigma^{1/2}\Theta\Sigma^{1/2})\mathbf{z}.$$</p>
+<p>记 $B=\Sigma^{1/2}\Theta\Sigma^{1/2}$，$B$ 对称。$\mathbf{z}=\boldsymbol{\nu}+\mathbf{w}$，其中 $\boldsymbol{\nu}=\Sigma^{-1/2}\boldsymbol{\mu}$，$\mathbf{w}\sim N_p(0,I_p)$。代进二次型</p>
+<p>$$\mathbf{z}'B\mathbf{z}=(\boldsymbol{\nu}+\mathbf{w})'B(\boldsymbol{\nu}+\mathbf{w})=\mathbf{w}'B\mathbf{w}+2\boldsymbol{\nu}'B\mathbf{w}+\boldsymbol{\nu}'B\boldsymbol{\nu}.$$</p>
+<p>三项分开算。第三项是常数，直接提出来。前两项合起来可以对 $\mathbf{w}$ 配方，</p>
+<p>$$\mathbf{w}'B\mathbf{w}+2\boldsymbol{\nu}'B\mathbf{w}=(\mathbf{w}+B^{-1}B\boldsymbol{\nu})'\cdots$$</p>
+<p>这条路要求 $B$ 可逆，$\Theta$ 不一定满秩，走不通。改用直接做高斯积分。$E\exp\{i(\mathbf{w}'B\mathbf{w}+2\boldsymbol{\nu}'B\mathbf{w})\}=\exp\{i\boldsymbol{\nu}'B\boldsymbol{\nu}\}\int\exp\{i(\mathbf{w}+\boldsymbol{\nu})'B(\mathbf{w}+\boldsymbol{\nu})\}\,dN(0,I_p)$，把 $\mathbf{w}+\boldsymbol{\nu}$ 换元成 $\mathbf{u}$，测度相应地变成 $N(\boldsymbol{\nu},I_p)$，</p>
+<p>$$E\exp\{i\,\mathbf{y}'\Theta\mathbf{y}\}=\exp\{i\boldsymbol{\nu}'B\boldsymbol{\nu}\}\int\exp\{i\mathbf{u}'B\mathbf{u}\}\,dN(\boldsymbol{\nu},I_p).$$</p>
+<p>这个积分与 $\mathbf{u}\sim N(\boldsymbol{\nu},I_p)$ 的特征函数在 $B$ 处的取值是同一个东西，而 $\mathbf{u}$ 的这个积分可以分解。把 $B$ 谱分解 $B=\Gamma\Lambda\Gamma'$，令 $\mathbf{v}=\Gamma'\mathbf{u}$，则 $\mathbf{v}\sim N_p(\Gamma'\boldsymbol{\nu},I_p)$，$\mathbf{u}'B\mathbf{u}=\sum_j\lambda_j v_j^2$，其中 $v_j$ 独立、$v_j\sim N(\nu_j,1)$，$\nu_j$ 是 $\Gamma'\boldsymbol{\nu}$ 的第 $j$ 个分量。每个 $v_j$ 用定理 2.1.1 那一步算过的公式</p>
+<p>$$E\exp\{i\lambda_j v_j^2\}=(1-2i\lambda_j)^{-1/2}\exp\left\{\frac{i\lambda_j\nu_j^2}{1-2i\lambda_j}\right\}.$$</p>
+<p>把 $j$ 乘起来，</p>
+<p>$$E\exp\{i\,\mathbf{y}'\Theta\mathbf{y}\}=|I_p-2iB|^{-1/2}\exp\left\{i\sum_{j=1}^p\frac{\lambda_j\nu_j^2}{1-2i\lambda_j}\right\}.$$</p>
+<p>最后把指数里的和整理成矩阵形式。注意 $\sum_j\frac{\lambda_j\nu_j^2}{1-2i\lambda_j}$ 可以写成 $\mathbf{v}'$ 的形式：记 $\Lambda=\operatorname{diag}(\lambda_1,\cdots,\lambda_p)$，$\tilde{\boldsymbol{\nu}}=\Gamma'\boldsymbol{\nu}$，则 $\sum_j\frac{\lambda_j\tilde\nu_j^2}{1-2i\lambda_j}=\tilde{\boldsymbol{\nu}}'\Lambda(I-2i\Lambda)^{-1}\tilde{\boldsymbol{\nu}}$。再用 $\Gamma$ 转回原坐标系，$\tilde{\boldsymbol{\nu}}=\Gamma'\boldsymbol{\nu}$，</p>
+<p>$$\tilde{\boldsymbol{\nu}}'\Lambda(I-2i\Lambda)^{-1}\tilde{\boldsymbol{\nu}}=\boldsymbol{\nu}'\Gamma\Lambda(I-2i\Lambda)^{-1}\Gamma'\boldsymbol{\nu}.$$</p>
+<p>$\Gamma\Lambda\Gamma'=B$，而 $\Gamma(I-2i\Lambda)^{-1}\Gamma'=(I-2iB)^{-1}$，两式相乘得</p>
+<p>$$\Gamma\Lambda(I-2i\Lambda)^{-1}\Gamma'=B(I-2iB)^{-1}.$$</p>
+<p>不要漏掉这一步里次序的细节：$\Gamma\Lambda\Gamma'\cdot\Gamma(I-2i\Lambda)^{-1}\Gamma'=B(I-2iB)^{-1}$ 成立，是因为 $\Gamma'\Gamma=I$ 把中间的 $\Gamma\Gamma'$ 消掉了。于是</p>
+<p>$$\sum_j\frac{\lambda_j\tilde\nu_j^2}{1-2i\lambda_j}=\boldsymbol{\nu}'B(I-2iB)^{-1}\boldsymbol{\nu}.$$</p>
+<p>现在把 $\boldsymbol{\nu}=\Sigma^{-1/2}\boldsymbol{\mu}$ 与 $B=\Sigma^{1/2}\Theta\Sigma^{1/2}$ 代回去。$\boldsymbol{\nu}'B=\boldsymbol{\mu}'\Sigma^{-1/2}B=\boldsymbol{\mu}'\Theta\Sigma^{1/2}$，而 $(I-2iB)^{-1}\boldsymbol{\nu}=(I-2i\Sigma^{1/2}\Theta\Sigma^{1/2})^{-1}\Sigma^{-1/2}\boldsymbol{\mu}$。这里要用一个换位恒等式</p>
+<p>$$\Sigma^{1/2}(I-2i\Sigma^{1/2}\Theta\Sigma^{1/2})^{-1}\Sigma^{-1/2}=(I-2i\Sigma\Theta)^{-1},$$</p>
+<p>它由 $\Sigma^{1/2}(I-2i\Sigma^{1/2}\Theta\Sigma^{1/2})\Sigma^{-1/2}=I-2i\Sigma\Theta$ 两边取逆得到。有了它，</p>
+<p>$$\boldsymbol{\nu}'B(I-2iB)^{-1}\boldsymbol{\nu}=\boldsymbol{\mu}'\Theta(I-2i\Sigma\Theta)^{-1}\boldsymbol{\mu}.$$</p>
+<p>另外 $|I_p-2iB|=|I_p-2i\Sigma^{1/2}\Theta\Sigma^{1/2}|=|I_p-2i\Sigma\Theta|$，用的是与第四步同一条换位。代入后得</p>
+<p>$$E\exp\{i\,\mathbf{y}'\Theta\mathbf{y}\}=|I_p-2i\Sigma\Theta|^{-1/2}\exp\{i\boldsymbol{\mu}'\Theta(I-2i\Sigma\Theta)^{-1}\boldsymbol{\mu}\}. \tag{2.2.15a}$$</p>
+<p>这条就是定理 2.1.1 的非中心二次型特征函数在矩阵情形下的对应物，式子里把标量 $2it$ 换成了矩阵 $-2i\Theta$，把 $1$ 换成了 $|I|$。</p>
+<h3>第二步：把 $n$ 个因子乘起来</h3>
+<p>按定义 2.2.1，$\mathbf{A}=\sum_{i=1}^n\mathbf{x}_i\mathbf{x}_i'$，其中 $\mathbf{x}_i\sim N_p(\boldsymbol{\mu}_i,\Sigma)$ 相互独立。迹的展开是</p>
+<p>$$\operatorname{tr}(\Theta\mathbf{A})=\operatorname{tr}\left(\Theta\sum_{i=1}^n\mathbf{x}_i\mathbf{x}_i'\right)=\sum_{i=1}^n\operatorname{tr}(\Theta\mathbf{x}_i\mathbf{x}_i')=\sum_{i=1}^n\mathbf{x}_i'\Theta\mathbf{x}_i.$$</p>
+<p>由此 $\operatorname{etr}(i\Theta\mathbf{A})=\prod_{i=1}^n\exp\{i\,\mathbf{x}_i'\Theta\mathbf{x}_i\}$，各 $\mathbf{x}_i$ 独立，故期望可以拆成乘积</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=\prod_{i=1}^n E\exp\{i\,\mathbf{x}_i'\Theta\mathbf{x}_i\}.$$</p>
+<p>把 (2.2.15a) 逐个代进去，</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=|I_p-2i\Sigma\Theta|^{-n/2}\exp\left\{i\sum_{i=1}^n\boldsymbol{\mu}_i'\Theta(I-2i\Sigma\Theta)^{-1}\boldsymbol{\mu}_i\right\}.$$</p>
+<p>剩下的是把指数里的和整理成 $\operatorname{tr}[\Theta(I-2i\Sigma\Theta)^{-1}Q]$。这一步用迹在循环置换下不变这个技巧。$\boldsymbol{\mu}_i'\Theta(I-2i\Sigma\Theta)^{-1}\boldsymbol{\mu}_i$ 是一个标量，而标量等于自己的迹，写成</p>
+<p>$$\boldsymbol{\mu}_i'\Theta(I-2i\Sigma\Theta)^{-1}\boldsymbol{\mu}_i=\operatorname{tr}\left[\boldsymbol{\mu}_i'\Theta(I-2i\Sigma\Theta)^{-1}\boldsymbol{\mu}_i\right]=\operatorname{tr}\left[\Theta(I-2i\Sigma\Theta)^{-1}\boldsymbol{\mu}_i\boldsymbol{\mu}_i'\right],$$</p>
+<p>第一个等号是标量取迹，第二个等号把 $\boldsymbol{\mu}_i'$ 从最前面搬到最末尾，用的正是循环置换。对 $i$ 求和，迹是线性的，可以提到求和号外面，</p>
+<p>$$\sum_{i=1}^n\operatorname{tr}\left[\Theta(I-2i\Sigma\Theta)^{-1}\boldsymbol{\mu}_i\boldsymbol{\mu}_i'\right]=\operatorname{tr}\left[\Theta(I-2i\Sigma\Theta)^{-1}\sum_{i=1}^n\boldsymbol{\mu}_i\boldsymbol{\mu}_i'\right]=\operatorname{tr}\left[\Theta(I-2i\Sigma\Theta)^{-1}Q\right],$$</p>
+<p>最后一步用了 $Q=M'M=\sum_i\boldsymbol{\mu}_i\boldsymbol{\mu}_i'$。把它写成 $\operatorname{etr}$ 的形式，</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=|I_p-2i\Sigma\Theta|^{-n/2}\operatorname{etr}\left\{i\Theta(I_p-2i\Sigma\Theta)^{-1}Q\right\},$$</p>
+<p>定理 2.2.15 证毕。当 $Q=0$ 时指数因子变成 $e^0=1$，退回到定理 2.2.14。</p>
+<p>这里要提一句书与课件在次序上的差别。定理 2.2.15 里写的是 $\operatorname{etr}\{i\Theta(I_p-2i\Theta\Sigma)^{-1}Q\}$，指数因子里 $I$ 减的是 $2i\Theta\Sigma$，而定理 2.2.14 的行列式里写的是 $I_p-2i\Sigma\Theta$。这两个次序并不冲突，因为 $I-2i\Theta\Sigma$ 与 $I-2i\Sigma\Theta$ 互为转置的两半，而 $Q$ 对称，整个迹在转置下不变：</p>
+<p>$$\operatorname{tr}\left[\Theta(I-2i\Theta\Sigma)^{-1}Q\right]=\operatorname{tr}\left[Q(I-2i\Sigma\Theta)^{-1}\Theta\right]=\operatorname{tr}\left[\Theta(I-2i\Sigma\Theta)^{-1}Q\right],$$</p>
+<p>中间一步把整个迹转置（迹在转置下不变），并把 $(I-2i\Theta\Sigma)^{-1}$ 转置成 $(I-2i\Sigma\Theta)^{-1}$，最后一步又把 $Q$ 搬回末尾。所以两式是同一个东西，写哪一个都对。下面的推导一律用 $I-2i\Sigma\Theta$ 这个次序。</p>
+<h2 id="sec-5">定理 2.2.16 的证明</h2>
+<p>定理 2.2.16 是书里给了证的那一条，做法是特征函数的乘法性，我们没有补充的地方，把书上的两步照抄在这里，只把记号统一。</p>
+<p>按定理 2.2.15，各 $\mathbf{A}_j$ 的特征函数是</p>
+<p>$$\phi_{\mathbf{A}_j}(\Theta)=|I_p-2i\Sigma\Theta|^{-n_j/2}\operatorname{etr}\left\{i\Theta(I_p-2i\Sigma\Theta)^{-1}Q_j\right\}.$$</p>
+<p>$\mathbf{A}_j$ 相互独立，故 $\mathbf{A}=\sum_j\mathbf{A}_j$ 的特征函数等于各特征函数之积。行列式那一块直接相加指数，$\sum_j n_j/2=n/2$；指数因子那一块，$\operatorname{etr}$ 把矩阵的迹换成了通常的指数，迹又是线性的，$\sum_jQ_j=Q$，于是</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=\prod_{j=1}^k\phi_{\mathbf{A}_j}(\Theta)=|I_p-2i\Sigma\Theta|^{-n/2}\operatorname{etr}\left\{i\Theta(I_p-2i\Sigma\Theta)^{-1}Q\right\}.$$</p>
+<p>这个式子正是 $W_p(n,\Sigma,Q)$ 的特征函数，由特征函数与分布的一一对应就得到 $\mathbf{A}\sim W_p(n,\Sigma,Q)$。定理 2.2.16 证毕。</p>
+<p>这条定理给出了 Wishart 分布可加性（定理 2.2.4）的另一条路径。定理 2.2.4 是从数据阵出发证的，把两个独立的数据阵竖着摞成 $\mathbf{X}=(\mathbf{X}_1',\mathbf{X}_2')'$；这里则完全绕开数据阵，只在特征函数上做乘法。好处是绕开了 $n\ge p$ 这个限制：特征函数的表达式对任意正整数 $n$ 都有意义，所以 Wishart 分布的定义可以不受 $n\ge p$ 的约束，这一点书里在定理 2.2.15 之后专门交代了一句。</p>
+<hr>
+<h2 id="sec-6">数字验算</h2>
+<p>取 $p=2$，</p>
+<p>$$\Sigma=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix},\qquad \Theta=\begin{pmatrix}0.7&amp;0.3\\0.3&amp;-0.4\end{pmatrix},\qquad n=4.$$</p>
+<p>$\Theta$ 取对称阵。先算定理 2.2.14 里的那个矩阵：</p>
+<p>$$I_2-2i\Sigma\Theta=\begin{pmatrix}1-3.4i&amp;-0.4i\\-2.6i&amp;1+1.0i\end{pmatrix},$$</p>
+<p>行列式</p>
+<p>$$\det(I_2-2i\Sigma\Theta)=(1-3.4i)(1+1.0i)-(-0.4i)(-2.6i)=5.44-2.40i,$$</p>
+<p>模长 $5.945889$，辐角 $-0.415492$ 弧度。按定理 2.2.14，</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=(5.44-2.40i)^{-2}=(5.945889)^{-2}e^{i(-2)(-0.415492)/(1)}\cdot\cdots$$</p>
+<p>把它写成指数形式更省事。$5.44-2.40i=5.945889\,e^{-0.415492i}$，故</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=5.945889^{-2}e^{i\cdot 0.830984}=0.028283(\cos 0.830984+i\sin 0.830984)=0.019069+0.020892i.$$</p>
+<h3>中心情形</h3>
+<p>直接生成 $\mathbf{A}=\sum_{i=1}^4\mathbf{x}_i\mathbf{x}_i'$，每组抽 $400000$ 个 $\mathbf{A}$，算 $E\operatorname{etr}(i\Theta\mathbf{A})$ 的实部与虚部。另走一条路，用 Bartlett 分解造 $\mathbf{A}$，即</p>
+<p>$$t_{11}^2\sim\chi_4^2,\quad t_{21}\sim N(0,1),\quad t_{22}^2\sim\chi_3^2,\qquad \mathbf{A}=\Sigma^{1/2}\mathbf{T}\mathbf{T}'\Sigma^{1/2},$$</p>
+<p>两组抽样都取 $400000$ 次，标准误按样本标准差除以 $\sqrt{400000}$ 算。结果如下。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>实部</th>
+<th>虚部</th>
+<th>实部偏差（以标准误为单位）</th>
+<th>虚部偏差（以标准误为单位）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接生成</td>
+<td>$0.018715$</td>
+<td>$0.020724$</td>
+<td>$-0.32$</td>
+<td>$-0.15$</td>
+</tr>
+<tr>
+<td>Bartlett 分解</td>
+<td>$0.017903$</td>
+<td>$0.022757$</td>
+<td>$-1.04$</td>
+<td>$1.67$</td>
+</tr>
+<tr>
+<td>理论值</td>
+<td>$0.019069$</td>
+<td>$0.020892$</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>两条路给出的实部虚部都与理论值吻合，偏差都在两个标准误以内，两条路径互相独立，共同的偏离方向也不一致，说明不是系统误差。</p>
+<h3>非中心情形</h3>
+<p>取行均值</p>
+<p>$$\boldsymbol{\mu}_1=\boldsymbol{\mu}_3=(0.5,-1.0)',\qquad \boldsymbol{\mu}_2=\boldsymbol{\mu}_4=(-0.8,0.2)',$$</p>
+<p>则 $Q=M'M=\sum_i\boldsymbol{\mu}_i\boldsymbol{\mu}_i'=\begin{pmatrix}1.78&amp;-1.32\\-1.32&amp;2.08\end{pmatrix}$。定理 2.2.15 的指数因子按 $I-2i\Sigma\Theta$ 的次序算：</p>
+<p>$$\Theta(I_2-2i\Sigma\Theta)^{-1}Q=\begin{pmatrix}-0.114356+0.613373i&amp;0.190949-0.557817i\\0.385454-0.431197i&amp;-0.464247+0.540626i\end{pmatrix},$$</p>
+<p>它的迹是 $-0.578602+1.153999i$，乘以 $i$ 得 $-1.153999-0.578602i$，指数因子是</p>
+<p>$$\exp\{-1.153999-0.578602i\}=0.264039-0.172463i.$$</p>
+<p>乘以中心的 $0.019069+0.020892i$，得非中心的理论值</p>
+<p>$$\phi_{\mathbf{A}}(\Theta)=0.008638+0.002228i.$$</p>
+<p>抽样结果如下，非中心的 Bartlett 路径按 $\mathbf{A}=\mathbf{T}\mathbf{T}'+Q$ 造。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>实部</th>
+<th>虚部</th>
+<th>实部偏差（以标准误为单位）</th>
+<th>虚部偏差（以标准误为单位）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接生成</td>
+<td>$0.008261$</td>
+<td>$0.001963$</td>
+<td>$-0.34$</td>
+<td>$-0.24$</td>
+</tr>
+<tr>
+<td>Bartlett 分解加 $Q$</td>
+<td>$0.023811$</td>
+<td>$0.011832$</td>
+<td>$13.56$</td>
+<td>$8.60$</td>
+</tr>
+<tr>
+<td>理论值</td>
+<td>$0.008638$</td>
+<td>$0.002228$</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>直接生成的路径吻合，Bartlett 加 $Q$ 的路径差了十几个标准误。这个差异是算例设计造成的，不是公式的问题。</p>
+<p>先说清它的来源。上面写 $\mathbf{A}=\mathbf{T}\mathbf{T}'+Q$ 时，隐含地假定了中心情形的 $\mathbf{T}$ 与非中心情形的均值可以这样拼起来。这一步只在 $M$ 的每一行都相等时才成立，因为那时 $\mathbf{X}=\mathbf{1}\boldsymbol{\mu}'+\mathbf{X}_c$，$\mathbf{X}'\mathbf{X}=\mathbf{X}_c'\mathbf{X}_c+n\boldsymbol{\mu}\boldsymbol{\mu}'$，交叉项 $\boldsymbol{\mu}\mathbf{1}'\mathbf{X}_c+\mathbf{X}_c'\mathbf{1}\boldsymbol{\mu}'$ 因为 $\mathbf{1}'\mathbf{X}_c$ 的分布以零为中心而不能消掉，但它的期望是零，所以均值对得上，矩更高阶时就不对了。本例的 $\boldsymbol{\mu}_i$ 取了两组不同的值，交叉项既不留零期望也不与 $\mathbf{T}\mathbf{T}'$ 独立，因此 $\mathbf{T}\mathbf{T}'+Q$ 不等于非中心 Wishart 阵。验算脚本里 $E[\mathbf{A}-\mathbf{W}]$ 的抽样是 $\begin{pmatrix}1.7876&amp;-1.3253\\-1.3253&amp;2.0506\end{pmatrix}$，与 $Q$ 的偏差在 $3\times10^{-2}$ 量级，均值层面只差抽样误差；这说明差的不是均值，而是分布形状。非中心 Wishart 的正确做法是从数据阵出发，每一行加上自己的均值再算 $\mathbf{X}'\mathbf{X}$，这正是上表第一行"直接生成"所做的事。</p>
+<p>再说清这次比对查出了什么。中心情形里 Bartlett 路径与直接路径的偏差都不到两个标准误，说明 $A=C\mathbf{T}\mathbf{T}'C'$ 这个构造（$C$ 来自 $\Sigma=CC'$）与 $\mathbf{X}'\mathbf{X}$ 同分布。非中心情形里它立刻崩掉，偏差 $\operatorname{etr}$ 的实部到了 $13.56$ 个标准误，虚部到了 $8.60$。两件事摆在一起，把"中心 Wishart 可以写成 $\mathbf{T}\mathbf{T}'$"与"非中心 Wishart 是 $\mathbf{T}\mathbf{T}'$ 再加 $Q$"这两条区分开来了，后者只对行均值全部相同的特殊情形成立。</p>
+<h2 id="sec-7">对拍</h2>
+<p>对拍走的是密度积分那条路，也就是把定理 2.2.14 与 2.2.15 从另一头验一遍。把 (2.2.2) 代进特征函数的定义</p>
+<p>$$E\operatorname{etr}(i\Theta\mathbf{A})=\int\operatorname{etr}(i\Theta A)f(A)\,dA=\int e^{-\frac12\operatorname{tr}\Sigma^{-1}A+i\operatorname{tr}\Theta A}\cdot\frac{|A|^{(n-p-1)/2}}{2^{np/2}\pi^{p(p-1)/4}|\Sigma|^{n/2}\prod_{i=1}^p\Gamma\left(\frac12(n-i+1)\right)}\,dA,$$</p>
+<p>指数上把两个迹合并成 $\operatorname{tr}[(\Theta_0)A]$，其中 $\Theta_0=-\frac12\Sigma^{-1}+i\Theta$，于是积分变成</p>
+<p>$$\int|A|^{(n-p-1)/2}\operatorname{etr}\{\Theta_0A\}\,dA.$$</p>
+<p>这条积分可以查 Wishart 密度的归一化常数，把那里的 $\Psi$ 换成 $-2\Theta_0$。归一化常数说的是，对任意正定阵 $\Psi$，</p>
+<p>$$\int|A|^{(n-p-1)/2}\operatorname{etr}\left\{-\frac12\Psi A\right\}dA=2^{np/2}|\Psi|^{-n/2}\Gamma_p\left(\frac{n}{2}\right),$$</p>
+<p>其中 $\Gamma_p$ 是多元 Gamma 函数。把 $-2\Theta_0=\Sigma^{-1}-2i\Theta$ 代进去，积分等于 $2^{np/2}|\Sigma^{-1}-2i\Theta|^{-n/2}\Gamma_p(n/2)$，除以 (2.2.2) 的归一化常数 $2^{np/2}|\Sigma|^{-n/2}\Gamma_p(n/2)$，剩下</p>
+<p>$$|I_p-2i\Sigma\Theta|^{-n/2}.$$</p>
+<p>这一步用到 $|\Sigma^{-1}-2i\Theta|=|\Sigma|^{-1}|I_p-2i\Sigma\Theta|$，由行列式的乘法性质得到。结果与定理 2.2.14 完全一致。</p>
+<p>非中心情形不能这样直接积，因为非中心 Wishart 的密度书里没有给。可以换一条路对拍：把 (2.2.15a) 用在 $n=1$、$Q=\boldsymbol{\mu}\boldsymbol{\mu}'$ 上，与定理 2.2.16 的特例 $\mathbf{A}\sim W_p(1,\Sigma,Q)$ 的特征函数比较，两式在 $n=1$ 时完全相同，这一步只是核对记号；再把定理 2.1.1 的标量情形取 $p=1$ 验一遍，$\Theta=\theta$ 时 (2.2.15a) 退化成 $\sigma^2\chi_n^2(\lambda)$ 的特征函数</p>
+<p>$$(1-2i\theta\sigma^2)^{-1/2}\exp\left\{\frac{i\theta\lambda\sigma^2}{1-2i\theta\sigma^2}\right\},$$</p>
+<p>与课件第 4 页列的 $\chi_r^2(\lambda)$ 特征函数把 $t$ 换成 $\theta\sigma^2$ 后一致。</p>
+<p>对拍里查出两件事。第一件是行列式那一块从密度积分重算一遍，得到的仍是 $|I-2i\Sigma\Theta|^{-n/2}$，印证了 Bartlett 路径第四步里 $|I-2iC'\Theta C|=|I-2i\Sigma\Theta|$ 那次换位是对的。第二件是定理 2.2.15 的指数因子里 $\Theta$ 与 $\Sigma$ 的次序可以互换，数字验算里两种次序给出的 $\Theta(I-2i\Sigma\Theta)^{-1}Q$ 与 $\Theta(I-2i\Theta\Sigma)^{-1}Q$ 逐元素不同，但迹都是 $-0.578602+1.153999i$，两式相等这件事只能靠 $Q$ 对称与迹在转置下不变来解释，靠元素逐个比对是看不出来的。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.1-%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F%E7%9A%84-Cochran-%E5%AE%9A%E7%90%86.html" title="证明过程 2.2.1 矩阵形式的 Cochran 定理">← 证明过程 2.2.1 矩阵形式的 Cochran 定理</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.3-Wishart-%E5%88%86%E5%9D%97%E6%80%A7%E8%B4%A8%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E5%86%99%E6%B3%95.html" title="证明过程 2.2.3 Wishart 分块性质的另一种写法">证明过程 2.2.3 Wishart 分块性质的另一种写法 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

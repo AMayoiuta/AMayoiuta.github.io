@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.2.4.1 Wilks Λ 的 β 乘积分解">
+  <title>eg.2.4.1 Wilks Λ 的 β 乘积分解 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.4.1 Wilks Λ 的 β 乘积分解</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">算例设定</a></li>
+          <li><a href="#sec-2">抽样核对</a></li>
+          <li><a href="#sec-3">期望的解析核对</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.2.4.1 Wilks Λ 的 β 乘积分解</h1>
+<p>定理 2.4.4 说 $\Lambda(p,n,m)\sim\prod_{i=1}^{m}u_i$，$u_i\sim B\left(\frac{1}{2}(n+i-p),\frac{1}{2}p\right)$。李高荣书第 4 章性质 4.4.1 写成另一种样子，$\Lambda(p,n,m)\stackrel{d}{=}\prod_{i=1}^{p}B_i$，$B_i\sim\beta\left(\frac{n-i+1}{2},\frac{m}{2}\right)$。两者是同一个分布拆成不同个数的因子。这里用 $p=2$ 把两种写法都对一遍。</p>
+<h2 id="sec-1">算例设定</h2>
+<p>取 $p=2$、$n=9$、$m=5$。</p>
+<p>张润楚书的写法拆成 $m=5$ 个因子（$i=1,\cdots,5$）：</p>
+<p>$$u_i\sim B\left(\frac{1}{2}(9+i-2),\frac{1}{2}\cdot 2\right)=B\left(\frac{i+7}{2},1\right),$$</p>
+<p>即 $u_1\sim B(4,1)$、$u_2\sim B(4.5,1)$、$u_3\sim B(5,1)$、$u_4\sim B(5.5,1)$、$u_5\sim B(6,1)$。</p>
+<p>李高荣书的写法拆成 $p=2$ 个因子（$i=1,2$）：</p>
+<p>$$B_i\sim\beta\left(\frac{9-i+1}{2},\frac{5}{2}\right),$$</p>
+<p>即 $B_1\sim\beta(4.5,2.5)$、$B_2\sim\beta(4,2.5)$。</p>
+<p>两种写法拆出的因子个数不同，参数也不同，但连乘之后是同一个分布。</p>
+<h2 id="sec-2">抽样核对</h2>
+<p>抽 $400000$ 次，三路比对照样，其中 $\Lambda=\dfrac{|\mathbf{A}|}{|\mathbf{A}+\mathbf{B}|}$，$\mathbf{A}\sim W_2(9,I_2)$、$\mathbf{B}\sim W_2(5,I_2)$：</p>
+<table>
+<thead>
+<tr>
+<th>路</th>
+<th>均值</th>
+<th>方差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接按定义</td>
+<td>$0.3960$</td>
+<td>$0.0249$</td>
+</tr>
+<tr>
+<td>张润楚五因子</td>
+<td>$0.3955$</td>
+<td>$0.0248$</td>
+</tr>
+<tr>
+<td>李高荣两因子</td>
+<td>$0.3958$</td>
+<td>$0.0249$</td>
+</tr>
+</tbody>
+</table>
+<p>三路完全吻合。这一条说明两种乘积写法是同一个分布。</p>
+<h2 id="sec-3">期望的解析核对</h2>
+<p>按张润楚书五因子算期望。$B(a,1)$ 的期望是 $\dfrac{a}{a+1}$，</p>
+<p>$$E\Lambda=\prod_{i=1}^{5}\frac{(i+7)/2}{(i+7)/2+1}=\frac{4}{5}\cdot\frac{4.5}{5.5}\cdot\frac{5}{6}\cdot\frac{5.5}{6.5}\cdot\frac{6}{7}.$$</p>
+<p>逐项是 $0.8000$、$0.8182$、$0.8333$、$0.8462$、$0.8571$，连乘得 $0.3956$。</p>
+<p>按李高荣书两因子算期望。$\beta(a,b)$ 的期望是 $\dfrac{a}{a+b}$，</p>
+<p>$$E\Lambda=\frac{4.5}{4.5+2.5}\cdot\frac{4}{4+2.5}=\frac{4.5}{7}\cdot\frac{4}{6.5}=0.6429\cdot 0.6154=0.3956.$$</p>
+<p>两路算出同一个 $0.3956$，与抽样的一致。</p>
+<h2 id="sec-4">对拍</h2>
+<p>三路核对 $\Lambda$ 的分布。直接按定义抽样给出 $0.3960$、张润楚五因子给出 $0.3955$、李高荣两因子给出 $0.3958$，三路均值与方差都吻合；解析地算五因子与两因子的期望，都得 $0.3956$。</p>
+<p>对拍中查出的主要是两种写法的因子个数与参数要配套。张润楚书定理 2.4.4 拆成 $m$ 个因子，参数 $\left(\frac{1}{2}(n+i-p),\frac{1}{2}p\right)$ 随 $i$ 变的是第一个参数；李高荣书性质 4.4.1 拆成 $p$ 个因子，参数 $\left(\frac{n-i+1}{2},\frac{m}{2}\right)$ 随 $i$ 变的也是第一个参数。两种写法能拆出不同的因子个数，但连乘是同一个随机变量，检查时两边的因子都不能漏。若按张润楚书的参数却只取 $p=2$ 个因子，会漏掉三个因子，算出的期望偏大；反过来按李高荣书的参数取 $m=5$ 个因子，会多乘三个因子，期望偏小。数目与参数必须成套使用。</p><nav class="pager"><a href="eg.2.3.1-T2-%E4%B8%8E-F-%E7%9A%84%E6%8D%A2%E7%AE%97.html" title="eg.2.3.1 T2 与 F 的换算">← eg.2.3.1 T2 与 F 的换算</a><a class="pager-home" href="./">目录</a><a href="eg.2.4.2-%E5%B0%8F-p-%E5%B0%8F-m-%E4%B8%8B-%CE%9B-%E5%8C%96-F.html" title="eg.2.4.2 小 p 小 m 下 Λ 化 F">eg.2.4.2 小 p 小 m 下 Λ 化 F →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

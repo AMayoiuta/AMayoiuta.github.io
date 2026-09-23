@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.2.5 直积与拉直的运算性质">
+  <title>证明过程 1.2.5 直积与拉直的运算性质 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.2.5 直积与拉直的运算性质</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号与一条下标公式</a></li>
+          <li><a href="#sec-2">先证 (4)，混合积性质</a></li>
+          <li><a href="#sec-3">转置，(3)</a></li>
+          <li><a href="#sec-4">逆，(2)</a></li>
+          <li><a href="#sec-5">拉直恒等式，(1)</a></li>
+          <li><a href="#sec-6">四条各在哪里用上</a></li>
+          <li><a href="#sec-7">数字验算</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.2.5 直积与拉直的运算性质</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.2.3 节引入直积时列出的四条恒等式，课件第 49 页。课件把这四条并排列出，一条证明也没有给，而在正文里它们只被叫作"运算性质"，像是查表就够用了。实际上这四条是整个 1.4 节的工具箱，1.2.3 节的定理 1.2.7 也要踩着第一条才能走。四条依次是</p>
+<p>$$(AXB)^V=(B'\otimes A)X^V, \tag{1}$$</p>
+<p>$$(A\otimes B)^{-1}=A^{-1}\otimes B^{-1}, \tag{2}$$</p>
+<p>$$(A\otimes B)'=A'\otimes B', \tag{3}$$</p>
+<p>$$(A\otimes B)(C\otimes D)=(AC)\otimes(BD). \tag{4}$$</p>
+<p>下面先补一条下标公式，然后按 (4)、(3)、(2)、(1) 的顺序证。(4) 排在 (1) 前面，是因为 (1) 的证明要用到它。</p>
+<hr>
+<h2 id="sec-1">记号与一条下标公式</h2>
+<p>设 $A=(a_{ij})$ 为 $m\times n$ 阶阵，$B$ 为 $p\times q$ 阶阵。$A$ 与 $B$ 的直积记作 $A\otimes B$，是把 $A$ 的每一个元素换成它乘上 $B$ 得到的分块阵，</p>
+<p>$$A\otimes B=\begin{pmatrix}a_{11}B&amp;\cdots&amp;a_{1n}B\\ \vdots&amp;&amp;\vdots\\ a_{m1}B&amp;\cdots&amp;a_{mn}B\end{pmatrix}. \tag{5}$$</p>
+<p>每个分块是 $p\times q$ 的，分块共有 $m\times n$ 个，所以 $A\otimes B$ 是 $mp\times nq$ 阶的。把行指标与列指标各拆成两段，记行指标为 $(i-1)p+k$、列指标为 $(j-1)q+l$，其中 $1\le i\le m$、$1\le k\le p$、$1\le j\le n$、$1\le l\le q$，则</p>
+<p>$$(A\otimes B)_{(i-1)p+k,\,(j-1)q+l}=a_{ij}b_{kl}. \tag{6}$$</p>
+<p>这一式是下面几条证明共用的工具，值得先记下来。它的意思是，直积的元素是原阵对应元素的乘积，两个下标的"大段"部分由 $A$ 管、"小段"部分由 $B$ 管，两套指标互不干涉。四条恒等式都能靠它算出来。</p>
+<p>拉直算子记作 $X^V$，也就是 $\mathrm{vec}(X)$，把矩阵的各列自上而下摞成一个长向量。若 $X$ 是 $n\times p$ 阶的，则 $X^V$ 是 $np$ 维的，而且它的第 $(j-1)n+i$ 个分量就是 $X$ 的第 $i$ 行第 $j$ 列元素。拉直是按列走的，这个约定要记住，因为 (1) 里那个转置就是从这里来的。</p>
+<hr>
+<h2 id="sec-2">先证 (4)，混合积性质</h2>
+<p>设 $A$ 为 $m\times n$、$B$ 为 $p\times q$、$C$ 为 $n\times r$、$D$ 为 $q\times s$。左边 $(A\otimes B)(C\otimes D)$ 是 $mp\times rs$ 阶的，右边 $(AC)\otimes(BD)$ 也是 $mp\times rs$ 阶的，阶数对得上。</p>
+<p>用分块的说法最省事。$C\otimes D$ 的第 $t$ 个列块是 $c$ 的第 $t$ 列乘上 $D$，而 $A\otimes B$ 的第 $t$ 个行块是 $A$ 的第 $t$ 行乘上 $B$，两者相乘时标量可以交换位置，</p>
+<p>$$(a_{it}B)(c_{tj}D)=a_{it}c_{tj}\,BD. \tag{7}$$</p>
+<p>于是左边第 $(i,j)$ 个分块是</p>
+<p>$$\sum_{t=1}^{n}(a_{it}B)(c_{tj}D)=\left(\sum_{t=1}^{n}a_{it}c_{tj}\right)BD=(AC)_{ij}\,BD, \tag{8}$$</p>
+<p>而 $(AC)_{ij}BD$ 正是 $(AC)\otimes(BD)$ 的第 $(i,j)$ 个分块。逐块相等，(4) 得证。</p>
+<p>若不放心分块写法，用 (6) 算一遍也可以。左边在行 $(i-1)p+k$、列 $(j-1)s+l$ 处的元素是</p>
+<p>$$\sum_{t=1}^{n}\sum_{u=1}^{q}(A\otimes B)_{(i-1)p+k,\,(t-1)q+u}\,(C\otimes D)_{(t-1)q+u,\,(j-1)s+l}=\sum_{t=1}^{n}\sum_{u=1}^{q}a_{it}b_{ku}c_{tj}d_{ul}. \tag{9}$$</p>
+<p>双重求和的两个指标可以拆开，因为 $t$ 只出现在 $a$ 与 $c$ 里、$u$ 只出现在 $b$ 与 $d$ 里，</p>
+<p>$$\sum_{t=1}^{n}\sum_{u=1}^{q}a_{it}b_{ku}c_{tj}d_{ul}=\left(\sum_{t=1}^{n}a_{it}c_{tj}\right)\left(\sum_{u=1}^{q}b_{ku}d_{ul}\right)=(AC)_{ij}(BD)_{kl}, \tag{10}$$</p>
+<p>这又是 $(AC)\otimes(BD)$ 在同行同列处的元素。两种算法给出同一个结果，分块那次靠的是标量可以搬位置，下标这次靠的是双重求和可以分离，两处说的是同一件事。</p>
+<hr>
+<h2 id="sec-3">转置，(3)</h2>
+<p>由 (6)，左边 $(A\otimes B)'$ 在行 $(j-1)q+l$、列 $(i-1)p+k$ 处的元素是 $a_{ij}b_{kl}$。</p>
+<p>右边 $A'\otimes B'$ 中 $A'$ 是 $n\times m$ 阶、$B'$ 是 $q\times p$ 阶，行指标拆成 $(j-1)q+l$、列指标拆成 $(i-1)p+k$，按 (6) 该处的元素是 $(A')_{ji}(B')_{lk}$。而 $(A')_{ji}=a_{ij}$、$(B')_{lk}=b_{kl}$，所以也等于 $a_{ij}b_{kl}$。两处相等，(3) 得证。</p>
+<p>这条值得与 (1) 对着看。转置作用在直积上时因子的次序不变，$A\otimes B$ 转置之后还是 $A$ 在前、$B$ 在后。原因是转置虽然把分块的位置对调了，但对调之后的第 $(i,j)$ 块是 $a_{ji}B'$，正好还是"$A$ 的第 $(i,j)$ 个元素乘上 $B'$"这个形状，因子的角色没有换。(1) 里那个转置则完全不同，它连带把 $A$ 与 $B$ 的次序也颠倒了，两者的差别下面会看到。</p>
+<hr>
+<h2 id="sec-4">逆，(2)</h2>
+<p>这一条要求 $A$ 与 $B$ 都是可逆方阵，下面设 $A$ 为 $m$ 阶、$B$ 为 $p$ 阶。于是 $A\otimes B$ 是 $mp$ 阶方阵，$A^{-1}\otimes B^{-1}$ 也是 $mp$ 阶的。</p>
+<p>直接验乘起来是不是单位阵。由 (4) 取 $C=A^{-1}$、$D=B^{-1}$，</p>
+<p>$$(A\otimes B)(A^{-1}\otimes B^{-1})=AA^{-1}\otimes BB^{-1}=I_m\otimes I_p. \tag{11}$$</p>
+<p>末一项要认一下。按 (5)，$I_m\otimes I_p$ 是把 $I_m$ 的每个元素换成它乘上 $I_p$，对角位置上是 $1\cdot I_p=I_p$，非对角位置上是零块，所以 $I_m\otimes I_p$ 就是 $mp$ 阶单位阵 $I_{mp}$。把 (11) 两边的次序换过来也一样，</p>
+<p>$$(A^{-1}\otimes B^{-1})(A\otimes B)=A^{-1}A\otimes B^{-1}B=I_{mp}. \tag{12}$$</p>
+<p>两式合起来说明 $A\otimes B$ 可逆，且 (2) 成立。</p>
+<p>顺带交代一下不可逆的情形。若 $A$ 或 $B$ 有一个奇异，由 (4) 与 $|A\otimes B|=|A|^{p}|B|^{m}$（这条本笔记没有证，用的时候只需记住结论），行列式为零，$A\otimes B$ 也奇异，此时 (2) 右端的 $A^{-1}$ 或 $B^{-1}$ 根本不存在。所以 (2) 是一条关于可逆方阵的恒等式，不能指望它把奇异的情形救回来。</p>
+<hr>
+<h2 id="sec-5">拉直恒等式，(1)</h2>
+<p>设 $X$ 为 $n\times p$ 阶阵，$A$ 为 $m\times n$ 阶阵，$B$ 为 $p\times q$ 阶阵，则 $AXB$ 是 $m\times q$ 阶的，(1) 左边是 $mq$ 维向量。右边 $(B'\otimes A)$ 中 $B'$ 是 $q\times p$、$A$ 是 $m\times n$，故 $B'\otimes A$ 是 $qm\times pn$ 阶阵，乘上 $np$ 维的 $X^V$ 得到 $qm$ 维向量。两边维数一致。</p>
+<p>证明分三步。</p>
+<h3>第一步，秩一情形的观察</h3>
+<p>设 $\mathbf{a}$ 是 $m$ 维列向量、$\mathbf{b}$ 是 $q$ 维列向量，则</p>
+<p>$$\mathrm{vec}(\mathbf{a}\mathbf{b}')=\mathbf{b}\otimes\mathbf{a}. \tag{13}$$</p>
+<p>验一下。$\mathbf{a}\mathbf{b}'$ 的第 $l$ 列是 $b_l\mathbf{a}$，把各列摞起来得到的向量恰好是把 $b_1\mathbf{a},b_2\mathbf{a},\cdots,b_q\mathbf{a}$ 首尾相接，而这个结构正是 $\mathbf{b}\otimes\mathbf{a}$ 的定义。(13) 是整段证明的砖头，式子里 $\mathbf{a}$ 与 $\mathbf{b}$ 的次序在两边是反过来的，这一点下面还会遇到。</p>
+<h3>第二步，线性性与基</h3>
+<p>(1) 的两边都是 $X$ 的线性函数。左边 $X\mapsto(AXB)^V$ 先做两次线性运算再拉直，拉直本身也是线性的。右边 $X\mapsto(B'\otimes A)X^V$ 同样是线性的。两个线性映射只要在某一组基上都相等，就处处相等。取 $n\times p$ 阶矩阵空间的自然基</p>
+<p>$$E_{ij}=\mathbf{e}_i\mathbf{e}_j',\qquad 1\le i\le n,\ 1\le j\le p, \tag{14}$$</p>
+<p>其中 $\mathbf{e}_i$ 是 $R^n$ 的第 $i$ 个单位列向量、$\mathbf{e}_j$ 是 $R^p$ 的第 $j$ 个单位列向量。这组基共有 $np$ 个元素，与 $X$ 的自由度一致。</p>
+<h3>第三步，在这组基上验</h3>
+<p>先算左边。由 $\mathbf{e}_i\mathbf{e}_j'$ 的结构，</p>
+<p>$$AE_{ij}B=A\mathbf{e}_i\mathbf{e}_j'B=(A\mathbf{e}_i)(\mathbf{e}_j'B)=\mathbf{a}_i\boldsymbol{\beta}_j', \tag{15}$$</p>
+<p>其中 $\mathbf{a}_i=A\mathbf{e}_i$ 是 $A$ 的第 $i$ 列，$\boldsymbol{\beta}_j'=\mathbf{e}_j'B$ 是 $B$ 的第 $j$ 行，记它的转置为 $\boldsymbol{\beta}_j$，那是 $q$ 维列向量。于是 $AE_{ij}B$ 是一个秩一矩阵，由 (13)，</p>
+<p>$$(AE_{ij}B)^V=\mathrm{vec}(\mathbf{a}_i\boldsymbol{\beta}_j')=\boldsymbol{\beta}_j\otimes\mathbf{a}_i. \tag{16}$$</p>
+<p>再算右边。由 (13) 同样有 $E_{ij}^V=\mathrm{vec}(\mathbf{e}_i\mathbf{e}_j')=\mathbf{e}_j\otimes\mathbf{e}_i$，代入右边并用 (4)，</p>
+<p>$$(B'\otimes A)E_{ij}^V=(B'\otimes A)(\mathbf{e}_j\otimes\mathbf{e}_i)=(B'\mathbf{e}_j)\otimes(A\mathbf{e}_i)=\boldsymbol{\beta}_j\otimes\mathbf{a}_i, \tag{17}$$</p>
+<p>其中 $B'\mathbf{e}_j$ 取的是 $B'$ 的第 $j$ 列，也就是 $B$ 的第 $j$ 行的转置，即 $\boldsymbol{\beta}_j$。两式右端相同，(1) 在基上成立，由第二步的线性性，(1) 对一切 $X$ 成立。$\square$</p>
+<p>这条证明的骨架值得记一句。它把矩阵等式化归成"线性映射在基上相等"，而基元素取成单位向量对的外积之后，两边都退化成一个秩一矩阵的拉直。真正出力的只有 (13) 与 (4) 两条，前一条说明拉直把外积翻成直积，后一条说明两个直积相乘时因子可以逐对合并。核心的那句 $\boldsymbol{\beta}_j\otimes\mathbf{a}_i$ 在两边同时出现，(1) 的内容就是它。</p>
+<p>顺带看清那个转置的来处。左边先被 $A$ 作用的是 $X$ 的行指标、先被 $B$ 作用的是 $X$ 的列指标，而 $X^V$ 按列摞起来之后，"列指标"变成了较慢变化的大段、"行指标"变成了较快变化的小段。要让它与 $B'\otimes A$ 这种"大段由 $B'$ 管、小段由 $A$ 管"的安排对上，$B$ 就必须转置。若把拉直改成按行摞，出现的会是 $A\otimes B'$，同样是次序颠倒与转置同时出现。</p>
+<hr>
+<h2 id="sec-6">四条各在哪里用上</h2>
+<p>(1) 是 1.4 节整节的入口。定理 1.4.1 要判 $\mathbf{Y}=A\mathbf{X}B$ 是不是正态样本阵，做法是把它拉直成 $(B'\otimes A)\mathbf{X}^V$，从此整节都在向量上做文章；定理 1.4.2 判两个变换是否独立，也是先把 $\mathbf{Y}^V$ 与 $\mathbf{Z}^V$ 写成这种形式再算协方差。</p>
+<p>(4) 在 1.2.3 节就已经用过一次。定理 1.2.7 的后半段要把 $(\mathbf{a}'\otimes I_p)$ 与 $(\Sigma\otimes I_p)$ 乘起来，靠的正是它把两个因子分别合并。</p>
+<p>(3) 用得最少，但 (2) 与它常一起出现，用来把某个直积拆开再逐块求逆。</p>
+<p>(2) 出现在需要处理 $\Sigma\otimes V$ 这类块协差阵的时候。由 1.4 节的定义 1.4.1，正态随机阵的拉直向量的协差阵就是这一形状，要求它的逆就得用 (2)。</p>
+<hr>
+<h2 id="sec-7">数字验算</h2>
+<p>四条各给一个算例。数字都取得很小，便于逐步核对。</p>
+<h3>验 (1)，并看丢掉转置会错成什么样</h3>
+<p>取 $A=I_2$、$B=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}$、$X=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}$。</p>
+<p>左边先算 $AXB=XB$，</p>
+<p>$$XB=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}=\begin{pmatrix}1&amp;4\\3&amp;10\end{pmatrix},\qquad (XB)^V=\begin{pmatrix}1\\3\\4\\10\end{pmatrix}. \tag{18}$$</p>
+<p>右边先算 $B'\otimes A$。$A=I_2$ 使每个分块都退化成标量乘单位阵，</p>
+<p>$$B'\otimes I_2=\begin{pmatrix}1&amp;0\\2&amp;1\end{pmatrix}\otimes I_2=\begin{pmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\2&amp;0&amp;1&amp;0\\0&amp;2&amp;0&amp;1\end{pmatrix}. \tag{19}$$</p>
+<p>$X$ 的拉直向量是 $X^V=(1,3,2,4)'$。相乘得</p>
+<p>$$\begin{pmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\2&amp;0&amp;1&amp;0\\0&amp;2&amp;0&amp;1\end{pmatrix}\begin{pmatrix}1\\3\\2\\4\end{pmatrix}=\begin{pmatrix}1\\3\\2+2\\6+4\end{pmatrix}=\begin{pmatrix}1\\3\\4\\10\end{pmatrix}, \tag{20}$$</p>
+<p>与 (18) 相符。第三、第四行的算法说明白了这个矩阵在做什么，它把 $X$ 的两列各自按 $B'$ 重新拼了一次，$B$ 的非对角元 $2$ 在第三行给出 $2\cdot1+1\cdot2=4$，正好是 $XB$ 左上角那个 $4$。</p>
+<p>现在把转置丢掉，看看会得到什么。取 $B\otimes I_2$ 而不是 $B'\otimes I_2$，按 (5) 写出这个矩阵，</p>
+<p>$$B\otimes I_2=\begin{pmatrix}I_2&amp;2I_2\\0&amp;I_2\end{pmatrix}=\begin{pmatrix}1&amp;0&amp;2&amp;0\\0&amp;1&amp;0&amp;2\\0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;1\end{pmatrix}, \tag{21}$$</p>
+<p>再乘同一个 $X^V$，</p>
+<p>$$\begin{pmatrix}1&amp;0&amp;2&amp;0\\0&amp;1&amp;0&amp;2\\0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;1\end{pmatrix}\begin{pmatrix}1\\3\\2\\4\end{pmatrix}=\begin{pmatrix}1+4\\3+8\\2\\4\end{pmatrix}=\begin{pmatrix}5\\11\\2\\4\end{pmatrix}, \tag{22}$$</p>
+<p>与 (20) 的 $(1,3,4,10)'$ 完全不同。这个对照说明 (1) 里的转置不是装饰。差额的来源也看得清楚，在 $B$ 里那个 $2$ 位于第 $1$ 行第 $2$ 列，在 $B'$ 里它挪到了第 $2$ 行第 $1$ 列，乘出来的结果自然错位。</p>
+<h3>验 (2)</h3>
+<p>取 $A=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}$、$B=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}$，两者行列式分别为 $-2$ 与 $1$，都可逆。逆阵是</p>
+<p>$$A^{-1}=\begin{pmatrix}-2&amp;1\\ \frac32&amp;-\frac12\end{pmatrix},\qquad B^{-1}=\begin{pmatrix}1&amp;-2\\0&amp;1\end{pmatrix}. \tag{23}$$</p>
+<p>先各自验一次，</p>
+<p>$$AA^{-1}=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}\begin{pmatrix}-2&amp;1\\ \frac32&amp;-\frac12\end{pmatrix}=\begin{pmatrix}-2+3&amp;1-1\\ -6+6&amp;3-2\end{pmatrix}=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}, \tag{24}$$</p>
+<p>$$BB^{-1}=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}\begin{pmatrix}1&amp;-2\\0&amp;1\end{pmatrix}=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}. \tag{25}$$</p>
+<p>按 (2)，$A\otimes B$ 的逆应当是 $A^{-1}\otimes B^{-1}$。验它的第 $(1,1)$ 个分块。按 (8) 那一套分块乘法，$(A\otimes B)(A^{-1}\otimes B^{-1})$ 的第 $(1,1)$ 块是</p>
+<p>$$\sum_{t=1}^{2}a_{1t}B\cdot(A^{-1})_{t1}B^{-1}=\left(a_{11}(A^{-1})_{11}+a_{12}(A^{-1})_{21}\right)BB^{-1}=(AA^{-1})_{11}\,I_2=I_2, \tag{26}$$</p>
+<p>括号里那个数是 $(AA^{-1})_{11}=1$，与 (24) 相符。第 $(1,2)$ 块同理等于 $(AA^{-1})_{12}I_2=0$。四块都这样，$A\otimes B$ 乘 $A^{-1}\otimes B^{-1}$ 得 $I_4$，与 (11) 一致。</p>
+<h3>验 (3)</h3>
+<p>取 $A=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}$、$B=\begin{pmatrix}0&amp;1\\1&amp;-1\end{pmatrix}$。按 (5) 写出左边，</p>
+<p>$$A\otimes B=\begin{pmatrix}0&amp;1&amp;0&amp;2\\1&amp;-1&amp;2&amp;-2\\0&amp;3&amp;0&amp;4\\3&amp;-3&amp;4&amp;-4\end{pmatrix},\qquad (A\otimes B)'=\begin{pmatrix}0&amp;1&amp;0&amp;3\\1&amp;-1&amp;3&amp;-3\\0&amp;2&amp;0&amp;4\\2&amp;-2&amp;4&amp;-4\end{pmatrix}. \tag{27}$$</p>
+<p>右边 $A'=\begin{pmatrix}1&amp;3\\2&amp;4\end{pmatrix}$、$B'=\begin{pmatrix}0&amp;1\\1&amp;-1\end{pmatrix}$，所以</p>
+<p>$$A'\otimes B'=\begin{pmatrix}0&amp;1&amp;0&amp;3\\1&amp;-1&amp;3&amp;-3\\0&amp;2&amp;0&amp;4\\2&amp;-2&amp;4&amp;-4\end{pmatrix}. \tag{28}$$</p>
+<p>两式逐位相同。顺便留意 (27) 里那个转置矩阵，它的第二行是原来第二列的转置，而 $A\otimes B$ 的第二列恰好来自 $A$ 的元素 $2$ 乘上 $B$ 的第二列，转置之后落到 $A'$ 的元素 $3$ 乘上 $B'$ 的第二列上，因子的角色没有换。</p>
+<h3>验 (4)</h3>
+<p>取 $A=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}$、$C=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}$、$B=\begin{pmatrix}0&amp;1\\1&amp;-1\end{pmatrix}$、$D=\begin{pmatrix}2&amp;0\\1&amp;1\end{pmatrix}$。</p>
+<p>右边先算两个乘积，</p>
+<p>$$AC=\begin{pmatrix}1&amp;3\\3&amp;7\end{pmatrix},\qquad BD=\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}. \tag{29}$$</p>
+<p>左边不整个乘出来，只核两个分块。第 $(1,1)$ 块按 (8) 是 $(a_{11}B)(c_{11}D)+(a_{12}B)(c_{21}D)$，其中 $a_{11}=1$、$c_{11}=1$、$a_{12}=2$、$c_{21}=0$，所以只有第一项存活，</p>
+<p>$$BD=\begin{pmatrix}0&amp;1\\1&amp;-1\end{pmatrix}\begin{pmatrix}2&amp;0\\1&amp;1\end{pmatrix}=\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}, \tag{30}$$</p>
+<p>而右边 $(AC)\otimes(BD)$ 的第 $(1,1)$ 块是 $(AC)_{11}BD=1\cdot BD$，与 (30) 的 $\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}$ 相符。</p>
+<p>第 $(1,2)$ 块是 $(a_{11}B)(c_{12}D)+(a_{12}B)(c_{22}D)$，此时 $c_{12}=1$、$c_{22}=1$，两项都存活而且都等于 $BD$，</p>
+<p>$$(a_{11}B)(c_{12}D)+(a_{12}B)(c_{22}D)=(1+2)BD=3BD. \tag{31}$$</p>
+<p>右边是 $(AC)_{12}BD=3\cdot BD$，与 (31) 相符。两处一块一块地对上，(4) 在这个数字例子里成立。</p>
+<p>(31) 那个 $1+2=3$ 值得停一下。它是 $\sum_ta_{1t}c_{t2}=1\cdot1+2\cdot1=3$，也就是 $AC$ 右上角那个数，与 (29) 一致。分块乘法之所以能整块整块地做，靠的就是这样的求和恰好凑成 $AC$ 的对应元素，这正是 (8) 里那个 $a_{it}c_{tj}$ 的下标结构。</p>
+<blockquote>
+<p>(1) 到 (4) 这四条在教材上通常列成一页表格，读者多半是记住形状就直接用。真正会用错的地方只有两处，一是 (1) 里 $B$ 的转置与因子次序同时颠倒，写成 $B\otimes A$ 或者写成 $A\otimes B'$ 都会得到错的结果，上面的 (22) 就是一个现成的反例；二是 (2) 只在两个因子都是可逆方阵时成立，碰上奇异阵要想别的办法。其余两条几乎不会记错。</p>
+</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.4-%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83%E7%9A%84%E5%8F%AF%E5%8A%A0%E6%80%A7.html" title="证明过程 1.2.4 正态分布的可加性">← 证明过程 1.2.4 正态分布的可加性</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.3.1-%E5%A4%9A%E9%87%8D%E7%9B%B8%E5%85%B3%E9%87%8C%E6%9C%80%E4%BC%98%E7%BA%BF%E6%80%A7%E9%A2%84%E6%B5%8B%E7%9A%84%E6%9C%80%E5%B0%8F%E6%96%B9%E5%B7%AE.html" title="证明过程 1.3.1 多重相关里最优线性预测的最小方差">证明过程 1.3.1 多重相关里最优线性预测的最小方差 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

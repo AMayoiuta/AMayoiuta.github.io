@@ -84,7 +84,7 @@
 <h3>1.1.3 独立性</h3>
 <p>对于随机向量 $\mathbf{x}=(\mathbf{x}_1',\mathbf{x}_2')'$，如果条件 pdf $f(\mathbf{x}_1\mid\mathbf{x}_2=\mathbf{x}_2^0)$ 与 $\mathbf{x}_2^0$ 无关，并且等于 $f_1(\mathbf{x}_1)$，就说 $\mathbf{x}_1$ 与 $\mathbf{x}_2$ 独立（independent），即 $f(\mathbf{x}_1\mid\mathbf{x}_2=\mathbf{x}_2^0)=f_1(\mathbf{x}_1)$。</p>
 <p>这个定义是从条件分布出发的，用起来不太方便，定理 1.1.1 把它换成一个更好验证的形式。设 $\mathbf{x}=(\mathbf{x}_1',\mathbf{x}_2')'$，则 $\mathbf{x}_1$ 与 $\mathbf{x}_2$ 独立的充要条件为 $f(\mathbf{x})=f_1(\mathbf{x}_1)f_2(\mathbf{x}_2)$，或者 $F(\mathbf{x})=F_1(\mathbf{x}_1)F_2(\mathbf{x}_2)$。</p>
-<p>把定义里的条件 pdf 换成联合 pdf 除以边际 pdf，两边同乘分母，立刻得到 $f=f_1f_2$，这是必要性。反过来若 $f=f_1f_2$，代入条件 pdf 的定义得 $f(\mathbf{x}_1\mid\mathbf{x}_2)=\frac{f_1(\mathbf{x}_1)f_2(\mathbf{x}_2)}{f_2(\mathbf{x}_2)}=f_1(\mathbf{x}_1)$，与给定的 $\mathbf{x}_2$ 无关。上面这段用的是离散情形的写法。连续情形要先说明 $f(\mathbf{x}_1,\mathbf{x}_2)=f_1(\mathbf{x}_1)f_2(\mathbf{x}_2)$ 几乎处处成立才能这样约分，细节见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html">证明过程 1.1.2 独立性充要条件的验证</a>。</p>
+<p>把定义里的条件 pdf 换成联合 pdf 除以边际 pdf，两边同乘分母，立刻得到 $f=f_1f_2$，这是必要性。反过来若 $f=f_1f_2$，代入条件 pdf 的定义得 $f(\mathbf{x}_1\mid\mathbf{x}_2)=\frac{f_1(\mathbf{x}_1)f_2(\mathbf{x}_2)}{f_2(\mathbf{x}_2)}=f_1(\mathbf{x}_1)$，与给定的 $\mathbf{x}_2$ 无关。上面这段用的是离散情形的写法。连续情形要先说明 $f(\mathbf{x}_1,\mathbf{x}_2)=f_1(\mathbf{x}_1)f_2(\mathbf{x}_2)$ 几乎处处成立才能这样约分，细节见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.1-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html">证明过程 1.1.1 独立性充要条件的验证</a>。</p>
 <p>有了这条定理，前面那两个例子当场可以判定。(1.1.6) 的 $f$ 等于 $1\cdot1$，等于两个边际 pdf 的乘积，两分量独立。(1.1.7) 的 $f$ 只在 $\alpha=0$ 时才等于 $1$，题设已排除这一情形，两分量不独立。</p>
 <h3>1.1.4 总体矩</h3>
 <h4>数学期望与相关</h4>
@@ -114,7 +114,7 @@
 <p>(9) $E(\mathbf{x}'A\mathbf{x})=\mathrm{tr}A\Sigma+\boldsymbol{\mu}'A\boldsymbol{\mu}$。</p>
 <p>这九条里，(1) 到 (4) 是定义与转置的直接结果，(5) 到 (7) 说的是协差阵在仿射变换下怎么变，(8) 与 (9) 是两条独立的结论。逐条验算一遍是最好的练习，其中 (5) 的推导只有两行，写在这里。由定义 $\mathrm{Cov}(A\mathbf{x}+\mathbf{b})=E[(A\mathbf{x}+\mathbf{b}-AE\mathbf{x}-\mathbf{b})(A\mathbf{x}+\mathbf{b}-AE\mathbf{x}-\mathbf{b})']$，把中间的 $\mathbf{b}$ 消掉得 $E[A(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})'A']$，常数矩阵 $A$ 与 $A'$ 提到期望外面就是 $A\Sigma A'$。(6) 与 (7) 的算法相同，只是多几项。</p>
 <p>(8) 的前半段由 (6) 立得，取 $A=B=I$ 后 $\mathrm{Cov}(\mathbf{x},\mathbf{y})=E[(\mathbf{x}-\boldsymbol{\mu})(\mathbf{y}-\boldsymbol{\nu})']$，独立时由第三条均值性质分量逐个分离，$\mathrm{Cov}(x_i,y_j)=0$。"反之不真"这四个字有价值，后面 1.2 节讲多元正态分布时会看到，正态情形下不相关与独立恰好等价，而那是正态分布特有的性质，一般的随机向量没有这个福气。</p>
-<p>(9) 是九条里唯一需要动一番手笔的，它在后面讨论二次型的分布与回归的残差平方和时反复出现，证明放在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.1-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%B8%8E%E8%BF%B9.html">证明过程 1.1.1 二次型的期望与迹</a>。</p>
+<p>(9) 是九条里唯一需要动一番手笔的，它在后面讨论二次型的分布与回归的残差平方和时反复出现，证明放在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%B8%8E%E8%BF%B9.html">证明过程 1.1.2 二次型的期望与迹</a>。</p>
 <p>例 1.1.2 把这一整段用一次。设 $\mathbf{x}=(x_1,x_2)'$ 有 pdf</p>
 <p>$$f(x_1,x_2)=\begin{cases}x_1+x_2, &amp; 0\le x_1,x_2\le1,\\ 0, &amp; \text{其他},\end{cases}$$</p>
 <p>则其均值和协差阵为</p>
@@ -210,7 +210,7 @@ $$J(y_1,\cdots,y_p)=\mathrm{mod}\begin{vmatrix}\frac{\partial x_1}{\partial y_1}
 <p>此定义不要求 $\Sigma$ 的正定性，故此定义要比定义 1.2.1 广泛。当协差阵不正定时的正态分布称为奇异正态分布（singular normal distribution）。这是第一个关口所在。$\Sigma$ 不正定意味着存在非零向量 $\mathbf{a}$ 使 $\mathbf{a}'\Sigma\mathbf{a}=0$，于是 $\mathrm{Var}(\mathbf{a}'\mathbf{x})=0$，$\mathbf{a}'\mathbf{x}$ 几乎必然是常数，整个分布被压在一个低维子空间里，$p$ 维空间中的密度自然写不出来。1.2.2 节的定理 1.2.3 会把这件事讲清楚。</p>
 <h4>由线性组合的一元正态性定义</h4>
 <p>定理 1.2.1（课件第 35 页，张润楚书第 8 页）。对任何 $\boldsymbol{\alpha}\in R^p$，有 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$ 当且仅当 $\boldsymbol{\alpha}'\mathbf{x}\sim N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha})$。</p>
-<p>充分性那一半可以用特征函数直接验。若对一切 $\boldsymbol{\alpha}$ 有 $\boldsymbol{\alpha}'\mathbf{x}\sim N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha})$，取 $\boldsymbol{\alpha}=\mathbf{t}$，则 $\mathbf{t}'\mathbf{x}$ 的特征函数在 $1$ 处的值为 $e^{i\mathbf{t}'\boldsymbol{\mu}-\frac12\mathbf{t}'\Sigma\mathbf{t}}$，这正是 (1.2.2) 的右端，由唯一性定理得 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$。必要性那一半由 1.2.2 节的定理 1.2.2 给出，也可以直接对 $\phi_{\mathbf{x}}(s\mathbf{t})$ 求值得到。</p>
+<p>书上把这一条标成习题 1.27，只在定理下面写了一行"由特征函数即可证得"，课件同样把它留作练习。两个方向的完整推导放在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.1-%E7%BA%BF%E6%80%A7%E7%BB%84%E5%90%88%E7%9A%84%E4%B8%80%E5%85%83%E6%AD%A3%E6%80%81%E6%80%A7.html">证明过程 1.2.1 线性组合的一元正态性</a>，这里记一句话够用了。必要性是把多元特征函数的自变量缩到 $s\boldsymbol{\alpha}$ 上，取出一条一元特征函数。充分性反过来，把一元特征函数的自变量取成 $1$，换回多元特征函数在一点上的值。两边用的是同一个恒等式，$\phi_{\mathbf{x}}(\mathbf{t})$ 与 $\phi_{\mathbf{t}'\mathbf{x}}(1)$ 本来就是同一个对象。值得注意的是充分性那一步短到只有一行，却正是它把"任一 $\boldsymbol{\alpha}$ 的一元分布"与"多元特征函数在某点的值"接上了，缺了它这条定理只剩一半。</p>
 <p>定义 1.2.3（课件第 35 页，张润楚书第 8 页）。如 $p$ 维随机向量 $\mathbf{x}$ 的任意线性组合 $\boldsymbol{\alpha}'\mathbf{x}$ 服从一元正态分布 $N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha})$，则 $\mathbf{x}$ 服从 $N_p(\boldsymbol{\mu},\Sigma)$。</p>
 <p>这条定义能成立，靠的是 1.1.5 节的 Cramér-Wold 定理。那个定理说一个多元概率分布完全由它的全体线性组合的一元分布所决定，而这里的定义正好是把全体线性组合的一元分布规定死了。当时看着像一句纯理论的推论，到这里才用上。</p>
 <h4>四种定义的等价关系</h4>
@@ -257,7 +257,7 @@ $$J(y_1,\cdots,y_p)=\mathrm{mod}\begin{vmatrix}\frac{\partial x_1}{\partial y_1}
 <p>下面研究正态向量的性质。第一条是在线性变换下的不变性。正态这个性质在线性变换下保得住，这是它与别的分布拉开差距的地方，1.1.4 节的协差阵性质 (5) 说的只是协差阵怎么变，这里说的是整个分布仍然是正态的。</p>
 <p>定理 1.2.2（课件第 36 页，张润楚书第 8 页）。设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，则对任意 $r\times p$ 阶常数阵 $D$ 和 $r$ 维常数向量 $\boldsymbol{\alpha}$，有</p>
 <p>$$D\mathbf{x}+\boldsymbol{\alpha}\sim N_r(D\boldsymbol{\mu}+\boldsymbol{\alpha},\,D\Sigma D'). \tag{1.2.3}$$</p>
-<p>课件把证明留作习题 1.28，张润楚书同样标了"留作练习"。这个证明只有两行，用特征函数最快，完整过程放在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.1-%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E5%9C%A8%E4%BB%BF%E5%B0%84%E5%8F%98%E6%8D%A2%E4%B8%8B%E7%9A%84%E4%B8%8D%E5%8F%98%E6%80%A7.html">证明过程 1.2.1 正态向量在仿射变换下的不变性</a>。这里先记结论，线性变换把均值按 $D\boldsymbol{\mu}+\boldsymbol{\alpha}$ 搬走，把协差阵按 $D\Sigma D'$ 变形，分布的族没有变。注意这里的 $D$ 不必是方阵，也不必满秩，所以投影到子空间、取若干个分量的线性组合这些操作都在定理覆盖范围内。</p>
+<p>课件把证明留作习题 1.28，张润楚书同样标了"留作练习"。这个证明只有两行，用特征函数最快，完整过程放在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E5%9C%A8%E4%BB%BF%E5%B0%84%E5%8F%98%E6%8D%A2%E4%B8%8B%E7%9A%84%E4%B8%8D%E5%8F%98%E6%80%A7.html">证明过程 1.2.2 正态向量在仿射变换下的不变性</a>。这里先记结论，线性变换把均值按 $D\boldsymbol{\mu}+\boldsymbol{\alpha}$ 搬走，把协差阵按 $D\Sigma D'$ 变形，分布的族没有变。注意这里的 $D$ 不必是方阵，也不必满秩，所以投影到子空间、取若干个分量的线性组合这些操作都在定理覆盖范围内。</p>
 <p>推论 1.2.1（课件第 36 页）。设</p>
 <p>$$\mathbf{x}=\begin{pmatrix}\mathbf{x}_1\\ \mathbf{x}_2\end{pmatrix}\sim N_p(\boldsymbol{\mu},\Sigma),\quad \boldsymbol{\mu}=\begin{pmatrix}\boldsymbol{\mu}_1\\ \boldsymbol{\mu}_2\end{pmatrix},\quad \Sigma=\begin{pmatrix}\Sigma_{11}&amp;\Sigma_{12}\\ \Sigma_{21}&amp;\Sigma_{22}\end{pmatrix},$$</p>
 <p>$\boldsymbol{\mu}_1$ 和 $\mathbf{x}_1$ 为 $r$ 维向量，$\Sigma_{11}$ 为 $r\times r$ 阶阵，则 $\mathbf{x}_1\sim N_r(\boldsymbol{\mu}_1,\Sigma_{11})$，$\mathbf{x}_2\sim N_{p-r}(\boldsymbol{\mu}_2,\Sigma_{22})$。</p>
@@ -275,9 +275,9 @@ $$J(y_1,\cdots,y_p)=\mathrm{mod}\begin{vmatrix}\frac{\partial x_1}{\partial y_1}
 <p>$$G=\begin{pmatrix}\Lambda_1^{-1/2}&amp;0\\ 0&amp;I\end{pmatrix}\Gamma',$$</p>
 <p>作变换 $\mathbf{y}=G(\mathbf{x}-\boldsymbol{\mu})$。由定理 1.2.2 知 $\mathbf{y}\sim N_p(0,G\Sigma G')$，而 $G\Sigma G'$ 算出来是 $\begin{pmatrix}I_r&amp;0\\ 0&amp;0\end{pmatrix}$，故 $\mathbf{y}=\begin{pmatrix}\mathbf{y}_1\\ \mathbf{y}_2\end{pmatrix}$ 中 $\mathbf{y}_1\sim N_r(0,I)$ 而 $\mathbf{y}_2$ 以概率 $1$ 等于零向量，即 $P(\mathbf{y}_2=0)=1$。于是以概率 $1$ 有</p>
 <p>$$\mathbf{x}=G^{-1}\mathbf{y}+\boldsymbol{\mu}=(\Gamma_1\Lambda_1^{1/2},\Gamma_2)\mathbf{y}+\boldsymbol{\mu}=\Gamma_1\Lambda_1^{1/2}\mathbf{y}_1+\boldsymbol{\mu},$$</p>
-<p>取 $B=\Gamma_1\Lambda_1^{1/2}$ 即为所求。反过来由定理 1.2.2 立刻可得。逐步的代数见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E5%A5%87%E5%BC%82%E6%AD%A3%E6%80%81%E7%9A%84%E8%B0%B1%E5%88%86%E8%A7%A3%E6%9E%84%E9%80%A0.html">证明过程 1.2.2 奇异正态的谱分解构造</a>。</p>
+<p>取 $B=\Gamma_1\Lambda_1^{1/2}$ 即为所求。反过来由定理 1.2.2 立刻可得。逐步的代数见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.3-%E5%A5%87%E5%BC%82%E6%AD%A3%E6%80%81%E7%9A%84%E8%B0%B1%E5%88%86%E8%A7%A3%E6%9E%84%E9%80%A0.html">证明过程 1.2.3 奇异正态的谱分解构造</a>。</p>
 <p>这个定理说的是，任何 $p$ 元正态向量都可以由一个 $r$ 维的标准正态经线性变换得到，$r$ 就是协差阵的秩。奇异的场合比非奇异的场合少一个维度，所有的概率质量都落在一个 $r$ 维的仿射子空间上，这正是密度写不出来的原因。举一个最简的例子，如果 $\mathrm{rk}(\Sigma)=1$，那么 $\mathbf{x}=B y_1+\boldsymbol{\mu}$ 中 $y_1$ 只是一个标量，$\mathbf{x}$ 的取值全部落在过 $\boldsymbol{\mu}$ 沿 $B$ 方向的一条直线上。</p>
-<p>定义 1.2.4（课件第 42 页，张润楚书第 9 页）。若 $p$ 维随机向量 $\mathbf{x}$ 可表为 $\mathbf{x}=B\mathbf{y}+\boldsymbol{\mu}$，其中 $\mathbf{y}$ 为服从 $N_r(0,I_r)$ 的随机向量，$B$ 是秩为 $r$ 的 $p\times r$ 阶矩阵，$\boldsymbol{\mu}$ 为 $p$ 维常数向量，则称 $\mathbf{x}$ 服从 $p$ 元正态分布 $N_p(\boldsymbol{\mu},\Sigma)$，其中 $\Sigma=BB'$，而称 $r$ 为分布的秩（rank）。</p>
+<p>定义 1.2.4（课件第 42 页，张润楚书第 9 页）。若 $p$ 维随机向量 $\mathbf{x}$ 可表为 $\mathbf{x}=B\mathbf{y}+\boldsymbol{\mu}$，其中 $\mathbf{y}$ 为服从 $N_r(0,I_r)$ 的随机向量，$B$ 是秩为 $r$ 的 $p\times r$ 阶矩阵，$\boldsymbol{\mu}$ 为 $p$ 维常数向量，则称 $\mathbf{x}$ 服从 $p$ 元正态分布 $N_p(\boldsymbol{\mu},\Sigma)$，其中 $\Sigma=BB'$，而称 $r$ 为分布的秩（rank）。秩亏情形具体长什么样，取一个三元例子把谱分解与那条直线都算出来，见 <a class="wikilink" href="eg.1.2.2-%E7%A7%A9%E4%BA%8F%E7%9A%84%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E8%90%BD%E5%9C%A8%E4%B8%80%E6%9D%A1%E7%9B%B4%E7%BA%BF%E4%B8%8A.html">eg.1.2.2 秩亏的正态向量落在一条直线上</a>。</p>
 <p>这就是第四种定义。张润楚书第 9 页对它的评价是，定理 1.2.3 刻画了奇异正态分布和非奇异正态分布的关系，于是给出了 $p$ 维正态分布的又一定义。换句话说，前面三种定义都是先给分布再找性质，这一种是先给生成方式再定分布，造随机数的时候用的就是它。</p>
 <p>定理由此给出以后，还差一件事没交代，就是 $\boldsymbol{\mu}$ 与 $\Sigma$ 究竟是不是分布的均值与协差阵。定理 1.2.4（课件第 43 页，张润楚书第 10 页）。设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，则</p>
 <p>$$E(\mathbf{x})=\boldsymbol{\mu},\qquad \mathrm{Cov}(\mathbf{x})=\Sigma.$$</p>
@@ -311,7 +311,7 @@ $$J(y_1,\cdots,y_p)=\mathrm{mod}\begin{vmatrix}\frac{\partial x_1}{\partial y_1}
 <p>则 $\mathbf{x}_1,\cdots,\mathbf{x}_k$ 相互独立当且仅当 $\Sigma_{ij}=0$，$i\ne j$。把定理 1.2.5 用在每一对子向量上，$k$ 块两两独立就得到相互独立，理由与两块的场合相同。</p>
 <p>接下来是正态分布的可加性。定理 1.2.6（课件第 47 页，张润楚书第 11 页）。设 $\mathbf{x}_1,\cdots,\mathbf{x}_k$ 相互独立，$\mathbf{x}_i\sim N_p(\boldsymbol{\mu}_i,\Sigma_i)$，$i=1,\cdots,k$，则对任意给定的 $k$ 个 $m\times p$ 阶阵 $A_1,\cdots,A_k$，有</p>
 <p>$$\sum_{i=1}^{k}A_i\mathbf{x}_i\sim N_m\left(\sum_{i=1}^{k}A_i\boldsymbol{\mu}_i,\ \sum_{i=1}^{k}A_i\Sigma_iA_i'\right).$$</p>
-<p>课件把证明标为习题 1.29，用特征函数最快。$\sum_iA_i\mathbf{x}_i$ 的特征函数是各个 $A_i\mathbf{x}_i$ 特征函数之积（由独立性），取对数后把 $\sum_i$ 提到指数上，得到的正是 $N_m\left(\sum_iA_i\boldsymbol{\mu}_i,\sum_iA_i\Sigma_iA_i'\right)$ 的特征函数形式。注意协差阵是各项相加而不是相减，因为这里没有交叉项，独立性把 $\mathrm{Cov}(A_i\mathbf{x}_i,A_j\mathbf{x}_j)$ 全部消掉了。</p>
+<p>课件把证明标为习题 1.29，张润楚书同样只在定理下面写了"用特征函数证"五个字。完整推导放在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.4-%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83%E7%9A%84%E5%8F%AF%E5%8A%A0%E6%80%A7.html">证明过程 1.2.4 正态分布的可加性</a>。这里记两件事。证明的动作只有一个，用独立性把 $\prod_ie^{i\mathbf{t}'A_i\mathbf{x}_i}$ 的期望拆成期望的乘积，剩下的都是指数的加法，最后认一下形状就落在 $N_m$ 的特征函数上。另外右端那个协差阵不必从特征函数里读，1.1.4 节的协差阵性质 (7) 直接展开也对得上，独立性在这里的作用正是让交叉项 $\mathrm{Cov}(A_i\mathbf{x}_i,A_j\mathbf{x}_j)$ 归零，所以是各项相加而不是相减。</p>
 <p>推论 1.2.6（课件第 47 页，张润楚书第 11 页）。如 $\mathbf{x}_1,\cdots,\mathbf{x}_n$ 为来自总体 $N_p(\boldsymbol{\mu},\Sigma)$ 的 iid 样本，则样本均值</p>
 <p>$$\bar{\mathbf{x}}=\frac1n\sum_{i=1}^{n}\mathbf{x}_i\sim N_p\left(\boldsymbol{\mu},\frac1n\Sigma\right). \tag{1.2.4}$$</p>
 <p>这正是 1.4 节推论 1.4.1 在纯向量场合的说法，取 $A_i=\frac1nI$ 代入定理 1.2.6 即得。均值不变而协差阵缩小了 $n$ 倍，这一条是后面所有区间估计与检验的起点。</p>
@@ -320,9 +320,10 @@ $$J(y_1,\cdots,y_p)=\mathrm{mod}\begin{vmatrix}\frac{\partial x_1}{\partial y_1}
 <p>设 $A=(a_{ij})$ 为 $m\times n$ 阶阵，$B$ 为 $p\times q$ 阶阵，则称如下的 $mp\times nq$ 阶矩阵为 $A$ 与 $B$ 的直积（Kronecker 积），</p>
 <p>$$A\otimes B=\begin{pmatrix}a_{11}B&amp;\cdots&amp;a_{1n}B\\ \vdots&amp;&amp;\vdots\\ a_{m1}B&amp;\cdots&amp;a_{mn}B\end{pmatrix}.$$</p>
 <p>写成这种分块形式时，$a_{ij}B$ 是 $(i,j)$ 位置上的分块。这个运算也称为叉积运算。注意 $A\otimes B$ 与 $B\otimes A$ 一般不同，而且阶数也不同，所以次序不能颠倒。</p>
-<p>课件第 49 页给了直积的几条运算性质，以及一条把拉直与直积连起来的恒等式，</p>
+<p>课件第 49 页给了直积的四条运算性质，以及一条把拉直与直积连起来的恒等式，</p>
 <p>$$\mathrm{vec}(AXB)=(B'\otimes A)\mathrm{vec}(X). \tag{1.2.5}$$</p>
 <p>这条恒等式是整个 1.4 节的发动机。它的意思是一次双边线性变换 $X\mapsto AXB$ 在拉直之后变成了单边的乘法，而那个乘法矩阵正是 $B'\otimes A$。要看懂它，只要注意 $B$ 的那个转置来自拉直是按列摞的，若把矩阵按行摞起来，出现的会是 $A\otimes B'$。</p>
+<p>课件把这四条并排列出，一条证明也没有给。四条都是矩阵代数的初等事实，逐条验一遍并不费事，而且头一条正是下面定理 1.2.7 后半段的台阶，证明连同四个数字算例见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.5-%E7%9B%B4%E7%A7%AF%E4%B8%8E%E6%8B%89%E7%9B%B4%E7%9A%84%E8%BF%90%E7%AE%97%E6%80%A7%E8%B4%A8.html">证明过程 1.2.5 直积与拉直的运算性质</a>。那里顺带给了两个对照，一是把 (1.2.5) 里的转置丢掉会算出什么，二是 $(A\otimes B)'=A'\otimes B'$ 的因子次序为何不颠倒，两件事放在一起看，就能记住哪个式子颠倒因子、哪个不颠倒。</p>
 <p>定理 1.2.7（课件第 48 到第 50 页，张润楚书第 11 页）。设 $\mathbf{x}_1,\cdots,\mathbf{x}_m$ 为相互独立的正态向量（未必同分布），则 $\mathbf{x}_1,\cdots,\mathbf{x}_m$ 是联合正态的，且当 $\mathbf{x}_1,\cdots,\mathbf{x}_m$ 有相同协差阵时，$\mathbf{y}=\sum_{i=1}^{m}a_i\mathbf{x}_i$ 与 $\mathbf{z}=\sum_{i=1}^{m}b_i\mathbf{x}_i$ 独立的充要条件是 $\sum_{i=1}^{m}a_ib_i=0$。</p>
 <p>前半段的证明记 $\mathbf{X}=(\mathbf{x}_1',\cdots,\mathbf{x}_m')'$，只要证 $\mathbf{X}^V$ 为正态向量。由 $\mathbf{x}_i$ 相互独立，</p>
 <p>$$\phi_{\mathbf{X}^V}(\mathbf{t})=Ee^{i\mathbf{t}'\mathbf{X}^V}=Ee^{i\sum_{j=1}^{m}\mathbf{t}_j'\mathbf{x}_j}=\prod_{j=1}^{m}Ee^{i\mathbf{t}_j'\mathbf{x}_j}=\prod_{j=1}^{m}\exp\left\{i\mathbf{t}_j'\boldsymbol{\mu}_j-\frac12\mathbf{t}_j'\Sigma_j\mathbf{t}_j\right\},$$</p>
@@ -375,7 +376,7 @@ A: 把 $B$ 当作内积矩阵写出 Cauchy-Schwarz 不等式，对任意 $\mathb
 <blockquote>
 <p>这一行的第二个等号要交代一句。课件第 54 页把它排成 $1-\frac{1}{\sigma_{11}}\sigma_{1\cdot2}$，分数线上只有 $1$，$\sigma_{1\cdot2}$ 落在分数线外面。这种排法粗看容易让人把整个因子读成 $\frac{1}{\sigma_{11}\sigma_{1\cdot2}}$，以为漏印了一个 $\sigma_{11}$。按定义算一遍，$\frac{1}{\sigma_{11}}\sigma_{1\cdot2}$ 与 $\frac{\sigma_{1\cdot2}}{\sigma_{11}}$ 是同一个数，所以它与前一个等号给出的 $\frac{\sigma_{11}-\sigma_{1\cdot2}}{\sigma_{11}}$ 完全一致，并没有少掉什么。张润楚书第 12 页用的是同一个写法，读者不必怀疑排印。</p>
 </blockquote>
-<p>再看 $\sigma_{1\cdot2}$ 的形状，它是 $\sigma_{11}$ 减去 $\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$。被减掉的这一项不是凭空冒出来的，它就是线性组合 $\Sigma_{12}\Sigma_{22}^{-1}\mathbf{y}$ 的方差。课件第 54 页把这个组合称为用 $\mathbf{y}$ 对 $x_1$ 的<strong>最优线性预测</strong>，括号里注明具有最小方差，紧跟一个红字 Why?，问的就是这个最优性凭什么成立。</p>
+<p>再看 $\sigma_{1\cdot2}$ 的形状，它是 $\sigma_{11}$ 减去 $\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$。被减掉的这一项不是凭空冒出来的，它就是线性组合 $\Sigma_{12}\Sigma_{22}^{-1}\mathbf{y}$ 的方差。课件第 54 页把这个组合称为用 $\mathbf{y}$ 对 $x_1$ 的最优线性预测，括号里注明具有最小方差，紧跟一个红字 Why?，问的就是这个最优性凭什么成立。</p>
 <p>回答要做一次极小化。记 $f(\boldsymbol{\alpha})=\mathrm{Var}(\boldsymbol{\alpha}'\mathbf{y}-x_1)$，这就是预测误差的方差。把它展开成三项。第一项 $\mathrm{Var}(\boldsymbol{\alpha}'\mathbf{y})=\boldsymbol{\alpha}'\Sigma_{22}\boldsymbol{\alpha}$ 来自协差阵性质 (3)；第二项用协方差的双线性性，$\mathrm{Cov}(\boldsymbol{\alpha}'\mathbf{y},x_1)=\boldsymbol{\alpha}'\Sigma_{21}$，在误差的方差里带负号并且乘 $2$；第三项是常数 $\mathrm{Var}(x_1)=\sigma_{11}$。三项合起来是</p>
 <p>$$f(\boldsymbol{\alpha})=\boldsymbol{\alpha}'\Sigma_{22}\boldsymbol{\alpha}-2\boldsymbol{\alpha}'\Sigma_{21}+\sigma_{11}.$$</p>
 <p>它是 $\boldsymbol{\alpha}$ 的二次函数，二次项系数阵 $\Sigma_{22}&gt;0$，所以严格凸，驻点唯一且就是极小点。令 $\boldsymbol{\alpha}_*=\Sigma_{22}^{-1}\Sigma_{21}$，配方得</p>
@@ -647,7 +648,7 @@ $$f(x_1,\cdots,x_p)=\int_0^\infty(2\pi z)^{-p/2}\exp\left\{-\frac{1}{2z}\sum_{i=
 <p>其中每个 $x_i$ 只取值 $+1$ 或 $-1$。特别地，如果 $a_{ij}=0$、$a_{ijk}=0$、$\cdots$，则 $\log p(x_1,\cdots,x_p)=a_0+\sum a_ix_i$，此时变量 $x_1,\cdots,x_p$ 是独立的。这一模型在列联表（把变量取为 $z_i=\frac12(x_i+1)$）分析中有重要应用。</p>
 <p>Logit 模型的对数概率被写成一串齐次多项式，次数越高则变量之间的交互越复杂。二次项 $x_ix_j$ 的系数不为零说明 $x_i$ 与 $x_j$ 之间有二阶交互，三次项说明三阶交互。所有高阶系数取零时只剩下一次项，而一次项的对数概率意味着概率本身关于各个 $x_i$ 可分离，</p>
 <p>$$p(x_1,\cdots,x_p)=e^{a_0}\prod_{i=1}^{p}e^{a_ix_i},$$</p>
-<p>乘积形式正是 1.1.3 节定理 1.1.1 要的独立条件。取 $x_i$ 的两个可能值算一下边缘概率，得到 $P(x_i=1)=e^{a_i}/(e^{a_i}+e^{-a_i})$ 一类的形式，这就是"logit"这个名字的来处。</p>
+<p>乘积形式正是 1.1.3 节定理 1.1.1 要的独立条件。取 $x_i$ 的两个可能值算一下边缘概率，得到 $P(x_i=1)=e^{a_i}/(e^{a_i}+e^{-a_i})$ 一类的形式，这就是"logit"这个名字的来处。$p=2$ 时把这句话验一遍，顺带看那个交叉项 $a_{12}$ 怎样决定独立与否，见 <a class="wikilink" href="eg.1.6.2-logit-%E6%A8%A1%E5%9E%8B%E9%80%80%E5%8C%96%E4%B8%BA%E7%8B%AC%E7%AB%8B.html">eg.1.6.2 logit 模型退化为独立</a>。</p>
 <blockquote>
 <p>张润楚书第 21 到第 22 页的 §1.6.2 讲指数族的性质，课件跳过了，这里补两条。</p>
 <p>第一条，对于简单指数族，向量 $(b_1(\mathbf{x}),\cdots,b_q(\mathbf{x}))$ 是关于 $\boldsymbol{\theta}$ 的完全充分统计量。对充分性的证明只要注意到似然函数<br>
@@ -682,7 +683,7 @@ $$\prod_{i=1}^{p}f(x_i,\lambda_0)=\lambda_0^{-p}\exp\left\{-\sum_{i=1}^{p}\frac{
 <p>$$\mathbf{x}_1\mid\mathbf{x}_2\sim N_r\left(\boldsymbol{\mu}_1+\Sigma_{12}\Sigma_{22}^{-1}(\mathbf{x}_2-\boldsymbol{\mu}_2),\,\Sigma_{1\cdot2}\right),$$</p>
 <p>多重相关、偏相关、条件相关三套概念都从这一个式子派生，而它们在正态场合给出的结论都指向同一处，即扣掉一部分分量之后剩下的关联由 $\Sigma_{1\cdot2}$ 承担。1.4 节把同一套结论搬到矩阵上，入口是 $\mathrm{vec}(A\mathbf{X}B)=(B'\otimes A)\mathrm{vec}(\mathbf{X})$ 一条恒等式。1.5 节与 1.6 节把正态换成更大的族，看哪些性质留得住，结论是等值面的几何留得住，具体密度的形状留不住。</p>
 <p>一章读下来，真正被反复使用的只有一个构造，就是 Schur 补 $\Sigma_{1\cdot2}=\Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$。它在 1.3.2 节是条件协差阵，在 1.3.1 节是最小预测方差，在 1.3.3 节是偏协方差，在 1.4 节的推论 1.4.2 里又成了残差阵的协差阵。四个身份共一个式子，四处的推导也几乎是同一段代数的重演，这就是第 1 章的内核。抓住它，这一章的多半内容就串起来了。</p>
-<p>第 2 章接着讲抽样分布，对象换成样本协差阵的分布（Wishart 分布）、均值与协差阵的组合（Hotelling $T^2$ 分布）、以及若干个 Wishart 阵之比（多元 Beta 分布与 $\Lambda$ 分布）。那一章里所有统计量的构造都要先从 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$ 出发做一次仿射变换，用的就是本章 1.2 节的定理 1.2.2 与 1.4 节的定理 1.4.1。把这两条准备好，第二章的门就开了。</p><nav class="pager"><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.1-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%B8%8E%E8%BF%B9.html" title="证明过程 1.1.1 二次型的期望与迹">证明过程 1.1.1 二次型的期望与迹 →</a></nav>
+<p>第 2 章接着讲抽样分布，对象换成样本协差阵的分布（Wishart 分布）、均值与协差阵的组合（Hotelling $T^2$ 分布）、以及若干个 Wishart 阵之比（多元 Beta 分布与 $\Lambda$ 分布）。那一章里所有统计量的构造都要先从 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$ 出发做一次仿射变换，用的就是本章 1.2 节的定理 1.2.2 与 1.4 节的定理 1.4.1。把这两条准备好，第二章的门就开了。</p><nav class="pager"><a class="pager-home" href="./">目录</a><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html" title="第 2 章 Wishart分布、T2分布、多元Beta和Λ分布">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布 →</a></nav>
     </article>
 
   </div>

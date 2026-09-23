@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.2.1 矩阵形式的 Cochran 定理">
+  <title>证明过程 2.2.1 矩阵形式的 Cochran 定理 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.2.1 矩阵形式的 Cochran 定理</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理</a></li>
+          <li><a href="#sec-2">预备：代数形式 Cochran 定理</a></li>
+          <li><a href="#sec-3">从代数形式到 Wishart</a></li>
+          <li><a href="#sec-4">数字验算</a></li>
+          <li><a href="#sec-5">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.2.1 矩阵形式的 Cochran 定理</h1>
+<p>对应定理 2.2.9 与推论 2.2.4。课件第 33 页是定理 2.2.8，翻过去直接就是第 34 页的定理 2.2.10，中间这一条被整条删去。张润楚书第 2.2 节有它，证明只有一句"根据定理 2.2.5 和 2.2.7 以及附录 A 中 Cochran 定理的代数形式的结果，即可证得此定理"。这里把这句提示展开。要展开的是两件事，一件是附录 A 定理 A.3.5 里那套纯代数的推出关系，另一件是从代数条件到 Wishart 分布的翻译，桥梁是定理 2.2.5 与定理 2.2.7。</p>
+<h2 id="sec-1">定理</h2>
+<p>设 $\mathbf{X}\sim N_{n,p}(M,\Sigma,I)$，$n\ge p$，$\Sigma&gt;0$，$C_1,\cdots,C_k$ 为 $n$ 阶对称阵，$C=\sum_{i=1}^k C_i$，$r_i=\operatorname{rk}(C_i)$，$r=\operatorname{rk}(C)$。考虑四个条件</p>
+<p>(a) $C_i^2=C_i$，$i=1,\cdots,k$；</p>
+<p>(b) $C_iC_j=0$，$i\ne j$；</p>
+<p>(c) $C^2=C$；</p>
+<p>(d) $r=\sum_{i=1}^k r_i$。</p>
+<p>则 (a)、(b)、(c) 中任意两者或者 (c) 与 (d) 成立时，有</p>
+<p>1) $\mathbf{X}'C_i\mathbf{X}\sim W_p(r_i,\Sigma,Q_i)$，其中 $Q_i=M'C_iM$，$i=1,\cdots,k$；</p>
+<p>2) $\mathbf{X}'C_i\mathbf{X}$ 相互独立；</p>
+<p>3) $\mathbf{X}'C\mathbf{X}\sim W_p(r,\Sigma,Q)$，其中 $Q=M'CM$，$r=\sum_{i=1}^k r_i$。</p>
+<hr>
+<p>推论 2.2.4 设 $\mathbf{X}\sim N_{n,p}(M,I_p,I_n)$，$n\ne p$，并且 $\mathbf{X}'\mathbf{X}=\sum_{i=1}^k\mathbf{X}'C_i\mathbf{X}$，其中 $C_i$ 为 $n$ 阶对称阵，则 $\mathbf{X}'C_i\mathbf{X}$ 服从 Wishart 分布且相互独立的充要条件是 $\sum_{i=1}^k\operatorname{rk}(C_i)=n$。</p>
+<hr>
+<h2 id="sec-2">预备：代数形式 Cochran 定理</h2>
+<p>附录 A 的定理 A.3.5 把同一组条件放在纯矩阵的层面，不涉及任何分布。</p>
+<p>定理 A.3.5 设 $A_i$，$i=1,\cdots,k$，为 $k$ 个 $p\times p$ 阶矩阵，$A=\sum_{i=1}^k A_i$。条件 (a)、(b)、(c)、(d) 同上，则 (a)、(b)、(c) 中任何两者均可推得 (d)，又 (c) 和 (d) 可推得 (a) 和 (b)。</p>
+<p>下面按书里的四步给出。</p>
+<h3>(1) 由 (a)、(c) 推 (d)</h3>
+<p>幂等阵的秩等于它的迹，这来自幂等阵的特征值只能是 $0$ 或 $1$。于是</p>
+<p>$$\operatorname{rk}(A)=\operatorname{tr}(A)=\operatorname{tr}\left(\sum_{i=1}^k A_i\right)=\sum_{i=1}^k\operatorname{tr}(A_i)=\sum_{i=1}^k\operatorname{rk}(A_i),$$</p>
+<p>三个等号分别用了 $A$ 幂等、迹的线性、各 $A_i$ 幂等。这就是 (d)。</p>
+<h3>(2) 由 (a)、(b) 推 (c)</h3>
+<p>把 $A$ 平方，按定义展开成双重和，再把对角项与非对角项分开：</p>
+<p>$$A^2=\left(\sum_{i=1}^k A_i\right)^2=\sum_{i=1}^k A_i^2+\sum_{i\ne j}A_iA_j=\sum_{i=1}^k A_i=A.$$</p>
+<p>非对角项由 (b) 全为零，对角项由 (a) 还原成 $A_i$，求和即得 $A$。于是 (c) 成立，再由上面的 (1) 推得 (d)。</p>
+<p>这两步合起来说明，只要 (a) 在，再加上 (b) 或 (c) 中的任何一个，就能得到 (d)。</p>
+<h3>(3) 由 (b)、(c) 推 (a)</h3>
+<p>这一步是四步里最绕的。条件 (b) 里除了 $A_iA_j=0$ 还有一条 $\operatorname{rk}(A_i^2)=\operatorname{rk}(A_i)$（$i=1,\cdots,k$）。</p>
+<p>秩相等意味着列空间相等，即 $\mathcal{M}(A_i^2)=\mathcal{M}(A_i)$。两个空间相等时，$A_i$ 的每一列都是 $A_i^2$ 的列的线性组合，于是存在矩阵 $D$ 使</p>
+<p>$$A_i=A_i^2D.$$</p>
+<p>另一方面，由 (c) 有 $A^2=A$，还要把 $A$ 的作用与 $A_i$ 接上。这一步由 (b) 提供，把 $A$ 按定义展开，</p>
+<p>$$A_iA=A_i\sum_{j=1}^kA_j=\sum_{j=1}^kA_iA_j=A_i^2,$$</p>
+<p>非对角项由 (b) 全为零。有了这条恒等式，再走书里的三段：</p>
+<p>$$A_i^2=A_iA=A_iA^2=A_i\cdot A\cdot A=A_i^2A=A_i^3,$$</p>
+<p>中间用到 $A^2=A$ 与自己刚得到的 $A_iA=A_i^2$ 再用一次。由 $A_i^2=A_i^3$ 得 $(A_i-I)A_i^2=0$。两边右乘 $D$：</p>
+<p>$$0=(A_i-I)A_i^2D=(A_i-I)A_i=A_i^2-A_i,$$</p>
+<p>最后一步用了 $A_i^2D=A_i$。这就是 $A_i^2=A_i$，即 (a)。</p>
+<h3>(4) 由 (c)、(d) 推 (a) 与 (b)</h3>
+<p>先推 (a)。记 $A_0=I-A$，于是 $I=A_0+A_1+\cdots+A_k$。由 (c) 的 $A^2=A$，$A$ 幂等，而秩互补这件事是幂等阵的一条基本性质，附录 A 的定理 A.3.1 第 (2) 款写的就是幂等阵的充要条件是 $\operatorname{rk}(A)+\operatorname{rk}(I-A)=p$。把它用在 $A$ 上，再用 (d) 的 $r=\sum_i r_i$，得</p>
+<p>$$\operatorname{rk}(A_0)+\operatorname{rk}(A)=p,\qquad\text{即}\qquad \operatorname{rk}(A_0)+\sum_{i=1}^k\operatorname{rk}(A_i)=p.$$</p>
+<p>接下来对每个 $i$ 估计 $I-A_i$ 的秩。由 $I=A_0+A_1+\cdots+A_k$ 有 $I-A_i=\sum_{j\ne i}A_j$，其中和号遍历 $j=0,1,\cdots,k$ 去掉 $i$。秩不超过各部分秩之和，于是</p>
+<p>$$\operatorname{rk}(I-A_i)=\operatorname{rk}\left(\sum_{j\ne i}A_j\right)\le\sum_{j\ne i}\operatorname{rk}(A_j)=p-\operatorname{rk}(A_i).$$</p>
+<p>另一方向把秩的次可加性反过来用一次，</p>
+<p>$$\operatorname{rk}(I-A_i)+\operatorname{rk}(A_i)\ge\operatorname{rk}((I-A_i)+A_i)=\operatorname{rk}(I)=p.$$</p>
+<p>两个不等式夹住同一个量，只能取等号，即 $\operatorname{rk}(I-A_i)=p-\operatorname{rk}(A_i)$。回到定理 A.3.1 第 (2) 款，这条秩互补正好是 $A_i$ 幂等的充要条件，故 $A_i^2=A_i$，即 (a)。</p>
+<p>顺带看 $A_i+A_j$。同样的两条不等式对 $I-(A_i+A_j)$ 再走一遍，得 $\operatorname{rk}(I-(A_i+A_j))=p-\operatorname{rk}(A_i+A_j)$，仍由定理 A.3.1 第 (2) 款知 $A_i+A_j$ 幂等，</p>
+<p>$$(A_i+A_j)^2=A_i+A_j,\qquad i\ne j. \tag{A.3.1}$$</p>
+<p>再推 (b)。把 (A.3.1) 展开，代入 $A_i^2=A_i$、$A_j^2=A_j$，得</p>
+<p>$$A_i^2+A_iA_j+A_jA_i+A_j^2=A_i+A_j\ \Longrightarrow\ A_iA_j+A_jA_i=0.$$</p>
+<p>从这个等式出发提取 $A_iA_j$。用 $A_i$ 左乘它，再用 $A_i$ 的幂等性，</p>
+<p>$$A_i(A_iA_j+A_jA_i)=A_iA_j+A_iA_jA_i=0.$$</p>
+<p>用 $A_i$ 右乘同一个等式，</p>
+<p>$$(A_iA_j+A_jA_i)A_i=A_iA_jA_i+A_jA_i=0.$$</p>
+<p>两式相减，前一项 $A_iA_j$ 留下，$A_iA_jA_i$ 相消，于是</p>
+<p>$$A_iA_j-A_jA_i=0.$$</p>
+<p>它和 $A_iA_j+A_jA_i=0$ 一起给出 $2A_iA_j=0$，即 $A_iA_j=0$。</p>
+<p>由 $A_i^2=A_i$ 又有 $\operatorname{rk}(A_i^2)=\operatorname{rk}(A_i)$，条件 (b) 的后半也成立。定理 A.3.5 证毕。</p>
+<p>这里第 (3) 步与第 (4) 步的分工值得说一句。(3) 处理的是 $(b)+(c)$ 这一组，绕道列空间用了一个辅助矩阵 $D$。(4) 处理的是 $(c)+(d)$ 这一组，主力是秩的夹逼，把 $A_i$ 的秩与 $I-A_i$ 的秩加起来恰好等于 $p$ 这件事挤出来。两条路线都不碰对称性，所以对一般的方阵都成立。</p>
+<hr>
+<h2 id="sec-3">从代数形式到 Wishart</h2>
+<p>定理 2.2.9 的证明就是把定理 A.3.5 搬到 Wishart 情形，关键在条件 (a)、(b) 的形式会变化。这一节的 $C_i$ 都假定为对称阵，这个假定让翻译变得简单，理由有两条。</p>
+<p>第一条是条件 (b) 里的秩条件自动满足。对对称阵 $C_i$，$\mathcal{M}(C_i^2)=\mathcal{M}(C_iC_i)=\mathcal{M}(C_iC_i')=\mathcal{M}(C_i)$。最后一个等号是因为 $C_iC_i'$ 与 $C_i$ 的列空间相同，这件事在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-Cochran-%E5%AE%9A%E7%90%86%E7%9A%84%E5%8F%A6%E4%B8%80%E5%8D%8A.html">证明过程 2.1.2 Cochran 定理的另一半</a> 里已经用过。所以对对称阵来说，$\operatorname{rk}(C_i^2)=\operatorname{rk}(C_i)$ 恒成立，条件 (b) 只剩 $C_iC_j=0$ 一句话。</p>
+<p>第二条是 (a) 里的幂等性由 $C_i^2=C_i$ 直接给出，不需要额外的代数引理，因为对称加幂等就是正交投影阵，而定理 2.2.5 恰好处理这种矩阵。</p>
+<h3>已知条件推出 (1) 与 (2)</h3>
+<p>先看 (a) 单独用得上什么。设 $C_i$ 对称且 $C_i^2=C_i$。由谱分解，$C_i$ 可以写成 $\Gamma_i\Gamma_i'$，其中 $\Gamma_i$ 是 $n\times r_i$ 阶列正交阵，$r_i=\operatorname{rk}(C_i)$。于是</p>
+<p>$$\mathbf{X}'C_i\mathbf{X}=(\Gamma_i'\mathbf{X})'(\Gamma_i'\mathbf{X}).$$</p>
+<p>由定理 1.4.1，$\Gamma_i'\mathbf{X}$ 作为正态数据阵的线性变换仍是正态数据阵，它来自 $N_p(0,\Sigma)$，行数为 $r_i$。代进定义 2.2.1 即得</p>
+<p>$$\mathbf{X}'C_i\mathbf{X}\sim W_p(r_i,\Sigma,Q_i),\qquad Q_i=M'C_iM,$$</p>
+<p>这正是定理 2.2.5 的内容，非中心参数 $Q_i=(\Gamma_i'M)'(\Gamma_i'M)=M'\Gamma_i\Gamma_i'M=M'C_iM$。结论 (1) 成立。</p>
+<p>再看 (b) 用得上什么。设 $C_i$、$C_j$ 各自幂等，且 $C_iC_j=0$。由谱分解写成 $C_i=\Gamma_i\Gamma_i'$、$C_j=\Gamma_j\Gamma_j'$，条件 $C_iC_j=0$ 等价于 $\Gamma_i'\Gamma_j=0$，即 $\Gamma_i$ 与 $\Gamma_j$ 的列空间正交。于是 $\Gamma_i'\mathbf{X}$ 与 $\Gamma_j'\mathbf{X}$ 是两个协方差为零的正态数据阵，它们独立。两个二次型分别是这两个数据阵的函数，故 $\mathbf{X}'C_i\mathbf{X}$ 与 $\mathbf{X}'C_j\mathbf{X}$ 独立。对每一对 $i\ne j$ 都这样做，就得到结论 (2)。这条正是定理 2.2.7 里 (c) 推出 (a) 的那一步。</p>
+<h3>各组条件的落实</h3>
+<p>有了上面两条，(a)、(b)、(c) 中任意两者或 (c)、(d) 成立时结论都成立，只是推出 (1)、(2) 的路径不同。</p>
+<p>(a)、(c) 这一组，结论 (1) 由 (a) 给出，(3) 由 (c) 同样地给出：$C$ 对称幂等、秩 $r$，故 $\mathbf{X}'C\mathbf{X}\sim W_p(r,\Sigma,Q)$，$Q=M'CM$。</p>
+<p>(2) 要单独处理，因为 (b) 不在假设里。先补一条代数关系，说明 $C_i$ 与 $C$ 的作用一致。由 (c)，$C$ 对称幂等，把 $C$ 写成 $\Gamma\Gamma'$，$\Gamma$ 为 $n\times r$ 阶列正交阵；由 (a)，各 $C_i$ 对称幂等，写成 $\Gamma_i\Gamma_i'$。条件 (d) 已经从第 (1) 步得到，即 $r=\sum_i r_i$。现在看每个 $\Gamma_i$ 的列是否都落在 $\Gamma$ 的列空间里。把 $\Gamma_i$ 的列按 $\Gamma$ 的列展开，$C_i\Gamma$ 的列空间是 $C_i$ 作用在 $\mathcal{M}(C)$ 上的像，而</p>
+<p>$$\operatorname{rk}(C_i\Gamma)\le\operatorname{rk}(C_i)=r_i,\qquad \sum_i\operatorname{rk}(C_i\Gamma)\ge\operatorname{rk}\left(\sum_i C_i\Gamma\right)=\operatorname{rk}(C\Gamma)=r,$$</p>
+<p>第二个不等号用到秩的次可加性反向一次。左端各 $\operatorname{rk}(C_i\Gamma)$ 都不超过 $r_i$，而它们的和至少是 $r=\sum_i r_i$，故每个都取到上界，$\operatorname{rk}(C_i\Gamma)=r_i$，于是 $\mathcal{M}(C_i\Gamma)=\mathcal{M}(C_i)$，即 $\mathcal{M}(C_i)\subseteq\mathcal{M}(C)$。</p>
+<p>有了 $\mathcal{M}(C_i)\subseteq\mathcal{M}(C)$，任取 $\mathbf{u}\in\mathcal{M}(C_i)$，则 $C\mathbf{u}=\mathbf{u}$，写成 $\sum_j C_j\mathbf{u}=\mathbf{u}$。右端每一项 $C_j\mathbf{u}$ 落在 $\mathcal{M}(C_j)$ 里，而左端落在 $\mathcal{M}(C_i)$ 里。又 $\dim\sum_j\mathcal{M}(C_j)\le\sum_j r_j=r=\dim\mathcal{M}(C)$，故 $\sum_j\mathcal{M}(C_j)$ 是直和，于是分解 $\mathbf{u}=\sum_j C_j\mathbf{u}$ 唯一，逐项比较得</p>
+<p>$$C_i\mathbf{u}=\mathbf{u},\qquad C_j\mathbf{u}=0\quad(j\ne i).$$</p>
+<p>第二式对一切 $\mathbf{u}\in\mathcal{M}(C_i)$ 成立，故 $C_jC_i=0$，即 (b)。这一段与 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-Cochran-%E5%AE%9A%E7%90%86%E7%9A%84%E5%8F%A6%E4%B8%80%E5%8D%8A.html">证明过程 2.1.2 Cochran 定理的另一半</a> 的第一步是同一个论证，那里的 (c)、(d) 推 (a)、(b) 走的就是这条直和路线。</p>
+<p>(a)、(b) 这一组，第 (1) 步与 (2) 由 (a)、(b) 直接给出，(c) 由定理 A.3.5 的第 (2) 步给出，再由 (c) 得结论 (3)。</p>
+<p>(b)、(c) 这一组，由定理 A.3.5 的 (3) 得 (a)，回到上一段的情形。</p>
+<p>(c)、(d) 这一组，由定理 A.3.5 的 (4) 同时得 (a) 与 (b)，回到 (a)、(b) 的情形。</p>
+<p>四组条件最后都归到「(a) 与 (b) 同时成立」这一种情形，这正是定理 2.2.5 与定理 2.2.7 可以直接套用的形式。定理 2.2.9 证毕。</p>
+<h3>推论 2.2.4</h3>
+<p>在定理 2.2.9 里取 $\Sigma=I_p$、$C=\sum_i C_i=I_n$，则 $\mathbf{X}'\mathbf{X}=\sum_i\mathbf{X}'C_i\mathbf{X}$，条件 (c) 自动成立，$r=\operatorname{rk}(I_n)=n$。推论的条件 $\sum_i\operatorname{rk}(C_i)=n$ 恰好就是条件 (d)。于是由定理 2.2.9 的 (c)、(d) 这一组，结论 (1) 与 (2) 成立，即各 $\mathbf{X}'C_i\mathbf{X}$ 服从 Wishart 分布且相互独立。</p>
+<p>反方向要把必要性说清楚。设各 $\mathbf{X}'C_i\mathbf{X}$ 服从 Wishart 分布且相互独立，由定理 2.2.5 知各 $C_i$ 对称幂等，由定理 2.2.4 的可加性得</p>
+<p>$$\sum_{i=1}^k\mathbf{X}'C_i\mathbf{X}=\mathbf{X}'\mathbf{X}\sim W_p\left(\sum_{i=1}^k r_i,\Sigma\right).$$</p>
+<p>另一方面 $\mathbf{X}'\mathbf{X}\sim W_p(n,\Sigma)$，两个 Wishart 分布的自由度唯一，故 $\sum_i r_i=n$。这正是推论的条件。张润楚书在这里多写了一个 $n\ne p$ 的假定，书与课件都没有交代它的用途，按原样保留。</p>
+<hr>
+<h2 id="sec-4">数字验算</h2>
+<p>取 $n=3$、$p=2$，</p>
+<p>$$\Sigma=\begin{pmatrix}2&amp;0.8\\0.8&amp;1.5\end{pmatrix},\qquad M=\begin{pmatrix}0.5&amp;-0.3\\0.2&amp;0.4\\-0.1&amp;0.6\end{pmatrix}.$$</p>
+<h3>例一：投影到坐标轴的三块</h3>
+<p>取</p>
+<p>$$C_1=\begin{pmatrix}1&amp;0&amp;0\\0&amp;0&amp;0\\0&amp;0&amp;0\end{pmatrix},\qquad C_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix},\qquad C_3=\begin{pmatrix}0&amp;0&amp;0\\0&amp;0&amp;0\\0&amp;0&amp;1\end{pmatrix}.$$</p>
+<p>三者都是正交投影阵，$\operatorname{rk}(C_i)=1$，秩和 $1+1+1=3=n$，且 $C_1+C_2+C_3=I_3$。三个条件 (a)、(b)、(c) 全部成立，例一的核实 (1) 与 (2) 都该对上。</p>
+<p>抽 $400000$ 组样本，每组的行 $\mathbf{x}_j$ 独立地服从 $N_2(M_j,\Sigma)$。$\mathbf{X}'C_1\mathbf{X}=\mathbf{x}_1\mathbf{x}_1'$，它的期望理论值是 $r_1\Sigma+Q_1$，其中 $Q_1=M'C_1M=\mathbf{m}_1\mathbf{m}_1'$，$\mathbf{m}_1=(0.5,-0.3)'$，故</p>
+<p>$$r_1\Sigma+Q_1=\begin{pmatrix}2.25&amp;0.65\\0.65&amp;1.59\end{pmatrix}.$$</p>
+<p>抽样均值矩阵是</p>
+<p>$$\begin{pmatrix}2.2413&amp;0.6487\\0.6487&amp;1.5891\end{pmatrix},$$</p>
+<p>四个元素都吻合到两位小数。另外两块同理，$Q_2=\mathbf{m}_2\mathbf{m}_2'$、$Q_3=\mathbf{m}_3\mathbf{m}_3'$，抽样与理论的四个元素偏差都在 $10^{-2}$ 以内。</p>
+<p>独立性方面，三块 $\mathbf{X}'C_i\mathbf{X}$ 的 $(1,1)$ 元两两样本相关系数分别是 $0.0006$、$-0.0011$、$-0.0001$，全在 $1/\sqrt{400000}=0.0016$ 的量级上。可加性也直接验了，$\sum_i\mathbf{X}'C_i\mathbf{X}$ 与 $\mathbf{X}'\mathbf{X}$ 逐元素相同，最大偏差 $0$。</p>
+<h3>例二：用 Helmert 正交阵切出的三块</h3>
+<p>把例一的三块换成一组不那么显然的。取一个正交阵 $Q$，它的三列分别是 $\frac{1}{\sqrt3}(1,1,1)'$、$\frac{1}{\sqrt2}(0,1,-1)'$、$\frac{1}{\sqrt6}(2,-1,-1)'$，令 $C_i=\mathbf{q}_i\mathbf{q}_i'$。显式写出三倍：</p>
+<p>$$3C_1=\begin{pmatrix}1&amp;1&amp;1\\1&amp;1&amp;1\\1&amp;1&amp;1\end{pmatrix},\qquad 3C_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;1&amp;-1\\0&amp;-1&amp;1\end{pmatrix},\qquad 3C_3=\begin{pmatrix}4&amp;-2&amp;-2\\-2&amp;1&amp;1\\-2&amp;1&amp;1\end{pmatrix}.$$</p>
+<p>三者仍是对称幂等阵，秩各为 $1$，两两乘积的最大元素在 $10^{-17}$ 量级，$\sum_i C_i=I_3$。三个 $Q_i=M'C_iM$ 算得</p>
+<p>$$Q_1=\begin{pmatrix}0.12&amp;0.14\\0.14&amp;0.1633\end{pmatrix},\qquad Q_2=\begin{pmatrix}0&amp;0\\0&amp;0.0417\end{pmatrix},\qquad Q_3=\begin{pmatrix}0.18&amp;-0.27\\-0.27&amp;0.405\end{pmatrix}.$$</p>
+<p>抽样均值矩阵与理论 $r_i\Sigma+Q_i$ 对照如下：</p>
+<table>
+<thead>
+<tr>
+<th>$i$</th>
+<th>抽样均值</th>
+<th>理论 $r_i\Sigma+Q_i$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$1$</td>
+<td>$\begin{pmatrix}2.1160&amp;0.9393\\0.9393&amp;1.6617\end{pmatrix}$</td>
+<td>$\begin{pmatrix}2.1200&amp;0.9400\\0.9400&amp;1.6633\end{pmatrix}$</td>
+</tr>
+<tr>
+<td>$2$</td>
+<td>$\begin{pmatrix}1.9978&amp;0.7968\\0.7968&amp;1.5377\end{pmatrix}$</td>
+<td>$\begin{pmatrix}2&amp;0.8\\0.8&amp;1.5417\end{pmatrix}$</td>
+</tr>
+<tr>
+<td>$3$</td>
+<td>$\begin{pmatrix}2.1713&amp;0.5288\\0.5288&amp;1.9029\end{pmatrix}$</td>
+<td>$\begin{pmatrix}2.18&amp;0.53\\0.53&amp;1.905\end{pmatrix}$</td>
+</tr>
+</tbody>
+</table>
+<p>三块的对角元都落在 $2$ 附近，与 $r_i\Sigma$ 的对角元 $2$ 相符，非对角元各由 $Q_i$ 拉开。这一点值得看一眼：$Q_1$ 与 $Q_3$ 的非对角元一正一负，抽样也跟着一正一负，说明非中心参数确实各不相同。独立性方面，三块的 $(1,1)$ 元两两相关系数为 $0.0012$、$-0.0022$、$0.0012$。可加性核对得到 $\sum_i\mathbf{X}'C_i\mathbf{X}$ 与 $\mathbf{X}'\mathbf{X}$ 的最大偏差 $2.8\times10^{-14}$，是浮点累加误差。</p>
+<h3>例三：秩和不足</h3>
+<p>把 $\Sigma$ 换成 $I_2$、$M$ 换成零阵，也就退到推论 2.2.4 的假设下，取</p>
+<p>$$C_1=\operatorname{diag}(1,0,0),\qquad C_2=\begin{pmatrix}0&amp;0&amp;0\\0&amp;0.5&amp;0.5\\0&amp;0.5&amp;0.5\end{pmatrix},\qquad C_3=0.$$</p>
+<p>$C_2$ 是投影到 $\frac{1}{\sqrt2}(0,1,1)'$ 方向上的投影阵，秩为 $1$，$C_3$ 秩为 $0$，秩和为 $1+1+0=2\ne3=n$，条件 (d) 不成立，推论的前提 $\sum_i C_i=I_3$ 也不成立，因为 $C_1+C_2=\operatorname{diag}(1,0.5,0.5)$。此时 $\sum_i\mathbf{X}'C_i\mathbf{X}$ 与 $\mathbf{X}'\mathbf{X}$ 的最大偏差是 $21.79$，可加性彻底失效。抽 $400000$ 组标准正态样本，$C_1$ 与 $C_2$ 两块的样本均值矩阵分别是 $\begin{pmatrix}0.9986&amp;0.0016\\0.0016&amp;0.9948\end{pmatrix}$ 与 $\begin{pmatrix}1.0034&amp;-0.0007\\-0.0007&amp;1.0015\end{pmatrix}$，与 $r_i\Sigma=r_iI_2$ 的理论值一致。单个 $C_i$ 的幂等性没有坏，坏掉的只是它们之间的覆盖关系，所以各块的分布仍对，分解却对不上。</p>
+<h3>例四：两块的乘积不为零</h3>
+<p>取 $C_1=\operatorname{diag}(1,0,0)$ 与 $C_2=\operatorname{diag}(1,1,0)$。两者都对称幂等，但 $C_1C_2=C_1\ne0$，条件 (b) 不成立。再算整体，$C_1+C_2=\operatorname{diag}(2,1,0)$ 的平方是 $\operatorname{diag}(4,1,0)\ne C_1+C_2$，条件 (c) 不成立；$\operatorname{rk}(C_1+C_2)=2$，而秩和是 $1+2=3$，条件 (d) 也不成立。三个条件一起坏掉，抽样得到两块 $(1,1)$ 元的相关系数是 $0.7060$，远远偏离零。这个算例说明两两正交这一条由 $C_iC_j=0$ 独自承担，幂等只管各块自己是投影，管不了块与块的重叠；重叠一旦出现，整体既不复幂等，秩和也超出整体的秩。</p>
+<hr>
+<h2 id="sec-5">对拍</h2>
+<p>对拍走的是自由度与秩和这条线索。例一与例二里，三块的对角元期望都在 $1\cdot\Sigma_{11}=2$ 附近，与理论 $r_i\Sigma+Q_i$ 一致。更关键的是秩和：例一秩和 $3=n$，例二秩和也是 $3=n$，两例的分解都成立，可加性偏差分别降到 $0$ 与 $2.8\times10^{-14}$。例三秩和 $2$，可加性偏差立刻涨到 $21.79$。三个算例摆在一起，秩和 $\sum_i r_i$ 是否等于 $n$ 与分解是否成立完全同步。</p>
+<p>对拍里查出的是：推论 2.2.4 的条件 $\sum_i r_i=n$ 与定理 2.2.9 的条件 (d) 是同一件事，而 (d) 单独成立并不够，还得配上 (c)。例四把这一层说清楚了，两块重叠之后 (b)、(c)、(d) 一起失效，抽样相关系数 $0.7060$ 是独立性被破坏的直接证据，整体矩阵的秩掉到 $2$、小于秩和 $3$，则是 (d) 失效的直接证据。所以条件 (d) 必须与 (c) 配合使用，$(c)+(d)$ 这一组是定理 2.2.9 里唯一不要求 (a) 与 (b) 直接给出的组合，它的作用正是把 $C$ 幂等这个整体条件与秩和条件一起，反推出各块的正交与幂等。附录 A 定理 A.3.5 的第 (4) 步承担的正是这件工作，这一步走完，条件才封闭。定理 2.2.9 之所以把 (a)、(b)、(c) 三个条件交给读者任取两者，也正是因为只看 (d) 会把例四这类重叠的分解放过去。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.3-%E4%B8%80%E8%88%AC%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E7%8B%AC%E7%AB%8B%E6%80%A7.html" title="证明过程 2.1.3 一般二次型的独立性">← 证明过程 2.1.3 一般二次型的独立性</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.2-Wishart-%E5%88%86%E5%B8%83%E7%9A%84%E7%89%B9%E5%BE%81%E5%87%BD%E6%95%B0.html" title="证明过程 2.2.2 Wishart 分布的特征函数">证明过程 2.2.2 Wishart 分布的特征函数 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

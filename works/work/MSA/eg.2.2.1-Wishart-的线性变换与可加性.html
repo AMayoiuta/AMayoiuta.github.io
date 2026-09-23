@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.2.2.1 Wishart 的线性变换与可加性">
+  <title>eg.2.2.1 Wishart 的线性变换与可加性 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.2.1 Wishart 的线性变换与可加性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">算例设定</a></li>
+          <li><a href="#sec-2">第一步：幂等阵 $C$ 与 $\mathbf{X}'C\mathbf{X}$</a></li>
+          <li><a href="#sec-3">第二步：可加性</a></li>
+          <li><a href="#sec-4">第三步：线性变换 $\mathbf{C}\mathbf{M}\mathbf{C}'$</a></li>
+          <li><a href="#sec-5">抽样核对</a></li>
+          <li><a href="#sec-6">对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.2.2.1 Wishart 的线性变换与可加性</h1>
+<p>定理 2.2.3 说 $\mathbf{X}'C\mathbf{X}\sim W_p(r,\Sigma)$ 当且仅当 $C$ 对称幂等且 $r=\operatorname{tr}(C)$。定理 2.2.4 说两个独立的 Wishart 阵之和仍是 Wishart，自由度相加。这里用一个小规模样本阵把这两条各走一遍，并核对 $\mathbf{C}\mathbf{M}\mathbf{C}'$ 型的变换。</p>
+<h2 id="sec-1">算例设定</h2>
+<p>取 $n=5$、$p=2$，样本阵</p>
+<p>$$X=\begin{pmatrix}1&amp;0\\0&amp;1\\1&amp;1\\2&amp;0\\0&amp;2\end{pmatrix},$$</p>
+<p>则</p>
+<p>$$M=X'X=\begin{pmatrix}1+0+1+4+0&amp;0+0+1+0+0\\0+0+1+0+0&amp;0+1+1+0+4\end{pmatrix}=\begin{pmatrix}6&amp;1\\1&amp;6\end{pmatrix}.$$</p>
+<h2 id="sec-2">第一步：幂等阵 $C$ 与 $\mathbf{X}'C\mathbf{X}$</h2>
+<p>取 $C=\frac15\mathbf{1}\mathbf{1}'$，即每格都是 $\frac15$ 的 $5\times5$ 阵。$C$ 对称幂等：$C^2=\frac1{25}\mathbf{1}\mathbf{1}'\mathbf{1}\mathbf{1}'=\frac{5}{25}\mathbf{1}\mathbf{1}'=C$，$\operatorname{tr}(C)=1$。</p>
+<p>$$\mathbf{X}'C\mathbf{X}=\frac{1}{5}(X'\mathbf{1})(\mathbf{1}'X)=\frac15(\sum_i\mathbf{x}_i)(\sum_j\mathbf{x}_j)'.$$</p>
+<p>样本列和是 $\sum_i\mathbf{x}_i=(1+0+1+2+0,\ 0+1+1+0+2)'=(4,4)'$，故</p>
+<p>$$\mathbf{X}'C\mathbf{X}=\frac15\begin{pmatrix}4\\4\end{pmatrix}(4,4)=\frac15\begin{pmatrix}16&amp;16\\16&amp;16\end{pmatrix}=\begin{pmatrix}3.2&amp;3.2\\3.2&amp;3.2\end{pmatrix}.$$</p>
+<p>这是秩一的，因为 $\mathbf{1}'X=(4,4)$ 是一行。定理 2.2.3 给它的自由度为 $\operatorname{tr}(C)=1$。</p>
+<h2 id="sec-3">第二步：可加性</h2>
+<p>取 $C_1=\operatorname{diag}(1,1,0,0,0)$、$C_2=\operatorname{diag}(0,0,1,1,1)$，两者都幂等、$C_1C_2=0$，$C_1+C_2=I_5$。于是</p>
+<p>$$\mathbf{X}'\mathbf{X}=\mathbf{X}'C_1\mathbf{X}+\mathbf{X}'C_2\mathbf{X},$$</p>
+<p>前一块用 $X$ 的前两行，后一块用后三行：</p>
+<p>$$\mathbf{X}'C_1\mathbf{X}=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}'\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix},\qquad \mathbf{X}'C_2\mathbf{X}=\begin{pmatrix}1&amp;1\\2&amp;0\\0&amp;2\end{pmatrix}'\begin{pmatrix}1&amp;1\\2&amp;0\\0&amp;2\end{pmatrix}=\begin{pmatrix}5&amp;1\\1&amp;5\end{pmatrix}.$$</p>
+<p>两块之和 $\begin{pmatrix}6&amp;1\\1&amp;6\end{pmatrix}$ 正是 $M$。自由度分别是 $\operatorname{tr}(C_1)=2$、$\operatorname{tr}(C_2)=3$，相加得 $5$，与 $M$ 的自由度 $n=5$ 一致。</p>
+<h2 id="sec-4">第三步：线性变换 $\mathbf{C}\mathbf{M}\mathbf{C}'$</h2>
+<p>取常数阵 $C=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}$（实际是 $2\times2$ 的变换阵，与上面的 $C_i$ 重名，这里分开看）。定理 2.2.6 说，若 $\mathbf{M}\sim W_p(m,\Sigma)$ 而 $C$ 为 $q\times p$ 常数阵，则 $C\mathbf{M}C'\sim W_q(m,C\Sigma C')$。在这里</p>
+<p>$$CMC'=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\begin{pmatrix}6&amp;1\\1&amp;6\end{pmatrix}\begin{pmatrix}1&amp;0\\1&amp;1\end{pmatrix}=\begin{pmatrix}7&amp;7\\1&amp;6\end{pmatrix}\begin{pmatrix}1&amp;0\\1&amp;1\end{pmatrix}=\begin{pmatrix}14&amp;7\\7&amp;6\end{pmatrix}.$$</p>
+<p>自由度仍是 $5$。这一条在核对时用 $\operatorname{tr}(C\Sigma C')$ 型量与抽样比对。</p>
+<h2 id="sec-5">抽样核对</h2>
+<p>抽 $400000$ 次，每次生成 $5\times2$ 的样本阵（用 $\Sigma=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}$），核对：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>抽样均值</th>
+<th>理论值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\mathbf{X}'C_1\mathbf{X}$ 的 $(1,1)$</td>
+<td>$4.0007$</td>
+<td>$2\Sigma_{11}=4$</td>
+</tr>
+<tr>
+<td>$\mathbf{X}'C_2\mathbf{X}$ 的 $(1,1)$</td>
+<td>$5.9986$</td>
+<td>$3\Sigma_{11}=6$</td>
+</tr>
+<tr>
+<td>$M$ 的 $(1,1)$</td>
+<td>$9.9993$</td>
+<td>$5\Sigma_{11}=10$</td>
+</tr>
+<tr>
+<td>$CMC'$ 的 $(1,1)$</td>
+<td>$30.0226$</td>
+<td>$5(C\Sigma C')_{11}=30$</td>
+</tr>
+</tbody>
+</table>
+<p>前三行都对到三位有效数字。第一块的自由度 $2$、第二块 $3$、和 $5$，与 $\mathbf{X}'C_i\mathbf{X}$ 的期望 $r_i\Sigma$ 一致。第四行核对定理 2.2.6 的线性变换，$C\Sigma C'=\begin{pmatrix}5&amp;3\\3&amp;2\end{pmatrix}$，$(1,1)$ 位置是 $5$，乘自由度 $5$ 得 $30$。</p>
+<h2 id="sec-6">对拍</h2>
+<p>两方核对可加性。一方是定理 2.2.4 的自由度相加：$2+3=5$，与 $M$ 的自由度 $n=5$ 一致。另一方是抽样的期望，$\mathbf{X}'C_1\mathbf{X}$ 与 $\mathbf{X}'C_2\mathbf{X}$ 的期望相加等于 $M$ 的期望 $5\Sigma$。两方一致。</p>
+<p>对拍中查出的主要是 $C_i$ 的求和形式。$C_1+C_2=I_5$ 时两块之和是 $\mathbf{X}'\mathbf{X}$，自由度加起来是 $n$；但若只取 $C_1=\operatorname{diag}(1,1,0,0,0)$ 一块，它的自由度是 $2$ 而不是 $5$，把 $M$ 的 $5$ 直接套上去会算错。$\operatorname{tr}(C)$ 与 $n$ 是两件事，$\operatorname{tr}(C_i)$ 才是 $\mathbf{X}'C_i\mathbf{X}$ 的自由度。</p><nav class="pager"><a href="eg.2.1.2-Cochran-%E5%88%86%E8%A7%A3%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%89%E5%9D%97%E4%BE%8B%E5%AD%90.html" title="eg.2.1.2 Cochran 分解的一个三块例子">← eg.2.1.2 Cochran 分解的一个三块例子</a><a class="pager-home" href="./">目录</a><a href="eg.2.2.2-%E5%88%86%E5%9D%97-Wishart-%E4%B8%8E-Schur-%E8%A1%A5.html" title="eg.2.2.2 分块 Wishart 与 Schur 补">eg.2.2.2 分块 Wishart 与 Schur 补 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

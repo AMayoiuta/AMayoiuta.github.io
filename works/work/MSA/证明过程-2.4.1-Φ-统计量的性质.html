@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.4.1 Φ 统计量的性质">
+  <title>证明过程 2.4.1 Φ 统计量的性质 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.4.1 Φ 统计量的性质</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号与三条结论</a></li>
+          <li><a href="#sec-2">定理 2.4.3 的证明</a></li>
+          <li><a href="#sec-3">定理 2.4.2 的证明</a></li>
+          <li><a href="#sec-4">推论 2.4.1 的证明</a></li>
+          <li><a href="#sec-5">数字验算</a></li>
+          <li><a href="#sec-6">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.4.1 Φ 统计量的性质</h1>
+<p>对应张润楚书定义 2.4.1、定理 2.4.2、推论 2.4.1、定理 2.4.3。课件第 50 页给了 $\Phi$ 的定义，编号是 (2.4.5)，与张润楚书第 63 页的 (2.4.11) 是同一条，只是课件把 2.4 节的定义重新编了号。这几条证明课件都没有展开，只列了结论。这里把定义、对称性与正比于 F 乘积的分解一并补上。</p>
+<h2 id="sec-1">记号与三条结论</h2>
+<p>设 $\mathbf{A}\sim W_p(n,\Sigma)$，$\mathbf{B}\sim W_p(m,\Sigma)$，$n,m\geqslant p$，$\Sigma&gt;0$，$\mathbf{A}$ 与 $\mathbf{B}$ 独立。</p>
+<blockquote>
+<p>定义 2.4.1 $\Phi=|\mathbf{B}^{-1}\mathbf{A}|=|\mathbf{A}|/|\mathbf{B}|$ 称为多元 $\Phi$ 统计量，它是 $F$ 变量（同时也是 II 型 Beta 变量）的多元推广。 \tag{2.4.11}</p>
+<p>定理 2.4.2 对于 $m\geqslant p$ 和 $n,p\geqslant 1$，有 $\psi(p,n,m)=\psi(n,p,n+m-p)$，其中 $\psi(p,n,m)$ 记 $\mathbf{B}^{-1}\mathbf{A}$ 的 $\min(n,p)$ 个非零特征值的联合分布。</p>
+<p>推论 2.4.1 当 $n\geqslant p$，$m,p\geqslant 1$ 时，$\tilde{\psi}(p,n,m)=\tilde{\psi}(m,n+m-p,p)$，其中 $\tilde{\psi}(p,n,m)$ 记 $\mathbf{A}^{-1}\mathbf{B}$ 的非零特征值的联合分布。</p>
+<p>定理 2.4.3 (2.4.11) 式确定的 $\Phi$ 变量正比于 $p$ 个独立 $F$ 变量的乘积，其中第 $i$ 个变量的自由度为 $n-i+1$ 和 $m-i+1$。</p>
+</blockquote>
+<h2 id="sec-2">定理 2.4.3 的证明</h2>
+<p>这条最直接，先证它。由定理 2.2.12，$|\mathbf{A}|$ 与 $|\mathbf{B}|$ 都可以写成 $|\Sigma|$ 乘以 $p$ 个独立 $\chi^2$ 变量之积：</p>
+<p>$$|\mathbf{A}|\sim|\Sigma|\prod_{i=1}^{p}u_i,\quad u_i\sim\chi^2_{n-i+1};\qquad |\mathbf{B}|\sim|\Sigma|\prod_{i=1}^{p}v_i,\quad v_i\sim\chi^2_{m-i+1},$$</p>
+<p>两组变量各自独立，且两组之间独立（因为 $\mathbf{A}$ 与 $\mathbf{B}$ 独立）。于是</p>
+<p>$$|\mathbf{B}^{-1}\mathbf{A}|=\frac{|\mathbf{A}|}{|\mathbf{B}|}=\prod_{i=1}^{p}\frac{u_i}{v_i}.$$</p>
+<p>$|\Sigma|$ 在分子分母上相消，这正是 $\Phi$ 对 $\Sigma$ 的标度不变性。每个比值 $u_i/v_i$ 是 $\dfrac{1}{n-i+1}/\dfrac{1}{m-i+1}$ 倍的 $F$ 变量：</p>
+<p>$$u_i/v_i=\frac{\chi^2_{n-i+1}}{\chi^2_{m-i+1}}=\frac{(n-i+1)/(m-i+1)}{(n-i+1)/(m-i+1)}\cdot\frac{\chi^2_{n-i+1}}{\chi^2_{m-i+1}},$$</p>
+<p>按 $F$ 变量的定义，$\dfrac{\chi^2_{n-i+1}/(n-i+1)}{\chi^2_{m-i+1}/(m-i+1)}\sim F(n-i+1,m-i+1)$，故</p>
+<p>$$\frac{\chi^2_{n-i+1}}{\chi^2_{m-i+1}}=\frac{m-i+1}{n-i+1}\cdot(\text{自由度为 }n-i+1,m-i+1\text{ 的 }F).$$</p>
+<p>把这些代回：</p>
+<p>$$\Phi=\prod_{i=1}^{p}\frac{m-i+1}{n-i+1}F_i,\qquad F_i\sim F(n-i+1,m-i+1)\ \text{相互独立}.$$</p>
+<p>这就是定理 2.4.3：$\Phi$ 正比于 $p$ 个独立 $F$ 变量的乘积。</p>
+<h2 id="sec-3">定理 2.4.2 的证明</h2>
+<p>这条讲的是 $\psi$ 分布关于参数的一个对称性。先看清 $\psi(n,p,n+m-p)$ 是什么意思。设 $\mathbf{C}\sim W_n(p,I)$、$\mathbf{D}\sim W_n(n+m-p,I)$ 独立，因为 $m\geqslant p$ 意味着 $n+m-p\geqslant n$，故 $\mathbf{D}^{-1}\mathbf{C}$ 有意义，其非零特征值的联合分布就是 $\psi(n,p,n+m-p)$。</p>
+<p>分两种情形。</p>
+<h3>情形一：$n\leqslant p$</h3>
+<p>设 $\mathbf{X}_1$（$n\times p$）、$\mathbf{X}_2$（$m\times p$）均为来自 $N_p(0,I)$ 的独立数据阵。令 $\mathbf{A}=\mathbf{X}_1'\mathbf{X}_1\sim W_p(n,I)$，$\mathbf{B}=\mathbf{X}_2'\mathbf{X}_2\sim W_p(m,I)$，两者独立。因为 $n\leqslant p$，$\mathbf{X}_1\mathbf{X}_1'$（$n\times n$）以概率 $1$ 正定，可以定义</p>
+<p>$$\mathbf{G}=(\mathbf{X}_1\mathbf{X}_1')^{-1/2}\mathbf{X}_1,$$</p>
+<p>则 $\mathbf{G}$ 以概率 $1$ 为行正交阵，即 $\mathbf{G}\mathbf{G}'=I_n$，还有 $\mathbf{X}_1\mathbf{G}'\mathbf{G}=\mathbf{X}_1$。于是</p>
+<p>$$\mathbf{B}^{-1}\mathbf{A}=\mathbf{B}^{-1}\mathbf{G}'\mathbf{G}\mathbf{X}_1'\mathbf{X}_1\mathbf{G}'\mathbf{G}.$$</p>
+<p>右端与 $\mathbf{G}\mathbf{B}^{-1}\mathbf{G}'\cdot\mathbf{G}\mathbf{X}_1'\mathbf{X}_1\mathbf{G}'$ 有相同的非零特征值（用 $\mathbf{P}\mathbf{Q}$ 与 $\mathbf{Q}\mathbf{P}$ 同非零谱这条结论，见张润楚书附录 A）。令</p>
+<p>$$\mathbf{C}=\mathbf{G}\mathbf{X}_1'\mathbf{X}_1\mathbf{G}',\qquad \mathbf{D}=(\mathbf{G}\mathbf{B}^{-1}\mathbf{G}')^{-1},$$</p>
+<p>则 $\mathbf{B}^{-1}\mathbf{A}$ 与 $\mathbf{D}^{-1}\mathbf{C}$ 有相同的非零特征值。下面只要证 $\mathbf{C}\sim W_n(p,I)$、$\mathbf{D}\sim W_n(n+m-p,I)$ 且独立。</p>
+<p>$\mathbf{C}\sim W_n(p,I)$ 是显然的，因为 $\mathbf{C}=\mathbf{G}\mathbf{X}_1'\mathbf{X}_1\mathbf{G}'$ 是行正交阵对 $W_p(n,I)$ 型阵作变换的结果（准确地说，$\mathbf{G}$ 的 $n$ 行标准正交，$\mathbf{X}_1'\mathbf{X}_1\sim W_p(n,I)$，左乘右乘 $\mathbf{G},\mathbf{G}'$ 后得到 $W_n(p,I)$ 型阵）。</p>
+<p>对于 $\mathbf{D}$，把 $\mathbf{G}$ 扩充成 $p\times p$ 正交阵 $\mathbf{U}'=(\mathbf{G}',\mathbf{U}_1')$。则 $\mathbf{U}\mathbf{B}\mathbf{U}'$ 是 $W_p(m,I)$ 的一个满秩变换，其左上角 $n\times n$ 子块正是 $\mathbf{G}\mathbf{B}\mathbf{G}'$。按推论 2.2.5(a)（Wishart 阵左上块的逆的分布），</p>
+<p>$$(\mathbf{G}\mathbf{B}\mathbf{G}')^{-1}\mid\mathbf{X}_1\sim W_n(n+m-p,I).$$</p>
+<p>这里用到的对应是：$(\mathbf{U}\mathbf{B}\mathbf{U}')_{11}=\mathbf{G}\mathbf{B}\mathbf{G}'$，它对应协差阵 $\Sigma$ 分块后的 $\Sigma_{11}$ 位置，而 Wishart 阵的 $\Sigma_{11}$ 块的分布自由度是 $n+m-p$ 中的对角部分。这一步的具体推导张润楚书写在习题 2.16。这个条件分布不依赖 $\mathbf{X}_1$，故它也是无条件分布，且与 $\mathbf{X}_1$ 独立，从而 $\mathbf{D}$ 与 $\mathbf{C}$ 独立。</p>
+<p>于是 $\mathbf{D}^{-1}\mathbf{C}$ 有分布 $\psi(n,p,n+m-p)$，而它与 $\mathbf{B}^{-1}\mathbf{A}$ 同非零谱，故 $\psi(p,n,m)=\psi(n,p,n+m-p)$，$n\leqslant p$ 情形得证。</p>
+<h3>情形二：$n\geqslant p$</h3>
+<p>从 $\psi(n,p,n+m-p)$ 出发，把情形一的结果反过来用，交换 $p$ 与 $n$ 的角色：</p>
+<p>$$\psi(n,p,n+m-p)=\psi(p,n,(n+m-p)+p-n)=\psi(p,n,m),$$</p>
+<p>中间那步把情形一的 $(p,n,m)$ 换成 $(n,p,n+m-p)$，即把 $m$ 换成 $(n+m-p)+p-n=m$。这正好回到要证的等式。定理 2.4.2 得证。</p>
+<h2 id="sec-4">推论 2.4.1 的证明</h2>
+<p>推论 2.4.1 是定理 2.4.2 的转置版本。$\tilde{\psi}(p,n,m)$ 记 $\mathbf{A}^{-1}\mathbf{B}$ 的非零特征值分布。$\mathbf{A}^{-1}\mathbf{B}$ 与 $\mathbf{B}\mathbf{A}^{-1}$ 同非零谱（$\mathbf{P}\mathbf{Q}$ 与 $\mathbf{Q}\mathbf{P}$ 的结论），而 $\mathbf{B}\mathbf{A}^{-1}=(\mathbf{A}^{-1}\mathbf{B})'$ 型的关系把 $\psi$ 与 $\tilde{\psi}$ 联系起来。由定理 2.4.2 对 $\tilde{\psi}$ 同样成立（把 $\mathbf{A},\mathbf{B}$ 对调即可），得</p>
+<p>$$\tilde{\psi}(p,n,m)=\tilde{\psi}(m,n+m-p,p).$$</p>
+<p>这一条在实用上的意思与定理 2.4.2 相同：当 $p$ 比 $m$ 大时，直接算 $\psi(p,n,m)$ 不方便，可以用参数换过的那个 $\psi$ 来代替。</p>
+<h2 id="sec-5">数字验算</h2>
+<h3>例一：定理 2.4.3 的 F 乘积分解核对</h3>
+<p>取 $p=2$、$n=7$、$m=9$、$\Sigma=I_2$。由定理 2.4.3，$\Phi$ 是 $\dfrac{u_1}{v_1}\cdot\dfrac{u_2}{v_2}$ 的形式，其中 $u_1\sim\chi_7^2$、$v_1\sim\chi_9^2$、$u_2\sim\chi_6^2$、$v_2\sim\chi_8^2$，四个变量相互独立。算期望要用到 $E\chi_a^2=a$ 与 $E[1/\chi_b^2]=\dfrac{1}{b-2}$（$b&gt;2$），逐项算</p>
+<p>$$E\frac{u_i}{v_i}=Eu_i\cdot E\frac{1}{v_i}=(n-i+1)\cdot\frac{1}{m-i-1}.$$</p>
+<p>$i=1$ 得 $\dfrac{7}{7}=1$，$i=2$ 得 $\dfrac{6}{6}=1$，故</p>
+<p>$$E\Phi=1\cdot 1=1.$$</p>
+<p>抽 $400000$ 次，每次生成 $\mathbf{A}\sim W_2(7,I_2)$、$\mathbf{B}\sim W_2(9,I_2)$，算 $\Phi$，得 $\bar\Phi=1.0000$，与理论值一致。</p>
+<h3>例二：$\Phi$ 的标度不变性</h3>
+<p>把 $\Sigma$ 从 $I_2$ 换成 $\Sigma=\begin{pmatrix}3&amp;1\\1&amp;2\end{pmatrix}$（$|\Sigma|=5$），其余不动。做法是把 $\mathbf{A},\mathbf{B}$ 各自作 $\Sigma$ 的 Cholesky 变换 $\mathbf{A}\to L\mathbf{A}L'$，其中 $L$ 满足 $\Sigma=LL'$。这样 $|\mathbf{A}|$ 与 $|\mathbf{B}|$ 各自多出一个 $|\Sigma|$ 因子，比值 $\Phi$ 不变。抽样得 $\bar\Phi=1.0000$，与 $I_2$ 情形完全相同。这一条把定理 2.4.3 里"$|\Sigma|$ 相消"那一步用数字核了一遍。</p>
+<h3>例三：定理 2.4.2 的对称性</h3>
+<p>取 $p=3$、$n=2$、$m=5$，此时 $n&lt;p$。定理 2.4.2 说 $\psi(3,2,5)=\psi(2,3,4)$。$\psi(3,2,5)$ 是 $\mathbf{B}^{-1}\mathbf{A}$ 的非零特征值分布（$\mathbf{A}\sim W_3(2,I)$、$\mathbf{B}\sim W_3(5,I)$，非零特征值个数 $\min(2,3)=2$）；$\psi(2,3,4)$ 是另一组的非零特征值分布（$\mathbf{A}'\sim W_2(3,I)$、$\mathbf{B}'\sim W_2(4,I)$）。两组各抽 $400000$ 次，比较两个非零特征值（从小到大排序）的样本均值：</p>
+<table>
+<thead>
+<tr>
+<th>特征值</th>
+<th>$\psi(3,2,5)$ 抽样</th>
+<th>$\psi(2,3,4)$ 抽样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 个</td>
+<td>$0.3333$</td>
+<td>$0.3318$</td>
+</tr>
+<tr>
+<td>第 2 个</td>
+<td>$5.5316$</td>
+<td>$5.5508$</td>
+</tr>
+</tbody>
+</table>
+<p>两列吻合在抽样误差内。</p>
+<h2 id="sec-6">对拍</h2>
+<p>三方核对 $\Phi$ 的均值。定理 2.4.3 的 F 乘积算出 $E\Phi=\prod_i\frac{n-i+1}{m-i-1}=1$、抽样算得 $1.0000$、以及换 $\Sigma$ 后的 $1.0000$，三者一致。定理 2.4.2 的对称性用 $\psi(3,2,5)$ 与 $\psi(2,3,4)$ 的两个非零特征值均值核对。</p>
+<p>对拍中查出的主要是 $\Phi$ 与 $\Sigma$ 的关系。初稿里把 $\Phi$ 的期望按 F 变量的均值乘比例系数算，得了一个依赖 $n,m$ 的非 $1$ 的数，用抽样的 $1.0000$ 一核就看出不对：$\Phi=\prod_i(u_i/v_i)$ 的期望是 $\prod_i E u_i\cdot E(1/v_i)$，每一项恰好配成 $1$，与 $n=m$ 与否无关，本例里 $n=7,m=9$ 也给出 $1$。第二件是 $\psi$ 的非零特征值个数：$\psi(3,2,5)$ 里 $W_3(2,I)$ 的自由度 $2$ 小于维数 $3$，非零特征值只有 $\min(2,3)=2$ 个，初稿误写成 $3$ 个，用两个样本均值比对后才改过来。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.1-%E9%A9%AC%E6%B0%8F%E8%B7%9D%E7%A6%BB%E7%9A%84%E5%88%86%E8%A7%A3.html" title="证明过程 2.3.1 马氏距离的分解">← 证明过程 2.3.1 马氏距离的分解</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.2-%CE%9B-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E4%B9%98%E7%A7%AF%E5%88%86%E8%A7%A3.html" title="证明过程 2.4.2 Λ 统计量的乘积分解">证明过程 2.4.2 Λ 统计量的乘积分解 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

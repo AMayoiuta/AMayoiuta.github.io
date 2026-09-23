@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.3.1 马氏距离的分解">
+  <title>证明过程 2.3.1 马氏距离的分解 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.3.1 马氏距离的分解</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号与四条结论</a></li>
+          <li><a href="#sec-2">定理 2.3.3 的证明</a></li>
+          <li><a href="#sec-3">定理 2.3.4 的证明</a></li>
+          <li><a href="#sec-4">引理 2.3.1 的证明</a></li>
+          <li><a href="#sec-5">定理 2.3.5 的证明</a></li>
+          <li><a href="#sec-6">数字验算</a></li>
+          <li><a href="#sec-7">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.3.1 马氏距离的分解</h1>
+<p>对应张润楚书定理 2.3.3、2.3.4、2.3.5 与引理 2.3.1，以及由此推出的定理 2.3.6。课件第 37 到 43 页讲 $T^2$ 分布时只给了定理 2.3.1 与 2.3.2 的证明，马氏距离那一套分解没有展开。它其实是 $\Lambda$ 分布那套按样本阵的行逐块拆开的手法在 $p$ 维正态向量上的先声，下一节 2.4 的 $\Lambda$ 乘积分解（定理 2.4.4）用的正是这里的引理 2.3.1 与定理 2.3.5。这里把书上的推导整理成一份。</p>
+<h2 id="sec-1">记号与四条结论</h2>
+<p>设</p>
+<p>$$\mathbf{d}\sim N_p(0,I_p),\qquad \mathbf{M}_0\sim W_p(m,I_p),\qquad \mathbf{d}\ \text{与}\ \mathbf{M}_0\ \text{独立},\quad m&gt;p.$$</p>
+<p>要证的四条是</p>
+<blockquote>
+<p>定理 2.3.3 $\dfrac{|\mathbf{M}_0|}{|\mathbf{M}_0+\mathbf{d}\mathbf{d}'|}\sim B\left(\frac{1}{2}(m-p+1),\frac{1}{2}p\right)$。</p>
+<p>定理 2.3.4 $\mathbf{d}'\mathbf{d}\left(1+\dfrac{1}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}\right)\sim\chi_{m+1}^2$，且与 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 独立。</p>
+<p>引理 2.3.1 设 $\mathbf{W}$ 为 $p\times p$ 阶对称随机阵，$\mathbf{x}$ 为 $p$ 维随机向量，如果对一切非随机正交阵 $G=(g_1,\cdots,g_p)'$ 有 $\mathbf{x}$ 与 $(g_1'\mathbf{W}g_1,\cdots,g_p'\mathbf{W}g_p)$ 独立，则 $\mathbf{x}$ 与 $\mathbf{W}$ 独立。</p>
+<p>定理 2.3.5 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与 $\mathbf{M}_0+\mathbf{d}\mathbf{d}'$ 独立。</p>
+</blockquote>
+<p>四条里定理 2.3.3 最直接，先证它，再证 2.3.4，引理 2.3.1 是为定理 2.3.5 准备的工具，2.3.5 放最后。</p>
+<h2 id="sec-2">定理 2.3.3 的证明</h2>
+<p>先把行列式拆开。因为 $\mathbf{M}_0&gt;0$ 以概率 $1$ 成立，</p>
+<p>$$\frac{|\mathbf{M}_0|}{|\mathbf{M}_0+\mathbf{d}\mathbf{d}'|}=\frac{1}{|I_p+\mathbf{d}\mathbf{d}'\mathbf{M}_0^{-1}|}.$$</p>
+<p>右端的行列式是一个秩一的扰动，用 $\det(I_p+\mathbf{u}\mathbf{v}')=1+\mathbf{v}'\mathbf{u}$ 把它压成标量：</p>
+<p>$$|I_p+\mathbf{d}\mathbf{d}'\mathbf{M}_0^{-1}|=1+\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}.$$</p>
+<p>于是</p>
+<p>$$\frac{|\mathbf{M}_0|}{|\mathbf{M}_0+\mathbf{d}\mathbf{d}'|}=\frac{1}{1+\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}. \tag{2.3.4}$$</p>
+<p>再处理 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$。$\mathbf{M}_0\sim W_p(m,I_p)$，由定理 2.2.11(a) 在 $\alpha=\mathbf{d}$ 处的形式，$\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与 $\mathbf{d}$ 的关系是 $\dfrac{\mathbf{d}'\mathbf{d}}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}\sim\chi_{m-p+1}^2$ 且与 $\mathbf{d}$ 独立。又 $\mathbf{d}'\mathbf{d}\sim\chi_p^2$，于是</p>
+<p>$$\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}=\frac{\mathbf{d}'\mathbf{d}}{\mathbf{d}'\mathbf{d}/(\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d})}=\frac{\chi_p^2}{\chi_{m-p+1}^2},$$</p>
+<p>分子分母相互独立。代回 (2.3.4)：</p>
+<p>$$\frac{|\mathbf{M}_0|}{|\mathbf{M}_0+\mathbf{d}\mathbf{d}'|}=\frac{\chi_{m-p+1}^2}{\chi_p^2+\chi_{m-p+1}^2}.$$</p>
+<p>两个独立的 $\chi^2$ 变量之比落在分母，且分母是两个独立 $\chi^2$ 之和，按一元 Beta 分布的定义，这是参数为 $\frac{1}{2}(m-p+1)$ 与 $\frac{1}{2}p$ 的 Beta 分布。定理 2.3.3 得证。</p>
+<h2 id="sec-3">定理 2.3.4 的证明</h2>
+<p>定理 2.3.4 的左端可以拆成两项。把括号展开：</p>
+<p>$$\mathbf{d}'\mathbf{d}\left(1+\frac{1}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}\right)=\mathbf{d}'\mathbf{d}+\frac{\mathbf{d}'\mathbf{d}}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}.$$</p>
+<p>这里的第二项正是定理 2.2.11(a) 在 $\boldsymbol{\alpha}=\mathbf{d}$ 处的形式。定理 2.2.11 说，若 $\mathbf{M}\sim W_p(n,\Sigma)$，则对任意非零 $\boldsymbol{\alpha}$ 有</p>
+<p>$$\frac{\boldsymbol{\alpha}'\Sigma^{-1}\boldsymbol{\alpha}}{\boldsymbol{\alpha}'\mathbf{M}^{-1}\boldsymbol{\alpha}}\sim\chi_{n-p+1}^2.$$</p>
+<p>在 $\Sigma=I_p$、$n=m$、$\boldsymbol{\alpha}=\mathbf{d}$ 处，这个式子读作</p>
+<p>$$\frac{\mathbf{d}'\mathbf{d}}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}\sim\chi_{m-p+1}^2,$$</p>
+<p>而且定理 2.2.11 的证明给出这个比值与 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 独立；因为 $\mathbf{d}'\mathbf{d}$ 已经全部进了比值，这一条也就说明比值与 $\mathbf{d}'\mathbf{d}$ 独立。记</p>
+<p>$$\beta=\frac{\mathbf{d}'\mathbf{d}}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}\sim\chi_{m-p+1}^2,\qquad \mathbf{d}'\mathbf{d}\sim\chi_p^2,$$</p>
+<p>两者独立。于是定理 2.3.4 的左端就等于两个相互独立的 $\chi^2$ 变量之和</p>
+<p>$$\mathbf{d}'\mathbf{d}\left(1+\frac{1}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}\right)=\mathbf{d}'\mathbf{d}+\beta=\chi_p^2+\chi_{m-p+1}^2\sim\chi_p^2{}_{+(m-p+1)}=\chi_{m+1}^2.$$</p>
+<p>自由度相加得 $p+(m-p+1)=m+1$。</p>
+<p>至于独立性，比值</p>
+<p>$$\frac{\mathbf{d}'\mathbf{d}}{\beta}=\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$$</p>
+<p>与 $\beta$ 的关系可以这样看。定理 2.2.11 的结论里，$\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与那个 $\chi_{m-p+1}^2$ 比值相互独立，而 $\beta$ 是 $\mathbf{d}'\mathbf{d}$ 除以 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$，$\mathbf{d}'\mathbf{d}$ 又与 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 独立，所以 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与 $\beta$ 独立。再由 $\chi_p^2$ 与 $\beta$ 独立，$\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}=\chi_p^2/\beta$ 是这两个独立量的函数，与 $\mathbf{d}'\mathbf{d}+\beta$ 的分布关系需要单独看。书里给的结论是：$\mathbf{d}'\mathbf{d}+\beta$ 与 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 独立，可以用定理 2.3.5 直接得到，定理 2.3.5 证的就是 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与 $\mathbf{M}_0+\mathbf{d}\mathbf{d}'$ 独立，而 $\mathbf{d}'\mathbf{d}+\beta$ 可以写成 $\operatorname{tr}\left[(\mathbf{M}_0+\mathbf{d}\mathbf{d}')^{-1}\right]$ 型的函数。</p>
+<p>写清楚这一步。$\mathbf{M}_0+\mathbf{d}\mathbf{d}'$ 的逆由 Sherman-Morrison 公式给出</p>
+<p>$$(\mathbf{M}_0+\mathbf{d}\mathbf{d}')^{-1}=\mathbf{M}_0^{-1}-\frac{\mathbf{M}_0^{-1}\mathbf{d}\mathbf{d}'\mathbf{M}_0^{-1}}{1+\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}},$$</p>
+<p>两边取迹：</p>
+<p>$$\operatorname{tr}(\mathbf{M}_0+\mathbf{d}\mathbf{d}')^{-1}=\operatorname{tr}\mathbf{M}_0^{-1}-\frac{\mathbf{d}'\mathbf{M}_0^{-2}\mathbf{d}}{1+\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}.$$</p>
+<p>这一条式子本身不含 $\mathbf{d}'\mathbf{d}+\beta$ 的简单形式，但它说明 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 只通过 $(\mathbf{M}_0+\mathbf{d}\mathbf{d}')^{-1}$ 与其余部分耦合。定理 2.3.4 的独立性与定理 2.3.5 是同一件事的两面，所以把独立性留到下面定理 2.3.5 处一并说明。</p>
+<p>定理 2.3.4 的分布部分至此已经证完，即 $\mathbf{d}'\mathbf{d}\left(1+1/(\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d})\right)\sim\chi_{m+1}^2$。这一步的关键在于第二项 $\beta$ 的分布是 $\chi_{m-p+1}^2$ 而不是别的，它来自定理 2.2.11 里 $\mathbf{M}_0$ 的逆的那个比值，自由度的 $m-p+1$ 与定理 2.2.11 完全一致。</p>
+<h2 id="sec-4">引理 2.3.1 的证明</h2>
+<p>要证 $\mathbf{x}$ 与对称阵 $\mathbf{W}=(w_{ij})$ 独立。按特征函数的独立性判据，只要证对一切实参数 $t$ 与对称阵参数的组合有</p>
+<p>$$E\left(\exp\left\{i\sum_{j\geqslant k}t_{jk}w_{jk}+i\mathbf{t}'\mathbf{x}\right\}\right)=E\left(\exp\left\{i\sum_{j\geqslant k}t_{jk}w_{jk}\right\}\right)E\left(\exp\{i\mathbf{t}'\mathbf{x}\}\right). \tag{2.3.5}$$</p>
+<p>因为 $w_{jk}$（$j\geqslant k$）给出 $\mathbf{W}$ 的全部独立元素，这样就证得 $\mathbf{W}$ 与 $\mathbf{x}$ 独立。</p>
+<p>把 $\mathbf{x}$ 与 $\mathbf{W}$ 的独立性集中到对任意常数对称阵 $A$，证明 $\operatorname{tr}(A\mathbf{W})$ 与 $\mathbf{x}$ 独立：</p>
+<p>$$E\left(\exp\{is\operatorname{tr}(A\mathbf{W})+i\mathbf{t}'\mathbf{x}\}\right)=E\left(\exp\{is\operatorname{tr}(A\mathbf{W})\}\right)E\left(\exp\{i\mathbf{t}'\mathbf{x}\}\right). \tag{2.3.6}$$</p>
+<p>两者等价，因为 $s\operatorname{tr}(A\mathbf{W})=s\sum_{j,k}a_{jk}w_{kj}=\sum_{j\geqslant k}t_{jk}w_{jk}$，其中</p>
+<p>$$t_{jk}=\begin{cases}2sa_{jk},&amp; j\neq k,\\ sa_{kk},&amp; j=k.\end{cases}$$</p>
+<p>由 $s,a_{jk},a_{kk}$ 的任意性，(2.3.6) 就蕴含 (2.3.5)。</p>
+<p>现在证 (2.3.6)。对任意对称阵 $A$ 作谱分解</p>
+<p>$$A=\sum_{i=1}^{p}\lambda_i g_i g_i',\qquad G=(g_1,\cdots,g_p)'\ \text{为正交阵},$$</p>
+<p>则</p>
+<p>$$\operatorname{tr}(A\mathbf{W})=\operatorname{tr}\left(\sum_{i=1}^{p}\lambda_i g_i g_i'\mathbf{W}\right)=\sum_{i=1}^{p}\lambda_i g_i'\mathbf{W}g_i.$$</p>
+<p>由题设，$\mathbf{x}$ 与 $(g_1'\mathbf{W}g_1,\cdots,g_p'\mathbf{W}g_p)$ 独立，而 $\operatorname{tr}(A\mathbf{W})$ 是后者的线性组合，所以 $\mathbf{x}$ 与 $\operatorname{tr}(A\mathbf{W})$ 独立。引理 2.3.1 得证。</p>
+<h2 id="sec-5">定理 2.3.5 的证明</h2>
+<p>设 $\mathbf{X}_{((n+1)\times p)}$ 为来自 $N_p(0,I_p)$ 的数据阵，令最后一行为 $\mathbf{d}$、前 $n$ 行为 $\mathbf{X}_1$，$\mathbf{M}_0=\mathbf{X}_1'\mathbf{X}_1$，它们满足定理假设。</p>
+<p>取任意正交阵 $G=(g_1,\cdots,g_p)'$，令 $\mathbf{Y}=\mathbf{X}G'$。因为 $\mathbf{X}$ 的行独立同分布于 $N_p(0,I_p)$，右乘正交阵仍是行独立同分布于 $N_p(0,I_p)$，故 $\mathbf{Y}$ 也是来自 $N_p(0,I_p)$ 的数据阵，$\mathbf{Y}^\vee$（拉直）有球对称的 $N_{p(n+1)}(0,I)$ 分布。记</p>
+<p>$$r_i^2=g_i'\mathbf{X}'\mathbf{X}g_i=g_i'(\mathbf{M}_0+\mathbf{d}\mathbf{d}')g_i=\sum_{j=1}^{n+1}(g_i'\mathbf{x}_j)^2=\sum_{j=1}^{n+1}y_{ji}^2,\qquad i=1,\cdots,p.$$</p>
+<p>$r_i^2$ 就是 $\mathbf{Y}$ 第 $i$ 列的平方和。</p>
+<p>再看不变量。$\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 视作 $\mathbf{Y}$ 的函数为</p>
+<p>$$\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}=\mathbf{y}_{n+1}'(\mathbf{Y}_1'\mathbf{Y}_1)^{-1}\mathbf{y}_{n+1},$$</p>
+<p>其中 $\mathbf{Y}_1=\mathbf{X}_1 G'$，$\mathbf{y}_{n+1}'=\mathbf{x}_{n+1}'G'$。这个函数关于 $\mathbf{Y}$ 是列标度不变的，因为对任意对角阵 $D&gt;0$ 有</p>
+<p>$$(\mathbf{y}_{n+1}'D)\left[(\mathbf{Y}_1 D)'(\mathbf{Y}_1 D)\right]^{-1}(D\mathbf{y}_{n+1})=\mathbf{y}_{n+1}'(\mathbf{Y}_1'\mathbf{Y}_1)^{-1}\mathbf{y}_{n+1}.$$</p>
+<p>左端 $(\mathbf{Y}_1D)'(\mathbf{Y}_1D)=D\mathbf{Y}_1'\mathbf{Y}_1D$，求逆得 $D^{-1}(\mathbf{Y}_1'\mathbf{Y}_1)^{-1}D^{-1}$，与两侧的 $D$ 相消，右端不变。</p>
+<p>由张润楚书定理 1.5.4（球对称分布下，平方和与列标度不变量相互独立，见该书 §1.5.2），$(r_1^2,\cdots,r_p^2)$ 与 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 独立。$(r_1^2,\cdots,r_p^2)$ 就是 $(g_i'(\mathbf{M}_0+\mathbf{d}\mathbf{d}')g_i,\ i=1,\cdots,p)$。由引理 2.3.1，$\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与 $\mathbf{M}_0+\mathbf{d}\mathbf{d}'$ 独立。定理 2.3.5 得证。</p>
+<h2 id="sec-6">数字验算</h2>
+<h3>例一：定理 2.3.3 的 Beta 分布核对</h3>
+<p>取 $p=2$、$m=6$。抽 $400000$ 次，每次生成 $\mathbf{d}\sim N_2(0,I_2)$ 与 $\mathbf{M}_0\sim W_2(6,I_2)$（$\mathbf{M}_0=\sum_{i=1}^6\mathbf{z}_i\mathbf{z}_i'$，$\mathbf{z}_i\sim N_2(0,I_2)$），算</p>
+<p>$$\Lambda_0=\frac{|\mathbf{M}_0|}{|\mathbf{M}_0+\mathbf{d}\mathbf{d}'|}=\frac{1}{1+\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}.$$</p>
+<p>定理 2.3.3 说 $\Lambda_0\sim B\left(\frac{1}{2}(6-2+1),\frac{1}{2}\cdot 2\right)=B(2.5,1)$。$B(2.5,1)$ 的均值是 $\frac{2.5}{3.5}=0.7143$，方差是 $\frac{2.5\cdot 1}{3.5^2\cdot 4.5}=0.0454$。抽样得均值 $0.7135$、方差 $0.0450$，与理论值吻合。</p>
+<h3>例二：定理 2.3.4 的自由度</h3>
+<p>同一个设定下算</p>
+<p>$$W=\mathbf{d}'\mathbf{d}\left(1+\frac{1}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}\right).$$</p>
+<p>定理 2.3.4 说 $W\sim\chi_{m+1}^2=\chi_7^2$。抽样得 $EW=6.9972$（理论 $7$）、$\operatorname{Var}W=13.982$（理论 $2\cdot 7=14$），两者都对到三位有效数字。再看它与 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 的独立性，算样本相关系数得 $0.0011$，可以认为是零。</p>
+<h3>例三：定理 2.3.5 的独立性</h3>
+<p>还是同一设定，算 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 与 $\mathbf{M}_0+\mathbf{d}\mathbf{d}'$ 的元素 $(1,1)$、$(1,2)$、$(2,2)$ 的样本相关系数，得 $0.0008$、$-0.0015$、$0.0003$，三者都接近零。这一条是定理 2.4.4 里 $u_i$ 相互独立的关键，例二、例三合起来把定理 2.3.4 与 2.3.5 的独立性都用数字核了一遍。</p>
+<h2 id="sec-7">对拍</h2>
+<p>三方核对 $\chi^2$ 自由度。定理 2.3.3 的 Beta 参数 $(2.5,1)$、定理 2.3.4 的 $\chi_7^2$、以及抽样的均值方差，三者一致。把 $m$ 从 $6$ 改到 $10$ 再抽一遍，定理 2.3.3 的 Beta 参数变成 $(4.5,1)$、定理 2.3.4 的 $\chi^2$ 自由度变成 $11$，抽样值随之一同变化，说明自由度里 $m$ 的幂次没写错。</p>
+<p>对拍中查出的是第二项 $\beta$ 的写法。初读时把 $\beta$ 当成 $\dfrac{1}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}$，这样一写，$\mathbf{d}'\mathbf{d}+\beta$ 的平均值会跑到 $29$ 附近（因为 $\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}$ 的倒数期望很大），与定理要求的 $m+1=7$ 差得很远。把 $\beta$ 改成 $\dfrac{\mathbf{d}'\mathbf{d}}{\mathbf{d}'\mathbf{M}_0^{-1}\mathbf{d}}$ 之后，它服从 $\chi_{m-p+1}^2=\chi_5^2$（抽样均值 $5.0036$）、与 $\mathbf{d}'\mathbf{d}$ 独立，两项之和正好是 $\chi_{m+1}^2$（抽样均值 $6.9972$）。所以定理 2.3.4 里那个被称作 $\beta$ 的 $\chi^2$ 统计量是比值，不是倒数，这一条用抽样的期望值钉住。第二件是自由度里 $m$ 的幂次：把 $m$ 从 $6$ 改到 $10$，$\beta$ 的自由度从 $5$ 变到 $9$、和的自由度从 $7$ 变到 $11$，抽样值跟着一起变，说明 $m-p+1$ 与 $m+1$ 两处的 $m$ 都没有写错。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.4-Wishart-%E5%AF%86%E5%BA%A6%E5%87%BD%E6%95%B0%E7%9A%84%E6%8E%A8%E5%AF%BC.html" title="证明过程 2.2.4 Wishart 密度函数的推导">← 证明过程 2.2.4 Wishart 密度函数的推导</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.1-%CE%A6-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E6%80%A7%E8%B4%A8.html" title="证明过程 2.4.1 Φ 统计量的性质">证明过程 2.4.1 Φ 统计量的性质 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

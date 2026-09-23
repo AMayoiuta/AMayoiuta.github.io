@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.2.1 正态向量在仿射变换下的不变性">
-  <title>证明过程 1.2.1 正态向量在仿射变换下的不变性 · Lantern 的多元统计分析笔记</title>
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.2.2 正态向量在仿射变换下的不变性">
+  <title>证明过程 1.2.2 正态向量在仿射变换下的不变性 · Lantern 的多元统计分析笔记</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <link rel="stylesheet" href="../../../styles.css?v=5">
   <link rel="stylesheet" href="assets/notes.css">
@@ -15,7 +15,7 @@
 <canvas id="starfield"></canvas>
   <div class="page-wrap notes-page">
     <div class="page-header">
-      <h1>证明过程 1.2.1 正态向量在仿射变换下的不变性</h1>
+      <h1>证明过程 1.2.2 正态向量在仿射变换下的不变性</h1>
       <div class="header-links">
         <a class="back" href="./">← 返回目录</a>
         <a class="back" href="../../../../">主页</a>
@@ -30,7 +30,7 @@
           <li><a href="#sec-3">几处对拍</a></li>
   </ol>
 </nav>
-<h1>证明过程 1.2.1 正态向量在仿射变换下的不变性</h1>
+<h1>证明过程 1.2.2 正态向量在仿射变换下的不变性</h1>
 <p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里定理 1.2.2 的推导，即课件第 36 页的</p>
 <p>$$D\mathbf{x}+\boldsymbol{\alpha}\sim N_r(D\boldsymbol{\mu}+\boldsymbol{\alpha},\,D\Sigma D'), \tag{1.2.3}$$</p>
 <p>其中 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$D$ 是 $r\times p$ 阶常数阵，$\boldsymbol{\alpha}$ 是 $r$ 维常数向量。课件与张润楚书都把这一条标成"留作练习（习题 1.28）"，两边都没有给证明。这里补上，顺带说明定理的新内容到底在哪一步。</p>
@@ -62,7 +62,7 @@
 <h3>取 $r=1$ 与 $D=\boldsymbol{\alpha}'$</h3>
 <p>此时 $D\Sigma D'=\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}$，$D\boldsymbol{\mu}=\boldsymbol{\alpha}'\boldsymbol{\mu}$，得到 $\boldsymbol{\alpha}'\mathbf{x}\sim N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha})$。这就是定理 1.2.1 的必要性那一半。反过来说，定理 1.2.1 的充分性用到了特征函数的唯一性，而唯一性又依赖 1.1.5 节的 Cramér-Wold 定理，几条结果是这样串在一起的。</p>
 <h3>关于秩的损失</h3>
-<p>如果 $D$ 不满秩，$D\Sigma D'$ 有可能退化。最极端的例子是 $D$ 的某一行全为零，此时对应的分量是常数。这与 1.2.2 节定理 1.2.3 里的奇异正态是同一件事的两个表现，那里是 $\Sigma$ 本身秩亏，这里是变换把秩丢了。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html" title="证明过程 1.1.2 独立性充要条件的验证">← 证明过程 1.1.2 独立性充要条件的验证</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E5%A5%87%E5%BC%82%E6%AD%A3%E6%80%81%E7%9A%84%E8%B0%B1%E5%88%86%E8%A7%A3%E6%9E%84%E9%80%A0.html" title="证明过程 1.2.2 奇异正态的谱分解构造">证明过程 1.2.2 奇异正态的谱分解构造 →</a></nav>
+<p>如果 $D$ 不满秩，$D\Sigma D'$ 有可能退化。最极端的例子是 $D$ 的某一行全为零，此时对应的分量是常数。这与 1.2.2 节定理 1.2.3 里的奇异正态是同一件事的两个表现，那里是 $\Sigma$ 本身秩亏，这里是变换把秩丢了。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.1-%E7%BA%BF%E6%80%A7%E7%BB%84%E5%90%88%E7%9A%84%E4%B8%80%E5%85%83%E6%AD%A3%E6%80%81%E6%80%A7.html" title="证明过程 1.2.1 线性组合的一元正态性">← 证明过程 1.2.1 线性组合的一元正态性</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.3-%E5%A5%87%E5%BC%82%E6%AD%A3%E6%80%81%E7%9A%84%E8%B0%B1%E5%88%86%E8%A7%A3%E6%9E%84%E9%80%A0.html" title="证明过程 1.2.3 奇异正态的谱分解构造">证明过程 1.2.3 奇异正态的谱分解构造 →</a></nav>
     </article>
     <section class="backlinks">
       <h2>被引用</h2>

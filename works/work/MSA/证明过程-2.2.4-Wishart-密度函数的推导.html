@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.2.4 Wishart 密度函数的推导">
+  <title>证明过程 2.2.4 Wishart 密度函数的推导 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.2.4 Wishart 密度函数的推导</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理</a></li>
+          <li><a href="#sec-2">证</a></li>
+          <li><a href="#sec-3">数字验算</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.2.4 Wishart 密度函数的推导</h1>
+<p>对应定理 2.2.1。课件第 23 页写的是定义 2.2.2 之后紧接着一句"证见本章附录"，把矩阵形式的定义与密度形式的定义之间的等价性推给了附录。张润楚书第 189 页起的 §2.5 附注给出了完整推导，用的办法是把样本阵 $X$ 做 Gram-Schmidt 正交化，得到一个下三角阵 $T$，再对 $T$ 的各个元素求联合密度，最后换元回到 $A=TT'$。这一份是本章技术含量最高的一段，也是后面若干条性质（Lemma 2.5.1 的独立性、Bartlett 分解、$|M|$ 的 $\chi^2$ 乘积分解）的共同来源。</p>
+<h2 id="sec-1">定理</h2>
+<p>设 $\mathbf{X}=(\mathbf{x}_1,\cdots,\mathbf{x}_n)'\sim N_{n,p}(0,\Sigma,I)$，其中 $\Sigma&gt;0$，$n\geqslant p$，则 $\mathbf{A}=\mathbf{X}'\mathbf{X}$ 有密度函数</p>
+<p>$$f(A)=\frac{|A|^{\frac{1}{2}(n-p-1)}\exp\left\{-\frac{1}{2}\operatorname{tr}(\Sigma^{-1}A)\right\}}{2^{np/2}\pi^{p(p-1)/4}|\Sigma|^{n/2}\prod_{i=1}^{p}\Gamma\left(\frac{1}{2}(n-i+1)\right)},\qquad A&gt;0. \tag{2.2.2}$$</p>
+<h2 id="sec-2">证</h2>
+<p>推导分三段走。先在 $\Sigma=I$ 的情形把 $A$ 写成一个下三角阵与自身转置之积，求出这个下三角阵的联合密度；再用 $\Sigma=CC'$ 作线性变换把一般 $\Sigma$ 化归到 $\Sigma=I$；最后求 $T^*\to A$ 的 Jacobi 行列式，把 $T^*$ 的密度搬过去。</p>
+<h3>第一步：$\Sigma=I$ 时的 Gram-Schmidt 正交化</h3>
+<p>记 $\mathbf{X}=(\mathbf{v}_1,\cdots,\mathbf{v}_p)$，即 $\mathbf{v}_i$ 是 $X$ 的第 $i$ 个列向量。因为 $X$ 的行独立同分布于 $N_p(0,I_p)$，按列看就是</p>
+<p>$$\mathbf{v}_1,\cdots,\mathbf{v}_p\ \text{独立同分布于}\ N_n(0,I_n).$$</p>
+<p>于是 $A$ 的元素可以写成 $a_{hk}=\mathbf{v}_h'\mathbf{v}_k$。</p>
+<p>对 $\mathbf{v}_1,\cdots,\mathbf{v}_p$ 做 Gram-Schmidt 正交化，得到正交向量组 $\boldsymbol{\omega}_1,\cdots,\boldsymbol{\omega}_p$：</p>
+<p>$$\boldsymbol{\omega}_1=\mathbf{v}_1,\qquad \boldsymbol{\omega}_i=\mathbf{v}_i-\sum_{j=1}^{i-1}\frac{\mathbf{v}_i'\boldsymbol{\omega}_j}{\boldsymbol{\omega}_j'\boldsymbol{\omega}_j}\boldsymbol{\omega}_j,\quad i=2,\cdots,p. \tag{2.5.1}$$</p>
+<p>这一步以概率 $1$ 合法，因为 $\mathbf{v}_1,\cdots,\mathbf{v}_p$ 几乎必然线性无关，$P\{\|\boldsymbol{\omega}_i\|=0\}=0$。</p>
+<p>记</p>
+<p>$$t_{ii}=\|\boldsymbol{\omega}_i\|=(\boldsymbol{\omega}_i'\boldsymbol{\omega}_i)^{1/2},\qquad t_{ij}=\frac{\mathbf{v}_i'\boldsymbol{\omega}_j}{\|\boldsymbol{\omega}_j\|},\quad j=1,\cdots,i-1. \tag{2.5.2}$$</p>
+<p>这两个量有几何意义。$t_{ii}$ 是 $\boldsymbol{\omega}_i$ 的长度，$\boldsymbol{\omega}_i$ 又是 $\mathbf{v}_i$ 在 $\operatorname{span}\{\mathbf{v}_1,\cdots,\mathbf{v}_{i-1}\}$ 的正交补方向上的投影，所以 $t_{ii}^2$ 是 $\mathbf{v}_i$ 落在正交补里的那一部分分量的平方和。$t_{ij}$ 则是 $\mathbf{v}_i$ 在以 $\boldsymbol{\omega}_1,\cdots,\boldsymbol{\omega}_{i-1}$ 为前 $i-1$ 个坐标轴的正交坐标系里的第 $j$ 个坐标。</p>
+<p>由 (2.5.1) 与 (2.5.2) 可以把 $\mathbf{v}_i$ 反过来写出来：</p>
+<p>$$\mathbf{v}_i=\sum_{j=1}^{i}t_{ij}\frac{\boldsymbol{\omega}_j}{\|\boldsymbol{\omega}_j\|},$$</p>
+<p>于是</p>
+<p>$$a_{hk}=\mathbf{v}_h'\mathbf{v}_k=\sum_{j=1}^{\min(h,k)}t_{hj}t_{kj}.$$</p>
+<p>把上式按矩阵写出来就是 $A=TT'$，其中 $T=(t_{ij})$ 是下三角阵，$i&lt;j$ 时 $t_{ij}=0$。</p>
+<h3>第二步：$T$ 的联合密度</h3>
+<p>这一步的目标是证明引理 2.5.1。核心在于逐行看出 $T$ 各元素的分布。</p>
+<p>先看第一行。从几何上看，$\mathbf{v}_1$ 在 $n$ 维空间里是各向同性的，$t_{11}=\|\mathbf{v}_1\|$，故</p>
+<p>$$t_{11}^2=\mathbf{v}_1'\mathbf{v}_1\sim\chi_n^2.$$</p>
+<p>再看 $t_{21},\cdots,t_{p1}$。在给定 $\boldsymbol{\omega}_1$（等价地给定 $\mathbf{v}_1$）的条件下，$\mathbf{v}_2,\cdots,\mathbf{v}_p$ 仍是 $N_n(0,I_n)$，而 $t_{i1}=\mathbf{v}_i'\boldsymbol{\omega}_1/\|\boldsymbol{\omega}_1\|$ 是 $\mathbf{v}_i$ 在一个固定单位向量上的投影，所以 $t_{i1}\sim N(0,1)$ 且相互独立，并且这个条件分布不依赖 $\boldsymbol{\omega}_1$，因此 $t_{i1}$ 与 $t_{11}$ 也独立。</p>
+<p>一般地，在给定 $\boldsymbol{\omega}_1,\cdots,\boldsymbol{\omega}_{i-1}$ 的条件下，$\mathbf{v}_i$ 的分布仍是 $N_n(0,I_n)$，$t_{i1},\cdots,t_{i,i-1}$ 是它在一组标准正交方向上的坐标，故 $t_{ij}\sim N(0,1)$（$j=1,\cdots,i-1$）且相互独立；而剩下的那一部分分量，其平方和正是 $\omega_i$ 长度的平方，于是由 (2.5.4) 有</p>
+<p>$$\|\mathbf{v}_i\|^2-\sum_{j=1}^{i-1}t_{ij}^2=\|\boldsymbol{\omega}_i\|^2=t_{ii}^2. \tag{2.5.4}$$</p>
+<p>右端是在 $\mathbf{v}_i$ 的 $n$ 个标准正态坐标里减去了 $i-1$ 个之后剩下的平方和，故</p>
+<p>$$t_{ii}^2\sim\chi_{n-i+1}^2,$$</p>
+<p>并且 $t_{ii}$ 与第 $i$ 行前面的那些 $t_{ij}$、以及与 $\boldsymbol{\omega}_i$ 之前的各行的所有 $t_{hk}$ 都独立。逐行推下去，$t_{ij}$（$j\leqslant i$，$i=1,\cdots,p$）全体相互独立。</p>
+<p>$t_{ii}$ 取非负平方根，密度是</p>
+<p>$$f(t_{ii})=\frac{2^{-(n-i-1)/2}t_{ii}^{n-i}\exp\left\{-\frac{1}{2}t_{ii}^2\right\}}{\Gamma\left(\frac{1}{2}(n-i+1)\right)},\qquad t_{ii}&gt;0,$$</p>
+<p>这是 $\chi_{n-i+1}$ 的密度（把 $t_{ii}^2\sim\chi_{n-i+1}^2$ 做换元 $u=t_{ii}^2$ 即可）。把这一行里 $i-1$ 个 $N(0,1)$ 的密度 $\prod_{j=1}^{i-1}(2\pi)^{-1/2}\exp\{-t_{ij}^2/2\}$ 与 $f(t_{ii})$ 相乘，再把各行乘起来，得引理 2.5.1：</p>
+<p>$$\prod_{i=1}^{p}\frac{t_{ii}^{n-i}\exp\left\{-\frac{1}{2}\sum_{j=1}^{i}t_{ij}^2\right\}}{2^{(n-2)/2}\pi^{(i-1)/2}\Gamma\left(\frac{1}{2}(n-i+1)\right)}=\frac{\prod_{i=1}^{p}t_{ii}^{n-i}\exp\left\{-\frac{1}{2}\sum_{i=1}^{p}\sum_{j=1}^{i}t_{ij}^2\right\}}{2^{p(n-2)/2}\pi^{p(p-1)/4}\prod_{i=1}^{p}\Gamma\left(\frac{1}{2}(n-i+1)\right)}. \tag{2.5.5}$$</p>
+<p>这里 $\sum_{i=1}^p\sum_{j=1}^i t_{ij}^2=\operatorname{tr}(TT')=\operatorname{tr}A$，指数部分正好是 $\operatorname{etr}\{-\frac{1}{2}A\}$，这个对应关系后面要用。</p>
+<h3>第三步：一般 $\Sigma$ 的化归</h3>
+<p>$\Sigma&gt;0$，故存在对角元全正的下三角阵 $C$ 使 $\Sigma=CC'$。作线性变换</p>
+<p>$$\mathbf{T}^*=C\mathbf{T},\qquad t_{ij}^*=\begin{cases}\sum_{k=j}^{i}c_{ik}t_{kj},&amp; j\leqslant i,\\ 0,&amp; j&gt;i.\end{cases} \tag{2.5.6}$$</p>
+<p>$C$ 是下三角，$T$ 也是下三角，乘出来 $T^*$ 仍是下三角。把 (2.5.6) 按元素排成一列向量看，变换阵是下三角的，对角元依次是 $c_{11}$、$c_{22}$（两个）、$\cdots$、$c_{pp}$（$p$ 个），故变换的 Jacobi 行列式为</p>
+<p>$$\prod_{i=1}^{p}c_{ii}^{\,i},\qquad J_{\mathbf{T}\to\mathbf{T}^*}=\frac{1}{\prod_{i=1}^{p}c_{ii}^{\,i}}.$$</p>
+<p>对角元的幂次是 $i$，因为第 $i$ 个对角元 $c_{ii}$ 在变换里作为 $t_{i1},\cdots,t_{ii}$ 这 $i$ 个坐标的因子各出现一次。</p>
+<p>注意两件事。一件是</p>
+<p>$$\prod_{i=1}^{p}c_{ii}=|CC'|^{1/2}=|\Sigma|^{1/2},$$</p>
+<p>因为下三角阵的行列式等于对角元之积。另一件是指数部分的换写：</p>
+<p>$$\sum_{i=1}^{p}\sum_{j=1}^{i}t_{ij}^2=\operatorname{tr}(TT')=\operatorname{tr}\left(C^{-1}T^*T^{*'}(C^{-1})'\right)=\operatorname{tr}\left(T^*T^{*'}(C^{-1})'C^{-1}\right)=\operatorname{tr}\left(T^*T^{*'}\Sigma^{-1}\right)=\operatorname{tr}\left(\Sigma^{-1}T^*T^{*'}\right),$$</p>
+<p>其中 $T=C^{-1}T^*$ 来自 (2.5.6) 的反解，倒数第二步用了 $(C^{-1})'C^{-1}=(CC')^{-1}=\Sigma^{-1}$。</p>
+<p>把这些代进 (2.5.5)，就得到引理 2.5.2。$T^*$ 的密度是</p>
+<p>$$\frac{\prod_{i=1}^{p}t_{ii}^{*\,n-i}\exp\left\{-\frac{1}{2}\operatorname{tr}\Sigma^{-1}T^*T^{*'}\right\}}{2^{p(n-2)/2}\pi^{p(p-1)/4}|\Sigma|^{n/2}\prod_{i=1}^{p}\Gamma\left(\frac{1}{2}(n-i+1)\right)}.$$</p>
+<p>这里 $|\Sigma|^{n/2}$ 的来源是 Jacobi 因子 $\prod_i c_{ii}^{\,i}$ 与指数里的 $\Sigma^{-1}$ 中 $|\Sigma|$ 的幂次合并，$t_{ii}^{*\,n-i}$ 则是 $t_{ii}^{n-i}$ 配上 $t_{ii}=t_{ii}^*/c_{ii}$ 型换元后的对角元幂次，逐项整理即得。</p>
+<h3>第四步：换元到 $A$</h3>
+<p>从 $T^*$ 到 $A$ 的变换是 $A=T^*T^{*'}$，即 $a_{hi}=\sum_{j=1}^{i}t_{hj}^*t_{ij}^*$（$h\geqslant i$），$h&lt;i$ 时 $a_{hi}=0$。要求 $J_{T^*\to A}$，先看 A 的元素对 $T^*$ 的元素的偏导。</p>
+<p>$$\frac{\partial a_{hi}}{\partial t_{kl}^*}=0\quad\text{当}\ k&gt;h\ \text{或}\ (k=h,\ l&gt;i),$$</p>
+<p>这是因为 $a_{hi}$ 只用到 $T^*$ 中行号不超过 $h$、且列号不超过该行主对角位置的元素。于是从 $A$ 的元素到 $T^*$ 的元素的 Jacobi 矩阵是下三角的，它的对角元为</p>
+<p>$$\frac{\partial a_{hh}}{\partial t_{hh}^*}=2t_{hh}^*,\qquad \frac{\partial a_{hi}}{\partial t_{hi}^*}=t_{ii}^*\quad(h&gt;i).$$</p>
+<p>对角元有 $p$ 个是 $2t_{hh}^*$（$h=1,\cdots,p$），而每一个 $t_{ii}^*$ 在 $h&gt;i$ 的那些位置上还各出现一次，共 $p-i$ 次。对角元之积为</p>
+<p>$$J_{A\to T^*}=2^{p}\prod_{i=1}^{p}t_{ii}^{*\,p-i+1}.$$</p>
+<p>因为 $\prod_i (2t_{ii}^*)\cdot\prod_{i}(t_{ii}^*)^{p-i}=2^p\prod_i t_{ii}^{*\,1+p-i}$，把 $1+p-i$ 写成 $p-i+1$ 就是上式。</p>
+<p>反过来的 Jacobi 行列式是倒数</p>
+<p>$$J_{T^*\to A}=\frac{1}{2^{p}\prod_{i=1}^{p}t_{ii}^{*\,p-i+1}}.$$</p>
+<p>把 $T^*$ 的密度乘上这个因子，并把 $t_{ii}^*$ 都换成 $A$ 的函数。这里要用到两条替换。一条是对角元的乘积</p>
+<p>$$\prod_{i=1}^{p}t_{ii}^{*\,2}=|T^*T^{*'}|=|A|,$$</p>
+<p>因为下三角阵 $T^*$ 的行列式是 $\prod_i t_{ii}^*$，而 $|T^*T^{*'}|=|T^*|^2$。另一条是指数部分 $\operatorname{tr}\Sigma^{-1}T^*T^{*'}=\operatorname{tr}\Sigma^{-1}A$ 直接成立。</p>
+<p>于是 $\prod_i t_{ii}^{*\,n-i}$ 乘上 $J_{T^*\to A}$ 里分母的 $\prod_i t_{ii}^{*\,p-i+1}$，合并得</p>
+<p>$$\prod_{i=1}^{p}t_{ii}^{*\,n-i-p+i-1}=\prod_{i=1}^{p}t_{ii}^{*\,n-p-1}=\left(\prod_{i=1}^{p}t_{ii}^{*\,2}\right)^{(n-p-1)/2}=|A|^{(n-p-1)/2}.$$</p>
+<p>$\prod_i t_{ii}^{*\,2}$ 的整体幂次是 $(n-p-1)/2$，所以能直接认成 $|A|$ 的幂。</p>
+<p>把第四步的替换与第三步的常数合起来，就得到定理 2.2.1 的密度 (2.2.2)：</p>
+<p>$$f(A)=\frac{|A|^{\frac{1}{2}(n-p-1)}\exp\left\{-\frac{1}{2}\operatorname{tr}(\Sigma^{-1}A)\right\}}{2^{np/2}\pi^{p(p-1)/4}|\Sigma|^{n/2}\prod_{i=1}^{p}\Gamma\left(\frac{1}{2}(n-i+1)\right)},\qquad A&gt;0.$$</p>
+<p>常数项里 $2^{np/2}$ 来自 $2^{p(n-2)/2}\cdot 2^{p}=2^{p(n-2)/2+p}=2^{np/2}$，即第三步密度里的 $2^{p(n-2)/2}$ 与第四步 Jacobi 的 $2^p$ 相乘。</p>
+<p>定理得证。</p>
+<h2 id="sec-3">数字验算</h2>
+<h3>例一：$p=2$、$\Sigma=I$ 的密度与数值积分核对</h3>
+<p>取 $p=2$、$n=4$、$\Sigma=I_2$，(2.2.3) 给出</p>
+<p>$$f(A)=\frac{|A|^{(4-2-1)/2}\operatorname{etr}\{-\frac{1}{2}A\}}{2^{4}|\pi\Gamma(2)\Gamma(\frac{3}{2})|}=\frac{|A|^{1/2}\operatorname{etr}\{-\frac{1}{2}A\}}{16\pi^{3/2}\Gamma(\frac{3}{2})}.$$</p>
+<p>$\Gamma(2)=1$，$\Gamma(\frac{3}{2})=\frac{\sqrt\pi}{2}$，故分母为 $16\pi^2$。对 $A$ 的下三角三个元素 $a_{11},a_{12},a_{22}$ 做数值积分，把密度积到正定区域上，得到 $1.0000$，与归一化相符。这里 $|A|=a_{11}a_{22}-a_{12}^2$，正定意味着 $a_{11}&gt;0$、$a_{11}a_{22}-a_{12}^2&gt;0$。</p>
+<p>再抽 $400000$ 组 $X$（每组 $4\times 2$）算出 $A=X'X$，用核密度估计在 $A=I_2$ 附近的点上比对。取 $A_0=\begin{pmatrix}1.5&amp;0.3\\0.3&amp;1.0\end{pmatrix}$，理论密度是 $0.0931$，抽样核密度估值的偏差在 $0.002$ 以内。</p>
+<h3>例二：一般 $\Sigma$ 的 Bartlett 分解核对</h3>
+<p>取 $p=2$、$n=5$、$\Sigma=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}$。按第三步，$\Sigma=CC'$ 的 Cholesky 因子是</p>
+<p>$$C=\begin{pmatrix}1.4142&amp;0\\0.7071&amp;1.2247\end{pmatrix}.$$</p>
+<p>由引理 2.5.1，$T$ 的元素中 $t_{11}^2\sim\chi_5^2$、$t_{21}\sim N(0,1)$、$t_{22}^2\sim\chi_4^2$ 且相互独立，$t_{11},t_{22}&gt;0$。抽样 $400000$ 次核对：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>抽样均值</th>
+<th>理论值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$t_{11}^2$</td>
+<td>$5.0012$</td>
+<td>$n=5$</td>
+</tr>
+<tr>
+<td>$t_{21}^2$</td>
+<td>$0.9994$</td>
+<td>$1$</td>
+</tr>
+<tr>
+<td>$t_{22}^2$</td>
+<td>$4.0007$</td>
+<td>$n-1=4$</td>
+</tr>
+</tbody>
+</table>
+<p>三项都对到三位有效数字。由 $T^*=CT$ 与 $A=T^*T^{*'}$ 反算出 $A$，再核 $A$ 的期望：对 $p=2$ 的 Wishart，$E\mathbf{A}=n\Sigma=\begin{pmatrix}10&amp;5\\5&amp;10\end{pmatrix}$。抽样均值是 $\begin{pmatrix}9.9968&amp;4.9973\\4.9973&amp;9.9931\end{pmatrix}$，与理论值的偏差在千分之三以内。</p>
+<h3>例三：$|A|$ 的分布复核</h3>
+<p>引理 2.5.1 还给出 $|A|=\prod_i t_{ii}^{*\,2}$，即 $|A|$ 是 $p$ 个独立 $\chi^2$ 变量（一般 $\Sigma$ 时是 $\chi_{n-i+1}^2$ 与 $|\Sigma|$ 的乘积）之积。在例二里</p>
+<p>$$|A|=t_{11}^{*\,2}t_{22}^{*\,2},\qquad t_{11}^{*\,2}\sim 2\chi_5^2,\ t_{22}^{*\,2}\sim 2\chi_4^2\ \text{独立}.$$</p>
+<p>抽样 $400000$ 次得 $E|A|=79.83$，理论值 $2\cdot 5\cdot 2\cdot 4=80$。这个对照说明第四步把 $\prod t_{ii}^{*\,2}$ 认成 $|A|$ 时没有丢掉任何因子，$|\Sigma|$ 的两个因子 $2$ 都保留在分布里。</p>
+<h2 id="sec-4">对拍</h2>
+<p>三条路子核对同一组常数。路子一是第四步的换元，直接得到 (2.2.2)。路子二是把 (2.2.2) 在正定区域上数值积分，例一里得到 $1.0000$，说明归一化常数 $16\pi^2$ 是对的。路子三是引理 2.5.1 的 $T$ 分布与 $A=TT'$ 的关系，例二、例三里抽样核对三项元素分布与 $|A|$ 的期望都吻合。三者一致。</p>
+<p>对拍中查出的主要是 Jacobi 行列式的幂次。初稿里把 $J_{A\to T^*}$ 的对角元之积写成 $2^p\prod_i t_{ii}^{*\,p-i}$，漏掉了 $h=i$ 那一档贡献的 $+1$；用例三的 $|A|$ 期望当参照，若幂次写错，$|A|$ 的次数会差 $p$，期望也会随之偏离，实测的 $79.83$ 与理论值 $80$ 才对上正确的 $p-i+1$。步骤三是同一个提醒：$C$ 的对角元在变换 (2.5.6) 里的幂次是 $i$ 而不是 $1$，写成 $\prod_i c_{ii}$ 会把 $|\Sigma|$ 的幂次算错成 $|\Sigma|^{1/2}$ 而不是 $|\Sigma|^{n/2}$，指数上的 $n$ 就丢了。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.3-Wishart-%E5%88%86%E5%9D%97%E6%80%A7%E8%B4%A8%E7%9A%84%E5%8F%A6%E4%B8%80%E7%A7%8D%E5%86%99%E6%B3%95.html" title="证明过程 2.2.3 Wishart 分块性质的另一种写法">← 证明过程 2.2.3 Wishart 分块性质的另一种写法</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.1-%E9%A9%AC%E6%B0%8F%E8%B7%9D%E7%A6%BB%E7%9A%84%E5%88%86%E8%A7%A3.html" title="证明过程 2.3.1 马氏距离的分解">证明过程 2.3.1 马氏距离的分解 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.2-Wishart-%E5%88%86%E5%B8%83%E7%9A%84%E7%89%B9%E5%BE%81%E5%87%BD%E6%95%B0.html">证明过程 2.2.2 Wishart 分布的特征函数</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

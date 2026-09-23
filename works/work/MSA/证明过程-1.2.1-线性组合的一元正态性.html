@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.2.1 线性组合的一元正态性">
+  <title>证明过程 1.2.1 线性组合的一元正态性 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.2.1 线性组合的一元正态性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">必要性，由多元正态推一元正态</a></li>
+          <li><a href="#sec-2">另一条路线，用定义 1.2.4 再走一遍</a></li>
+          <li><a href="#sec-3">充分性，由一元正态推多元正态</a></li>
+          <li><a href="#sec-4">关于退化情形</a></li>
+          <li><a href="#sec-5">用 $p=2$ 的数字对拍</a></li>
+          <li><a href="#sec-6">多少个方向才够把 $\Sigma$ 定下来</a></li>
+          <li><a href="#sec-7">这条定理与 Cramér-Wold 的关系</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.2.1 线性组合的一元正态性</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里 1.2.1 节的定理 1.2.1，即张润楚书第 8 页那一条。它可以写成两种等价的说法，先写张润楚书上的原样。</p>
+<p>$$\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)\iff \text{对任何 }\boldsymbol{\alpha}\in R^p\text{，有 }\boldsymbol{\alpha}'\mathbf{x}\sim N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}). \tag{1}$$</p>
+<p>同一个定理在课件第 35 页上的写法稍稍不同，它是拆成两句话讲的。第一句是定理本身，即对任何 $\boldsymbol{\alpha}\in R^p$ 有 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$ 推出 $\boldsymbol{\alpha}'\mathbf{x}\sim N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha})$。第二句是后面的定义 1.2.3，把反方向单独拎出来当定义用。</p>
+<p>张润楚书在定理下面只写了一行"证 由特征函数即可证得（习题 1.27）"，课件同样把证明留给了习题。这里把两个方向都补全，并在末尾说明这条定理与 1.1.5 节 Cramér-Wold 定理是同一件事的两种说法。</p>
+<hr>
+<h2 id="sec-1">必要性，由多元正态推一元正态</h2>
+<p>设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，由定义 1.2.2 知它的特征函数是</p>
+<p>$$\phi_{\mathbf{x}}(\mathbf{t})=E\left(e^{i\mathbf{t}'\mathbf{x}}\right)=\exp\left\{i\mathbf{t}'\boldsymbol{\mu}-\frac12\mathbf{t}'\Sigma\mathbf{t}\right\},\qquad \mathbf{t}\in R^p. \tag{2}$$</p>
+<p>固定一个 $\boldsymbol{\alpha}\in R^p$，考虑标量 $y=\boldsymbol{\alpha}'\mathbf{x}$。它的特征函数按定义是</p>
+<p>$$\phi_y(s)=E\left(e^{isy}\right)=E\left(e^{is\boldsymbol{\alpha}'\mathbf{x}}\right). \tag{3}$$</p>
+<p>指数上的 $s\boldsymbol{\alpha}'\mathbf{x}$ 可以写成 $(s\boldsymbol{\alpha})'\mathbf{x}$，于是右边正好是 (2) 在 $\mathbf{t}=s\boldsymbol{\alpha}$ 处的取值，</p>
+<p>$$\phi_y(s)=\phi_{\mathbf{x}}(s\boldsymbol{\alpha})=\exp\left\{i(s\boldsymbol{\alpha})'\boldsymbol{\mu}-\frac12(s\boldsymbol{\alpha})'\Sigma(s\boldsymbol{\alpha})\right\}=\exp\left\{is\boldsymbol{\alpha}'\boldsymbol{\mu}-\frac12s^2\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}\right\}. \tag{4}$$</p>
+<p>把 $s\boldsymbol{\alpha}'\boldsymbol{\mu}$ 里的 $s$ 与 $\boldsymbol{\alpha}'\boldsymbol{\mu}$ 分开，$(s\boldsymbol{\alpha})'=s\boldsymbol{\alpha}'$ 是因为 $s$ 是标量；二次型那一项同理提出 $s^2$，即 $(s\boldsymbol{\alpha})'\Sigma(s\boldsymbol{\alpha})=s^2\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}$。</p>
+<p>末一式是标准的一元正态特征函数形状。若记 $\mu_\alpha=\boldsymbol{\alpha}'\boldsymbol{\mu}$ 与 $\sigma_\alpha^2=\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}$，则 $\phi_y(s)=e^{is\mu_\alpha-\frac12s^2\sigma_\alpha^2}$，由 1.1.5 节的唯一性定理，$y$ 的分布是 $N_1(\mu_\alpha,\sigma_\alpha^2)$，也就是</p>
+<p>$$\boldsymbol{\alpha}'\mathbf{x}\sim N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}). \tag{5}$$</p>
+<p>必要性证毕。整个推导只用了一次代换 $\mathbf{t}=s\boldsymbol{\alpha}$，这是这一半的全部内容。</p>
+<hr>
+<h2 id="sec-2">另一条路线，用定义 1.2.4 再走一遍</h2>
+<p>必要性还可以不走特征函数，改用 1.2.2 节的定义 1.2.4 来做。这条路线短一些，也可以拿来与上面那一半对拍。</p>
+<p>由定义 1.2.4，$\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$ 等价于存在 $p\times r$ 阶阵 $B$（$r=\mathrm{rk}(\Sigma)$）与 $\mathbf{y}\sim N_r(0,I_r)$，使 $\mathbf{x}=B\mathbf{y}+\boldsymbol{\mu}$，其中 $\Sigma=BB'$。两边左乘 $\boldsymbol{\alpha}'$，</p>
+<p>$$\boldsymbol{\alpha}'\mathbf{x}=\boldsymbol{\alpha}'B\mathbf{y}+\boldsymbol{\alpha}'\boldsymbol{\mu}. \tag{6}$$</p>
+<p>记 $r$ 维行向量 $\mathbf{c}'=\boldsymbol{\alpha}'B$，则 $\boldsymbol{\alpha}'\mathbf{x}=\mathbf{c}'\mathbf{y}+\boldsymbol{\alpha}'\boldsymbol{\mu}$，而 $\mathbf{c}'\mathbf{y}=\sum_{i=1}^{r}c_iy_i$ 是 $r$ 个独立标准正态变量的线性组合。两个独立正态之和仍是正态，且常数项只平移均值，于是</p>
+<p>$$\mathbf{c}'\mathbf{y}+\boldsymbol{\alpha}'\boldsymbol{\mu}\sim N_1\left(0+\boldsymbol{\alpha}'\boldsymbol{\mu},\ \mathbf{c}'\mathbf{c}\right). \tag{7}$$</p>
+<p>均值为零那一项是因为 $E(\mathbf{y})=0$。方差算一下，</p>
+<p>$$\mathbf{c}'\mathbf{c}=(\boldsymbol{\alpha}'B)(\boldsymbol{\alpha}'B)'=\boldsymbol{\alpha}'BB'\boldsymbol{\alpha}=\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}, \tag{8}$$</p>
+<p>第二个等号用了 $(\boldsymbol{\alpha}'B)'=B'\boldsymbol{\alpha}$。把 (7) 与 (8) 合起来即得 (5)。</p>
+<p>两条路线的落点一致，说明 (5) 的右端那两个参数没有配错。特征函数那条路线不要求 $\Sigma$ 满秩，定义 1.2.4 那条路线直接用了 $B$ 的存在性，两者对奇异情形同样有效。</p>
+<hr>
+<h2 id="sec-3">充分性，由一元正态推多元正态</h2>
+<p>反方向是真正有内容的一半。假设对任何 $\boldsymbol{\alpha}\in R^p$ 都有 $\boldsymbol{\alpha}'\mathbf{x}\sim N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha})$，要证 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$。</p>
+<p>办法是把多元特征函数在一点 $\mathbf{t}$ 上的值，化成某个一元特征函数在 $1$ 上的值。这个想法是整段证明的关键。对固定的 $\mathbf{t}\in R^p$，假设里允许取 $\boldsymbol{\alpha}=\mathbf{t}$，此时标量 $\mathbf{t}'\mathbf{x}$ 服从 $N_1(\mathbf{t}'\boldsymbol{\mu},\mathbf{t}'\Sigma\mathbf{t})$，它的特征函数是</p>
+<p>$$\phi_{\mathbf{t}'\mathbf{x}}(s)=\exp\left\{is\mathbf{t}'\boldsymbol{\mu}-\frac12s^2\mathbf{t}'\Sigma\mathbf{t}\right\},\qquad s\in R. \tag{9}$$</p>
+<p>现在把 $s$ 取成 $1$。左端退化成一个数，</p>
+<p>$$\phi_{\mathbf{t}'\mathbf{x}}(1)=E\left(e^{i\cdot1\cdot\mathbf{t}'\mathbf{x}}\right)=E\left(e^{i\mathbf{t}'\mathbf{x}}\right)=\phi_{\mathbf{x}}(\mathbf{t}), \tag{10}$$</p>
+<p>这正是要算的那个多元特征函数。右端取 $s=1$ 后是</p>
+<p>$$\exp\left\{i\mathbf{t}'\boldsymbol{\mu}-\frac12\mathbf{t}'\Sigma\mathbf{t}\right\}. \tag{11}$$</p>
+<p>两边相等，把它写成完整的一条等式，</p>
+<p>$$\phi_{\mathbf{x}}(\mathbf{t})=E\left(e^{i\mathbf{t}'\mathbf{x}}\right)=\phi_{\mathbf{t}'\mathbf{x}}(1)=\exp\left\{i\mathbf{t}'\boldsymbol{\mu}-\frac12\mathbf{t}'\Sigma\mathbf{t}\right\}. \tag{12}$$</p>
+<p>(12) 对每一个 $\mathbf{t}\in R^p$ 都成立，因为 $s=1$ 这个取法对任何 $\mathbf{t}$ 都合法。而右端正是定义 1.2.2 里 $N_p(\boldsymbol{\mu},\Sigma)$ 的特征函数，由唯一性定理，$\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$。充分性证毕。$\square$</p>
+<p>把这一段与必要性那一段并排看，会发现两边用的是同一个机制，只是方向相反。必要性是把多元特征函数的自变量缩放到 $s\boldsymbol{\alpha}$ 上取出一条一元特征函数，充分性是把一元特征函数的自变量取成 $1$ 换回多元特征函数在 $\boldsymbol{\alpha}$ 处的值。换句话说 $\phi_{\mathbf{x}}(\mathbf{t})$ 与 $\phi_{\mathbf{t}'\mathbf{x}}(1)$ 本来就是同一个对象，定理的内容就是把这个恒等式两边的用途交代清楚。</p>
+<hr>
+<h2 id="sec-4">关于退化情形</h2>
+<p>(12) 成立不需要 $\Sigma$ 正定，只需要 $\alpha'\Sigma\alpha\ge0$ 对一切 $\alpha$ 成立，也就是 $\Sigma$ 非负定。这一点与定义 1.2.2 对 $\Sigma$ 的要求一致。</p>
+<p>真正需要交代的是 $\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}=0$ 的场合。此时 (5) 的右端写成 $N_1(\boldsymbol{\alpha}'\boldsymbol{\mu},0)$，方差为零，这个记号按通常的密度写法是讲不通的，$1/\sqrt{2\pi\cdot0}$ 没有意义。它应当理解成一个退化分布，即 $\boldsymbol{\alpha}'\mathbf{x}$ 以概率 $1$ 等于常数 $\boldsymbol{\alpha}'\boldsymbol{\mu}$。特征函数的写法不回避这件事，(9) 在 $\sigma_\alpha^2=0$ 时退化成 $e^{is\boldsymbol{\alpha}'\boldsymbol{\mu}}$，这正是一个质点分布的特征函数，于是必要性那一半在奇异情形下照样成立。</p>
+<p>充分性那一半也接得住。如果在某一方向上有 $\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}=0$，则由 (12) 得到的 $\phi_{\mathbf{x}}(\mathbf{t})$ 在 $\mathbf{t}$ 沿该方向取值时会给出 $e^{i\mathbf{t}'\boldsymbol{\mu}}$，与定义 1.2.2 一致，因而 $\mathbf{x}$ 仍服从奇异的 $N_p(\boldsymbol{\mu},\Sigma)$。这正是 1.2.2 节定理 1.2.3 说的那种情形，概率质量被压在一个低维仿射子空间上。</p>
+<hr>
+<h2 id="sec-5">用 $p=2$ 的数字对拍</h2>
+<p>取 $\boldsymbol{\mu}=(1,2)'$ 与</p>
+<p>$$\Sigma=\begin{pmatrix}1&amp;-1\\ -1&amp;2\end{pmatrix}. \tag{13}$$</p>
+<p>$\Sigma$ 的行列式为 $1\cdot2-(-1)(-1)=1&gt;0$，正定。按定理的结论，对四个不同的 $\boldsymbol{\alpha}$ 各算一次，得到的应当都是一元正态，</p>
+<table>
+<thead>
+<tr>
+<th>$\boldsymbol{\alpha}$</th>
+<th>$\boldsymbol{\alpha}'\boldsymbol{\mu}$</th>
+<th>$\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}$</th>
+<th>$\boldsymbol{\alpha}'\mathbf{x}$ 的分布</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(1,0)'$</td>
+<td>$1$</td>
+<td>$1$</td>
+<td>$N_1(1,1)$</td>
+</tr>
+<tr>
+<td>$(0,1)'$</td>
+<td>$2$</td>
+<td>$2$</td>
+<td>$N_1(2,2)$</td>
+</tr>
+<tr>
+<td>$(1,1)'$</td>
+<td>$3$</td>
+<td>$1+2+2(-1)=1$</td>
+<td>$N_1(3,1)$</td>
+</tr>
+<tr>
+<td>$(1,-1)'$</td>
+<td>$-1$</td>
+<td>$1+2-2(-1)=5$</td>
+<td>$N_1(-1,5)$</td>
+</tr>
+</tbody>
+</table>
+<p>第三行与第四行的方差可以直接用协方差验一遍。由 1.1.4 节协差阵性质 (3)，$\mathrm{Var}(\mathbf{a}'\mathbf{x})=\mathbf{a}'\Sigma\mathbf{a}$，把它按 $\sigma_{11}=1$、$\sigma_{12}=-1$、$\sigma_{22}=2$ 展开，</p>
+<p>$$\mathrm{Var}(x_1+x_2)=\sigma_{11}+\sigma_{22}+2\sigma_{12}=1+2-2=1, \tag{14}$$</p>
+<p>$$\mathrm{Var}(x_1-x_2)=\sigma_{11}+\sigma_{22}-2\sigma_{12}=1+2+2=5. \tag{15}$$</p>
+<p>与表中的 $\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}$ 相符。再取 $\boldsymbol{\alpha}=(2,-1)'$ 试一个更任意的方向，$\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}=4\sigma_{11}-4\sigma_{12}+\sigma_{22}=4+4+2=10$，由性质 (3) 展开算也是 $4+4+2=10$，两处一致。</p>
+<hr>
+<h2 id="sec-6">多少个方向才够把 $\Sigma$ 定下来</h2>
+<p>这一处是定理最值得琢磨的地方。定理要求"对任何 $\boldsymbol{\alpha}$"成立，而 $R^p$ 里有不可数无穷多个 $\boldsymbol{\alpha}$，看上去条件极强。实际用不着那么多。$\Sigma$ 只有 $\frac12p(p+1)$ 个独立元素，只要取 $\frac12p(p+1)$ 个方向就能把它全部定出来。</p>
+<p>先取 $\boldsymbol{\alpha}=\mathbf{e}_i$（第 $i$ 个分量为 $1$、其余为零），由 $\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}=\sigma_{ii}$ 得到全部对角元。再取 $\boldsymbol{\alpha}=\mathbf{e}_i+\mathbf{e}_j$（$i&lt;j$），由 $(\mathbf{e}_i+\mathbf{e}_j)'\Sigma(\mathbf{e}_i+\mathbf{e}_j)=\sigma_{ii}+2\sigma_{ij}+\sigma_{jj}$ 解出</p>
+<p>$$\sigma_{ij}=\frac{(\mathbf{e}_i+\mathbf{e}_j)'\Sigma(\mathbf{e}_i+\mathbf{e}_j)-\sigma_{ii}-\sigma_{jj}}{2}. \tag{16}$$</p>
+<p>这就是极化恒等式在协差阵上的样子。当作对照，在 (13) 上验一次，$i=1$、$j=2$ 时 $\boldsymbol{\alpha}=(1,1)'$ 给出 $\boldsymbol{\alpha}'\Sigma\boldsymbol{\alpha}=1$，公式给出 $\sigma_{12}=(1-1-2)/2=-1$，与 $\Sigma$ 里那个 $-1$ 相符。</p>
+<p>于是 $\Sigma$ 需要的方向一共 $\frac12p(p+1)$ 个，加上 $\boldsymbol{\mu}$ 需要的 $p$ 个分量，合计 $\frac12p(p+1)+p$ 个数。这个数在 1.6 节的例 1.6.1 里出现过一次，那里把正态密度写进指数族，$b_i(\mathbf{x})$ 的个数 $q$ 恰好等于 $\frac12p(p+1)+p$。两处数的其实是同一件事，一个分布的自由参数有多少个，把线性组合这一类约束一维一维地拆开，需要的条数就是这么多。这不是巧合，而是正态分布作为指数族的成员，其充分统计量的维数与它能被线性组合集刻画所需的方向数本来就该一致。</p>
+<hr>
+<h2 id="sec-7">这条定理与 Cramér-Wold 的关系</h2>
+<p>1.1.5 节的定理 1.1.2（Cramér-Wold）说的是，一个多元分布完全由它的全体线性组合的一元分布所决定。把它与本节这条定理放在一起看，两句话的区别只在后半截。Cramér-Wold 管的是"分布由谁决定"，对线性组合服从什么分布不作限制。本节这条定理把那句话里的"一元分布"具体化成"一元正态分布"，于是从"决定"升级成"等价"，得到正态族在线性组合这一层的完整刻画。</p>
+<p>也正因为有这个等价，1.2.1 节的第三种定义才立得住。定义 1.2.3 把"任意线性组合服从一元正态"直接当成多元正态的定义，合法性就是从这条定理来的。课本把它排在定理 1.2.1 之后，紧跟着就是定义 1.2.3，次序的用意在这里。</p>
+<blockquote>
+<p>书上把这一条标成习题 1.27，课件同。习题册里的标准做法与上面必要性那一半相同，把 $\phi_{\mathbf{x}}(s\boldsymbol{\alpha})$ 展开即得。充分性那一半在习题里往往被略过，因为把 $s$ 取成 $1$ 这一步太短，写下来只有一行。但正是这一行把"任一 $\boldsymbol{\alpha}$ 的一元分布"与"多元特征函数在某点的值"接上了，缺了它这条定理只有一半。</p>
+</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%B8%8E%E8%BF%B9.html" title="证明过程 1.1.2 二次型的期望与迹">← 证明过程 1.1.2 二次型的期望与迹</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E5%9C%A8%E4%BB%BF%E5%B0%84%E5%8F%98%E6%8D%A2%E4%B8%8B%E7%9A%84%E4%B8%8D%E5%8F%98%E6%80%A7.html" title="证明过程 1.2.2 正态向量在仿射变换下的不变性">证明过程 1.2.2 正态向量在仿射变换下的不变性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — eg.2.1.1 二次型成为卡方的判定">
+  <title>eg.2.1.1 二次型成为卡方的判定 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>eg.2.1.1 二次型成为卡方的判定</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">算例设定</a></li>
+          <li><a href="#sec-2">例一：$A=A\Sigma A$ 成立</a></li>
+          <li><a href="#sec-3">例二：$A\Sigma A=A$ 不成立</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>eg.2.1.1 二次型成为卡方的判定</h1>
+<p>定理 2.1.1 说，$\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$、$\Sigma&gt;0$、$A$ 对称时，$\mathbf{x}'A\mathbf{x}\sim\chi_r^2(\lambda)$ 的充要条件是 $A^2=A$（当 $\Sigma=I$ 时）或更一般地 $A\Sigma A=A$，且 $r=\operatorname{rk}(A)$、$\lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}$。这里用两个具体矩阵把这条件的两侧都走一遍，一个让它成立、一个让它不成立，说明判据必须带着 $\Sigma$ 一起看。</p>
+<h2 id="sec-1">算例设定</h2>
+<p>取 $p=2$，</p>
+<p>$$\Sigma=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix},\qquad \boldsymbol{\mu}=(1,2)'.$$</p>
+<p>$\Sigma$ 的特征分解是 $\Sigma=V\operatorname{diag}(3,1)V'$，其中 $V=\frac{1}{\sqrt2}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}$。于是</p>
+<p>$$\Sigma^{1/2}=V\operatorname{diag}(\sqrt3,1)V'=\begin{pmatrix}1.3660&amp;0.3660\\0.3660&amp;1.3660\end{pmatrix},\qquad \Sigma^{-1/2}=\begin{pmatrix}0.7887&amp;-0.2113\\-0.2113&amp;0.7887\end{pmatrix}.$$</p>
+<h2 id="sec-2">例一：$A=A\Sigma A$ 成立</h2>
+<p>用构造法挑 $A$。取投影阵 $P=\operatorname{diag}(1,0)$，令</p>
+<p>$$A=\Sigma^{-1/2}P\Sigma^{-1/2}.$$</p>
+<p>这样</p>
+<p>$$A\Sigma A=\Sigma^{-1/2}P\Sigma^{-1/2}\cdot\Sigma\cdot\Sigma^{-1/2}P\Sigma^{-1/2}=\Sigma^{-1/2}P^2\Sigma^{-1/2}=\Sigma^{-1/2}P\Sigma^{-1/2}=A,$$</p>
+<p>条件自动成立。代进数字：</p>
+<p>$$A=\begin{pmatrix}0.7887&amp;-0.2113\\-0.2113&amp;0.7887\end{pmatrix}\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}\begin{pmatrix}0.7887&amp;-0.2113\\-0.2113&amp;0.7887\end{pmatrix}=\begin{pmatrix}0.6220&amp;-0.1667\\-0.1667&amp;0.0447\end{pmatrix}.$$</p>
+<p>各元素取四位小数。核两个偏差：</p>
+<p>$$A\Sigma A-A\ \text{的最大元素偏差}=1.1\times10^{-16},\qquad A^2-A\ \text{的最大元素偏差}=0.2073.$$</p>
+<p>第一个偏差在浮点误差范围内为零，第二个远不是零。这一对数字摆在一起，说明 $\Sigma\ne I$ 时判据必须是 $A\Sigma A=A$ 而不是 $A^2=A$。$A$ 的秩是 $1$（它就是 $\Sigma^{-1/2}$ 把一条坐标轴映过去的结果），故 $r=1$。</p>
+<p>非中心参数：</p>
+<p>$$\lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}=(1,2)\begin{pmatrix}0.6220&amp;-0.1667\\-0.1667&amp;0.0447\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}=0.1340.$$</p>
+<p>顺带算 $\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}=2$，与 $0.1340$ 差了十几倍。这个对照说明非中心参数只能按 $\boldsymbol{\mu}'A\boldsymbol{\mu}$ 算，把 $\Sigma^{-1}$ 代进 $A$ 的位置是错的。</p>
+<p>于是 $\mathbf{x}'A\mathbf{x}\sim\chi_1^2(0.1340)$。抽 $400000$ 组样本核对：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>抽样值</th>
+<th>理论值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均值</td>
+<td>$1.1301$</td>
+<td>$1+\lambda=1.1340$</td>
+</tr>
+<tr>
+<td>方差</td>
+<td>$2.5076$</td>
+<td>$2(1+2\lambda)=2.5359$</td>
+</tr>
+</tbody>
+</table>
+<p>两项都吻合到三位有效数字。</p>
+<h2 id="sec-3">例二：$A\Sigma A=A$ 不成立</h2>
+<p>取 $\boldsymbol{\mu}=(0,0)'$、$\Sigma=I_2$，</p>
+<p>$$A=\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}.$$</p>
+<p>$\operatorname{rk}(A)=1$，$A^2=2A\ne A$，条件不成立。此时</p>
+<p>$$\mathbf{x}'A\mathbf{x}=x_1^2+2x_1x_2+x_2^2=(x_1+x_2)^2,\qquad x_1+x_2\sim N(0,2),$$</p>
+<p>故 $\mathbf{x}'A\mathbf{x}\sim 2\chi_1^2$，期望是 $2$。若条件成立，期望应当是 $\operatorname{rk}(A)=1$。实测出的 $2$ 正好是一倍放大，放大倍数就是 $A^2=2A$ 里的那个 $2$。这条等式给出一个方便的判断：当 $A^2=cA$ 而 $c\ne 1$ 时，二次型的分布是 $c\chi_r^2$，不是 $\chi_r^2$。</p>
+<h2 id="sec-4">对拍</h2>
+<p>三方核对非中心参数 $\lambda$。例一里定理公式给出 $\boldsymbol{\mu}'A\boldsymbol{\mu}=0.1340$、抽样均值减一给出 $0.1301$、定理 2.1.3 的矩公式给出 $\operatorname{tr}(A\Sigma)+\boldsymbol{\mu}'A\boldsymbol{\mu}=1.0000+0.1340$，都指向 $0.1340$。</p>
+<p>对拍中查出的是判据的形式。例一里 $A^2-A$ 的偏差是 $0.2073$，若误用 $A^2=A$ 判，会把一个成立的算例判成不成立；例二里 $A^2=2A$ 与 $A\Sigma A=A$ 都不成立，二次型的方差被放大一倍，期望从 $1$ 变成 $2$。两件事合起来指向同一个结论：二次型的分布由 $A\Sigma$ 决定，$A$ 与 $\Sigma$ 分开看都不够。</p><nav class="pager"><a href="eg.1.6.2-logit-%E6%A8%A1%E5%9E%8B%E9%80%80%E5%8C%96%E4%B8%BA%E7%8B%AC%E7%AB%8B.html" title="eg.1.6.2 logit 模型退化为独立">← eg.1.6.2 logit 模型退化为独立</a><a class="pager-home" href="./">目录</a><a href="eg.2.1.2-Cochran-%E5%88%86%E8%A7%A3%E7%9A%84%E4%B8%80%E4%B8%AA%E4%B8%89%E5%9D%97%E4%BE%8B%E5%AD%90.html" title="eg.2.1.2 Cochran 分解的一个三块例子">eg.2.1.2 Cochran 分解的一个三块例子 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

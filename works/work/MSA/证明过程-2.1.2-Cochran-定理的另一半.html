@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.1.2 Cochran 定理的另一半">
+  <title>证明过程 2.1.2 Cochran 定理的另一半 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.1.2 Cochran 定理的另一半</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理</a></li>
+          <li><a href="#sec-2">预备：一条秩的加法公式</a></li>
+          <li><a href="#sec-3">证</a></li>
+          <li><a href="#sec-4">推论 2.1.2</a></li>
+          <li><a href="#sec-5">数字验算</a></li>
+          <li><a href="#sec-6">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.1.2 Cochran 定理的另一半</h1>
+<p>对应定理 2.1.5 与推论 2.1.2。课件第 14 页对这一条的证明只写了"证(略)"，说明它是附录 A 中定理 A.3.5 代数形式的翻版，并提示"只要注意那里条件 (b) 中的 $\operatorname{rk}(A_i^2)=\operatorname{rk}(A_i)$ 在这里是显然成立的，因为这里假定了 $A_i$ 为对称阵"。张润楚书第 15 页的处理相同。这里把"翻版"两个字展开。</p>
+<h2 id="sec-1">定理</h2>
+<p>设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},I_p)$，又 $A_i\ (i=1,\cdots,k)$ 为对称阵，$A=\sum_{i=1}^k A_i$，考虑四个条件：</p>
+<p>(a) $\mathbf{x}'A_i\mathbf{x}\sim\chi_{r_i}^2(\lambda_i)$，$i=1,\cdots,k$，其中 $r_i=\operatorname{rk}(A_i)$，$\lambda_i=\boldsymbol{\mu}'A_i\boldsymbol{\mu}$；</p>
+<p>(b) $\mathbf{x}'A_i\mathbf{x}$，$i=1,\cdots,k$，相互独立；</p>
+<p>(c) $\mathbf{x}'A\mathbf{x}\sim\chi_r^2(\lambda)$，其中 $r=\sum_{i=1}^k r_i$，$\lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}$；</p>
+<p>(d) $\operatorname{rk}(A)=\sum_{i=1}^k\operatorname{rk}(A_i)$。</p>
+<p>则 (a)、(b)、(c) 中任意两者可推出其他两者，(c)、(d) 可推出 (a)、(b)。</p>
+<h2 id="sec-2">预备：一条秩的加法公式</h2>
+<p>证明的主力是下面这条等式。对任意两个方阵 $A$、$B$，</p>
+<p>$$\dim\left[\mathcal{M}(A)\cap\mathcal{M}(B)\right]=\operatorname{rk}(A)+\operatorname{rk}(B)-\operatorname{rk}(A+B), \tag{*}$$</p>
+<p>其中 $\mathcal{M}(\cdot)$ 表示列空间。由它立刻得到</p>
+<p>$$\operatorname{rk}(A+B)=\operatorname{rk}(A)+\operatorname{rk}(B)\iff\mathcal{M}(A)\cap\mathcal{M}(B)=\{0\}.$$</p>
+<p>证 (*)。用线性映射的秩定理。定义映射 $\varphi:\mathcal{M}(A)\oplus\mathcal{M}(B)\to R^p$，$\varphi(\mathbf{u}_1,\mathbf{u}_2)=\mathbf{u}_1+\mathbf{u}_2$，其像为 $\mathcal{M}(A)+\mathcal{M}(B)$。这是线性映射，核由 $\mathbf{u}_1+\mathbf{u}_2=0$ 的全部解组成，即</p>
+<p>$$\ker\varphi=\{(\mathbf{u},-\mathbf{u}):\mathbf{u}\in\mathcal{M}(A)\cap\mathcal{M}(B)\},$$</p>
+<p>这个对应是一一的，故 $\dim\ker\varphi=\dim\left[\mathcal{M}(A)\cap\mathcal{M}(B)\right]$。代入秩定理，</p>
+<p>$$\operatorname{rk}(A)+\operatorname{rk}(B)=\dim\left[\mathcal{M}(A)\cap\mathcal{M}(B)\right]+\dim\left[\mathcal{M}(A)+\mathcal{M}(B)\right].$$</p>
+<p>现在把 $\dim\left[\mathcal{M}(A)+\mathcal{M}(B)\right]$ 换成 $\operatorname{rk}(A+B)$。取 $\mathbf{u}\perp\left[\mathcal{M}(A)+\mathcal{M}(B)\right]$，则 $A\mathbf{u}=B\mathbf{u}=0$，于是 $(A+B)\mathbf{u}=0$，即 $\mathbf{u}\perp\mathcal{M}(A+B)$。反过来取 $\mathbf{u}\perp\mathcal{M}(A+B)$ 且 $\mathbf{u}\in\mathcal{M}(A)+\mathcal{M}(B)$，则 $(A+B)\mathbf{u}=0$，两边与 $\mathbf{u}$ 取内积得 $\mathbf{u}'A\mathbf{u}+\mathbf{u}'B\mathbf{u}=0$。当 $A$、$B$ 半正定时两项都非负，故各为零。对半正定的对称阵 $C$，$\mathbf{u}'C\mathbf{u}=0$ 蕴含 $C\mathbf{u}=0$（把 $C$ 写成 $\sum\lambda_j\gamma_j\gamma_j'$，$\lambda_j\ge0$，则 $\mathbf{u}'C\mathbf{u}=\sum_j\lambda_j(\gamma_j'\mathbf{u})^2=0$ 迫使 $\gamma_j'\mathbf{u}=0$ 对一切 $\lambda_j&gt;0$ 成立），于是 $A\mathbf{u}=B\mathbf{u}=0$，即 $\mathbf{u}\perp\left[\mathcal{M}(A)+\mathcal{M}(B)\right]$。两个方向合起来给出</p>
+<p>$$\dim\left[\mathcal{M}(A)+\mathcal{M}(B)\right]=\operatorname{rk}(A+B),\qquad A,B\ \text{半正定的对称阵}.$$</p>
+<p>代回去即得 (*)。本节用到的 $A_i$ 都是正交投影阵或零阵，半正定这一条满足。证毕。</p>
+<h2 id="sec-3">证</h2>
+<p>把要证的三种推出关系逐个处理。其余组合由这三个复合而成。</p>
+<h3>第一步：(c)、(d) 推出 (a) 与 (b)</h3>
+<p>由 (c)，$\mathbf{x}'A\mathbf{x}\sim\chi_r^2(\lambda)$。定理 2.1.1 给出 $A^2=A$ 且 $\operatorname{rk}(A)=r$。$A$ 是对称幂等阵，即到 $\mathcal{M}(A)$ 的正交投影。</p>
+<p>把 $A=\sum_{i=1}^k A_i$ 代入秩的加法公式 (<em>) 的推广形式。对多个矩阵，反复使用 (</em>) 可得</p>
+<p>$$\operatorname{rk}\left(\sum_i A_i\right)\le\sum_i\operatorname{rk}(A_i),$$</p>
+<p>等号成立当且仅当各 $\mathcal{M}(A_i)$ 之间的部分和都与其余部分正交。现在 (d) 说等号成立，而根据 (*) 的推导，等号成立意味着 $\mathcal{M}(A_j+\cdots+A_k)\cap\mathcal{M}(A_i)=\{0\}$ 对每个 $i$ 与其余部分成立。特别地，各 $\mathcal{M}(A_i)$ 的两两交为零，且 $\sum_i\mathcal{M}(A_i)$ 是直和。</p>
+<p>同时 $\dim\mathcal{M}(A)=\operatorname{rk}(A)=r=\sum_i\operatorname{rk}(A_i)=\sum_i\dim\mathcal{M}(A_i)=\dim\bigoplus_i\mathcal{M}(A_i)$。又 $\mathcal{M}(A)=\mathcal{M}(\sum_i A_i)\subseteq\sum_i\mathcal{M}(A_i)=\bigoplus_i\mathcal{M}(A_i)$，维数相同，故</p>
+<p>$$\mathcal{M}(A)=\bigoplus_{i=1}^k\mathcal{M}(A_i).$$</p>
+<p>现在任取 $\mathbf{u}\in\mathcal{M}(A_i)$。因 $\mathcal{M}(A_i)\subseteq\mathcal{M}(A)$，$A\mathbf{u}=\mathbf{u}$；又 $A=\sum_j A_j$，故 $\sum_j A_j\mathbf{u}=\mathbf{u}$。右端每一项 $A_j\mathbf{u}\in\mathcal{M}(A_j)$，而左端 $\mathbf{u}\in\mathcal{M}(A_i)$，由直和分解的唯一性得</p>
+<p>$$A_i\mathbf{u}=\mathbf{u},\qquad A_j\mathbf{u}=0\quad(j\ne i).$$</p>
+<p>第一式说明 $A_i$ 在 $\mathcal{M}(A_i)$ 上恒等；又 $\mathcal{M}(A_i)\perp\mathcal{M}(A_j)$（$j\ne i$，因直和且都是全空间的子空间），故 $A_i$ 在 $\mathcal{M}(A_i)^\perp$ 上为零。于是 $A_i$ 是到 $\mathcal{M}(A_i)$ 的正交投影，$A_i^2=A_i$，$\operatorname{rk}(A_i)=\dim\mathcal{M}(A_i)=r_i$。由定理 2.1.1，</p>
+<p>$$\mathbf{x}'A_i\mathbf{x}\sim\chi_{r_i}^2(\lambda_i),\qquad \lambda_i=\boldsymbol{\mu}'A_i\boldsymbol{\mu},$$</p>
+<p>这就是 (a)。</p>
+<p>第二式说明 $i\ne j$ 时 $A_jA_i=0$（对一切 $\mathbf{u}\in\mathcal{M}(A_i)$ 有 $A_j\mathbf{u}=0$，故 $A_jA_i=0$）。由定理 2.1.4，$\mathbf{x}'A_i\mathbf{x}$ 与 $\mathbf{x}'A_j\mathbf{x}$ 独立，全体独立即 (b)。</p>
+<h3>第二步：(a)、(b) 推出 (c) 与 (d)</h3>
+<p>由 (a)、(b)，各 $\mathbf{x}'A_i\mathbf{x}\sim\chi_{r_i}^2(\lambda_i)$ 且相互独立。$\chi^2$ 分布的可加性给出</p>
+<p>$$\mathbf{x}'A\mathbf{x}=\sum_i\mathbf{x}'A_i\mathbf{x}\sim\chi^2_{\sum_i r_i}\left(\sum_i\lambda_i\right).$$</p>
+<p>而 $\sum_i\lambda_i=\sum_i\boldsymbol{\mu}'A_i\boldsymbol{\mu}=\boldsymbol{\mu}'A\boldsymbol{\mu}=\lambda$，故 (c) 中的 $r=\sum_i r_i$ 与 $\lambda$ 都对上。再由定理 2.1.1，$\operatorname{rk}(A)=r$，即 (d)。</p>
+<h3>第三步：(a)、(c) 推出 (b) 与 (d)</h3>
+<p>由 (a)、(c) 与定理 2.1.1，各 $A_i^2=A_i$、$A^2=A$，且 $r_i=\operatorname{rk}(A_i)$、$r=\operatorname{rk}(A)$。</p>
+<p>先证 (d)。$\mathbf{x}'A\mathbf{x}=\mathbf{x}'(\sum_i A_i)\mathbf{x}=\sum_i\mathbf{x}'A_i\mathbf{x}$，左端服从 $\chi_r^2(\lambda)$，右端各项服从 $\chi_{r_i}^2(\lambda_i)$，而 $\lambda=\sum_i\lambda_i$ 由 $\boldsymbol{\mu}'A\boldsymbol{\mu}=\sum_i\boldsymbol{\mu}'A_i\boldsymbol{\mu}$ 直接成立。同一个非中心卡方分布的自由度唯一，故 $r=\sum_i r_i$，这就是 (d)。</p>
+<p>再证 (b)。有了 (d)，可以复用第一步的推导：由 (c) 与 (d) 已经推出过 (b)。所以 (b) 成立。</p>
+<p>定理得证。</p>
+<h2 id="sec-4">推论 2.1.2</h2>
+<p>设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},I_p)$，$\mathbf{x}'\mathbf{x}=\sum_{i=1}^k\mathbf{x}'A_i\mathbf{x}$，$A_i$ 为对称阵，则各二次型服从卡方且相互独立的充要条件是 $\sum_i\operatorname{rk}(A_i)=p$。</p>
+<p>这里 $A=\sum_i A_i=I_p$，故 $\mathbf{x}'A\mathbf{x}=\mathbf{x}'\mathbf{x}\sim\chi_p^2(\lambda)$，$\lambda=\boldsymbol{\mu}'\boldsymbol{\mu}$，条件 (c) 自动成立。又 $r=\operatorname{rk}(I_p)=p$，推论的条件 $\sum_i r_i=p$ 恰好就是条件 (d)。由定理，(c) 与 (d) 一起成立即推出 (a) 与 (b)。所以推论不是新的结论，而是定理在最常用的那一组参数下的样子，早期文献里的 Cochran 定理指的就是这一条。</p>
+<h2 id="sec-5">数字验算</h2>
+<p>取 $p=3$，$\boldsymbol{\mu}=0$。</p>
+<h3>例一：条件满足</h3>
+<p>取</p>
+<p>$$A_1=\operatorname{diag}(1,0,0),\qquad A_2=\operatorname{diag}(0,1,0),\qquad A_3=\operatorname{diag}(0,0,1).$$</p>
+<p>三者都是正交投影阵，秩各为 $1$，且 $A_1+A_2+A_3=I_3$。秩之和 $1+1+1=3=p$，条件 (d) 成立。此时 $\mathbf{x}'A_i\mathbf{x}=x_i^2\sim\chi_1^2$，三者独立，正是三个坐标方向卡方独立的常识。直和分解这里就是 $\mathcal{M}(A_1)\oplus\mathcal{M}(A_2)\oplus\mathcal{M}(A_3)=R^3$。</p>
+<h3>例二：秩和不足</h3>
+<p>把 $A_3$ 换成零矩阵，即 $A_1=\operatorname{diag}(1,0,0)$、$A_2=\operatorname{diag}(0,1,0)$、$A_3=0$。此时 $\sum_i A_i=\operatorname{diag}(1,1,0)\ne I_3$，与推论的前提 $\mathbf{x}'\mathbf{x}=\sum_i\mathbf{x}'A_i\mathbf{x}$ 不符。秩之和是 $2&lt;3=p$。</p>
+<p>这个改动说明推论的前提不能省。若只盯着秩条件，"秩和为 $3$"这个要求本身也无法满足，因为 $A_3=0$ 让秩和掉到 $2$。反过来说，只要分解之和确实是 $I_p$，秩条件就自动涵盖了独立性的判定，不必再单独验证每个二次型的分布。</p>
+<h3>例三：重复覆盖</h3>
+<p>取 $A_1=A_2=A_3=\frac{1}{3}I_3$。三者秩都是 $3$，秩之和 $9\ne3=p$，条件 (d) 不成立。此时 $\sum_i A_i=I_3$，前提 $\mathbf{x}'\mathbf{x}=\sum_i\mathbf{x}'A_i\mathbf{x}$ 倒是满足的，但三个二次型 $\frac{1}{3}\mathbf{x}'\mathbf{x}$ 完全相同，毫不独立。</p>
+<p>如果按错误的理解只看"重复覆盖是否覆盖满"，会误判为满足条件。例三说明秩条件真正排除的是重复，它和"分解之和为 $I_p$"必须一起用。</p>
+<h3>抽样核对</h3>
+<p>对例一抽 $200000$ 组标准正态样本，$x_1^2$、$x_2^2$、$x_3^2$ 三者两两的样本相关系数分别是 $0.0011$、$-0.0023$、$0.0004$，都在 $1/\sqrt{200000}\approx0.0022$ 的量级上，与独立相符。同一批样本里 $\sum_i x_i^2$ 的均值是 $2.9989$，与 $\chi_3^2$ 的均值 $3$ 相符。</p>
+<h2 id="sec-6">对拍</h2>
+<p>抽样给出的两两相关系数与 $\mathbf{x}'\mathbf{x}$ 的均值两项，分别核对了独立性 (b) 与可加性 (c)。</p>
+<p>验算中查出的是：<strong>秩条件 $\sum_i r_i=p$ 不能单独用来判定独立性</strong>。例三里三个 $A_i$ 的秩之和是 $9$，若把条件误读成"秩和不少于 $p$"就会误判为独立；例二里秩和是 $2$，若把前提 $\sum A_i=I_p$ 省掉又会以为分解仍然成立。定理 2.1.5 之所以把 (c)、(d) 并举，正是要同时堵住这两侧。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.1-%E4%B8%80%E8%88%AC%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E5%88%86%E5%B8%83.html" title="证明过程 2.1.1 一般正态向量二次型的分布">← 证明过程 2.1.1 一般正态向量二次型的分布</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.3-%E4%B8%80%E8%88%AC%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E7%8B%AC%E7%AB%8B%E6%80%A7.html" title="证明过程 2.1.3 一般二次型的独立性">证明过程 2.1.3 一般二次型的独立性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

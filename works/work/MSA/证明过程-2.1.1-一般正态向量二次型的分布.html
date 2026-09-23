@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.1.1 一般正态向量二次型的分布">
+  <title>证明过程 2.1.1 一般正态向量二次型的分布 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.1.1 一般正态向量二次型的分布</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理</a></li>
+          <li><a href="#sec-2">证</a></li>
+          <li><a href="#sec-3">数字验算</a></li>
+          <li><a href="#sec-4">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.1.1 一般正态向量二次型的分布</h1>
+<p>对应定理 2.1.2。课件第 7 页把它标作"留作练习（习题 2.1）"，只给了一句提示：用非中心 $\chi_r^2(\lambda)$ 分布的特征函数，做法与定理 2.1.1 类似。张润楚书第 9 页同样留作练习。这里把提示展开成完整推导。</p>
+<h2 id="sec-1">定理</h2>
+<p>设 $\mathbf{x}\sim N_p(\boldsymbol{\mu},\Sigma)$，$\Sigma&gt;0$，$A$ 为对称阵，则</p>
+<p>$$\mathbf{x}'A\mathbf{x}\sim\chi_r^2(\lambda)\iff A=A\Sigma A,\ r=\operatorname{rk}(A)\ \text{并且}\ \lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}.$$</p>
+<h2 id="sec-2">证</h2>
+<h3>第一步：把 $\Sigma$ 消掉</h3>
+<p>$\Sigma$ 正定，故有平方根 $\Sigma^{1/2}$ 与 $\Sigma^{-1/2}$，两者都是对称阵，且 $\Sigma^{1/2}\Sigma^{-1/2}=I_p$。令</p>
+<p>$$\mathbf{z}=\Sigma^{-1/2}\mathbf{x},$$</p>
+<p>则</p>
+<p>$$\mathbf{z}\sim N_p(\Sigma^{-1/2}\boldsymbol{\mu},\,I_p).$$</p>
+<p>把二次型写成 $\mathbf{z}$ 的：</p>
+<p>$$\mathbf{x}'A\mathbf{x}=(\Sigma^{1/2}\mathbf{z})'A(\Sigma^{1/2}\mathbf{z})=\mathbf{z}'(\Sigma^{1/2}A\Sigma^{1/2})\mathbf{z}.$$</p>
+<p>记 $B=\Sigma^{1/2}A\Sigma^{1/2}$。这个 $B$ 是对称阵，因为 $A$ 对称、$\Sigma^{1/2}$ 对称，转置回来就是自己。于是问题化为：标准正态向量 $\mathbf{z}\sim N_p(\tilde{\boldsymbol{\mu}},I_p)$ 的二次型 $\mathbf{z}'B\mathbf{z}$ 什么时候服从 $\chi_r^2(\lambda)$，其中 $\tilde{\boldsymbol{\mu}}=\Sigma^{-1/2}\boldsymbol{\mu}$。</p>
+<h3>第二步：算特征函数</h3>
+<p>由谱分解 $B=\Gamma\Lambda\Gamma'$，$\Gamma$ 为正交阵，$\Lambda=\operatorname{diag}\{\lambda_1,\cdots,\lambda_r,0,\cdots,0\}$，$\lambda_1,\cdots,\lambda_r$ 为非零特征值，$r=\operatorname{rk}(B)=\operatorname{rk}(A)$（合同变换不改变秩）。令 $\mathbf{w}=\Gamma'\mathbf{z}$，则</p>
+<p>$$\mathbf{w}\sim N_p(\Gamma'\tilde{\boldsymbol{\mu}},I_p),\qquad \mathbf{z}'B\mathbf{z}=\mathbf{w}'\Lambda\mathbf{w}=\sum_{j=1}^r\lambda_j w_j^2.$$</p>
+<p>其中 $w_j$ 相互独立，$w_j\sim N(\nu_j,1)$，$\nu_j$ 为 $\Gamma'\tilde{\boldsymbol{\mu}}$ 的第 $j$ 个分量。</p>
+<p>对单个 $w_j$，用配方算出 $w_j^2$ 的特征函数。若 $w\sim N(\nu,1)$，则</p>
+<p>$$Ee^{itw^2}=\frac{1}{\sqrt{2\pi}}\int e^{itx^2}e^{-(x-\nu)^2/2}dx=(1-2it)^{-1/2}\exp\left\{\frac{it\nu^2}{1-2it}\right\}.$$</p>
+<p>这个积分可以把 $itx^2$ 并进指数里的二次项，再用一次高斯积分得到。有了它，</p>
+<p>$$\phi_{\mathbf{z}'B\mathbf{z}}(t)=\prod_{j=1}^r(1-2it\lambda_j)^{-1/2}\exp\left\{\frac{it\lambda_j\nu_j^2}{1-2it\lambda_j}\right\}.$$</p>
+<h3>第三步：与 $\chi_r^2(\lambda)$ 的特征函数比较</h3>
+<p>非中心 $\chi_r^2(\lambda)$ 的特征函数是</p>
+<p>$$(1-2it)^{-r/2}\exp\left\{\frac{it\lambda}{1-2it}\right\}.$$</p>
+<p>要让两者相等，先看 $(1-2it\lambda_j)^{-1/2}$ 这一组因子。它们是 $t$ 的有理函数，根分别落在 $t=1/(2i\lambda_j)$ 处。而右边是 $(1-2it)^{-r/2}$，只在 $t=1/(2i)$ 处有 $r$ 重根。两侧作为 $t$ 的多项式（在允许的区域内）恒等，就必须根的位置与重数都对上，于是 $r$ 个 $\lambda_j$ 全部等于 $1$。这一点与定理 2.1.1 的系数比较是同一个道理。</p>
+<p>取 $\lambda_1=\cdots=\lambda_r=1$ 后，左边变成 $(1-2it)^{-r/2}\exp\left\{\frac{it\sum_{j=1}^r\nu_j^2}{1-2it}\right\}$，与右边比较指数部分得到 $\lambda=\sum_{j=1}^r\nu_j^2=\|\Gamma'\tilde{\boldsymbol{\mu}}\|^2=\|\tilde{\boldsymbol{\mu}}\|^2=\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}$。</p>
+<h3>第四步：把条件翻译回去</h3>
+<p>上面得到的是 $B^2=B$ 且 $\lambda=\tilde{\boldsymbol{\mu}}'\tilde{\boldsymbol{\mu}}$。但定理要的是 $A=A\Sigma A$ 与 $\lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}$，还要说明两者等价。</p>
+<p>先看 $B^2=B$ 与 $A\Sigma A=A$。由 $B=\Sigma^{1/2}A\Sigma^{1/2}$ 有</p>
+<p>$$B^2=\Sigma^{1/2}A\Sigma^{1/2}\Sigma^{1/2}A\Sigma^{1/2}=\Sigma^{1/2}A\Sigma A\Sigma^{1/2}.$$</p>
+<p>$\Sigma^{1/2}$ 非异，所以 $B^2=B$ 当且仅当 $\Sigma^{1/2}A\Sigma A\Sigma^{1/2}=\Sigma^{1/2}A\Sigma^{1/2}$，两边左乘 $\Sigma^{-1/2}$、右乘 $\Sigma^{-1/2}$ 即得 $A\Sigma A=A$。两个条件等价。</p>
+<p>再看非中心参数。第三步给出的是 $\lambda=\sum_{j=1}^r\nu_j^2$，定理要的是 $\lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}$，两者相等这件事要单独推一下。</p>
+<p>$\nu=\Gamma'\tilde{\boldsymbol{\mu}}=\Gamma'\Sigma^{-1/2}\boldsymbol{\mu}$，于是</p>
+<p>$$\sum_{j=1}^r\nu_j^2=\nu'\Lambda\nu=\boldsymbol{\mu}'\Sigma^{-1/2}\Gamma\Lambda\Gamma'\Sigma^{-1/2}\boldsymbol{\mu}=\boldsymbol{\mu}'\Sigma^{-1/2}B\Sigma^{-1/2}\boldsymbol{\mu}.$$</p>
+<p>第二步把 $\nu$ 代进去，第三步用了 $B=\Gamma\Lambda\Gamma'$。现在要的是 $\Sigma^{-1/2}B\Sigma^{-1/2}=A$，也就是把 $B$ 的定义 $B=\Sigma^{1/2}A\Sigma^{1/2}$ 反过来验证：</p>
+<p>$$\Sigma^{-1/2}B\Sigma^{-1/2}=\Sigma^{-1/2}\Sigma^{1/2}A\Sigma^{1/2}\Sigma^{-1/2}=A.$$</p>
+<p>等式直接成立，不需要额外条件。所以 $\sum_{j=1}^r\nu_j^2=\boldsymbol{\mu}'A\boldsymbol{\mu}$。</p>
+<p>这里要提醒一句，免得走弯路。$\boldsymbol{\mu}'A\boldsymbol{\mu}$ 与 $\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}$ 一般不相等，即使条件 $A\Sigma A=A$ 成立也不相等。取 $\Sigma=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}$、$A$ 取第 $j$ 个特征方向上的投影经 $\Sigma^{-1/2}$ 变换后的结果、$\boldsymbol{\mu}=(1,2)'$，前者约为 $0.134$，后者是 $2$，差了十几倍。相等只在 $A\Sigma$ 为到整个空间的投影（即 $A=\Sigma^{-1}$）这种特殊情形下才发生。所以推导时不能把 $\Sigma^{-1}$ 代进 $A$ 的位置。</p>
+<p>定理得证。</p>
+<h2 id="sec-3">数字验算</h2>
+<h3>例一：一个满足 $A\Sigma A=A$ 但 $A^2\ne A$ 的算例</h3>
+<p>取</p>
+<p>$$\Sigma=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix},\qquad \boldsymbol{\mu}=(1,2)'.$$</p>
+<p>挑 $A$ 用构造法：先取投影阵 $P=\operatorname{diag}(1,0)$，再令 $A=\Sigma^{-1/2}P\Sigma^{-1/2}$。这样</p>
+<p>$$A\Sigma A=\Sigma^{-1/2}P\Sigma^{-1/2}\cdot\Sigma\cdot\Sigma^{-1/2}P\Sigma^{-1/2}=\Sigma^{-1/2}P^2\Sigma^{-1/2}=\Sigma^{-1/2}P\Sigma^{-1/2}=A,$$</p>
+<p>条件自动成立。$\Sigma$ 的特征分解是 $\Sigma=V\operatorname{diag}(3,1)V'$，其中 $V=\frac{1}{\sqrt2}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}$，故 $\Sigma^{-1/2}=V\operatorname{diag}(1/\sqrt3,1)V'$。代进去算得</p>
+<p>$$A=\begin{pmatrix}0.6220&amp;-0.1667\\-0.1667&amp;0.0447\end{pmatrix},$$</p>
+<p>各元素取四位小数。这个 $A$ 满足 $A\Sigma A-A$ 的最大元素偏差是 $1.1\times10^{-16}$，在浮点误差范围内为零；而 $A^2-A$ 的最大元素偏差是 $0.2073$，远远不是零。这两个数摆在一起，说明 $\Sigma\ne I$ 时判据必须用 $A\Sigma A=A$，用 $A^2=A$ 会把它误判为不成立。</p>
+<p>$\operatorname{rk}(A)=1$，所以自由度是 $1$。非中心参数</p>
+<p>$$\lambda=\boldsymbol{\mu}'A\boldsymbol{\mu}=0.1340.$$</p>
+<p>顺带算一下 $\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}=2$，与 $0.1340$ 差了十几倍。这个对照说明非中心参数只能按 <strong>$\boldsymbol{\mu}'A\boldsymbol{\mu}$</strong> 算，把 $\Sigma^{-1}$ 代进 $A$ 的位置是错的。</p>
+<p>于是 $\mathbf{x}'A\mathbf{x}\sim\chi_1^2(0.1340)$。抽 $400000$ 组样本核对：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>抽样值</th>
+<th>理论值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均值</td>
+<td>$1.1320$</td>
+<td>$1+\lambda=1.1340$</td>
+</tr>
+<tr>
+<td>方差</td>
+<td>$2.5284$</td>
+<td>$2(1+2\lambda)=2.5359$</td>
+</tr>
+</tbody>
+</table>
+<p>两项都吻合到三位有效数字。理论值可以用定理 2.1.3 独立算一遍作为第三方核对：$\operatorname{tr}(A\Sigma)=1.0000$，加上 $\boldsymbol{\mu}'A\boldsymbol{\mu}=0.1340$ 得均值 $1.1340$；$2\operatorname{tr}(A\Sigma)^2+4\boldsymbol{\mu}'A\Sigma A\boldsymbol{\mu}=2.5359$，与上面一致。</p>
+<h3>例二：条件不成立</h3>
+<p>取 $\boldsymbol{\mu}=(0,0)'$，$\Sigma=I_2$，$A=\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}$。$\operatorname{rk}(A)=1$，$A^2=2A\ne A$，条件不成立。此时</p>
+<p>$$\mathbf{x}'A\mathbf{x}=(x_1+x_2)^2,\qquad x_1+x_2\sim N(0,2),$$</p>
+<p>故 $\mathbf{x}'A\mathbf{x}\sim2\chi_1^2$，期望是 $2$。若条件成立，期望应当是 $\operatorname{rk}(A)=1$。实测出的 $2$ 正好是一倍放大，放大倍数就是 $A^2=2A$ 里的那个 $2$。这条等式给出一个方便的判断：当 $A^2=cA$ 而 $c\ne1$ 时，二次型的分布是 $c\chi_r^2$，不是 $\chi_r^2$。</p>
+<h3>例三：非中心参数的谱分解复核</h3>
+<p>回到例一，用第三步的谱分解验一遍 $\lambda$。化简后的矩阵是 $B=\Sigma^{1/2}A\Sigma^{1/2}$，在本例中恰好就是 $P$ 本身，它的特征值是 $0$ 与 $1$，非零特征值只有一个，与 $r=1$ 相符。按 $B$ 的特征方向算 $\nu=\Gamma'\tilde{\boldsymbol{\mu}}$ 得 $(-1.3660,-0.3660)'$，取非零特征值对应的那一个分量取平方，得</p>
+<p>$$\sum_{j=1}^r\nu_j^2=0.1340,$$</p>
+<p>与 $\boldsymbol{\mu}'A\boldsymbol{\mu}$ 完全一致。</p>
+<p>这一步容易出岔子的地方是基底的选择。如果把 $\Gamma$ 取成 $\Sigma$ 的特征向量矩阵而不是 $B$ 的，同一个 $\tilde{\boldsymbol{\mu}}$ 会给出 $\nu=(0.7071,1.2247)'$，前一个分量的平方是 $0.5000$，与 $\lambda$ 差出近四倍。$\Gamma$ 必须是化简后那个矩阵 $B$ 的特征向量矩阵，这一点在推导里由 $B=\Gamma\Lambda\Gamma'$ 已经写定。</p>
+<h2 id="sec-4">对拍</h2>
+<p>三方核对的是非中心参数 $\lambda$：定理公式 $\boldsymbol{\mu}'A\boldsymbol{\mu}=0.1340$、抽样均值减一 $0.1320$、定理 2.1.3 的矩公式 $0.1340$。三者一致。</p>
+<p>对拍中查出的两件事。第一件是判据在 $\Sigma\ne I$ 时必须是 $A\Sigma A=A$，例一里 $A^2-A$ 的偏差是 $0.2073$，若用 $A^2=A$ 判就会把成立的算例判成不成立。第二件是非中心参数不能写成 $\boldsymbol{\mu}'\Sigma^{-1}\boldsymbol{\mu}$，例一里两者的比是 $0.1340$ 对 $2$，相差一个 $\Sigma$ 的作用。这两件事都指向同一个结论：二次型的分布由 $A$ 与 $\Sigma$ 的乘积 $A\Sigma$ 决定，$A$ 与 $\Sigma$ 分开看都不够。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.4.1-%E6%AD%A3%E6%80%81%E6%A0%B7%E6%9C%AC%E9%98%B5%E7%BA%BF%E6%80%A7%E5%8F%98%E6%8D%A2%E7%9A%84%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6.html" title="证明过程 1.4.1 正态样本阵线性变换的充要条件">← 证明过程 1.4.1 正态样本阵线性变换的充要条件</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-Cochran-%E5%AE%9A%E7%90%86%E7%9A%84%E5%8F%A6%E4%B8%80%E5%8D%8A.html" title="证明过程 2.1.2 Cochran 定理的另一半">证明过程 2.1.2 Cochran 定理的另一半 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

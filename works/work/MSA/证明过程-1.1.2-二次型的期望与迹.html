@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.1.1 二次型的期望与迹">
-  <title>证明过程 1.1.1 二次型的期望与迹 · Lantern 的多元统计分析笔记</title>
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.1.2 二次型的期望与迹">
+  <title>证明过程 1.1.2 二次型的期望与迹 · Lantern 的多元统计分析笔记</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <link rel="stylesheet" href="../../../styles.css?v=5">
   <link rel="stylesheet" href="assets/notes.css">
@@ -15,7 +15,7 @@
 <canvas id="starfield"></canvas>
   <div class="page-wrap notes-page">
     <div class="page-header">
-      <h1>证明过程 1.1.1 二次型的期望与迹</h1>
+      <h1>证明过程 1.1.2 二次型的期望与迹</h1>
       <div class="header-links">
         <a class="back" href="./">← 返回目录</a>
         <a class="back" href="../../../../">主页</a>
@@ -30,7 +30,7 @@
           <li><a href="#sec-3">几点说明</a></li>
   </ol>
 </nav>
-<h1>证明过程 1.1.1 二次型的期望与迹</h1>
+<h1>证明过程 1.1.2 二次型的期望与迹</h1>
 <p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里协差阵性质 (9) 的推导，即课件第 16 页最后一行</p>
 <p>$$E(\mathbf{x}'A\mathbf{x})=\mathrm{tr}A\Sigma+\boldsymbol{\mu}'A\boldsymbol{\mu}. \tag{1}$$</p>
 <p>这个式子把二次型的期望拆成两块，一块来自均值的贡献，一块来自散布的贡献。后面凡是遇到残差平方和、正交投影下的分解、以及 $T^2$ 统计量的期望，用的都是这一条。课件把它与另外八条并排列出，没有给证明，这里把每一步补齐。</p>
@@ -72,7 +72,7 @@
 <p>于是散布项的贡献是 $\Sigma$ 各个特征值按权重 $(\Phi'A\Phi)_{ii}$ 的加权和。取 $A=I$ 时权重全为 $1$，退回 $\mathrm{tr}\Sigma$，与总变差的定义接上。</p>
 <blockquote>
 <p>这份推导与根目录原有的 <code>多元统计分析.md</code> 讲的是同一件事。那一份把交叉项的两条都并进了同一行，也提到了用迹的轮换性质，只是没有交代 $A$ 不必对称这一点，末尾关于 $\Sigma=\Phi\Lambda\Phi'$ 的引子也没有展开。上面 (10) 与 (11) 两段是为了补这两处而加的。</p>
-</blockquote><nav class="pager"><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html" title="第 1 章 随机向量和多元正态分布">← 第 1 章 随机向量和多元正态分布</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html" title="证明过程 1.1.2 独立性充要条件的验证">证明过程 1.1.2 独立性充要条件的验证 →</a></nav>
+</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.1-%E7%8B%AC%E7%AB%8B%E6%80%A7%E5%85%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%AA%8C%E8%AF%81.html" title="证明过程 1.1.1 独立性充要条件的验证">← 证明过程 1.1.1 独立性充要条件的验证</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.1-%E7%BA%BF%E6%80%A7%E7%BB%84%E5%90%88%E7%9A%84%E4%B8%80%E5%85%83%E6%AD%A3%E6%80%81%E6%80%A7.html" title="证明过程 1.2.1 线性组合的一元正态性">证明过程 1.2.1 线性组合的一元正态性 →</a></nav>
     </article>
     <section class="backlinks">
       <h2>被引用</h2>

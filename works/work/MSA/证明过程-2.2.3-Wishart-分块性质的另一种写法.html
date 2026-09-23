@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.2.3 Wishart 分块性质的另一种写法">
+  <title>证明过程 2.2.3 Wishart 分块性质的另一种写法 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.2.3 Wishart 分块性质的另一种写法</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理</a></li>
+          <li><a href="#sec-2">恒等式 $(\mathbf{M}^{22})^{-1}=\mathbf{M}_{2\cdot1}$</a></li>
+          <li><a href="#sec-3">公式 (2.2.4)</a></li>
+          <li><a href="#sec-4">数字验算</a></li>
+          <li><a href="#sec-5">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.2.3 Wishart 分块性质的另一种写法</h1>
+<p>对应推论 2.2.5 与公式 (2.2.4)。课件第 34 页给出定理 2.2.10 的三条分块结论之后就翻过去了，推论 2.2.5 这一条课件上没有，张润楚书第 27 页有它。(2.2.4) 也只在张润楚书第 27 页出现，它是定理 2.2.11 证明途中用到的一行，课件第 35 页把这个编号漏掉了。我们在这里把推论 2.2.5 从定理 2.2.10 翻写过来，并把 (2.2.4) 那一步的来路讲清楚。</p>
+<p>定理 2.2.10 的证明已在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.1-%E7%9F%A9%E9%98%B5%E5%BD%A2%E5%BC%8F%E7%9A%84-Cochran-%E5%AE%9A%E7%90%86.html">证明过程 2.2.1 矩阵形式的 Cochran 定理</a> 之外的正文里写过，本 vault 的正文也完整展开了它。这一份要做的事情只有一件：把 $\mathbf{M}_{2\cdot1}$ 换成 $(\mathbf{M}^{22})^{-1}$ 这一个恒等式建立起来，然后看定理 2.2.10 的两条结论在换过记号之后长什么样。恒等式本身是分块求逆公式的比对，代数上很短；费事的地方是记号的次序，下面会反复提醒。</p>
+<h2 id="sec-1">定理</h2>
+<p>定理 2.2.10 设 $\mathbf{M}\sim W_p(m,\Sigma)$，$m\ge p$，$\Sigma&gt;0$，分块</p>
+<p>$$\mathbf{M}=\begin{pmatrix}\mathbf{M}_{11}&amp;\mathbf{M}_{12}\\ \mathbf{M}_{21}&amp;\mathbf{M}_{22}\end{pmatrix},\qquad \Sigma=\begin{pmatrix}\Sigma_{11}&amp;\Sigma_{12}\\ \Sigma_{21}&amp;\Sigma_{22}\end{pmatrix},$$</p>
+<p>其中 $\mathbf{M}_{11}$ 为 $a\times a$ 阶、$\mathbf{M}_{22}$ 为 $b\times b$ 阶、$a+b=p$，记</p>
+<p>$$\mathbf{M}_{2\cdot1}=\mathbf{M}_{22}-\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12},\qquad \Sigma_{2\cdot1}=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12},$$</p>
+<p>则</p>
+<p>(a) $\mathbf{M}_{2\cdot1}\sim W_b(m-a,\Sigma_{2\cdot1})$ 且与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立；</p>
+<p>(b) 若 $\Sigma_{12}=0$，则 $\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}\sim W_b(a,\Sigma_{22})$ 且与 $\mathbf{M}_{11}$、$\mathbf{M}_{2\cdot1}$ 三者独立。</p>
+<p>推论 2.2.5 假设同定理 2.2.10，有</p>
+<p>(a) $(\mathbf{M}^{22})^{-1}\sim W_b(m-a,(\Sigma^{22})^{-1})$，且与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立；</p>
+<p>(b) 如果 $\Sigma_{12}=0$，则 $\mathbf{M}_{22}-(\mathbf{M}^{22})^{-1}\sim W_b(a,\Sigma_{22})$，且 $\mathbf{M}_{11}$、$(\mathbf{M}^{22})^{-1}$、$\mathbf{M}_{22}-(\mathbf{M}^{22})^{-1}$ 三者相互独立。</p>
+<p>记号上 $\mathbf{M}^{22}$ 指的是 $\mathbf{M}^{-1}$ 的右下 $b\times b$ 块，$\Sigma^{22}$ 指的是 $\Sigma^{-1}$ 的右下 $b\times b$ 块。这个上标记法与下标分块是两套不同的东西，$\mathbf{M}^{22}$ 不是 $(\mathbf{M}_{22})^{-1}$，$\Sigma^{22}$ 也不是 $(\Sigma_{22})^{-1}$。</p>
+<hr>
+<h2 id="sec-2">恒等式 $(\mathbf{M}^{22})^{-1}=\mathbf{M}_{2\cdot1}$</h2>
+<p>把分块求逆公式写出来。对对称正定的分块矩阵</p>
+<p>$$A=\begin{pmatrix}A_{11}&amp;A_{12}\\ A_{21}&amp;A_{22}\end{pmatrix},$$</p>
+<p>设 $A_{11}$ 非异，则</p>
+<p>$$A^{-1}=\begin{pmatrix}A^{11}&amp;A^{12}\\ A^{21}&amp;A^{22}\end{pmatrix},\qquad A^{22}=\left(A_{22}-A_{21}A_{11}^{-1}A_{12}\right)^{-1}.$$</p>
+<p>右下块是 Schur 补的逆，这条式子在任何一本矩阵论教材里都能查到。把它与 $\mathbf{M}_{2\cdot1}$ 的定义并排放在一起看：</p>
+<p>$$(\mathbf{M}^{22})^{-1}=\mathbf{M}_{22}-\mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12}=\mathbf{M}_{2\cdot1}. \tag{2.2.3a}$$</p>
+<p>右边那个等号只是把 $\mathbf{M}_{2\cdot1}$ 的定义抄一遍。所以这两个量是同一个矩阵，只是记法不同。$\mathbf{M}_{2\cdot1}$ 是从 $\mathbf{M}$ 自己出发算出来的 Schur 补，$(\mathbf{M}^{22})^{-1}$ 则是先取逆再翻右下块、最后再取一次逆，绕了一个圈回到原地。</p>
+<p>同样地，对 $\Sigma$ 也有</p>
+<p>$$(\Sigma^{22})^{-1}=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}=\Sigma_{2\cdot1}. \tag{2.2.3b}$$</p>
+<p>$\Sigma&gt;0$ 时 $\Sigma_{11}$ 与 $\Sigma^{22}$ 都正定，两个逆都在。</p>
+<p>这两个恒等式成立的条件是 $\mathbf{M}_{11}$ 非异。$\mathbf{M}\sim W_p(m,\Sigma)$，$m\ge p$，$\mathbf{M}$ 以概率 $1$ 正定，它的主子阵 $\mathbf{M}_{11}$ 也以概率 $1$ 正定，故 $\mathbf{M}_{11}^{-1}$ 以概率 $1$ 存在。定理 2.2.10 的证明里也是这么处理的。所以恒等式在以概率 $1$ 的意义下成立，下面不再重复这个条件。</p>
+<h3>与 $\mathbf{M}_{11}$、$\mathbf{M}_{12}$ 的关系</h3>
+<p>恒等式本身只说 $(\mathbf{M}^{22})^{-1}$ 等于 $\mathbf{M}_{2\cdot1}$，没有涉及独立性，但推论 2.2.5 说的是 $(\mathbf{M}^{22})^{-1}$ 与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立。这一条要单独说一句，因为 $\mathbf{M}^{22}$ 是通过 $\mathbf{M}$ 的整体求逆得来的，看上去用到了 $\mathbf{M}$ 的所有元素，包括 $\mathbf{M}_{11}$ 与 $\mathbf{M}_{12}$，独立性并不显然。</p>
+<p>关键仍然在分块求逆公式。上面那个 $A^{22}$ 的表达式右边只出现 $A_{22}$、$A_{21}$、$A_{11}^{-1}$、$A_{12}$，不含 $A^{11}$、$A^{12}$ 里的任何东西。把它套到 $\mathbf{M}$ 上，</p>
+<p>$$\mathbf{M}^{22}=\left(\mathbf{M}_{2\cdot1}\right)^{-1},$$</p>
+<p>右端作为 $\mathbf{M}$ 各块的有理函数，只由 $\mathbf{M}_{11}$、$\mathbf{M}_{12}$、$\mathbf{M}_{21}$、$\mathbf{M}_{22}$ 组合而成。再取一次逆得 $(\mathbf{M}^{22})^{-1}=\mathbf{M}_{2\cdot1}$，同样只由这四块组合而成。所以 $\mathbf{M}_{11}$ 与 $\mathbf{M}_{12}$ 虽然出现在表达式里，$(\mathbf{M}^{22})^{-1}$ 却是它们的函数，独立性要由定理 2.2.10 (a) 提供，不能由表达式自己看出来。</p>
+<p>定理 2.2.10 (a) 说的正是 $\mathbf{M}_{2\cdot1}$ 与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立，把 (2.2.3a) 代进去就得到推论 2.2.5 (a) 的独立性部分。同理 (2.2.3b) 把 $\Sigma_{2\cdot1}$ 换成 $(\Sigma^{22})^{-1}$，分布那一句 $\mathbf{M}_{2\cdot1}\sim W_b(m-a,\Sigma_{2\cdot1})$ 就变成 $(\mathbf{M}^{22})^{-1}\sim W_b(m-a,(\Sigma^{22})^{-1})$。逐句对照，推论 2.2.5 (a) 成立。</p>
+<h3>(b) 的两条</h3>
+<p>(b) 的翻译同样只做记号替换。定理 2.2.10 (b) 里的 $\mathbf{M}_{22}-\mathbf{M}_{2\cdot1}$ 在 (2.2.3a) 之下写成</p>
+<p>$$\mathbf{M}_{22}-\mathbf{M}_{2\cdot1}=\mathbf{M}_{22}-(\mathbf{M}^{22})^{-1},$$</p>
+<p>这正是推论 2.2.5 (b) 里的那个矩阵。定理 2.2.10 (b) 说它服从 $W_b(a,\Sigma_{22})$，且与 $\mathbf{M}_{11}$、$\mathbf{M}_{2\cdot1}$ 三者独立，换成 $(\mathbf{M}^{22})^{-1}$ 就是与 $\mathbf{M}_{11}$、$(\mathbf{M}^{22})^{-1}$ 三者独立。条件 $\Sigma_{12}=0$ 原样保留。</p>
+<p>推论 2.2.5 证毕。</p>
+<p>有一条细节值得停一下。定理 2.2.10 (b) 的假设是 $\Sigma_{12}=0$，这个条件只用在一处：让 $\mathbf{X}_1$ 与 $\mathbf{X}_2$ 两块独立，从而 $\Sigma_{2\cdot1}=\Sigma_{22}$。换成推论 2.2.5 的记法之后，这个条件仍然必须保留，因为 (b) 里的 $\mathbf{M}_{22}-(\mathbf{M}^{22})^{-1}$ 服从的 $W_b(a,\Sigma_{22})$ 用的是 $\Sigma_{22}$ 而不是 $\Sigma_{2\cdot1}$。$\Sigma_{12}\ne0$ 时 Schur 补 $\Sigma_{2\cdot1}$ 与 $\Sigma_{22}$ 不等，两部分的分法就变了。</p>
+<h2 id="sec-3">公式 (2.2.4)</h2>
+<p>(2.2.4) 是推论 2.2.5 在 $a=p-1$、$b=1$ 时的一个特例，它在定理 2.2.11 的证明里被用到。取定 $a=p-1$、$b=1$，于是 $\mathbf{M}_{11}$ 是 $(p-1)$ 阶的，$\mathbf{M}_{22}$ 与 $\mathbf{M}^{22}$ 都退成标量 $m_{pp}$ 与 $m^{pp}$，其中 $m^{pp}$ 是 $\mathbf{M}^{-1}$ 的第 $(p,p)$ 个元素。推论 2.2.5 (a) 给出</p>
+<p>$$(\mathbf{m}^{pp})^{-1}\sim W_1(n-p+1,(\sigma^{pp})^{-1}). \tag{2.2.4}$$</p>
+<p>书的记法在这里用 $n$ 表示自由度，与定理 2.2.11 的假设一致。$W_1$ 是一元的 Wishart，按定义 2.2.1 它与卡方的关系是 $W_1(k,s^2)=s^2\chi_k^2$，于是 (2.2.4) 也可以写成</p>
+<p>$$(\mathbf{m}^{pp})^{-1}\sim(\sigma^{pp})^{-1}\chi_{n-p+1}^2.$$</p>
+<p>两个写法的区别只在于把标度参数 $(\sigma^{pp})^{-1}$ 提出来或留在 $W_1$ 里。</p>
+<p>这里有一处容易混的地方要说清楚。推论 2.2.5 (a) 里的 $(\Sigma^{22})^{-1}$ 指的是 $\Sigma^{-1}$ 的右下块取逆，也就是 $(\sigma^{pp})^{-1}$，而按 (2.2.3b) 它等于 $\Sigma_{2\cdot1}$ 的 $b\times b$ 形式。$b=1$ 时这三样东西是同一个数：</p>
+<p>$$(\sigma^{pp})^{-1}=\sigma_{pp}-\sigma_{p,1:p-1}\Sigma_{11}^{-1}\sigma_{1:p-1,p}=\frac{1}{\sigma^{pp}}.$$</p>
+<p>数字上验一遍就很清楚。取前面那个 $\Sigma=\begin{pmatrix}2&amp;1&amp;0.5\\1&amp;2&amp;1\\0.5&amp;1&amp;2\end{pmatrix}$，$p=3$，</p>
+<p>$$\Sigma^{-1}=\begin{pmatrix}0.666667&amp;-0.333333&amp;0\\-0.333333&amp;0.833333&amp;-0.333333\\0&amp;-0.333333&amp;0.666667\end{pmatrix},$$</p>
+<p>故 $\sigma^{33}=0.666667$，$(\sigma^{33})^{-1}=1.500000$；直接按 Schur 补算 $\sigma_{33}-\sigma_{3,1:2}\Sigma_{11}^{-1}\sigma_{1:2,3}=2-\begin{pmatrix}0.5&amp;1\end{pmatrix}\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}^{-1}\begin{pmatrix}0.5\\1\end{pmatrix}=1.500000$。两个数相等，与 (2.2.3b) 相符。</p>
+<p>教材上把 (2.2.4) 单独编一个号，是因为定理 2.2.11 (a) 的第一部分要引用它：取 $\alpha=(0,\cdots,0,1)'$ 时 $\alpha'\mathbf{M}^{-1}\alpha=m^{pp}$，于是 $\sigma^{pp}/m^{pp}=(\sigma^{pp})^{-1}/(m^{pp})^{-1}\sim\chi_{n-p+1}^2$。后面的一般 $\alpha$ 靠一个非异阵 $A$ 把 $\alpha$ 放到最后一列再套这一步。这两步在正文里已经写过，这里不重复。</p>
+<hr>
+<h2 id="sec-4">数字验算</h2>
+<p>取 $p=3$、$a=2$、$b=1$、</p>
+<p>$$\Sigma=\begin{pmatrix}2&amp;1&amp;0.5\\1&amp;2&amp;1\\0.5&amp;1&amp;2\end{pmatrix},\qquad m=8,$$</p>
+<p>抽 $400000$ 组 $\mathbf{M}=\mathbf{X}'\mathbf{X}$，其中 $\mathbf{X}$ 为 $8\times3$ 的数据阵、各行独立地服从 $N_3(0,\Sigma)$。先核对 $\mathbf{M}$ 本身，抽样均值是</p>
+<p>$$\begin{pmatrix}16.015861&amp;8.009130&amp;3.996977\\8.009130&amp;16.023758&amp;8.011941\\3.996977&amp;8.011941&amp;16.000938\end{pmatrix},$$</p>
+<p>与理论值 $m\Sigma=\begin{pmatrix}16&amp;8&amp;4\\8&amp;16&amp;8\\4&amp;8&amp;16\end{pmatrix}$ 逐元素吻合。</p>
+<h3>一：恒等式</h3>
+<p>对每组样本先算 $\mathbf{M}^{-1}$，取它的 $(3,3)$ 元得 $\mathbf{M}^{22}=m^{33}$；再按 Schur 补算 $\mathbf{M}_{2\cdot1}=m_{33}-\mathbf{m}_{3,1:2}\mathbf{M}_{11}^{-1}\mathbf{m}_{1:2,3}$。两组数逐个比对：</p>
+<p>$$\left|\mathbf{M}^{22}\cdot\mathbf{M}_{2\cdot1}-1\right|_{\max}=1.9\times10^{-13},\qquad \left|\frac{1}{\mathbf{M}^{22}}-\mathbf{M}_{2\cdot1}\right|_{\max}=2.8\times10^{-13}.$$</p>
+<p>两个偏差都在浮点误差量级，恒等式 $(\mathbf{M}^{22})^{-1}=\mathbf{M}_{2\cdot1}$ 成立。顺带看到 $\mathbf{M}^{22}$ 的抽样均值是 $0.166696$，而 $\mathbf{M}_{2\cdot1}$ 的抽样均值是 $8.995526$，两者相差五十倍，正好互为倒数。这一对数字提醒记号不能混：$\mathbf{M}^{22}$ 是 $\mathbf{M}^{-1}$ 的右下块，$(\mathbf{M}^{22})^{-1}$ 才是与 $\mathbf{M}_{2\cdot1}$ 相等的那个。</p>
+<h3>二：分布与期望</h3>
+<p>推论 2.2.5 (a) 说 $(\mathbf{M}^{22})^{-1}\sim W_1(m-a,(\Sigma^{22})^{-1})$。按 $W_1(k,s)=s\chi_k^2$ 与 $\chi_k^2$ 的均值 $k$ 得</p>
+<p>$$E\left[(\mathbf{M}^{22})^{-1}\right]=(m-a)(\sigma^{33})^{-1}.$$</p>
+<p>本例中 $m-a=6$、$(\sigma^{33})^{-1}=1.500000$，理论期望是 $9.000000$。抽样得到 $(\mathbf{M}^{22})^{-1}$ 的均值 $8.995526$，偏差 $-0.004474$，在抽样误差以内。</p>
+<p>方差也对了一遍。$W_1(k,s)$ 的方差是 $2ks^2$，理论值 $2\cdot6\cdot1.500000^2=27.000000$，抽样方差 $26.973187$。因为 $(\mathbf{M}^{22})^{-1}$ 与 $\mathbf{M}_{2\cdot1}$ 是同一个量，这两个数同时也是 $\mathbf{M}_{2\cdot1}$ 的均值与方差，与定理 2.2.10 (a) 里 $\mathbf{M}_{2\cdot1}\sim W_1(6,1.5)$ 的均值 $6\times1.5=9$、方差 $2\times6\times1.5^2=27$ 是同一组数。</p>
+<h3>三：独立性</h3>
+<p>独立性方面，$(\mathbf{M}^{22})^{-1}$ 与 $\mathbf{M}_{11}$ 的 $(1,1)$ 元、$\mathbf{M}_{12}$ 的第一个元的样本相关系数分别是</p>
+<p>$$-0.00031,\qquad +0.00171,$$</p>
+<p>都落在 $1/\sqrt{400000}=0.0016$ 的量级上。作为对照，$\mathbf{M}_{11}$ 的 $(1,1)$ 元与 $\mathbf{M}_{12}$ 的第一个元之间本来就不独立，样本相关系数是 $+0.34175$，远离零。这一对数字说明上面对独立性做的核对是有分辨力的：同一个抽样里，该相关的量与不该相关的量给出了完全不同的结果。</p>
+<h2 id="sec-5">对拍</h2>
+<p>对拍走的是 $\Sigma$ 那一侧的恒等式，把 (2.2.3a) 在 $(\Sigma^{22})^{-1}=\Sigma_{2\cdot1}$ 上重做一遍。数值上 $\Sigma^{-1}$ 的右下元是 $\sigma^{33}=0.666667$，它的倒数是 $1.500000$；按 Schur 补直接算 $\Sigma_{2\cdot1}$ 也是 $1.500000$。两个数完全相同，说明恒等式在总体层面与样本层面是同一件事，$(\mathbf{M}^{22})^{-1}=\mathbf{M}_{2\cdot1}$ 不是 Wishart 分布特有的巧合，而是分块求逆公式对任何非异对称阵都成立的结论。</p>
+<p>对拍里查出两件事。第一件是推论 2.2.5 并没有给出新的分布结论，它只是把定理 2.2.10 换一套记号重述一遍，换成 $\mathbf{M}^{-1}$ 的块之后，(2.2.4) 这种"某个标量的倒数服从 Wishart"的写法才写得出来，而定理 2.2.11 (a) 要用的正是这种写法。第二件是 $\mathbf{M}^{22}$ 与 $(\mathbf{M}^{22})^{-1}$ 的均值相差五十倍这件事在算例里非常显眼，$0.166696$ 对 $8.995526$。教材把 $(\mathbf{M}^{22})^{-1}$ 而不是 $\mathbf{M}^{22}$ 写进推论，是因为只有前者与 $\mathbf{M}_{2\cdot1}$ 相等、从而直接继承定理 2.2.10 的结论；$\mathbf{M}^{22}$ 本身服从的是逆 Wishart，那是另一类分布。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.2-Wishart-%E5%88%86%E5%B8%83%E7%9A%84%E7%89%B9%E5%BE%81%E5%87%BD%E6%95%B0.html" title="证明过程 2.2.2 Wishart 分布的特征函数">← 证明过程 2.2.2 Wishart 分布的特征函数</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.4-Wishart-%E5%AF%86%E5%BA%A6%E5%87%BD%E6%95%B0%E7%9A%84%E6%8E%A8%E5%AF%BC.html" title="证明过程 2.2.4 Wishart 密度函数的推导">证明过程 2.2.4 Wishart 密度函数的推导 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

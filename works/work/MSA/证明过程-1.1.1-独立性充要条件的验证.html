@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.1.2 独立性充要条件的验证">
-  <title>证明过程 1.1.2 独立性充要条件的验证 · Lantern 的多元统计分析笔记</title>
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.1.1 独立性充要条件的验证">
+  <title>证明过程 1.1.1 独立性充要条件的验证 · Lantern 的多元统计分析笔记</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <link rel="stylesheet" href="../../../styles.css?v=5">
   <link rel="stylesheet" href="assets/notes.css">
@@ -15,7 +15,7 @@
 <canvas id="starfield"></canvas>
   <div class="page-wrap notes-page">
     <div class="page-header">
-      <h1>证明过程 1.1.2 独立性充要条件的验证</h1>
+      <h1>证明过程 1.1.1 独立性充要条件的验证</h1>
       <div class="header-links">
         <a class="back" href="./">← 返回目录</a>
         <a class="back" href="../../../../">主页</a>
@@ -32,7 +32,7 @@
           <li><a href="#sec-5">一处需要当心的地方</a></li>
   </ol>
 </nav>
-<h1>证明过程 1.1.2 独立性充要条件的验证</h1>
+<h1>证明过程 1.1.1 独立性充要条件的验证</h1>
 <p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 里定理 1.1.1 的推导。课件第 11 页把结论直接写出来就用，跳过了从条件 pdf 的定义走到联合 pdf 可分解这一段。定理的陈述是，设 $\mathbf{x}=(\mathbf{x}_1',\mathbf{x}_2')'$，则 $\mathbf{x}_1$ 与 $\mathbf{x}_2$ 独立的充要条件为</p>
 <p>$$f(\mathbf{x})=f_1(\mathbf{x}_1)f_2(\mathbf{x}_2),\qquad\text{或者}\qquad F(\mathbf{x})=F_1(\mathbf{x}_1)F_2(\mathbf{x}_2). \tag{1}$$</p>
 <p>两个条件是并列的，一个落在 pdf 上，一个落在 cdf 上。下面先把 pdf 那一个的往返两个方向走完，再交代 cdf 那一个，最后说一处需要当心的地方。</p>
@@ -67,7 +67,7 @@
 <p>这样处理不会有损失。两个 pdf 若只在零测集上不同，它们诱导的概率分布完全相同，$(1/\sqrt{2\pi})e^{-x^2/2}$ 在某一个点上改成别的值，它在任何区间上的积分都不变。所以凡是拿 pdf 做的判断，只在几乎处处的意义下才有内容，验证时不必去管 $f_2$ 取零的那些点。离散情形反而更干净，取零的点上 (2) 式右端被约定为 $0$，独立性可以直接写成 $P(\mathbf{x}_1=\mathbf{x}_1^0,\mathbf{x}_2=\mathbf{x}_2^0)=P(\mathbf{x}_1=\mathbf{x}_1^0)P(\mathbf{x}_2=\mathbf{x}_2^0)$ 对一切取值成立，没有零测集的麻烦。</p>
 <blockquote>
 <p>李高荣书第 51 页的定义 3.5 把独立性直接放在 cdf 上，要求 $\mathrm{Pr}(X\le x,Y\le y)=\mathrm{Pr}(X\le x)\mathrm{Pr}(Y\le y)$ 对一切 $x$ 与 $y$ 成立，再补充说明在密度存在的场合等价于 $f(x,y)=f_X(x)f_Y(y)$。这个次序比课件稳，先给不依赖密度存在的定义，再把 pdf 版本作为推论，就不会碰上零测集到底算不算的问题。</p>
-</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.1-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%B8%8E%E8%BF%B9.html" title="证明过程 1.1.1 二次型的期望与迹">← 证明过程 1.1.1 二次型的期望与迹</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.1-%E6%AD%A3%E6%80%81%E5%90%91%E9%87%8F%E5%9C%A8%E4%BB%BF%E5%B0%84%E5%8F%98%E6%8D%A2%E4%B8%8B%E7%9A%84%E4%B8%8D%E5%8F%98%E6%80%A7.html" title="证明过程 1.2.1 正态向量在仿射变换下的不变性">证明过程 1.2.1 正态向量在仿射变换下的不变性 →</a></nav>
+</blockquote><nav class="pager"><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html" title="第 2 章 Wishart分布、T2分布、多元Beta和Λ分布">← 第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%B8%8E%E8%BF%B9.html" title="证明过程 1.1.2 二次型的期望与迹">证明过程 1.1.2 二次型的期望与迹 →</a></nav>
     </article>
     <section class="backlinks">
       <h2>被引用</h2>
