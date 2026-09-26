@@ -487,7 +487,7 @@ A: 放宽不了。$\Sigma_{22}^{-1}$ 要存在，$\Sigma_{22}$ 就必须是非�
 <h3>1.4.1 拉直算子与 Kronecker 积</h3>
 <p>把一个矩阵按列排成一列，这个动作叫拉直（vectorization）。设 $\mathbf{X}=(\mathbf{x}_{(1)},\cdots,\mathbf{x}_{(p)})$ 是 $n\times p$ 阶阵，其中 $\mathbf{x}_{(j)}$ 表示第 $j$ 列，则它的拉直定义为</p>
 <p>$$\mathbf{X}^V=\mathrm{vec}(\mathbf{X})=\begin{pmatrix}\mathbf{x}_{(1)}\\ \vdots\\ \mathbf{x}_{(p)}\end{pmatrix},$$</p>
-<p>是一个 $np$ 维列向量。两种写法 $\mathbf{X}^V$ 与 $\mathrm{vec}(\mathbf{X})$ 在本节里通用，约定第一列排在最前面，后面每一处化简都依赖这个约定。</p>
+<p>是一个 $np$ 维列向量。两种写法 $\mathbf{X}^V$ 与 $\mathrm{vec}(\mathbf{X})$ 在本节里通用，约定第一列排在最前面，后面每一处化简都依赖这个约定。这里 $V$ 是上标，取自 vectorization（拉直）的首字母，与 1.4.2 节里那个 $n\times n$ 阶的协差阵 $V$ 只是字母碰巧相同，两者不是一回事，读定义 1.4.1 时容易看混。</p>
 <p>与拉直配对的运算是 Kronecker 积。设 $A=(a_{ij})$ 是 $m\times n$ 阶阵，$B$ 是 $r\times s$ 阶阵，则这两个矩阵之积定义为</p>
 <p>$$A\otimes B=(a_{ij}B),$$</p>
 <p>即把 $A$ 的每个元素乘上整个 $B$，再按 $A$ 中元素的位置摆成一个分块阵，阶数为 $mr\times ns$。它以 $A=\begin{pmatrix}a_{11}&amp;a_{12}\\ a_{21}&amp;a_{22}\end{pmatrix}$ 为例就是 $\begin{pmatrix}a_{11}B&amp;a_{12}B\\ a_{21}B&amp;a_{22}B\end{pmatrix}$。本节反复要用它两条性质，一条是混合积（mixed product）</p>
@@ -506,7 +506,7 @@ A: 放宽不了。$\Sigma_{22}^{-1}$ 要存在，$\Sigma_{22}$ 就必须是非�
 <h3>1.4.2 正态随机阵与正态样本阵</h3>
 <p>设 $\mathbf{X}=(\mathbf{x}_1,\cdots,\mathbf{x}_n)'$ 为一般随机矩阵，其中每个 $\mathbf{x}_i$ 都是 $p$ 维随机向量，记均值阵为 $M=E(\mathbf{X})=(\boldsymbol{\mu}_1,\cdots,\boldsymbol{\mu}_n)'$。随机矩阵本身没有现成的正态分布概念，可它的拉直是一个普通的随机向量，正态性直接落在这个长向量上。</p>
 <p>定义 1.4.1（课件第 63 页，张润楚书第 14 页）。如果 $\mathbf{X}^V\sim N_{np}(M^V,\Sigma\otimes V)$，其中 $\otimes$ 是 Kronecker 积，则称 $\mathbf{X}$ 为正态随机阵，记作 $\mathbf{X}\sim N_{n,p}(M,\Sigma,V)$。</p>
-<p>定义里两个方阵各有分工。$\Sigma$ 是 $p\times p$ 阶的，管同一行内部各个变量之间的协方差，可视为行向量的协差阵；$V$ 是 $n\times n$ 阶的，管各列也就是各次观测之间的相关。$\mathbf{X}$ 的 $np$ 个元素的协差阵恰好是这两块的 Kronecker 积，这与 (1.4.1) 把行方向与列方向的运算分开翻译是同一件事。</p>
+<p>定义里两个方阵各有分工，一个管列，一个管行。$\Sigma$ 是 $p\times p$ 阶的，管列与列之间，也就是同一行内部各个变量之间的协方差，可视为行向量的协差阵。$V$ 是 $n\times n$ 阶的，管行与行之间，也就是各次观测之间的相关。$\mathbf{X}$ 是 $n\times p$ 阶，$n$ 行是 $n$ 次观测、$p$ 列是 $p$ 个变量，所以 $V$ 的阶数是观测次数、$\Sigma$ 的阶数是变量个数，这两个数一般并不相等。$\mathbf{X}$ 的 $np$ 个元素的协差阵恰好是这两块的 Kronecker 积，这与 (1.4.1) 把行方向与列方向的运算分开翻译是同一件事。</p>
 <p>$V$ 不取单位阵的情形对应各次观测不独立，纵向数据里同一个体的多次测量就是这种结构，同一个体的两次观测因为共享了某些未观测的个体效应而相关。$\Sigma$ 与 $V$ 的取值并不唯一，把 $\Sigma$ 乘上一个正常数、把 $V$ 除以同一个数，Kronecker 积分毫不变，所以一般约定把 $V$ 取成相关阵，尺度都归到 $\Sigma$ 上。定义 1.4.1 允许 $\Sigma$ 与 $V$ 半正定，$\Sigma$ 不满秩说明行向量内部有线性关系，$V$ 不满秩说明各次观测之间有线性关系，这两种退化情形在推导里都会遇到，本章先按满秩理解。</p>
 <p>把定义 1.4.1 与 1.2 节对多元正态的定义对照一下，能看清这次升级加了什么。1.2 节只需一个 $p$ 维均值向量与一个 $p\times p$ 协差阵就能定住一个多元正态分布，随机矩阵多了 $n$ 次观测这一维，协差阵随之扩成 $np\times np$ 阶，可它的结构不能任意，必须写成行、列两个方向的 Kronecker 积。这个限制换来的是记号上的省事，$np\times np$ 阶的大矩阵只要记住两块小矩阵 $\Sigma$ 与 $V$ 就够了，矩阵层面的性质都能落到这两块上分别去看。</p>
 <p>统计里最常用的是 $V=I$ 且各行均值相同的情形。若 $\boldsymbol{\mu}_1=\boldsymbol{\mu}_2=\cdots=\boldsymbol{\mu}_n=\boldsymbol{\mu}$，则 $M=1_n\boldsymbol{\mu}'$，$\mathbf{X}$ 的 $n$ 行是来自总体 $N_p(\boldsymbol{\mu},\Sigma)$ 的独立同分布样本，此时称 $\mathbf{X}$ 为<strong>正态样本阵</strong>。它有两种等价写法，</p>
