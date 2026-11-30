@@ -73,10 +73,14 @@ star.addEventListener('click', () => {
     return;
   }
   error.textContent = '';
+  star.setAttribute('aria-expanded', 'true');
   dialog.showModal();
 });
 document.getElementById('vault-cancel').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => form.reset());
+dialog.addEventListener('close', () => {
+  form.reset();
+  star.setAttribute('aria-expanded', 'false');
+});
 form.addEventListener('submit', async event => {
   event.preventDefault();
   submit.disabled = true;
