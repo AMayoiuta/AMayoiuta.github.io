@@ -29,7 +29,7 @@
     .course-pdfs a{display:block;padding:12px 2px;color:#c7e5ff;line-height:1.5;overflow-wrap:anywhere}
     .course-pdfs :focus-visible{outline:2px solid #8ec4ff;outline-offset:2px}
     .pdf-heading{display:flex;align-items:center;gap:10px}
-    .vault-star{position:absolute;top:24px;right:26px;width:26px;height:26px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;filter:drop-shadow(0 0 5px rgba(255,255,255,.35));transition:transform .3s,filter .3s;opacity:.82}
+    .vault-star{position:fixed;top:24px;right:28px;z-index:2;width:26px;height:26px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;filter:drop-shadow(0 0 5px rgba(255,255,255,.35));transition:transform .3s,filter .3s;opacity:.82}
     .vault-star::before{content:' ';position:absolute;inset:3px;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 56%,79% 93%,50% 71%,21% 93%,32% 56%,2% 35%,39% 35%);background:currentColor}
     .vault-star:hover{transform:scale(1.15);filter:drop-shadow(0 0 10px rgba(255,255,255,.8))}
     .vault-star[aria-expanded="true"]{color:#bcd9ff;filter:drop-shadow(0 0 9px rgba(142,196,255,.8))}
