@@ -44,7 +44,7 @@
     </p>
 
     <section class="course-pdfs" aria-labelledby="fall-pdfs">
-      <h2 id="fall-pdfs">2026 秋季课程笔记 PDF</h2>
+      <h2 id="fall-pdfs">2026 秋季课程笔记 PDF <button type="button" id="vault-star" aria-label="解锁课程资料" aria-haspopup="dialog" style="background:none;border:0;cursor:pointer;font-size:inherit;padding:8px">⭐</button></h2>
       <details>
         <summary>分布式存储与计算</summary>
         <ul>
@@ -125,8 +125,23 @@
           <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E5%8D%95%E5%9B%A0%E5%AD%90%E8%AF%95%E9%AA%8C%E5%92%8C%E5%A4%9A%E5%9B%A0%E5%AD%90%E8%AF%95%E9%AA%8C.pdf">单因子试验和多因子试验</a></li>
           <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E6%8A%BD%E6%A0%B7%E8%B0%83%E6%9F%A5%E6%A6%82%E8%BF%B0.pdf">抽样调查概述</a></li>
           <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E6%97%A0%E5%93%8D%E5%BA%94%E6%8A%BD%E6%A0%B7.pdf">无响应抽样</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E4%BA%8C%E6%B0%B4%E5%B9%B3%E9%83%A8%E5%88%86%E5%9B%A0%E5%AD%90%E8%AF%95%E9%AA%8C.pdf">二水平部分因子试验</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E5%88%86%E5%B1%82%E9%9A%8F%E6%9C%BA%E6%8A%BD%E6%A0%B7.pdf">分层随机抽样</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E6%95%B4%E7%BE%A4%E6%8A%BD%E6%A0%B7.pdf">整群抽样</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E6%AD%A3%E4%BA%A4%E8%A1%A8.pdf">正交表</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E7%AE%80%E5%8D%95%E9%9A%8F%E6%9C%BA%E6%8A%BD%E6%A0%B7.pdf">简单随机抽样</a></li>
         </ul>
       </details>
+      <div id="vault-files" hidden><h3>课程原始资料</h3><p id="vault-status" role="status"></p></div>
+      <dialog id="vault-dialog" aria-labelledby="vault-label">
+        <form id="vault-form">
+          <label id="vault-label" for="vault-password">管理员密码</label>
+          <p><input id="vault-password" type="password" required autocapitalize="none" autocomplete="off"></p>
+          <p id="vault-error" role="status"></p>
+          <button type="button" id="vault-cancel">取消</button>
+          <button type="submit">解锁</button>
+        </form>
+      </dialog>
     </section>
 
     <div class="star-map">
@@ -164,5 +179,6 @@
 
   </div>
 <script src="../../script.js?v=5"></script>
+<script src="course-vault.js"></script>
 </body>
 </html>
