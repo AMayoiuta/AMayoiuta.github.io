@@ -24,6 +24,11 @@ function decrypt(key, name, bytes) {
 
 function showFiles(key, entries) {
   const groups = new Map();
+  for (const details of document.querySelectorAll('.course-pdfs details')) {
+    const summary = details.querySelector('summary');
+    const list = details.querySelector('ul');
+    if (summary && list) groups.set(summary.textContent.trim(), list);
+  }
   for (const [course, title, token] of entries) {
     if (!groups.has(course)) {
       const details = document.createElement('details');
@@ -38,7 +43,7 @@ function showFiles(key, entries) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = title;
-    button.style.padding = '10px';
+    button.className = 'vault-file-button';
     button.addEventListener('click', async () => {
       button.disabled = true;
       status.textContent = '正在打开 PDF…';
