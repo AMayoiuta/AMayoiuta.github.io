@@ -33,7 +33,7 @@
     .vault-star::before{content:' ';position:absolute;inset:3px;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 56%,79% 93%,50% 71%,21% 93%,32% 56%,2% 35%,39% 35%);background:currentColor}
     .vault-star:hover{transform:scale(1.15);filter:drop-shadow(0 0 10px rgba(255,255,255,.8))}
     .vault-star[aria-expanded="true"]{color:#bcd9ff;filter:drop-shadow(0 0 9px rgba(142,196,255,.8))}
-    .vault-dialog{width:min(360px,calc(100% - 32px));padding:0;border:1px solid rgba(177,215,255,.28);border-radius:18px;background:rgba(16,29,59,.94);color:#eef1ff;box-shadow:0 18px 60px rgba(0,0,0,.48);backdrop-filter:blur(16px)}
+    .vault-dialog{width:min(360px,calc(100% - 32px));margin:auto;padding:0;border:1px solid rgba(177,215,255,.28);border-radius:18px;background:rgba(16,29,59,.94);color:#eef1ff;box-shadow:0 18px 60px rgba(0,0,0,.48);backdrop-filter:blur(16px)}
     .vault-dialog::backdrop{background:rgba(4,9,22,.68);backdrop-filter:blur(3px)}
     .vault-form{padding:26px}
     .vault-label{display:block;margin-bottom:14px;color:#fff;font-size:16px;letter-spacing:.08em}
@@ -154,8 +154,7 @@
       <div id="vault-files" hidden><h3>课程原始资料</h3><p id="vault-status" role="status"></p></div>
       <dialog class="vault-dialog" id="vault-dialog" aria-labelledby="vault-label">
         <form class="vault-form" id="vault-form">
-          <label class="vault-label" id="vault-label" for="vault-password">课程原始资料</label>
-          <p class="vault-hint">输入管理员密码，打开隐藏的课程资料。</p>
+          <label class="vault-label" id="vault-label" for="vault-password">Admin token</label>
           <input class="vault-input" id="vault-password" type="password" required autocapitalize="none" autocomplete="off">
           <p class="vault-error" id="vault-error" role="status"></p>
           <div class="vault-actions"><button type="button" id="vault-cancel">取消</button><button type="submit">解锁</button></div>
