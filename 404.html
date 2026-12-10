@@ -3,28 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="dark">
   <meta name="robots" content="noindex">
-  <title>看起来你抵达了尚未开拓的荒原。</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <title>404 · 尚未开拓的荒原</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=6">
   <style>
-    .notfound{width:min(720px,92%);margin:18vh auto;text-align:center;position:relative;z-index:1}
-    .notfound h1{font-size:clamp(48px,10vw,96px);margin:0;letter-spacing:.04em;background:linear-gradient(135deg,#8ec4ff,#4455dd);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .notfound p{margin:14px 0 24px;color:#c0d0f0}
-    .notfound .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .notfound { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; position: relative; z-index: 5; }
+    .notfound h1 { font-family: var(--font-en); font-style: italic; font-weight: 300; font-size: clamp(56px, 11vw, 108px); letter-spacing: 8px; color: var(--silver-bright); text-shadow: 0 0 40px rgba(196, 218, 255, 0.3); margin-bottom: 12px; }
+    .notfound p { font-family: var(--font-serif); font-weight: 300; font-size: 15px; line-height: 2; letter-spacing: 2px; color: var(--text-soft); margin-bottom: 34px; }
+    .notfound .minimal-gates a, .notfound .minimal-gates .dot { opacity: 1; transform: none; }
   </style>
 </head>
 <body class="page">
-<canvas id="starfield"></canvas>
+  <canvas id="starfield"></canvas>
+
   <main class="notfound">
     <h1>404</h1>
     <p>怀揣着爱与希望，继续前行吧。<br>愿此行，终抵群星。</p>
-    <div class="links">
-      <a class="back" href="./">← 回主页</a>
-      <a class="back" href="works/">写作合集</a>
-      <a class="back" href="lantern/">关于 Lantern</a>
-    </div>
+    <nav class="minimal-gates" aria-label="返回导航">
+      <a href="./">返回夜空</a>
+      <span class="dot" aria-hidden="true">✦</span>
+      <a href="works/">文字</a>
+      <span class="dot" aria-hidden="true">✦</span>
+      <a href="lantern/">关于</a>
+    </nav>
   </main>
-<script src="script.js?v=5"></script>
+
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 96 Q340 52 700 86 T1440 72 L1440 120 L0 120 Z" fill="#090f22" opacity="0.72"/>
+      <path d="M0 108 Q480 82 980 102 T1440 92 L1440 120 L0 120 Z" fill="#050814"/>
+    </svg>
+  </div>
+
+  <script src="script.js?v=6"></script>
 </body>
 </html>

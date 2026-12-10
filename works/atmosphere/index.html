@@ -3,58 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Atmosphere — 你我共同写下的『。』">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="群星漫记 · Atmosphere — 曾经再次赋予我希望的故事们。">
   <title>群星漫记 · Atmosphere</title>
-  <link rel="stylesheet" href="../../styles.css?v=5">
-  <style>
-    .intro{color:#eef1ff;line-height:1.9;margin-bottom:28px}
-    .star-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .star-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(142,196,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.25);text-decoration:none;color:#fff;transition:transform .3s,box-shadow .3s;overflow:hidden}
-    .star-card::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,rgba(51,170,238,.25),transparent),radial-gradient(1px 1px at 70% 20%,rgba(142,196,255,.3),transparent),radial-gradient(1.2px 1.2px at 40% 80%,rgba(68,85,221,.2),transparent);pointer-events:none;opacity:.5}
-    .star-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.4)}
-    .star-card .icon{font-size:28px;position:relative;z-index:1}
-    .star-card h3{font-size:17px;margin:0;position:relative;z-index:1}
-    .star-card .desc{font-size:12px;color:#c0d0f0;line-height:1.6;position:relative;z-index:1}
-    .star-card .arrow{margin-top:auto;color:#8ec4ff;font-size:12px;font-weight:600;position:relative;z-index:1}
-    @media(max-width:920px){.star-grid{grid-template-columns:1fr 1fr}}
-    @media(max-width:640px){.star-grid{grid-template-columns:1fr}}
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css?v=6">
 </head>
 <body class="page">
-<canvas id="starfield"></canvas>
-  <div class="page-wrap">
-    <div class="page-header">
-      <h1>群星漫记 · Atmosphere</h1>
-      <a class="back" href="../">← 返回写作合集</a>
+  <canvas id="starfield"></canvas>
+
+  <header class="site-header">
+    <a href="../../" class="brand">
+      <svg class="brand-star" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0 L9.4 6.2 L16 8 L9.4 9.8 L8 16 L6.6 9.8 L0 8 L6.6 6.2 Z"/>
+      </svg>
+      <span>Lantern</span>
+    </a>
+    <nav class="top-nav" aria-label="主导航">
+      <a href="../../lantern/">关于</a>
+      <a href="../">文字</a>
+      <a href="../../portfolio/">造物</a>
+      <a href="./" class="active">群星漫记</a>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="page-head">
+      <div class="page-title-mask">
+        <span class="page-kicker">Atmosphere</span>
+        <h1>群星漫记</h1>
+      </div>
+      <a class="back-link" href="../">← 返回文字</a>
     </div>
 
-    <p class="intro">
-      曾经再次赋予我希望的故事们。<br>
-      我曾无数次被现实击败，却又依靠着虚拟的世界不服输地站起。
-    </p>
+    <div class="poetic-lead reveal">
+      <p>曾经再次赋予我希望的故事们。</p>
+      <p>我曾无数次被现实击败，却又依靠着虚拟的世界不服输地站起。</p>
+    </div>
 
-    <div class="star-grid">
-      <a href="music/" class="star-card">
-        <span class="icon">🎵</span>
-        <h3>音乐</h3>
-        <span class="desc">陪伴我度过无数夜晚的歌谣。</span>
-        <span class="arrow">进入 →</span>
+    <section class="chapter-list" aria-label="群星漫记分区">
+      <a href="music/" class="chapter-row reveal">
+        <span class="chapter-idx">I · Music</span>
+        <div class="chapter-body">
+          <h3>音乐</h3>
+          <p>陪伴我度过无数夜晚的歌谣。</p>
+        </div>
+        <span class="chapter-arrow">聆听 →</span>
       </a>
-      <a href="anime/" class="star-card">
-        <span class="icon">📺</span>
-        <h3>动画</h3>
-        <span class="desc">让我再度拾起希望的故事。</span>
-        <span class="arrow">进入 →</span>
+
+      <a href="anime/" class="chapter-row reveal">
+        <span class="chapter-idx">II · Anime</span>
+        <div class="chapter-body">
+          <h3>动画</h3>
+          <p>让我再度拾起希望的故事。</p>
+        </div>
+        <span class="chapter-arrow">重温 →</span>
       </a>
-      <a href="theme/" class="star-card">
-        <span class="icon">⭐</span>
-        <h3>群星漫记</h3>
-        <span class="desc">与我一同前行的伙伴们。</span>
-        <span class="arrow">进入 →</span>
+
+      <a href="theme/" class="chapter-row reveal">
+        <span class="chapter-idx">III · Theme</span>
+        <div class="chapter-body">
+          <h3>群星漫记</h3>
+          <p>与我一同前行的伙伴们。</p>
+        </div>
+        <span class="chapter-arrow">翻阅 →</span>
       </a>
-      </div>
+    </section>
+  </main>
+
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 96 Q340 52 700 86 T1440 72 L1440 120 L0 120 Z" fill="#090f22" opacity="0.72"/>
+      <path d="M0 108 Q480 82 980 102 T1440 92 L1440 120 L0 120 Z" fill="#050814"/>
+    </svg>
   </div>
-<script src="../../script.js?v=5"></script>
+
+  <script src="../../script.js?v=6"></script>
 </body>
 </html>

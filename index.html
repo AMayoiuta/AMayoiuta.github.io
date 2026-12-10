@@ -3,50 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Lantern 的个人主页 — 愿明日，星月满天。">
-  <title>Lantern · 愿明日，星月满天。</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Lantern — Per aspera, ad astra. 愿明日，星月满天。">
+  <title>Lantern · 愿明日，星月满天</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body class="home">
   <canvas id="starfield"></canvas>
 
-  <header class="home-header">
-    <nav aria-label="主导航">
-      <a href="./">Lantern</a>
+  <header class="site-header home-reveal-late">
+    <a href="./" class="brand">
+      <svg class="brand-star" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0 L9.4 6.2 L16 8 L9.4 9.8 L8 16 L6.6 9.8 L0 8 L6.6 6.2 Z"/>
+      </svg>
+      <span>Lantern</span>
+    </a>
+    <nav class="top-nav" aria-label="主导航">
       <a href="lantern/">关于</a>
-      <a href="works/">写作</a>
-      <a href="portfolio/">作品</a>
+      <a href="works/">文字</a>
+      <a href="portfolio/">造物</a>
       <a href="works/atmosphere/">群星漫记</a>
     </nav>
   </header>
 
   <main class="home-main">
-    <h1 class="home-title">
-      <span class="line">愿明日，星月满天</span>
-      <span class="sub">Lantern 的个人主页</span>
-    </h1>
+    <section class="hero-minimal">
+      <svg class="celestial-arc" viewBox="0 0 560 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M54 176 C92 52, 212 12, 330 30 C414 42, 478 90, 502 154"
+              stroke="#cfe0ff" stroke-width="0.85" stroke-dasharray="3 6" opacity="0.44"/>
+        <path d="M22 146 C134 214, 418 216, 534 128"
+              stroke="#cfe0ff" stroke-width="0.65" opacity="0.18"/>
+        <path d="M446 42 C435 44, 428 54, 431 65 C434 74, 444 78, 454 74 C445 73, 440 66, 440 58 C440 50, 442 45, 446 42 Z"
+              fill="#e8f1ff" opacity="0.82"/>
+        <path d="M112 68 L113.6 73.5 L119 75 L113.6 76.5 L112 82 L110.4 76.5 L105 75 L110.4 73.5 Z"
+              fill="#ffffff" opacity="0.86"/>
+      </svg>
 
-    <nav class="home-gates" aria-label="站点入口">
-      <a href="lantern/">
-        <span class="gate-label">关于</span>
-        <span class="gate-desc">作者的小小成就</span>
-      </a>
-      <a href="works/">
-        <span class="gate-label">写作</span>
-        <span class="gate-desc">blog · work · atmosphere</span>
-      </a>
-      <a href="portfolio/">
-        <span class="gate-label">作品</span>
-        <span class="gate-desc">一些过去用过的项目</span>
-      </a>
-    </nav>
+      <div class="title-mask">
+        <p class="hero-motto">Per aspera, ad astra.</p>
+        <h1 class="home-title">愿明日，星月满天</h1>
+      </div>
+
+      <div class="stage-line" aria-hidden="true">
+        <span class="line-glint"></span>
+      </div>
+
+      <nav class="minimal-gates" aria-label="站点入口">
+        <a href="lantern/">关于</a>
+        <span class="dot" aria-hidden="true">✦</span>
+        <a href="works/">文字</a>
+        <span class="dot" aria-hidden="true">✦</span>
+        <a href="portfolio/">造物</a>
+        <span class="dot" aria-hidden="true">✦</span>
+        <a href="works/atmosphere/">群星漫记</a>
+      </nav>
+    </section>
   </main>
 
-  <footer class="home-footer">
-    <p>© <span id="year"></span> Lantern · 群星漫游之地 </a></p>
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 96 Q340 52 700 86 T1440 72 L1440 120 L0 120 Z" fill="#090f22" opacity="0.72"/>
+      <path d="M0 108 Q480 82 980 102 T1440 92 L1440 120 L0 120 Z" fill="#050814"/>
+    </svg>
+  </div>
+
+  <footer class="home-footer home-reveal-late">
+    <p>© <span id="year"></span> Lantern</p>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>

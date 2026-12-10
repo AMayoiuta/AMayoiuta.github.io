@@ -3,112 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <title>Lantern · 关于</title>
-  <link rel="stylesheet" href="../styles.css?v=5">
-  <style>
-    .hero{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#0f1f3a 0%,#1a2a5a 45%,#2d4a8a 100%);color:#fff;border:1px solid rgba(142,196,255,.12);box-shadow:0 10px 24px rgba(0,0,0,.3);padding:18px;margin-bottom:16px}
-    .hero h1{color:#fff;margin:0 0 6px}
-    .hero p{margin:8px 0 0;color:#eef1ff;line-height:1.9}
-    .resume{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:16px 0}
-    .panel{background:rgba(255,255,255,.08);border:1px solid rgba(142,196,255,.12);border-radius:12px;padding:14px}
-    .panel h3{margin:0 0 8px;color:#fff}
-    .panel h4{margin:10px 0 6px;color:#fff}
-    .panel h5{margin:8px 0 4px;color:#fff}
-    .panel p{line-height:1.9;margin:6px 0;color:#eef1ff}
-    .panel li{line-height:1.9;margin:4px 0;color:#eef1ff}
-    .panel a{color:#8ec4ff}
-    .timeline{position:relative;margin:8px 0 0;padding-left:22px}
-    .timeline::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:linear-gradient(#8ec4ff,#4455dd)}
-    .timeline .item{margin:12px 0}
-    .timeline .item h3{margin:0 0 4px;color:#8ec4ff}
-    .timeline ul{margin:4px 0 8px 0;padding-left:18px}
-    .timeline li{line-height:1.9;margin:4px 0;color:#eef1ff}
-    @media(max-width:920px){.resume{grid-template-columns:1fr}}
-  </style>
+  <meta name="color-scheme" content="dark">
+  <title>关于 · Lantern</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v=6">
 </head>
 <body class="page">
-<canvas id="starfield"></canvas>
-  <div class="page-wrap">
-    <div class="page-header">
-      <h1>关于 Lantern</h1>
-      <a class="back" href="../">← 返回主页</a>
+  <canvas id="starfield"></canvas>
+
+  <header class="site-header">
+    <a href="../" class="brand">
+      <svg class="brand-star" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0 L9.4 6.2 L16 8 L9.4 9.8 L8 16 L6.6 9.8 L0 8 L6.6 6.2 Z"/>
+      </svg>
+      <span>Lantern</span>
+    </a>
+    <nav class="top-nav" aria-label="主导航">
+      <a href="./" class="active">关于</a>
+      <a href="../works/">文字</a>
+      <a href="../portfolio/">造物</a>
+      <a href="../works/atmosphere/">群星漫记</a>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="page-head">
+      <div class="page-title-mask">
+        <span class="page-kicker">I · About</span>
+        <h1>关于 Lantern</h1>
+      </div>
+      <a class="back-link" href="../">← 返回夜空</a>
     </div>
 
-    <section class="hero">
-      <h1>Lantern</h1>
+    <section class="poetic-lead reveal">
+      <h2>Lantern</h2>
       <p>南开大学统计学类专业本科生，热衷于在理性与感性的交汇处构建新的可能性的全栈开发者。</p>
       <p>愿文明，如星火般延续；愿此世，如黄金般辉煌。</p>
       <p>终有一日我们会从这飞速坠落的幻梦中醒来，就让我们在那星月满天的明日，再度相逢吧。</p>
     </section>
 
-    <section class="resume" aria-label="简历式布局">
-      <div class="panel">
+    <section class="editorial-grid" aria-label="履历与时间线">
+      <div class="editorial-col reveal">
         <h3>履历概览</h3>
         <h4>教育背景</h4>
         <p>南开大学 | 统计学类 | 本科在读</p>
-        <p>英语能力 - CET6 580分  NECCS 省二等奖</p>
+        <p>英语能力 - CET6 580分 · NECCS 省二等奖</p>
 
         <h4>核心技能</h4>
         <ul>
-          <li>全栈开发: 熟练掌握 Python, JavaScript, TypeScript, CSS 等语言，具备丰富的 Next.js, FastAPI 等框架的实战经验。</li>
-          <li>AI Agent 开发: 拥有完整的智能体和工作流开发经验，擅长结合大语言模型API进行应用创新，精通多层级提示词工程。</li>
-          <li>数据科学: 具备数据挖掘与文本建模能力，在多个项目中担任建模角色，熟悉机器学习算法及其实际应用。</li>
-          <li>项目与社区: 拥有AIGC课程开发、社群运营和技术交流活动的策划与执行经验。</li>
+          <li>全栈开发：熟练掌握 Python, JavaScript, TypeScript, CSS 等语言，具备丰富的 Next.js, FastAPI 等框架的实战经验。</li>
+          <li>AI Agent 开发：拥有完整的智能体和工作流开发经验，擅长结合大语言模型 API 进行应用创新，精通多层级提示词工程。</li>
+          <li>数据科学：具备数据挖掘与文本建模能力，在多个项目中担任建模角色，熟悉机器学习算法及其实际应用。</li>
+          <li>项目与社区：拥有 AIGC 课程开发、社群运营和技术交流活动的策划与执行经验。</li>
         </ul>
 
         <h4>项目经历</h4>
-        <h5>"第四面镜" - AI心理健康助手 (项目发起人 / 全栈负责人)</h5>
+        <h5>“第四面镜” - AI 心理健康助手（项目发起人 / 全栈负责人）</h5>
         <ul>
-          <li>独立设计并提出"整合而非修复"的核心产品理念。</li>
-          <li>负责项目的全栈开发，构建了基于多Agent协调器的复杂业务逻辑。</li>
-          <li>设计了独特的"辩证镜像对话"系统，实现了深度个性化的用户体验。</li>
+          <li>独立设计并提出“整合而非修复”的核心产品理念。</li>
+          <li>负责项目的全栈开发，构建了基于多 Agent 协调器的复杂业务逻辑。</li>
+          <li>设计了独特的“辩证镜像对话”系统，实现了深度个性化的用户体验。</li>
         </ul>
 
-        <h5>Nkuwiki (前端开发) · <a href="https://github.com/NKU-WIKI/nkuwiki" target="_blank" rel="noopener">GitHub - NKU-WIKI</a></h5>
+        <h5>Nkuwiki（前端开发）· <a href="https://github.com/NKU-WIKI/nkuwiki" target="_blank" rel="noopener">GitHub - NKU-WIKI</a></h5>
         <ul>
-          <li>参与BBS系统的完整开发、测试与调试及部分后端开发。</li>
-          <li>设计并实现了用于信息过滤与内容审核的AI智能体。</li>
+          <li>参与 BBS 系统的完整开发、测试与调试及部分后端开发。</li>
+          <li>设计并实现了用于信息过滤与内容审核的 AI 智能体。</li>
         </ul>
 
-        <h5>Datawhale夏令营 (AI Agent / 数据挖掘方向)</h5>
+        <h5>Datawhale 夏令营（AI Agent / 数据挖掘方向）</h5>
         <ul>
-          <li>聚焦于Agent构建、数据挖掘与大模型技术实践，讯飞举办的机器学习建模竞赛3000余支队伍中位列前20（队伍名：我们明天见），独立提出并完善了"第四面镜"项目。</li>
+          <li>聚焦于 Agent 构建、数据挖掘与大模型技术实践，讯飞举办的机器学习建模竞赛 3000 余支队伍中位列前 20（队伍名：我们明天见），独立提出并完善了“第四面镜”项目。</li>
         </ul>
 
-        <h5>AIGC+ 课程开发 (课程开发者)</h5>
+        <h5>AIGC+ 课程开发（课程开发者）</h5>
         <ul>
-          <li>制作了关于智能体构建及AIGC短视频生成的系列教程。</li>
+          <li>制作了关于智能体构建及 AIGC 短视频生成的系列教程。</li>
           <li>参与相关学习社群的运维与项目宣传。</li>
         </ul>
       </div>
-      <aside class="panel">
-        <h3>联系</h3>
-        <p>Kizunakizuna2022@163.com</p>
-        <p><a href="https://github.com/AMayoiuta" target="_blank" rel="noopener">GitHub 主页</a></p>
-        <p><a class="btn primary" href="../portfolio/">查看作品集</a></p>
+
+      <aside class="editorial-col reveal">
+        <div class="contact-block">
+          <h3>联系</h3>
+          <p>Kizunakizuna2022@163.com</p>
+          <p><a href="https://github.com/AMayoiuta" target="_blank" rel="noopener">GitHub 主页 ↗</a></p>
+          <p style="margin-top: 14px;"><a href="../portfolio/">前往造物集 →</a></p>
+        </div>
+
         <h3>成长时间线</h3>
         <div class="timeline">
           <div class="item">
-            <h3>2025</h3>
+            <h4>2025</h4>
             <ul>
-              <li>Datawhale夏令营: 聚焦Agent构建、数据挖掘与大模型技术实践，提出并完善"第四面镜"项目。</li>
-              <li>全栈开发经验积累: 担任SmartFlow、第四面镜、喵绘工坊等应用后端开发者。</li>
-              <li>Coze+小程序开发: 作为全栈开发者，深度参与系统开发，并设计核心智能体。</li>
+              <li>Datawhale 夏令营：聚焦 Agent 构建、数据挖掘与大模型技术实践，提出并完善“第四面镜”项目。</li>
+              <li>全栈开发经验积累：担任 SmartFlow、第四面镜、喵绘工坊等应用后端开发者。</li>
+              <li>Coze + 小程序开发：作为全栈开发者，深度参与系统开发，并设计核心智能体。</li>
             </ul>
           </div>
           <div class="item">
-            <h3>2024</h3>
+            <h4>2024</h4>
             <ul>
-              <li>微信小程序开发: 作为后端开发者，初步涉足小程序生态，完成与Coze API的整合。</li>
-              <li>AIGC+课程开发: 开始将AIGC知识体系化，制作教程并参与社群运营。</li>
-              <li>WaytoAGI校园大使: 策划并执行南开大学AIPO交流会，锻炼了组织与推广能力。</li>
+              <li>微信小程序开发：作为后端开发者，初步涉足小程序生态，完成与 Coze API 的整合。</li>
+              <li>AIGC+ 课程开发：开始将 AIGC 知识体系化，制作教程并参与社群运营。</li>
+              <li>WaytoAGI 校园大使：策划并执行南开大学 AIPO 交流会，锻炼了组织与推广能力。</li>
             </ul>
           </div>
         </div>
       </aside>
     </section>
+  </main>
+
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 96 Q340 52 700 86 T1440 72 L1440 120 L0 120 Z" fill="#090f22" opacity="0.72"/>
+      <path d="M0 108 Q480 82 980 102 T1440 92 L1440 120 L0 120 Z" fill="#050814"/>
+    </svg>
   </div>
-<script src="../script.js?v=5"></script>
+
+  <script src="../script.js?v=6"></script>
 </body>
 </html>

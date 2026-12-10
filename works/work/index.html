@@ -3,75 +3,530 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="Work — 知识应当以更具体的形式被记载。">
-  <title>Work · 笔记</title>
-  <link rel="stylesheet" href="../../styles.css?v=5">
+  <title>笔记 · Work</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css?v=6">
   <style>
-    .intro{color:#eef1ff;line-height:1.9;margin-bottom:28px}
-    .star-map{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
-    .star-node{position:relative;padding:18px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(142,196,255,.12);box-shadow:0 6px 14px rgba(0,0,0,.25);overflow:hidden}
-    .star-node::before{content:'';position:absolute;inset:0;background-image:radial-gradient(2px 2px at 30% 40%,rgba(51,170,238,.2),transparent),radial-gradient(1px 1px at 80% 30%,rgba(142,196,255,.25),transparent);pointer-events:none;opacity:.4}
-    .star-node h3{margin:0 0 8px;color:#fff;position:relative;z-index:1}
-    .star-node p{margin:0;color:#eef1ff;line-height:1.7;position:relative;z-index:1}
-    .star-node .status{margin-top:10px;color:#8ec4ff;font-size:13px;font-weight:600;position:relative;z-index:1}
-    .note{padding:24px;text-align:center;color:#c0d0f0;border:1px dashed rgba(142,196,255,.2);border-radius:14px;background:rgba(255,255,255,.06)}
-    @media(max-width:920px){.star-map{grid-template-columns:1fr 1fr}}
-    @media(max-width:640px){.star-map{grid-template-columns:1fr}}
+    /* Frameless Silver-Night Course PDF Archive */
+    .course-pdfs {
+      margin-top: 64px;
+      padding-top: 34px;
+      border-top: 1px solid var(--line);
+    }
+
+    .pdf-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .pdf-heading h2 {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 3px;
+      color: var(--silver-bright);
+    }
+
+    .pdf-heading .pdf-sub {
+      font-family: var(--font-en);
+      font-style: italic;
+      font-size: 13.5px;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+    }
+
+    .course-pdfs details {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .course-pdfs details:first-of-type {
+      border-top: 1px solid var(--line);
+    }
+
+    .course-pdfs summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 8px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: var(--text-soft);
+      transition: color 0.3s ease, padding-left 0.32s ease;
+    }
+
+    .course-pdfs summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .course-pdfs summary:hover {
+      color: #ffffff;
+      padding-left: 14px;
+    }
+
+    .course-pdfs summary .sum-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-en);
+      font-style: italic;
+      font-size: 13.5px;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+    }
+
+    .course-pdfs summary .sum-plus {
+      display: inline-block;
+      font-style: normal;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--silver);
+      transition: transform 0.3s ease;
+    }
+
+    .course-pdfs details[open] summary {
+      color: var(--silver-bright);
+    }
+
+    .course-pdfs details[open] summary .sum-plus {
+      transform: rotate(45deg);
+    }
+
+    .course-pdfs ul {
+      list-style: none;
+      margin: 0;
+      padding: 4px 8px 22px 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+
+    .course-pdfs li {
+      border-top: 1px solid rgba(208, 226, 255, 0.09);
+    }
+
+    .course-pdfs a,
+    .course-pdfs li button {
+      display: block;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 11px 2px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.55;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+    .course-pdfs a:hover,
+    .course-pdfs li button:hover {
+      color: var(--silver-bright);
+      transform: translateX(4px);
+    }
+
+    .course-pdfs :focus-visible {
+      outline: 1px solid var(--silver);
+      outline-offset: 2px;
+    }
+
+    #vault-files {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    #vault-files h3 {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: var(--silver-bright);
+      margin-bottom: 10px;
+    }
+
+    /* Subtle starlight admin trigger blending into the night sky */
+    .vault-star {
+      position: fixed;
+      right: 26px;
+      bottom: 24px;
+      z-index: 12;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: rgba(214, 230, 255, 0.55);
+      cursor: pointer;
+      transition: transform 0.35s ease, color 0.35s ease, filter 0.35s ease;
+    }
+
+    .vault-star::before {
+      content: "✦";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      filter: drop-shadow(0 0 6px rgba(208, 226, 255, 0.45));
+    }
+
+    .vault-star:hover,
+    .vault-star[aria-expanded="true"] {
+      color: #ffffff;
+      transform: scale(1.2) rotate(45deg);
+      filter: drop-shadow(0 0 10px rgba(214, 232, 255, 0.85));
+    }
+
+    /* Frameless hairline night dialog for admin token */
+    .vault-dialog {
+      width: min(360px, calc(100% - 32px));
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: rgba(6, 11, 26, 0.92);
+      color: var(--text);
+      box-shadow: 0 24px 64px rgba(2, 5, 14, 0.72);
+      backdrop-filter: blur(14px);
+    }
+
+    .vault-dialog::backdrop {
+      background: rgba(3, 6, 15, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .vault-form {
+      padding: 28px 26px 24px;
+    }
+
+    .vault-label {
+      display: block;
+      margin-bottom: 16px;
+      font-family: var(--font-en);
+      font-style: italic;
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: var(--silver-bright);
+    }
+
+    .vault-input {
+      width: 100%;
+      padding: 10px 2px;
+      border: 0;
+      border-bottom: 1px solid var(--line-bright);
+      background: transparent;
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: 1px;
+      outline: 0;
+      transition: border-color 0.25s ease;
+    }
+
+    .vault-input:focus {
+      border-bottom-color: #ffffff;
+    }
+
+    .vault-error {
+      min-height: 1.3em;
+      margin: 10px 0 0;
+      color: #ffb8c4;
+      font-size: 12.5px;
+    }
+
+    .vault-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .vault-actions button {
+      padding: 4px 2px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: var(--font-en);
+      font-style: italic;
+      font-size: 15px;
+      letter-spacing: 1.5px;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .vault-actions button[type="submit"] {
+      color: var(--silver-bright);
+      border-bottom-color: rgba(214, 230, 255, 0.45);
+    }
+
+    .vault-actions button:hover {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    @media (max-width: 680px) {
+      .course-pdfs ul {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body class="page">
-<canvas id="starfield"></canvas>
-  <div class="page-wrap">
-    <div class="page-header">
-      <h1>Work · 笔记</h1>
-      <a class="back" href="../">← 返回写作合集</a>
+  <canvas id="starfield"></canvas>
+
+  <header class="site-header">
+    <a href="../../" class="brand">
+      <svg class="brand-star" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0 L9.4 6.2 L16 8 L9.4 9.8 L8 16 L6.6 9.8 L0 8 L6.6 6.2 Z"/>
+      </svg>
+      <span>Lantern</span>
+    </a>
+    <nav class="top-nav" aria-label="主导航">
+      <a href="../../lantern/">关于</a>
+      <a href="../" class="active">文字</a>
+      <a href="../../portfolio/">造物</a>
+      <a href="../atmosphere/">群星漫记</a>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="page-head">
+      <div class="page-title-mask">
+        <span class="page-kicker">02 · Work</span>
+        <h1>笔记</h1>
+      </div>
+      <a class="back-link" href="../">← 返回文字</a>
     </div>
 
-    <p class="intro">
-      把数学与统计的零散笔记串成路径。<br>
-      每条路径都是一条星图 — 有起点，有远方，但不必一次走完。
-    </p>
-
-    <div class="star-map">
-      <a class="star-node" href="机器学习/" style="text-decoration:none;display:block">
-        <h3>机器学习</h3>
-        <p>周志华《机器学习》自学笔记 — 正文、推导、例题与习题解答。</p>
-        <span class="status">已更新至第七章</span>
-      </a>
-      <a class="star-node" href="RealAnalysis/" style="text-decoration:none;display:block">
-        <h3>实分析</h3>
-        <p>从ε-δ到Lebesgue积分，那是一场人类群星百年的血战。</p>
-        <span class="status">陆续整理更新中 · 绪论</span>
-      </a>
-      <a class="star-node" href="ITA/" style="text-decoration:none;display:block">
-        <h3>算法基础</h3>
-        <p>MIT 6.046J 十讲，从插入排序走到红黑树，把「多快」说清楚。</p>
-        <span class="status">十讲已成 · 证明随篇附后</span>
-      </a>
-      <a class="star-node" href="MSA/" style="text-decoration:none;display:block">
-        <h3>多元统计分析</h3>
-        <p>课件当骨架，两本教材补其缺；每个概念都配一道算到底的例题。</p>
-        <span class="status">第一章已成 · 六节齐全</span>
-      </a>
-      <a class="star-node" href="RA/" style="text-decoration:none;display:block">
-        <h3>回归分析</h3>
-        <p>从线性模型的定义走到随机向量的二次型与 χ² 分布，只凭课件写成。</p>
-        <span class="status">前两章已成 · 含课后题解</span>
-      </a>
-      <div class="star-node">
-        <h3>概率论</h3>
-        <p>测度化的概率语言、极限定理。</p>
-        <span class="status">锐意更新中</span>
-      </div>
-      <div class="star-node">
-        <h3>随机过程</h3>
-        <p>过程随机，结果注定。</p>
-        <span class="status">锐意更新中</span>
-      </div>
+    <div class="poetic-lead reveal">
+      <p>把数学与统计的零散笔记串成路径。</p>
+      <p>每条路径都是一条星图 — 有起点，有远方，但不必一次走完。</p>
     </div>
 
+    <section class="chapter-list" aria-label="精编笔记路径">
+      <a href="机器学习/" class="chapter-row reveal">
+        <span class="chapter-idx">01 · ML</span>
+        <div class="chapter-body">
+          <h3>机器学习</h3>
+          <p>周志华《机器学习》自学笔记 — 正文、推导、例题与习题解答。</p>
+        </div>
+        <span class="chapter-arrow">已更新至第七章 →</span>
+      </a>
+
+      <a href="RealAnalysis/" class="chapter-row reveal">
+        <span class="chapter-idx">02 · Real Analysis</span>
+        <div class="chapter-body">
+          <h3>实分析</h3>
+          <p>从 ε-δ 到 Lebesgue 积分，那是一场人类群星百年的血战。</p>
+        </div>
+        <span class="chapter-arrow">陆续更新 · 绪论 →</span>
+      </a>
+
+      <a href="ITA/" class="chapter-row reveal">
+        <span class="chapter-idx">03 · Algorithms</span>
+        <div class="chapter-body">
+          <h3>算法基础</h3>
+          <p>MIT 6.046J 十讲，从插入排序走到红黑树，把「多快」说清楚。</p>
+        </div>
+        <span class="chapter-arrow">十讲已成 →</span>
+      </a>
+
+      <a href="MSA/" class="chapter-row reveal">
+        <span class="chapter-idx">04 · MSA</span>
+        <div class="chapter-body">
+          <h3>多元统计分析</h3>
+          <p>课件当骨架，两本教材补其缺；每个概念都配一道算到底的例题。</p>
+        </div>
+        <span class="chapter-arrow">第一章已成 →</span>
+      </a>
+
+      <a href="RA/" class="chapter-row reveal">
+        <span class="chapter-idx">05 · Regression</span>
+        <div class="chapter-body">
+          <h3>回归分析</h3>
+          <p>从线性模型的定义走到随机向量的二次型与 χ² 分布，只凭课件写成。</p>
+        </div>
+        <span class="chapter-arrow">前两章已成 →</span>
+      </a>
+
+      <div class="chapter-row reveal">
+        <span class="chapter-idx">06 · Probability</span>
+        <div class="chapter-body">
+          <h3>概率论</h3>
+          <p>测度化的概率语言、极限定理。</p>
+        </div>
+        <span class="chapter-arrow" style="opacity: 0.38;">锐意更新中</span>
+      </div>
+
+      <div class="chapter-row reveal">
+        <span class="chapter-idx">07 · Stochastic</span>
+        <div class="chapter-body">
+          <h3>随机过程</h3>
+          <p>过程随机，结果注定。</p>
+        </div>
+        <span class="chapter-arrow" style="opacity: 0.38;">锐意更新中</span>
+      </div>
+    </section>
+
+    <section class="course-pdfs reveal" aria-labelledby="fall-pdfs">
+      <div class="pdf-heading">
+        <h2 id="fall-pdfs">2026 秋季课程笔记 PDF</h2>
+        <span class="pdf-sub">Archive · Source PDFs</span>
+      </div>
+
+      <details>
+        <summary>
+          <span>分布式存储与计算</span>
+          <span class="sum-meta"><span>6 讲</span><span class="sum-plus">+</span></span>
+        </summary>
+        <ul>
+          <li><a href="course-pdfs-2026-fall/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8%E4%B8%8E%E8%AE%A1%E7%AE%97/lecture%200.pdf">lecture 0</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8%E4%B8%8E%E8%AE%A1%E7%AE%97/lecture%201.pdf">lecture 1</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8%E4%B8%8E%E8%AE%A1%E7%AE%97/lecture%202.pdf">lecture 2</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8%E4%B8%8E%E8%AE%A1%E7%AE%97/lecture%203.pdf">lecture 3</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8%E4%B8%8E%E8%AE%A1%E7%AE%97/lecture%204.pdf">lecture 4</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%88%86%E5%B8%83%E5%BC%8F%E5%AD%98%E5%82%A8%E4%B8%8E%E8%AE%A1%E7%AE%97/lecture%205.pdf">lecture 5</a></li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>
+          <span>回归分析</span>
+          <span class="sum-meta"><span>7 讲</span><span class="sum-plus">+</span></span>
+        </summary>
+        <ul>
+          <li><a href="course-pdfs-2026-fall/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/%E5%90%AB%E5%AE%9A%E6%80%A7%E5%8F%98%E9%87%8F%E7%9A%84%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B.pdf">含定性变量的回归模型</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/%E5%9B%9E%E5%BD%92%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C%E4%B8%8E%E9%A2%84%E6%B5%8B.pdf">回归假设检验与预测</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/%E5%9B%9E%E5%BD%92%E6%96%B9%E7%A8%8B%E9%80%89%E6%8B%A9.pdf">回归方程选择</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/%E6%96%B9%E5%B7%AE%E5%88%86%E6%9E%90%E6%A8%A1%E5%9E%8B.pdf">方差分析模型</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E4%BC%B0%E8%AE%A1%E4%B8%8E%E5%9B%9E%E5%BD%92%E8%AF%8A%E6%96%AD.pdf">最小二乘估计与回归诊断</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B%E5%BC%95%E8%AE%BA.pdf">线性回归模型引论</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.pdf">随机向量</a></li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>
+          <span>多元统计分析</span>
+          <span class="sum-meta"><span>6 讲</span><span class="sum-plus">+</span></span>
+        </summary>
+        <ul>
+          <li><a href="course-pdfs-2026-fall/%E5%A4%9A%E5%85%83%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/%E4%B8%BB%E6%88%90%E5%88%86%E5%88%86%E6%9E%90.pdf">主成分分析</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%A4%9A%E5%85%83%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/Wishart%E4%B8%8EHotelling_T2.pdf">Wishart与Hotelling_T2</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%A4%9A%E5%85%83%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/%E5%88%A4%E5%88%AB%E5%88%86%E6%9E%90.pdf">判别分析</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%A4%9A%E5%85%83%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/%E5%A4%9A%E5%85%83%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C.pdf">多元假设检验</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%A4%9A%E5%85%83%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/%E5%A4%9A%E5%85%83%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1.pdf">多元参数估计</a></li>
+          <li><a href="course-pdfs-2026-fall/%E5%A4%9A%E5%85%83%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E4%B8%8E%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.pdf">随机向量与多元正态分布</a></li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>
+          <span>数据挖掘与机器学习</span>
+          <span class="sum-meta"><span>8 讲</span><span class="sum-plus">+</span></span>
+        </summary>
+        <ul>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98%E4%B8%8E%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/lec%202%20%E4%BC%98%E5%8C%96.pdf">lec 2 优化</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98%E4%B8%8E%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/lec%203%20%E4%BF%A1%E6%81%AF%E8%AE%BA%E5%9F%BA%E7%A1%80.pdf">lec 3 信息论基础</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98%E4%B8%8E%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/lec%204.pdf">lec 4</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98%E4%B8%8E%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/lec%205.pdf">lec 5</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98%E4%B8%8E%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/lec%206.pdf">lec 6</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98%E4%B8%8E%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/lec%207.pdf">lec 7</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98%E4%B8%8E%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/lec%208.pdf">lec 8</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98%E4%B8%8E%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/lec%209%20%E5%88%A4%E5%88%AB%E5%88%86%E6%9E%90.pdf">lec 9 判别分析</a></li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>
+          <span>算法基础</span>
+          <span class="sum-meta"><span>18 讲</span><span class="sum-plus">+</span></span>
+        </summary>
+        <ul>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%201%20Analysis%20of%20Algorithm.pdf">lecture 1 Analysis of Algorithm</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%202%20Asymptotic%20Notation%20and%20Recurrences.pdf">lecture 2 Asymptotic Notation and Recurrences</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%203%20Divide%20and%20Conquer.pdf">lecture 3 Divide and Conquer</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%204%20Probabilistic%20Analysis%20and%20Randomized%20Algorithms.pdf">lecture 4 Probabilistic Analysis and Randomized Algorithms</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%205%20Heap%20and%20Heapsort.pdf">lecture 5 Heap and Heapsort</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%206%20Quicksort.pdf">lecture 6 Quicksort</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%207%20Sorting%20Lower%20Bounds%20and%20Linear-Time%20Sorting.pdf">lecture 7 Sorting Lower Bounds and Linear-Time Sorting</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%208%20Order%20Statistics.pdf">lecture 8 Order Statistics</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%209%20Elementary%20Data%20Structures.pdf">lecture 9 Elementary Data Structures</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2010%20Hashing.pdf">lecture 10 Hashing</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2011%20Binary%20Search%20Tree.pdf">lecture 11 Binary Search Tree</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2012%20Balanced%20Search%20Tree.pdf">lecture 12 Balanced Search Tree</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2013%20Augmenting%20Data%20Structures.pdf">lecture 13 Augmenting Data Structures</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2014%20Dynamic%20Programming%20I.pdf">lecture 14 Dynamic Programming I</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2015%20Dynamic%20Programming%20II.pdf">lecture 15 Dynamic Programming II</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2016%20Greedy%20Algorithms.pdf">lecture 16 Greedy Algorithms</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2017%20Amortized%20Analysis.pdf">lecture 17 Amortized Analysis</a></li>
+          <li><a href="course-pdfs-2026-fall/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80/lecture%2018%20Data%20Structures%20for%20Disjoint%20Sets.pdf">lecture 18 Data Structures for Disjoint Sets</a></li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>
+          <span>数据采集方法</span>
+          <span class="sum-meta"><span>12 讲</span><span class="sum-plus">+</span></span>
+        </summary>
+        <ul>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/DoE%E7%9A%84%E5%9F%BA%E6%9C%AC%E5%8E%9F%E5%88%99%E5%92%8C%E5%85%B6%E4%BB%96.pdf">DoE的基本原则和其他</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E4%B8%8D%E7%AD%89%E6%A6%82%E6%8A%BD%E6%A0%B7.pdf">不等概抽样</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E4%BA%8C%E6%B0%B4%E5%B9%B3%E5%AE%8C%E5%85%A8%E5%9B%A0%E5%AD%90%E8%AE%BE%E8%AE%A1.pdf">二水平完全因子设计</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E4%BA%8C%E6%B0%B4%E5%B9%B3%E5%AE%8C%E5%85%A8%E5%9B%A0%E6%9E%90%E8%AE%BE%E8%AE%A1.pdf">二水平完全因析设计</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E5%8D%95%E5%9B%A0%E5%AD%90%E8%AF%95%E9%AA%8C%E5%92%8C%E5%A4%9A%E5%9B%A0%E5%AD%90%E8%AF%95%E9%AA%8C.pdf">单因子试验和多因子试验</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E6%8A%BD%E6%A0%B7%E8%B0%83%E6%9F%A5%E6%A6%82%E8%BF%B0.pdf">抽样调查概述</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E6%97%A0%E5%93%8D%E5%BA%94%E6%8A%BD%E6%A0%B7.pdf">无响应抽样</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E4%BA%8C%E6%B0%B4%E5%B9%B3%E9%83%A8%E5%88%86%E5%9B%A0%E5%AD%90%E8%AF%95%E9%AA%8C.pdf">二水平部分因子试验</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E5%88%86%E5%B1%82%E9%9A%8F%E6%9C%BA%E6%8A%BD%E6%A0%B7.pdf">分层随机抽样</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E6%95%B4%E7%BE%A4%E6%8A%BD%E6%A0%B7.pdf">整群抽样</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E6%AD%A3%E4%BA%A4%E8%A1%A8.pdf">正交表</a></li>
+          <li><a href="course-pdfs-2026-fall/%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E6%96%B9%E6%B3%95/%E7%AE%80%E5%8D%95%E9%9A%8F%E6%9C%BA%E6%8A%BD%E6%A0%B7.pdf">简单随机抽样</a></li>
+        </ul>
+      </details>
+
+      <div id="vault-files" hidden><p id="vault-status" role="status"></p></div>
+      <dialog class="vault-dialog" id="vault-dialog" aria-labelledby="vault-label">
+        <form class="vault-form" id="vault-form">
+          <label class="vault-label" id="vault-label" for="vault-password">Admin token</label>
+          <input class="vault-input" id="vault-password" type="password" required autocapitalize="none" autocomplete="off">
+          <p class="vault-error" id="vault-error" role="status"></p>
+          <div class="vault-actions">
+            <button type="button" id="vault-cancel">Cancel</button>
+            <button type="submit">Unlock</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+  </main>
+
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 96 Q340 52 700 86 T1440 72 L1440 120 L0 120 Z" fill="#090f22" opacity="0.72"/>
+      <path d="M0 108 Q480 82 980 102 T1440 92 L1440 120 L0 120 Z" fill="#050814"/>
+    </svg>
   </div>
-<script src="../../script.js?v=5"></script>
+
+  <button type="button" class="vault-star" id="vault-star" aria-label="解锁课程资料" aria-haspopup="dialog" aria-expanded="false"></button>
+  <script src="../../script.js?v=6"></script>
+  <script src="course-vault.js"></script>
 </body>
 </html>
