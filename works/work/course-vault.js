@@ -22,19 +22,36 @@ function decrypt(key, name, bytes) {
   }, key, bytes.subarray(12));
 }
 
+function getCourseName(summary) {
+  if (!summary) return '';
+  if (summary.dataset && summary.dataset.course) return summary.dataset.course.trim();
+  const firstSpan = summary.querySelector('span');
+  return (firstSpan ? firstSpan.textContent : summary.textContent).trim();
+}
+
 function showFiles(key, entries) {
   const groups = new Map();
   for (const details of document.querySelectorAll('.course-pdfs details')) {
     const summary = details.querySelector('summary');
     const list = details.querySelector('ul');
-    if (summary && list) groups.set(summary.textContent.trim(), list);
+    const name = getCourseName(summary);
+    if (name && list) groups.set(name, list);
   }
   for (const [course, title, token] of entries) {
     if (!groups.has(course)) {
       const details = document.createElement('details');
       const summary = document.createElement('summary');
+      summary.dataset.course = course;
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = course;
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'sum-meta';
+      const plusSpan = document.createElement('span');
+      plusSpan.className = 'sum-plus';
+      plusSpan.textContent = '+';
+      metaSpan.append(plusSpan);
+      summary.append(titleSpan, metaSpan);
       const list = document.createElement('ul');
-      summary.textContent = course;
       details.append(summary, list);
       files.append(details);
       groups.set(course, list);
@@ -56,8 +73,6 @@ function showFiles(key, entries) {
         link.target = '_blank';
         link.rel = 'noopener';
         link.textContent = '打开 ' + title;
-
-
         window.addEventListener('pagehide', () => URL.revokeObjectURL(address), { once: true });
         button.replaceWith(link);
       } catch {

@@ -44,6 +44,8 @@
 
     .course-pdfs details {
       border-bottom: 1px solid var(--line);
+      background: transparent !important;
+      border-radius: 0 !important;
     }
 
     .course-pdfs details:first-of-type {
@@ -58,6 +60,7 @@
       justify-content: space-between;
       gap: 16px;
       padding: 18px 8px;
+      background: transparent !important;
       font-family: var(--font-serif);
       font-size: 16px;
       font-weight: 300;
@@ -121,7 +124,10 @@
       display: block;
       width: 100%;
       border: 0;
-      background: transparent;
+      border-radius: 0;
+      background: transparent !important;
+      appearance: none;
+      -webkit-appearance: none;
       text-align: left;
       padding: 11px 2px;
       color: var(--text-muted);
@@ -137,18 +143,21 @@
     .course-pdfs a:hover,
     .course-pdfs li button:hover {
       color: var(--silver-bright);
+      background: transparent !important;
       transform: translateX(4px);
-    }
-
-    .course-pdfs :focus-visible {
-      outline: 1px solid var(--silver);
-      outline-offset: 2px;
     }
 
     #vault-files {
       margin-top: 26px;
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      background: transparent !important;
+    }
+
+    #vault-status {
+      font-size: 13px;
+      color: var(--silver);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
     }
 
     #vault-files h3 {
@@ -340,35 +349,26 @@
         <span class="chapter-arrow">陆续更新 · 绪论 →</span>
       </a>
 
-      <a href="ITA/" class="chapter-row reveal">
-        <span class="chapter-idx">03 · Algorithms</span>
-        <div class="chapter-body">
-          <h3>算法基础</h3>
-          <p>MIT 6.046J 十讲，从插入排序走到红黑树，把「多快」说清楚。</p>
-        </div>
-        <span class="chapter-arrow">十讲已成 →</span>
-      </a>
-
       <a href="MSA/" class="chapter-row reveal">
-        <span class="chapter-idx">04 · MSA</span>
+        <span class="chapter-idx">03 · MSA</span>
         <div class="chapter-body">
           <h3>多元统计分析</h3>
           <p>课件当骨架，两本教材补其缺；每个概念都配一道算到底的例题。</p>
         </div>
-        <span class="chapter-arrow">第一章已成 →</span>
+        <span class="chapter-arrow">已更新至第二章 →</span>
       </a>
 
       <a href="RA/" class="chapter-row reveal">
-        <span class="chapter-idx">05 · Regression</span>
+        <span class="chapter-idx">04 · Regression</span>
         <div class="chapter-body">
           <h3>回归分析</h3>
           <p>从线性模型的定义走到随机向量的二次型与 χ² 分布，只凭课件写成。</p>
         </div>
-        <span class="chapter-arrow">前两章已成 →</span>
+        <span class="chapter-arrow">已更新至第三章 →</span>
       </a>
 
       <div class="chapter-row reveal">
-        <span class="chapter-idx">06 · Probability</span>
+        <span class="chapter-idx">05 · Probability</span>
         <div class="chapter-body">
           <h3>概率论</h3>
           <p>测度化的概率语言、极限定理。</p>
@@ -377,7 +377,7 @@
       </div>
 
       <div class="chapter-row reveal">
-        <span class="chapter-idx">07 · Stochastic</span>
+        <span class="chapter-idx">06 · Stochastic</span>
         <div class="chapter-body">
           <h3>随机过程</h3>
           <p>过程随机，结果注定。</p>
@@ -393,7 +393,7 @@
       </div>
 
       <details>
-        <summary>
+        <summary data-course="分布式存储与计算">
           <span>分布式存储与计算</span>
           <span class="sum-meta"><span>6 讲</span><span class="sum-plus">+</span></span>
         </summary>
@@ -408,7 +408,7 @@
       </details>
 
       <details>
-        <summary>
+        <summary data-course="回归分析">
           <span>回归分析</span>
           <span class="sum-meta"><span>7 讲</span><span class="sum-plus">+</span></span>
         </summary>
@@ -424,7 +424,7 @@
       </details>
 
       <details>
-        <summary>
+        <summary data-course="多元统计分析">
           <span>多元统计分析</span>
           <span class="sum-meta"><span>6 讲</span><span class="sum-plus">+</span></span>
         </summary>
@@ -439,7 +439,7 @@
       </details>
 
       <details>
-        <summary>
+        <summary data-course="数据挖掘与机器学习">
           <span>数据挖掘与机器学习</span>
           <span class="sum-meta"><span>8 讲</span><span class="sum-plus">+</span></span>
         </summary>
@@ -456,7 +456,7 @@
       </details>
 
       <details>
-        <summary>
+        <summary data-course="算法基础">
           <span>算法基础</span>
           <span class="sum-meta"><span>18 讲</span><span class="sum-plus">+</span></span>
         </summary>
@@ -483,7 +483,7 @@
       </details>
 
       <details>
-        <summary>
+        <summary data-course="数据采集方法">
           <span>数据采集方法</span>
           <span class="sum-meta"><span>12 讲</span><span class="sum-plus">+</span></span>
         </summary>
@@ -527,6 +527,6 @@
 
   <button type="button" class="vault-star" id="vault-star" aria-label="解锁课程资料" aria-haspopup="dialog" aria-expanded="false"></button>
   <script src="../../script.js?v=6"></script>
-  <script src="course-vault.js"></script>
+  <script src="course-vault.js?v=6"></script>
 </body>
 </html>
