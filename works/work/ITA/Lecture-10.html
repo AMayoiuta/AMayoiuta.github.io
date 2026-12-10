@@ -34,7 +34,7 @@
   </ol>
 </nav>
 <h1>平衡搜索树</h1>
-<p>上一讲我们把 $n$ 个元素逐个 TREE-INSERT 进一棵空的二叉搜索树，得到的是一棵随机 BST，期望高度只有 $O(\lg n)$，可这个承诺带着概率二字。同一批键若按递增次序投进去，树就退化成一条链，高度回到 $n$。这一讲要找一种无论输入长什么样都能把高度压在 $O(\lg n)$ 的结构，也就是平衡搜索树（balanced search tree）。讲义第 2 页列的例子里有 AVL 树、2-3 树、2-3-4 树、B 树与红黑树，<a class="wikilink" href="Lecture-9.html">Lecture 9</a> 里那种靠随机化换来的平衡只在概率意义下成立，这里要的是一份结构上的硬约束。这一讲只看红黑树（red-black tree）。</p>
+<p>二叉搜索树的形状由插入次序决定。同一批键按不同次序投进去，得到的树高可以差出很远，按递增次序投就退化成一条链，高度回到 $n$，而查找的代价正好跟着树高走。靠随机化把期望高度压到 $O(\lg n)$ 是一条路，<a class="wikilink" href="Lecture-4.html">Lecture 4</a> 的随机排列与 <a class="wikilink" href="Lecture-8.html">Lecture 8</a> 的随机划分用的都是这个套路，可它只在概率意义下成立，最坏的那种输入仍然存在。这一讲要找一种无论输入长什么样都能把高度压在 $O(\lg n)$ 的结构，也就是平衡搜索树（balanced search tree），要的是一份结构上的硬约束。讲义第 2 页列的例子里有 AVL 树、2-3 树、2-3-4 树、B 树与红黑树。这一讲只看红黑树（red-black tree）。</p>
 <hr>
 <h2 id="sec-1">四条性质</h2>
 <p>红黑树的代价是每个结点多存一位颜色，非红即黑。在这一位颜色之上，讲义第 3 页列了四条性质。</p>
@@ -76,7 +76,7 @@
 <p>沿树向上时，每一层只可能落在情形 1，而情形 1 只重新着色，花费是 $O(1)$；树高由 (1) 限定在 $O(\lg n)$，所以情形 1 在一趟插入里至多重复 $O(\lg n)$ 次。一旦落进情形 2 或情形 3，转动至多两次就收尾，循环随即结束，旋转次数是 $O(1)$。合起来 RB-INSERT 的运行时间是 $O(\lg n)$，其中旋转只有 $O(1)$ 次（讲义第 29 页）。RB-DELETE 的渐近运行时间与旋转次数都与 RB-INSERT 相同，讲义把它交给教材，这里也照实略去。</p>
 <hr>
 <p>红黑树用一位颜色换来了一份硬性的高度承诺，插入与删除都只在这一位上做文章，剩下的结构交给几次常数时间的旋转收拾。与上一讲那棵靠随机化才敢期望 $O(\lg n)$ 的树相比，它把"大概平衡"换成了"一定平衡"，代价是每次修改都要沿着树多走一趟向上的修复。</p>
-<p class="pdf-embed"><a class="wikilink pdf-link" href="assets/pdf/lec10.pdf" target="_blank" rel="noopener">讲义原件 lec10.pdf</a></p><nav class="pager"><a href="Lecture-9.html" title="Lecture 9">← Lecture 9</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.1-Fibonacci-%E9%80%92%E5%BD%92%E5%B9%B3%E6%96%B9%E7%9A%84%E7%9F%A9%E9%98%B5%E6%81%92%E7%AD%89%E5%BC%8F.html" title="证明过程 3.1 Fibonacci 递归平方的矩阵恒等式">证明过程 3.1 Fibonacci 递归平方的矩阵恒等式 →</a></nav>
+<p>（缺失讲义：lec10.pdf）</p><nav class="pager"><a href="Lecture-9.html" title="Lecture 9">← Lecture 9</a><a class="pager-home" href="./">目录</a><a href="%E9%9B%87%E4%BD%A3%E9%97%AE%E9%A2%98.html" title="雇佣问题">雇佣问题 →</a></nav>
     </article>
 
   </div>

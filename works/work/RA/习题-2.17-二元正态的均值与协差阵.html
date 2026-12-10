@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 习题 2.17 二元正态的均值与协差阵">
+  <title>习题 2.17 二元正态的均值与协差阵 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>习题 2.17 二元正态的均值与协差阵</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">把指数里的二次多项式读成矩阵</a></li>
+          <li><a href="#sec-2">均值</a></li>
+          <li><a href="#sec-3">协差阵</a></li>
+          <li><a href="#sec-4">用配方对拍</a></li>
+          <li><a href="#sec-5">顺带把 $k$ 定出来</a></li>
+          <li><a href="#sec-6">结论</a></li>
+  </ol>
+</nav>
+<h1>习题 2.17 二元正态的均值与协差阵</h1>
+<p>这是第二章的第 17 题。截图上面那一行"试问 $\rho$ 取什么值时"属于上一题，这里只写 2.17。题目给的密度里，指数部分是一个系数具体的二次多项式，要从系数里反读出均值向量与协差阵。这道题正好是 2.3 节例 2.3.1 的逆运算，那里从 $\mu$ 与 $\Sigma$ 写出密度的矩阵形式，这里从矩阵形式读回 $\mu$ 与 $\Sigma$。式子的编号是这份题解自己的连续编号。</p>
+<p>题面复述一遍。</p>
+<blockquote>
+<p>2.17 设 $X$ 是二元正态分布，其密度函数</p>
+<p>$$f(x_1,x_2)=k^{-1}\exp\left\{-\frac12\left(x_1^2+2x_2^2-x_1x_2-3x_1-2x_2+4\right)\right\},$$</p>
+<p>求 $E(X)$ 及 $\operatorname{Cov}(X)$。</p>
+</blockquote>
+<hr>
+<h2 id="sec-1">把指数里的二次多项式读成矩阵</h2>
+<p>二元正态的密度按定义 2.3.1 写成</p>
+<p>$$f(x)=\frac{1}{2\pi|\Sigma|^{1/2}}\exp\left\{-\frac12(x-\mu)'\Sigma^{-1}(x-\mu)\right\}, \tag{1}$$</p>
+<p>把指数里的二次型展开，</p>
+<p>$$-\frac12(x-\mu)'\Sigma^{-1}(x-\mu)=-\frac12x'\Sigma^{-1}x+x'\Sigma^{-1}\mu-\frac12\mu'\Sigma^{-1}\mu. \tag{2}$$</p>
+<p>右端是一个 $x$ 的二次型加一个线性型再加一个与 $x$ 无关的常数。题目给的指数部分也是同样的形状，把它记作</p>
+<p>$$x'Ax-2b'x+c=x_1^2+2x_2^2-x_1x_2-3x_1-2x_2+4, \tag{3}$$</p>
+<p>其中 $A$ 按二次型的惯例取对称阵。两边对照，$x' Ax$ 那一项给出</p>
+<p>$$A=\Sigma^{-1}=\begin{pmatrix}1&amp;-\frac12\\[2pt]-\frac12&amp;2\end{pmatrix}. \tag{4}$$</p>
+<p>交叉项 $-x_1x_2$ 分摊成 $-2a_{12}x_1x_2$，两个非对角元于是各是 $-\frac12$，这就是 $A$ 取对称阵的来处。线性型那一项给出 $2b=(3,2)'$，即 $b=\left(\frac32,1\right)'$，而 (2) 式里 $x$ 的线性项系数是 $\Sigma^{-1}\mu$，于是</p>
+<p>$$b=\Sigma^{-1}\mu,\qquad \mu=\Sigma b=A^{-1}b. \tag{5}$$</p>
+<h2 id="sec-2">均值</h2>
+<p>(5) 式还有一个更好用的读法。(3) 式那个二次多项式在 $x=\mu$ 处取到极小值，求梯度得 $\nabla(x'Ax-2b'x+c)=2Ax-2b$，令它为零即 $Ax=b$，解出来正是 $\mu$。正态密度的对称中心也就是它的众数，两条路线给的是同一个点。把 (4) 式与 $b$ 代进 (5) 式，</p>
+<p>$$\mu=A^{-1}b=\frac{1}{\det A}\begin{pmatrix}2&amp;\frac12\\[2pt]\frac12&amp;1\end{pmatrix}\begin{pmatrix}\frac32\\[2pt]1\end{pmatrix}=\frac47\begin{pmatrix}\frac72\\[2pt]\frac74\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}. \tag{6}$$</p>
+<h2 id="sec-3">协差阵</h2>
+<p>$\Sigma$ 就是 $A$ 的逆，(4) 式求逆即可。$\det A=1\cdot2-\frac14=\frac74$，伴随阵按二阶公式写出，</p>
+<p>$$\Sigma=A^{-1}=\frac{1}{\det A}\begin{pmatrix}a_{22}&amp;-a_{12}\\-a_{21}&amp;a_{11}\end{pmatrix}=\frac47\begin{pmatrix}2&amp;\frac12\\[2pt]\frac12&amp;1\end{pmatrix}=\begin{pmatrix}\frac87&amp;\frac27\\[2pt]\frac27&amp;\frac47\end{pmatrix}. \tag{7}$$</p>
+<p>正定性验一遍。$\Sigma_{11}=\frac87&gt;0$，行列式 $\det\Sigma=\frac{32}{49}-\frac{4}{49}=\frac{28}{49}=\frac47&gt;0$，两个条件都满足，它确实可以当一个协差阵。顺带算出相关系数，</p>
+<p>$$\rho=\frac{\frac27}{\sqrt{\frac87\cdot\frac47}}=\frac{1}{2\sqrt2}=\frac{\sqrt2}{4}, \tag{8}$$</p>
+<p>约等于 $0.354$，两个分量正相关但相关程度不高。</p>
+<hr>
+<h2 id="sec-4">用配方对拍</h2>
+<p>不靠矩阵，直接把 (3) 式配方，也能读出协差阵的对角元与均值的第二分量。先对 $x_1$ 配方，</p>
+<p>$$x_1^2-x_1x_2-3x_1=\left(x_1-\frac{x_2+3}{2}\right)^2-\frac{(x_2+3)^2}{4}, \tag{9}$$</p>
+<p>剩下的部分把 $\frac{(x_2+3)^2}{4}=\frac{x_2^2+6x_2+9}{4}$ 代进去，$x_2^2$ 的系数是 $2-\frac14=\frac74$，$x_2$ 的系数是 $-2-\frac32=-\frac72$，常数是 $4-\frac94=\frac74$，三者合起来是一个完全平方，</p>
+<p>$$x_1^2+2x_2^2-x_1x_2-3x_1-2x_2+4=\left(x_1-\frac{x_2+3}{2}\right)^2+\frac74(x_2-1)^2. \tag{10}$$</p>
+<p>右边第二项给出 $x_2$ 的边际。密度里 $x_2$ 的指数部分是 $-\frac12\cdot\frac74(x_2-1)^2=-\frac78(x_2-1)^2$，与正态密度的 $-\frac{(x_2-\mu_2)^2}{2\Sigma_{22}}$ 对照，读出 $\Sigma_{22}=\frac47$ 与 $\mu_2=1$，两条都与 (7) 式和 (6) 式相符。</p>
+<p>右边第一项给出条件分布。它是关于 $x_1$ 的完全平方，乘上 $-\frac12$ 之后就是给定 $x_2$ 时 $x_1$ 的条件密度，条件方差等于 $1$。用 2.3 节的公式核对，$\operatorname{Var}(X_1\mid X_2)=\Sigma_{1\cdot2}=\Sigma_{11}-\Sigma_{12}^2/\Sigma_{22}$，代入 (7) 式的三个数得</p>
+<p>$$\frac87-\frac{\frac{4}{49}}{\frac47}=\frac87-\frac17=1, \tag{11}$$</p>
+<p>与 (10) 式里 $x_1^2$ 的系数相符。配方的路线与矩阵的路线在 (7) 式上会合，说明读出来的 $\Sigma$ 没有错。</p>
+<h2 id="sec-5">顺带把 $k$ 定出来</h2>
+<p>题目里的 $k$ 是归一化常数，由密度在全平面的积分为 $1$ 决定，比较 (1) 式与题目给的形状即可读出。两边的常数项要对齐，(2) 式给出的常数项是 $-\frac12\mu'\Sigma^{-1}\mu=-\frac12\mu'A\mu$，题目给的常数项是 $-\frac12\cdot4=-2$。先算 $\mu'A\mu$，由 (5) 式 $\mu'A\mu=\mu'b$，把 (6) 式的 $\mu$ 与 $b$ 代入得 $2\cdot\frac32+1\cdot1=4$，于是 $-\frac12\mu'A\mu=-2$，与题目那个常数项恰好抵消，</p>
+<p>$$k^{-1}\exp\left\{\frac12\mu'A\mu-\frac{c}{2}\right\}=k^{-1}\cdot e^{0}=k^{-1}=\frac{1}{2\pi|\Sigma|^{1/2}}. \tag{12}$$</p>
+<p>所以 $k=2\pi\sqrt{|\Sigma|}=2\pi\sqrt{\frac47}=\frac{4\pi}{\sqrt7}$。这个抵消不是巧合，题目把常数项写成 $4$ 正好等于 $\mu'A\mu$，密度里因此不留下多余的指数因子，$k$ 就是标准的那一个。</p>
+<hr>
+<h2 id="sec-6">结论</h2>
+<p>$$E(X)=\begin{pmatrix}2\\1\end{pmatrix},\qquad \operatorname{Cov}(X)=\begin{pmatrix}\frac87&amp;\frac27\\[2pt]\frac27&amp;\frac47\end{pmatrix},\qquad \rho=\frac{\sqrt2}{4},\qquad k=\frac{4\pi}{\sqrt7}. \tag{13}$$</p>
+<p>回头看一眼这道题在做什么。二元正态的密度只由 $\mu$ 与 $\Sigma$ 两个量决定，题目把这两个量藏在二次多项式的系数里，读出来的动作就是解一次矩阵方程再求一次逆矩阵。二阶矩阵的伴随阵有现成公式，$\mu$ 的那个方程组也只有一个未知向量，所以这道题的计算量全在系数对齐上，写的时候把 $a_{12}=-\frac12$ 与 $b=\left(\frac32,1\right)'$ 这两处认准，后面就是一串初等运算。</p><nav class="pager"><a href="%E4%B9%A0%E9%A2%98-2.3-%E4%B8%8D%E7%9B%B8%E5%85%B3%E4%B8%8E%E7%8B%AC%E7%AB%8B.html" title="习题 2.3 不相关与独立">← 习题 2.3 不相关与独立</a><a class="pager-home" href="./">目录</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

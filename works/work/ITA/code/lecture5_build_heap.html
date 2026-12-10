@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的算法基础笔记 — lecture5_build_heap 源码">
+  <title>lecture5_build_heap · Lantern 的算法基础笔记</title>
+  <link rel="stylesheet" href="../../../../styles.css?v=5">
+  <link rel="stylesheet" href="../assets/notes.css">
+  <link rel="stylesheet" href="../assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>lecture5_build_heap</h1>
+      <div class="header-links">
+        <a class="back" href="../">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <p class="code-meta">Python 源码 · code/lecture5_build_heap.py · 448 行</p>
+    <div class="code-shell">
+      <div class="code-head">
+        <span class="code-dots">● ● ●</span>
+        <span class="code-file">lecture5_build_heap.py</span>
+        <button id="copyBtn" class="copy-btn" type="button">复制</button>
+      </div>
+      <div class="codeview"><div class="codeview"><pre><span></span><span class="linenos">  1</span><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="linenos">  2</span><span class="sd">"""算法基础 第五讲配套：BUILD-MAX-HEAP 的代价账。</span>
+<span class="linenos">  3</span>
+<span class="linenos">  4</span><span class="sd">这个文件只做一件事，把「建堆为什么是 O(n)」这笔账算给人看。</span>
+<span class="linenos">  5</span><span class="sd">堆排序、优先队列那些在 lecture5_heap_demo.py 里，这里一个都不放。</span>
+<span class="linenos">  6</span>
+<span class="linenos">  7</span><span class="sd">约定与《算法导论》第四版一致：</span>
+<span class="linenos">  8</span><span class="sd">    堆用数组 A 表示，下标从 1 开始，所以 Python 里在最前面留一个占位元素，</span>
+<span class="linenos">  9</span><span class="sd">    A[0] 永远不用。</span>
+<span class="linenos"> 10</span><span class="sd">    结点 i 的父亲是 A[⌊i/2⌋]，左孩子 A[2i]，右孩子 A[2i+1]。</span>
+<span class="linenos"> 11</span><span class="sd">    结点 i 的高度 = 它到最远叶子的边数。n 个结点的堆里，结点 i 的高度恰好是</span>
+<span class="linenos"> 12</span><span class="sd">    ⌊lg(n/i)⌋，根的高度是 ⌊lg n⌋。</span>
+<span class="linenos"> 13</span>
+<span class="linenos"> 14</span><span class="sd">三种数法的区别是整个脚本的要点，读代码时别混：</span>
+<span class="linenos"> 15</span><span class="sd">    结构账   每个结点按它的高度收费。只由 n 决定，与输入无关，是建堆的最坏情形。</span>
+<span class="linenos"> 16</span><span class="sd">    实测账   给定一份具体输入，MAX-HEAPIFY 可能中途就停下，实际步数只会更少。</span>
+<span class="linenos"> 17</span><span class="sd">    朴素账   不管结点高矮一律按 ⌊lg n⌋ 收费，得到 n⌊lg n⌋，</span>
+<span class="linenos"> 18</span><span class="sd">             也就是讲义第 48 页先写下的那个不紧的界。</span>
+<span class="linenos"> 19</span>
+<span class="linenos"> 20</span><span class="sd">用法</span>
+<span class="linenos"> 21</span><span class="sd">    python lecture5_build_heap.py            # 打印完整报告</span>
+<span class="linenos"> 22</span><span class="sd">    python lecture5_build_heap.py 10000      # 只对指定规模做一次实测</span>
+<span class="linenos"> 23</span>
+<span class="linenos"> 24</span><span class="sd">也可以当模块用：</span>
+<span class="linenos"> 25</span><span class="sd">    from lecture5_build_heap import build_max_heap, structural_cost, Counter</span>
+<span class="linenos"> 26</span><span class="sd">"""</span>
+<span class="linenos"> 27</span>
+<span class="linenos"> 28</span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="linenos"> 29</span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="linenos"> 30</span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="linenos"> 31</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+<span class="linenos"> 34</span>    <span class="s2">"Counter"</span><span class="p">,</span> <span class="s2">"parent"</span><span class="p">,</span> <span class="s2">"left"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">,</span>
+<span class="linenos"> 35</span>    <span class="s2">"max_heapify"</span><span class="p">,</span> <span class="s2">"build_max_heap"</span><span class="p">,</span> <span class="s2">"is_max_heap"</span><span class="p">,</span>
+<span class="linenos"> 36</span>    <span class="s2">"height_of"</span><span class="p">,</span> <span class="s2">"structural_cost"</span><span class="p">,</span>
+<span class="linenos"> 37</span><span class="p">]</span>
+<span class="linenos"> 38</span>
+<span class="linenos"> 39</span>
+<span class="linenos"> 40</span><span class="c1"># ---------------------------------------------------------------- 基本换算</span>
+<span class="linenos"> 41</span>
+<span class="linenos"> 42</span><span class="k">def</span><span class="w"> </span><span class="nf">parent</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+<span class="linenos"> 43</span><span class="w">    </span><span class="sd">"""结点 i 的父亲。A[i] 的父亲是 A[⌊i/2⌋]。"""</span>
+<span class="linenos"> 44</span>    <span class="k">return</span> <span class="n">i</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="linenos"> 45</span>
+<span class="linenos"> 46</span>
+<span class="linenos"> 47</span><span class="k">def</span><span class="w"> </span><span class="nf">left</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+<span class="linenos"> 48</span><span class="w">    </span><span class="sd">"""结点 i 的左孩子，下标 2i。"""</span>
+<span class="linenos"> 49</span>    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">i</span>
+<span class="linenos"> 50</span>
+<span class="linenos"> 51</span>
+<span class="linenos"> 52</span><span class="k">def</span><span class="w"> </span><span class="nf">right</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+<span class="linenos"> 53</span><span class="w">    </span><span class="sd">"""结点 i 的右孩子，下标 2i + 1。"""</span>
+<span class="linenos"> 54</span>    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="linenos"> 55</span>
+<span class="linenos"> 56</span>
+<span class="linenos"> 57</span><span class="k">def</span><span class="w"> </span><span class="nf">height_of</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+<span class="linenos"> 58</span><span class="w">    </span><span class="sd">"""结点 i 在 n 个结点的堆里的高度。</span>
+<span class="linenos"> 59</span>
+<span class="linenos"> 60</span><span class="sd">    高度 = 到最远叶子的边数。完全二叉树的层序编号有个漂亮的结论，</span>
+<span class="linenos"> 61</span><span class="sd">    结点 i 的高度等于 ⌊lg(n/i)⌋。验算：n = 10 时，</span>
+<span class="linenos"> 62</span><span class="sd">        i = 1 → ⌊lg 10⌋ = 3      根要走满三步</span>
+<span class="linenos"> 63</span><span class="sd">        i = 2 → ⌊lg 5⌋  = 2      左子树比右子树深</span>
+<span class="linenos"> 64</span><span class="sd">        i = 3 → ⌊lg 3.33⌋ = 1</span>
+<span class="linenos"> 65</span><span class="sd">        i = 8 → ⌊lg 1.25⌋ = 0    叶子</span>
+<span class="linenos"> 66</span><span class="sd">    这个式子是后面结构账的基石，它让 n 开到 10^9 也能瞬间算完，</span>
+<span class="linenos"> 67</span><span class="sd">    不必真的把树建出来。</span>
+<span class="linenos"> 68</span><span class="sd">    """</span>
+<span class="linenos"> 69</span>    <span class="k">return</span> <span class="p">(</span><span class="n">n</span> <span class="o">//</span> <span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="linenos"> 70</span>
+<span class="linenos"> 71</span>
+<span class="linenos"> 72</span><span class="c1"># ---------------------------------------------------------------- 计数器</span>
+<span class="linenos"> 73</span>
+<span class="linenos"> 74</span><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">:</span>
+<span class="linenos"> 75</span><span class="w">    </span><span class="sd">"""一次建堆过程里的基本动作计数。</span>
+<span class="linenos"> 76</span>
+<span class="linenos"> 77</span><span class="sd">    compares 每个值的大小比较算一次，MAX-HEAPIFY 一轮最多比较两次</span>
+<span class="linenos"> 78</span><span class="sd">             （先在 i 和左孩子之间选大者，再和右孩子比）。</span>
+<span class="linenos"> 79</span><span class="sd">    swaps    交换次数。一次交换就是被下沉的结点往下走了一步，</span>
+<span class="linenos"> 80</span><span class="sd">             所以 swaps 同时也是「走过的边数」。</span>
+<span class="linenos"> 81</span><span class="sd">    calls    MAX-HEAPIFY 被调用的次数，含递归调用。</span>
+<span class="linenos"> 82</span><span class="sd">    """</span>
+<span class="linenos"> 83</span>
+<span class="linenos"> 84</span>    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"compares"</span><span class="p">,</span> <span class="s2">"swaps"</span><span class="p">,</span> <span class="s2">"calls"</span><span class="p">)</span>
+<span class="linenos"> 85</span>
+<span class="linenos"> 86</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 87</span>        <span class="bp">self</span><span class="o">.</span><span class="n">compares</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 88</span>        <span class="bp">self</span><span class="o">.</span><span class="n">swaps</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 89</span>        <span class="bp">self</span><span class="o">.</span><span class="n">calls</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 90</span>
+<span class="linenos"> 91</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 92</span>        <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"比较 </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">compares</span><span class="si">}</span><span class="s2"> 次，交换 </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">swaps</span><span class="si">}</span><span class="s2"> 次，"</span>
+<span class="linenos"> 93</span>                <span class="sa">f</span><span class="s2">"MAX-HEAPIFY 调用 </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">calls</span><span class="si">}</span><span class="s2"> 次"</span><span class="p">)</span>
+<span class="linenos"> 94</span>
+<span class="linenos"> 95</span>
+<span class="linenos"> 96</span><span class="c1"># ---------------------------------------------------------------- 两个过程</span>
+<span class="linenos"> 97</span>
+<span class="linenos"> 98</span><span class="k">def</span><span class="w"> </span><span class="nf">max_heapify</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">cnt</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="linenos"> 99</span><span class="w">    </span><span class="sd">"""把以 i 为根的子树恢复成最大堆。</span>
+<span class="linenos">100</span>
+<span class="linenos">101</span><span class="sd">    前提很讲究：i 的左右子树本身已经是最大堆，只有 A[i] 自己可能偏小。</span>
+<span class="linenos">102</span><span class="sd">    正因如此，一轮比较只需在「i、左孩子、右孩子」三个里挑出最大的那个；</span>
+<span class="linenos">103</span><span class="sd">    如果最大的不是 i，就换上去，然后**只递归到那一个孩子**。</span>
+<span class="linenos">104</span><span class="sd">    另一个孩子没被碰过，它的堆性质仍然成立，所以子问题只有一个，不是两个。</span>
+<span class="linenos">105</span>
+<span class="linenos">106</span><span class="sd">    参数</span>
+<span class="linenos">107</span><span class="sd">        A   : 1 起始的堆数组，A[0] 是占位。</span>
+<span class="linenos">108</span><span class="sd">        n   : 有效元素个数，A[1..n]。</span>
+<span class="linenos">109</span><span class="sd">        i   : 这一轮要下沉的结点下标。</span>
+<span class="linenos">110</span><span class="sd">        cnt : 可选的 Counter，用来累计动作次数。</span>
+<span class="linenos">111</span>
+<span class="linenos">112</span><span class="sd">    返回</span>
+<span class="linenos">113</span><span class="sd">        本次调用一共交换了几次，也就是结点从 i 往下走了几步。</span>
+<span class="linenos">114</span><span class="sd">        它不会超过 height_of(i, n)，中途一旦发现自己已经是三者中最大的，</span>
+<span class="linenos">115</span><span class="sd">        就立刻停下，步数少于高度。</span>
+<span class="linenos">116</span><span class="sd">    """</span>
+<span class="linenos">117</span>    <span class="k">if</span> <span class="n">cnt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">118</span>        <span class="n">cnt</span><span class="o">.</span><span class="n">calls</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">119</span>
+<span class="linenos">120</span>    <span class="n">l</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">left</span><span class="p">(</span><span class="n">i</span><span class="p">),</span> <span class="n">right</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+<span class="linenos">121</span>    <span class="n">largest</span> <span class="o">=</span> <span class="n">i</span>
+<span class="linenos">122</span>
+<span class="linenos">123</span>    <span class="k">if</span> <span class="n">l</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">:</span>
+<span class="linenos">124</span>        <span class="k">if</span> <span class="n">cnt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">125</span>            <span class="n">cnt</span><span class="o">.</span><span class="n">compares</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">126</span>        <span class="k">if</span> <span class="n">A</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">A</span><span class="p">[</span><span class="n">largest</span><span class="p">]:</span>
+<span class="linenos">127</span>            <span class="n">largest</span> <span class="o">=</span> <span class="n">l</span>
+<span class="linenos">128</span>    <span class="k">if</span> <span class="n">r</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">:</span>
+<span class="linenos">129</span>        <span class="k">if</span> <span class="n">cnt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">130</span>            <span class="n">cnt</span><span class="o">.</span><span class="n">compares</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">131</span>        <span class="k">if</span> <span class="n">A</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">A</span><span class="p">[</span><span class="n">largest</span><span class="p">]:</span>
+<span class="linenos">132</span>            <span class="n">largest</span> <span class="o">=</span> <span class="n">r</span>
+<span class="linenos">133</span>
+<span class="linenos">134</span>    <span class="k">if</span> <span class="n">largest</span> <span class="o">!=</span> <span class="n">i</span><span class="p">:</span>
+<span class="linenos">135</span>        <span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">A</span><span class="p">[</span><span class="n">largest</span><span class="p">]</span> <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="n">largest</span><span class="p">],</span> <span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+<span class="linenos">136</span>        <span class="k">if</span> <span class="n">cnt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">137</span>            <span class="n">cnt</span><span class="o">.</span><span class="n">swaps</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">138</span>        <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">max_heapify</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">largest</span><span class="p">,</span> <span class="n">cnt</span><span class="p">)</span>
+<span class="linenos">139</span>
+<span class="linenos">140</span>    <span class="k">return</span> <span class="mi">0</span>
+<span class="linenos">141</span>
+<span class="linenos">142</span>
+<span class="linenos">143</span><span class="k">def</span><span class="w"> </span><span class="nf">build_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">cnt</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="linenos">144</span><span class="w">    </span><span class="sd">"""自底向上把 A[1..n] 变成最大堆。</span>
+<span class="linenos">145</span>
+<span class="linenos">146</span><span class="sd">    循环从 ⌊n/2⌋ 走到 1，而不是从 1 走到 n。原因是下标大于 ⌊n/2⌋ 的位置</span>
+<span class="linenos">147</span><span class="sd">    一个孩子都没有，它自己就是合法的堆，调用 MAX-HEAPIFY 纯属浪费。</span>
+<span class="linenos">148</span><span class="sd">    倒着走的另一个好处是，轮到 i 的时候，2i 和 2i+1 这两个孩子已经处理过了，</span>
+<span class="linenos">149</span><span class="sd">    MAX-HEAPIFY 需要的「左右子树已是堆」这个前提自动成立。</span>
+<span class="linenos">150</span>
+<span class="linenos">151</span><span class="sd">    参数</span>
+<span class="linenos">152</span><span class="sd">        A   : 1 起始的数组，就地修改。</span>
+<span class="linenos">153</span><span class="sd">        n   : 有效元素个数。</span>
+<span class="linenos">154</span><span class="sd">        cnt : 可选的 Counter。</span>
+<span class="linenos">155</span>
+<span class="linenos">156</span><span class="sd">    返回</span>
+<span class="linenos">157</span><span class="sd">        {结点下标: 实际下沉步数}，只收那些确实动过的结点。</span>
+<span class="linenos">158</span><span class="sd">        拿它跟 height_of(i, n) 对照，就能看出实测比结构上界省了多少。</span>
+<span class="linenos">159</span><span class="sd">    """</span>
+<span class="linenos">160</span>    <span class="n">steps</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos">161</span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+<span class="linenos">162</span>        <span class="n">s</span> <span class="o">=</span> <span class="n">max_heapify</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">cnt</span><span class="p">)</span>
+<span class="linenos">163</span>        <span class="k">if</span> <span class="n">s</span><span class="p">:</span>
+<span class="linenos">164</span>            <span class="n">steps</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span>
+<span class="linenos">165</span>    <span class="k">return</span> <span class="n">steps</span>
+<span class="linenos">166</span>
+<span class="linenos">167</span>
+<span class="linenos">168</span><span class="k">def</span><span class="w"> </span><span class="nf">is_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+<span class="linenos">169</span><span class="w">    </span><span class="sd">"""校验最大堆性质：每个结点都不小于它的父亲。O(n)。"""</span>
+<span class="linenos">170</span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos">171</span>        <span class="k">if</span> <span class="n">A</span><span class="p">[</span><span class="n">parent</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span> <span class="o">&lt;</span> <span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+<span class="linenos">172</span>            <span class="k">return</span> <span class="kc">False</span>
+<span class="linenos">173</span>    <span class="k">return</span> <span class="kc">True</span>
+<span class="linenos">174</span>
+<span class="linenos">175</span>
+<span class="linenos">176</span><span class="c1"># ---------------------------------------------------------------- 结构账</span>
+<span class="linenos">177</span>
+<span class="linenos">178</span><span class="k">def</span><span class="w"> </span><span class="nf">structural_cost</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">179</span><span class="w">    </span><span class="sd">"""建堆的结构账：每个结点按它的高度收费。</span>
+<span class="linenos">180</span>
+<span class="linenos">181</span><span class="sd">    返回 (每个高度上的结点数, 高度之和)。</span>
+<span class="linenos">182</span>
+<span class="linenos">183</span><span class="sd">    高为 h 的结点有多少个？高度为 h 等价于 ⌊lg(n/i)⌋ = h，即</span>
+<span class="linenos">184</span><span class="sd">        2^h ≤ n/i &lt; 2^(h+1)   ⟺   n/2^(h+1) &lt; i ≤ n/2^h</span>
+<span class="linenos">185</span><span class="sd">    所以个数是精确的 floor(n/2^h) - floor(n/2^(h+1))。</span>
+<span class="linenos">186</span><span class="sd">    讲义第 51 页给的是 ⌈n/2^(h+1)⌉ 个，那是一个上界：n = 10、h = 2 时</span>
+<span class="linenos">187</span><span class="sd">    它给 2，精确值是 1。上界宽松不影响结论，拿上界推出来的仍是上界。</span>
+<span class="linenos">188</span>
+<span class="linenos">189</span><span class="sd">    高度之和 Σ_i ⌊lg(n/i)⌋ 就是建堆在最坏输入下的下沉总步数，</span>
+<span class="linenos">190</span><span class="sd">    它只由 n 决定，与数组里装的是什么数无关。</span>
+<span class="linenos">191</span><span class="sd">    """</span>
+<span class="linenos">192</span>    <span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos">193</span>    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">194</span>    <span class="n">h</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">195</span>    <span class="k">while</span> <span class="n">n</span> <span class="o">&gt;&gt;</span> <span class="n">h</span><span class="p">:</span>
+<span class="linenos">196</span>        <span class="n">cnt</span> <span class="o">=</span> <span class="p">(</span><span class="n">n</span> <span class="o">&gt;&gt;</span> <span class="n">h</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">n</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="n">h</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<span class="linenos">197</span>        <span class="n">counts</span><span class="p">[</span><span class="n">h</span><span class="p">]</span> <span class="o">=</span> <span class="n">cnt</span>
+<span class="linenos">198</span>        <span class="n">total</span> <span class="o">+=</span> <span class="n">h</span> <span class="o">*</span> <span class="n">cnt</span>
+<span class="linenos">199</span>        <span class="n">h</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos">200</span>    <span class="k">return</span> <span class="n">counts</span><span class="p">,</span> <span class="n">total</span>
+<span class="linenos">201</span>
+<span class="linenos">202</span>
+<span class="linenos">203</span><span class="c1"># ---------------------------------------------------------------- 排版小工具</span>
+<span class="linenos">204</span>
+<span class="linenos">205</span><span class="k">def</span><span class="w"> </span><span class="nf">_width</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+<span class="linenos">206</span><span class="w">    </span><span class="sd">"""字符串的显示宽度，中日韩字符算 2 格。</span>
+<span class="linenos">207</span>
+<span class="linenos">208</span><span class="sd">    终端里用 str.ljust 会把中文表格排歪，得自己数宽度。</span>
+<span class="linenos">209</span><span class="sd">    """</span>
+<span class="linenos">210</span>    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">2</span> <span class="k">if</span> <span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mh">0x2E80</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span>
+<span class="linenos">211</span>
+<span class="linenos">212</span>
+<span class="linenos">213</span><span class="k">def</span><span class="w"> </span><span class="nf">_row</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">widths</span><span class="p">,</span> <span class="n">aligns</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="linenos">214</span><span class="w">    </span><span class="sd">"""按给定列宽拼一行，aligns 里 '+' 表示右对齐，默认左对齐。"""</span>
+<span class="linenos">215</span>    <span class="n">aligns</span> <span class="o">=</span> <span class="n">aligns</span> <span class="ow">or</span> <span class="p">[</span><span class="s2">"-"</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span>
+<span class="linenos">216</span>    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">217</span>    <span class="k">for</span> <span class="n">cell</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">widths</span><span class="p">,</span> <span class="n">aligns</span><span class="p">):</span>
+<span class="linenos">218</span>        <span class="n">s</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+<span class="linenos">219</span>        <span class="n">fill</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">w</span> <span class="o">-</span> <span class="n">_width</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+<span class="linenos">220</span>        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">" "</span> <span class="o">*</span> <span class="n">fill</span> <span class="o">+</span> <span class="n">s</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span> <span class="o">==</span> <span class="s2">"+"</span> <span class="k">else</span> <span class="p">(</span><span class="n">s</span> <span class="o">+</span> <span class="s2">" "</span> <span class="o">*</span> <span class="n">fill</span><span class="p">))</span>
+<span class="linenos">221</span>    <span class="k">return</span> <span class="s2">"  "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
+<span class="linenos">222</span>
+<span class="linenos">223</span>
+<span class="linenos">224</span><span class="k">def</span><span class="w"> </span><span class="nf">_rule</span><span class="p">(</span><span class="n">widths</span><span class="p">):</span>
+<span class="linenos">225</span>    <span class="k">return</span> <span class="s2">"  "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">widths</span><span class="p">)</span>
+<span class="linenos">226</span>
+<span class="linenos">227</span>
+<span class="linenos">228</span><span class="c1"># ---------------------------------------------------------------- 报告</span>
+<span class="linenos">229</span>
+<span class="linenos">230</span><span class="n">SAMPLE</span> <span class="o">=</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span>
+<span class="linenos">231</span>
+<span class="linenos">232</span>
+<span class="linenos">233</span><span class="k">def</span><span class="w"> </span><span class="nf">report_single</span><span class="p">():</span>
+<span class="linenos">234</span><span class="w">    </span><span class="sd">"""第一节：一次 MAX-HEAPIFY 能走多远，以及建堆那笔逐结点的账。"""</span>
+<span class="linenos">235</span>    <span class="n">A</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">SAMPLE</span><span class="p">)</span>
+<span class="linenos">236</span>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">SAMPLE</span><span class="p">)</span>
+<span class="linenos">237</span>
+<span class="linenos">238</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"n = </span><span class="si">%d</span><span class="s2">，建堆前 A[1..</span><span class="si">%d</span><span class="s2">] = </span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">SAMPLE</span><span class="p">))</span>
+<span class="linenos">239</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"循环从 ⌊n/2⌋ = </span><span class="si">%d</span><span class="s2"> 号开始往 1 走，</span><span class="si">%d</span><span class="s2"> 到 </span><span class="si">%d</span><span class="s2"> 号是叶子，一次都不碰。"</span>
+<span class="linenos">240</span>          <span class="o">%</span> <span class="p">(</span><span class="n">n</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">n</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<span class="linenos">241</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">242</span>
+<span class="linenos">243</span>    <span class="n">cnt</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+<span class="linenos">244</span>    <span class="n">steps</span> <span class="o">=</span> <span class="n">build_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">cnt</span><span class="p">)</span>
+<span class="linenos">245</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"建堆后 A[1..</span><span class="si">%d</span><span class="s2">] = </span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">A</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+<span class="linenos">246</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"堆性质成立：</span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="n">is_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<span class="linenos">247</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"实测 </span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="n">cnt</span><span class="p">)</span>
+<span class="linenos">248</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">249</span>
+<span class="linenos">250</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"逐个结点看，它实际走了几步，它的高度又是多少："</span><span class="p">)</span>
+<span class="linenos">251</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">252</span>    <span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="linenos">253</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="s2">"下标 i"</span><span class="p">,</span> <span class="s2">"A[i]"</span><span class="p">,</span> <span class="s2">"高度 ⌊lg(n/i)⌋"</span><span class="p">,</span> <span class="s2">"实际上沉步数"</span><span class="p">,</span> <span class="s2">"走满了吗"</span><span class="p">],</span>
+<span class="linenos">254</span>               <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">]))</span>
+<span class="linenos">255</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_rule</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+<span class="linenos">256</span>    <span class="n">real_total</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">257</span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos">258</span>        <span class="n">h</span> <span class="o">=</span> <span class="n">height_of</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="linenos">259</span>        <span class="n">s</span> <span class="o">=</span> <span class="n">steps</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="linenos">260</span>        <span class="n">real_total</span> <span class="o">+=</span> <span class="n">s</span>
+<span class="linenos">261</span>        <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="n">i</span><span class="p">,</span> <span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">h</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="s2">"是"</span> <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="n">h</span> <span class="ow">and</span> <span class="n">h</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"—"</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">h</span> <span class="k">else</span> <span class="s2">"否"</span><span class="p">)],</span>
+<span class="linenos">262</span>                   <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">]))</span>
+<span class="linenos">263</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_rule</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+<span class="linenos">264</span>    <span class="n">_</span><span class="p">,</span> <span class="n">bound_total</span> <span class="o">=</span> <span class="n">structural_cost</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos">265</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="s2">"合计"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">bound_total</span><span class="p">,</span> <span class="n">real_total</span><span class="p">,</span> <span class="s2">""</span><span class="p">],</span>
+<span class="linenos">266</span>               <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">]))</span>
+<span class="linenos">267</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">268</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"结构账（每个结点都走满高度）是 </span><span class="si">%d</span><span class="s2"> 步，实测只走了 </span><span class="si">%d</span><span class="s2"> 步。"</span>
+<span class="linenos">269</span>          <span class="o">%</span> <span class="p">(</span><span class="n">bound_total</span><span class="p">,</span> <span class="n">real_total</span><span class="p">))</span>
+<span class="linenos">270</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"差别来自那些中途就发现自己已经是最大、于是提前停下的结点。"</span><span class="p">)</span>
+<span class="linenos">271</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"结构账是上界，任何输入都不会超过它。"</span><span class="p">)</span>
+<span class="linenos">272</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">273</span>
+<span class="linenos">274</span>
+<span class="linenos">275</span><span class="k">def</span><span class="w"> </span><span class="nf">report_by_height</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<span class="linenos">276</span><span class="w">    </span><span class="sd">"""第二节：按高度分层的收费表，这就是 O(n) 的全部内容。"""</span>
+<span class="linenos">277</span>    <span class="n">counts</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="n">structural_cost</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos">278</span>
+<span class="linenos">279</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"把上面的账按高度分层，n = </span><span class="si">%d</span><span class="s2">："</span> <span class="o">%</span> <span class="n">n</span><span class="p">)</span>
+<span class="linenos">280</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">281</span>    <span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">12</span><span class="p">]</span>
+<span class="linenos">282</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="s2">"高 h"</span><span class="p">,</span> <span class="s2">"结点数（精确）"</span><span class="p">,</span> <span class="s2">"讲义的上界 ⌈n/2^(h+1)⌉"</span><span class="p">,</span>
+<span class="linenos">283</span>                <span class="s2">"每个的代价"</span><span class="p">,</span> <span class="s2">"本层合计"</span><span class="p">],</span> <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">]))</span>
+<span class="linenos">284</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_rule</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+<span class="linenos">285</span>    <span class="n">book_total</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">286</span>    <span class="n">real_total</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">287</span>    <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="p">):</span>
+<span class="linenos">288</span>        <span class="n">c</span> <span class="o">=</span> <span class="n">counts</span><span class="p">[</span><span class="n">h</span><span class="p">]</span>
+<span class="linenos">289</span>        <span class="n">book</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">n</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">h</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<span class="linenos">290</span>        <span class="n">book_total</span> <span class="o">+=</span> <span class="n">book</span> <span class="o">*</span> <span class="n">h</span>
+<span class="linenos">291</span>        <span class="n">real_total</span> <span class="o">+=</span> <span class="n">c</span> <span class="o">*</span> <span class="n">h</span>
+<span class="linenos">292</span>        <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="n">h</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">book</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">c</span> <span class="o">*</span> <span class="n">h</span><span class="p">],</span> <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">]))</span>
+<span class="linenos">293</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_rule</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+<span class="linenos">294</span>    <span class="n">count_sum</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">n</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">h</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">)</span>
+<span class="linenos">295</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="s2">"合计"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">count_sum</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">real_total</span><span class="p">],</span>
+<span class="linenos">296</span>               <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">]))</span>
+<span class="linenos">297</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">298</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"先说个容易看漏的地方：「结点数」那一列按上界算加起来是 </span><span class="si">%d</span><span class="s2">，比 n = </span><span class="si">%d</span><span class="s2"> 还大。"</span>
+<span class="linenos">299</span>          <span class="o">%</span> <span class="p">(</span><span class="n">count_sum</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<span class="linenos">300</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"这不是算错，是因为 ⌈n/2^(h+1)⌉ 是「至多」而不是精确值。"</span><span class="p">)</span>
+<span class="linenos">301</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"拿上界推出来的仍是个上界。把这一列按代价加权是 </span><span class="si">%d</span><span class="s2"> 步，"</span>
+<span class="linenos">302</span>          <span class="o">%</span> <span class="n">book_total</span><span class="p">)</span>
+<span class="linenos">303</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"按精确计数是 </span><span class="si">%d</span><span class="s2"> 步，两个都是 O(n)，宽松不影响结论。"</span> <span class="o">%</span> <span class="n">real_total</span><span class="p">)</span>
+<span class="linenos">304</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">305</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"看懂这张表就等于看懂了 O(n)："</span><span class="p">)</span>
+<span class="linenos">306</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"  底下那一半结点是叶子，代价 0，它们不出力，却也正因为它们不出力，"</span><span class="p">)</span>
+<span class="linenos">307</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"  整个和才被拽了下来。往上一层 n/4 个结点各走 1 步，再往上一层"</span><span class="p">)</span>
+<span class="linenos">308</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"  n/8 个各走 2 步……每往上一层结点数减半、单价加一，两边正好抵消。"</span><span class="p">)</span>
+<span class="linenos">309</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"  总账趋近于 n · Σ_{h≥0} h/2^h = 2n，那个级数收敛，"</span><span class="p">)</span>
+<span class="linenos">310</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"  于是 Σ 里的 h 从「随 lg n 增长」塌缩成了一个常数 2。"</span><span class="p">)</span>
+<span class="linenos">311</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">312</span>    <span class="n">naive</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="linenos">313</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"对比：一律按最坏 ⌊lg n⌋ 算是 </span><span class="si">%d</span><span class="s2"> × </span><span class="si">%d</span><span class="s2"> = </span><span class="si">%d</span><span class="s2"> 步。"</span>
+<span class="linenos">314</span>          <span class="o">%</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">naive</span><span class="p">))</span>
+<span class="linenos">315</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"      讲义第 48 页先写的 O(n lg n) 就是这一行；"</span><span class="p">)</span>
+<span class="linenos">316</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"      第 51 页改成 O(n)，正是发现上面那半个叶子层不必收费。"</span><span class="p">)</span>
+<span class="linenos">317</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">318</span>
+<span class="linenos">319</span>
+<span class="linenos">320</span><span class="k">def</span><span class="w"> </span><span class="nf">report_scaling</span><span class="p">():</span>
+<span class="linenos">321</span><span class="w">    </span><span class="sd">"""第三节：规模上去之后三种数法各自怎么走。"""</span>
+<span class="linenos">322</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"结构账只由 n 决定，所以可以把规模开得很大："</span><span class="p">)</span>
+<span class="linenos">323</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">324</span>    <span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">12</span><span class="p">]</span>
+<span class="linenos">325</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="s2">"规模 n"</span><span class="p">,</span> <span class="s2">"结构账 Σh"</span><span class="p">,</span> <span class="s2">"结构账/n"</span><span class="p">,</span> <span class="s2">"书上的界 2n"</span><span class="p">,</span> <span class="s2">"朴素 n⌊lg n⌋"</span><span class="p">,</span>
+<span class="linenos">326</span>                <span class="s2">"书界/结构"</span><span class="p">],</span> <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">]))</span>
+<span class="linenos">327</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_rule</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+<span class="linenos">328</span>    <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">):</span>
+<span class="linenos">329</span>        <span class="n">n</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">**</span> <span class="n">e</span>
+<span class="linenos">330</span>        <span class="n">_</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="n">structural_cost</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos">331</span>        <span class="n">naive</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="linenos">332</span>        <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="sa">f</span><span class="s2">"10^</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="s2">"</span><span class="si">%.5f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="n">n</span><span class="p">),</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span> <span class="n">naive</span><span class="p">,</span>
+<span class="linenos">333</span>                    <span class="s2">"</span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">/</span> <span class="n">total</span><span class="p">)],</span> <span class="n">widths</span><span class="p">,</span>
+<span class="linenos">334</span>                   <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">]))</span>
+<span class="linenos">335</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">336</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"最后一列值得盯一眼。书上的 2n 是把 ⌈n/2^(h+1)⌉ 再放松成 n/2^h"</span><span class="p">)</span>
+<span class="linenos">337</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"得到的，常数取到了 2；而真实的结构账贴着 n 走，常数趋近 1。"</span><span class="p">)</span>
+<span class="linenos">338</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"两者都是 O(n)，但谁更紧一目了然。"</span><span class="p">)</span>
+<span class="linenos">339</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"这也顺带回答了一个常见疑问：O(n) 里的常数不是「平均出来的」，"</span><span class="p">)</span>
+<span class="linenos">340</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"它就是那个收敛级数的和，是实打实的界。"</span><span class="p">)</span>
+<span class="linenos">341</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">342</span>
+<span class="linenos">343</span>
+<span class="linenos">344</span><span class="k">def</span><span class="w"> </span><span class="nf">report_shapes</span><span class="p">():</span>
+<span class="linenos">345</span><span class="w">    </span><span class="sd">"""第四节：换输入形状，实测账会不会变。"""</span>
+<span class="linenos">346</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"结构账与输入无关，实测账却是输入的函数。三种极端形状各跑一次："</span><span class="p">)</span>
+<span class="linenos">347</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">348</span>
+<span class="linenos">349</span>    <span class="k">def</span><span class="w"> </span><span class="nf">random_input</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">350</span>        <span class="k">return</span> <span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">n</span><span class="p">)</span>
+<span class="linenos">351</span>
+<span class="linenos">352</span>    <span class="k">def</span><span class="w"> </span><span class="nf">increasing</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">353</span>        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<span class="linenos">354</span>
+<span class="linenos">355</span>    <span class="k">def</span><span class="w"> </span><span class="nf">decreasing</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos">356</span>        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="linenos">357</span>
+<span class="linenos">358</span>    <span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="linenos">359</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="s2">"规模 n"</span><span class="p">,</span> <span class="s2">"形状"</span><span class="p">,</span> <span class="s2">"比较次数"</span><span class="p">,</span> <span class="s2">"比较次数/n"</span><span class="p">,</span> <span class="s2">"交换次数"</span><span class="p">,</span>
+<span class="linenos">360</span>                <span class="s2">"结构账"</span><span class="p">,</span> <span class="s2">"堆性质"</span><span class="p">],</span> <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">]))</span>
+<span class="linenos">361</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_rule</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+<span class="linenos">362</span>    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">10000</span><span class="p">,</span> <span class="mi">100000</span><span class="p">):</span>
+<span class="linenos">363</span>        <span class="n">_</span><span class="p">,</span> <span class="n">bound</span> <span class="o">=</span> <span class="n">structural_cost</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos">364</span>        <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">gen</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"随机"</span><span class="p">,</span> <span class="n">random_input</span><span class="p">),</span> <span class="p">(</span><span class="s2">"递增"</span><span class="p">,</span> <span class="n">increasing</span><span class="p">),</span>
+<span class="linenos">365</span>                           <span class="p">(</span><span class="s2">"递减"</span><span class="p">,</span> <span class="n">decreasing</span><span class="p">)):</span>
+<span class="linenos">366</span>            <span class="n">A</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">gen</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos">367</span>            <span class="n">cnt</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+<span class="linenos">368</span>            <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="linenos">369</span>            <span class="n">build_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">cnt</span><span class="p">)</span>
+<span class="linenos">370</span>            <span class="n">dt</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+<span class="linenos">371</span>            <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="n">n</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">cnt</span><span class="o">.</span><span class="n">compares</span><span class="p">,</span> <span class="s2">"</span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">cnt</span><span class="o">.</span><span class="n">compares</span> <span class="o">/</span> <span class="n">n</span><span class="p">),</span>
+<span class="linenos">372</span>                        <span class="n">cnt</span><span class="o">.</span><span class="n">swaps</span><span class="p">,</span> <span class="n">bound</span><span class="p">,</span> <span class="s2">"成立"</span> <span class="k">if</span> <span class="n">is_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"破了"</span><span class="p">],</span>
+<span class="linenos">373</span>                       <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">]))</span>
+<span class="linenos">374</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">375</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"三点读法："</span><span class="p">)</span>
+<span class="linenos">376</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"  一、比较次数始终不到 2n，交换次数始终不超过结构账。"</span><span class="p">)</span>
+<span class="linenos">377</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"     结构账是「每个结点都走满」的最坏情形，实测只会更省，绝不会更多。"</span><span class="p">)</span>
+<span class="linenos">378</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"  二、比较次数 ≈ 2 × 交换次数，因为 MAX-HEAPIFY 每下沉一步，"</span><span class="p">)</span>
+<span class="linenos">379</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"     要花两次比较在两个核心里挑大者（先左后右）。"</span><span class="p">)</span>
+<span class="linenos">380</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"     所以常数 2 有两个来源：级数 Σh/2^h = 2，和每步两次比较，"</span><span class="p">)</span>
+<span class="linenos">381</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"     它们都是常数，不随 n 变。"</span><span class="p">)</span>
+<span class="linenos">382</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"  三、递减数组是个陷阱，它是所有输入里最省的，交换次数为 0。"</span><span class="p">)</span>
+<span class="linenos">383</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"     原因是 A[i] = n+1-i 满足 n+1-i &gt; n+1-2i，父亲本来就比孩子大，"</span><span class="p">)</span>
+<span class="linenos">384</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"     它一开始就是最大堆，建堆只是白走一遍核对。"</span><span class="p">)</span>
+<span class="linenos">385</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"     真正逼出最坏情形的是递增数组，交换次数几乎顶到结构账。"</span><span class="p">)</span>
+<span class="linenos">386</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">387</span>
+<span class="linenos">388</span>
+<span class="linenos">389</span><span class="k">def</span><span class="w"> </span><span class="nf">report_growth</span><span class="p">():</span>
+<span class="linenos">390</span><span class="w">    </span><span class="sd">"""第五节：规模翻倍，代价跟着翻倍。用操作次数验证，不用墙钟时间。"""</span>
+<span class="linenos">391</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"最后验一次线性增长。这里数的是操作次数而不是耗时，"</span><span class="p">)</span>
+<span class="linenos">392</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"因为墙上时钟受机器负载干扰，测出来的倍数会跳来跳去；"</span><span class="p">)</span>
+<span class="linenos">393</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"操作次数是确定量，重跑多少次都一样。"</span><span class="p">)</span>
+<span class="linenos">394</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">395</span>    <span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">14</span><span class="p">]</span>
+<span class="linenos">396</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="s2">"规模 n"</span><span class="p">,</span> <span class="s2">"比较次数"</span><span class="p">,</span> <span class="s2">"比较/n"</span><span class="p">,</span> <span class="s2">"上一行的倍数"</span><span class="p">,</span> <span class="s2">"交换次数"</span><span class="p">,</span>
+<span class="linenos">397</span>                <span class="s2">"结构账"</span><span class="p">],</span> <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">]))</span>
+<span class="linenos">398</span>    <span class="nb">print</span><span class="p">(</span><span class="n">_rule</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+<span class="linenos">399</span>    <span class="n">prev_c</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">400</span>    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">25000</span><span class="p">,</span> <span class="mi">50000</span><span class="p">,</span> <span class="mi">100000</span><span class="p">,</span> <span class="mi">200000</span><span class="p">,</span> <span class="mi">400000</span><span class="p">):</span>
+<span class="linenos">401</span>        <span class="n">A</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">n</span><span class="p">)</span>
+<span class="linenos">402</span>        <span class="n">cnt</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+<span class="linenos">403</span>        <span class="n">build_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">cnt</span><span class="p">)</span>
+<span class="linenos">404</span>        <span class="n">_</span><span class="p">,</span> <span class="n">bound</span> <span class="o">=</span> <span class="n">structural_cost</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos">405</span>        <span class="n">rc</span> <span class="o">=</span> <span class="s2">"—"</span> <span class="k">if</span> <span class="n">prev_c</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"</span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">cnt</span><span class="o">.</span><span class="n">compares</span> <span class="o">/</span> <span class="n">prev_c</span><span class="p">)</span>
+<span class="linenos">406</span>        <span class="nb">print</span><span class="p">(</span><span class="n">_row</span><span class="p">([</span><span class="n">n</span><span class="p">,</span> <span class="n">cnt</span><span class="o">.</span><span class="n">compares</span><span class="p">,</span> <span class="s2">"</span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">cnt</span><span class="o">.</span><span class="n">compares</span> <span class="o">/</span> <span class="n">n</span><span class="p">),</span> <span class="n">rc</span><span class="p">,</span>
+<span class="linenos">407</span>                    <span class="n">cnt</span><span class="o">.</span><span class="n">swaps</span><span class="p">,</span> <span class="n">bound</span><span class="p">],</span> <span class="n">widths</span><span class="p">,</span> <span class="p">[</span><span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">]))</span>
+<span class="linenos">408</span>        <span class="n">prev_c</span> <span class="o">=</span> <span class="n">cnt</span><span class="o">.</span><span class="n">compares</span>
+<span class="linenos">409</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">410</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"「上一行的倍数」稳定在 2.00 附近。换成 n lg n 的增长，"</span><span class="p">)</span>
+<span class="linenos">411</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"这一列会随 n 缓慢爬升：n 从 2.5 万涨到 40 万，lg n 从 14.6 涨到 18.6，"</span><span class="p">)</span>
+<span class="linenos">412</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"倍数该是 16×18.6/14.6 = 20.4 而不是 16。"</span><span class="p">)</span>
+<span class="linenos">413</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"要在图上画的话，比较次数与 n 是两条斜率重合的直线，"</span><span class="p">)</span>
+<span class="linenos">414</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"跟 n⌊lg n⌋ 那条线会越离越远。"</span><span class="p">)</span>
+<span class="linenos">415</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">416</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"想自己计时，把上面那段用 time.perf_counter 包住 build_max_heap 就行，"</span><span class="p">)</span>
+<span class="linenos">417</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"但单次计时受负载影响很大，至少取三次里的最小值再比较。"</span><span class="p">)</span>
+<span class="linenos">418</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">419</span>
+<span class="linenos">420</span>
+<span class="linenos">421</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos">422</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">68</span><span class="p">)</span>
+<span class="linenos">423</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"BUILD-MAX-HEAP 的代价账"</span><span class="p">)</span>
+<span class="linenos">424</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">68</span><span class="p">)</span>
+<span class="linenos">425</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">426</span>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+<span class="linenos">427</span>        <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="linenos">428</span>        <span class="n">A</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">n</span><span class="p">)</span>
+<span class="linenos">429</span>        <span class="n">cnt</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+<span class="linenos">430</span>        <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="linenos">431</span>        <span class="n">build_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">cnt</span><span class="p">)</span>
+<span class="linenos">432</span>        <span class="n">dt</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
+<span class="linenos">433</span>        <span class="n">_</span><span class="p">,</span> <span class="n">bound</span> <span class="o">=</span> <span class="n">structural_cost</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos">434</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">"n = </span><span class="si">%d</span><span class="s2"> 的随机输入：</span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">cnt</span><span class="p">))</span>
+<span class="linenos">435</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">"结构账 </span><span class="si">%d</span><span class="s2"> 步，耗时 </span><span class="si">%.4f</span><span class="s2"> 秒，每千个元素 </span><span class="si">%.2f</span><span class="s2"> 微秒。"</span>
+<span class="linenos">436</span>              <span class="o">%</span> <span class="p">(</span><span class="n">bound</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="n">dt</span> <span class="o">/</span> <span class="n">n</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">))</span>
+<span class="linenos">437</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">"堆性质成立：</span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="n">is_max_heap</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<span class="linenos">438</span>        <span class="k">return</span>
+<span class="linenos">439</span>
+<span class="linenos">440</span>    <span class="n">report_single</span><span class="p">()</span>
+<span class="linenos">441</span>    <span class="n">report_by_height</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="linenos">442</span>    <span class="n">report_scaling</span><span class="p">()</span>
+<span class="linenos">443</span>    <span class="n">report_shapes</span><span class="p">()</span>
+<span class="linenos">444</span>    <span class="n">report_growth</span><span class="p">()</span>
+<span class="linenos">445</span>
+<span class="linenos">446</span>
+<span class="linenos">447</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<span class="linenos">448</span>    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+    </div>
+  </div>
+<script src="../../../../script.js?v=5"></script>
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = document.querySelector('.codeview pre').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+})();
+</script>
+</body>
+</html>

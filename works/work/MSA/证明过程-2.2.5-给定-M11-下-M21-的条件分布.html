@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.2.5 给定 M11 下 M21 的条件分布">
+  <title>证明过程 2.2.5 给定 M11 下 M21 的条件分布 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.2.5 给定 M11 下 M21 的条件分布</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">定理</a></li>
+          <li><a href="#sec-2">第一步，把 $\mathbf{X}$ 的两块解耦</a></li>
+          <li><a href="#sec-3">第二步，把 $\mathbf{M}_{21}$ 写成两部分之和</a></li>
+          <li><a href="#sec-4">第三步，残差项的条件分布</a></li>
+          <li><a href="#sec-5">第四步，整理成矩阵正态</a></li>
+          <li><a href="#sec-6">第五步，加回条件均值</a></li>
+          <li><a href="#sec-7">数字验算</a></li>
+          <li><a href="#sec-8">对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.2.5 给定 M11 下 M21 的条件分布</h1>
+<p>对应定理 2.2.10 (c)。课件与张润楚书都只把这一条列出来，正文里也写着"(c) 的证明较复杂，课件与书都略过"。这里补上完整推导。</p>
+<p>要证的是一条条件分布，即在给定 $\mathbf{M}_{11}$ 下 $\mathbf{M}_{21}$ 服从矩阵正态</p>
+<p>$$\mathbf{M}_{21}\mid\mathbf{M}_{11}\sim N_{b,a}\big(\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11},\ \Sigma_{2\cdot1},\ \mathbf{M}_{11}\big).$$</p>
+<p>先说清这条式子里三个位置各是什么。矩阵正态 $N_{n,p}(M,\Sigma,V)$ 的第一个位置是均值阵，第二个 $\Sigma$ 管各列也就是变量之间的协差，第三个 $V$ 管各行也就是各次观测之间的协差。搬到 $\mathbf{M}_{21}$ 上，$\mathbf{M}_{21}$ 是 $b\times a$ 阶的，所以均值阵是 $b\times a$ 的 $\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11}$，变量方向的协差阵是 $a\times a$ 的 $\mathbf{M}_{11}$，观测方向的协差阵是 $b\times b$ 的 $\Sigma_{2\cdot1}$。顺序与定义 1.4.1 的 $N_{n,p}(M,\Sigma,V)$ 不同，这里 $b$ 在前、$a$ 在后，是因为条件分布把 $\mathbf{M}_{21}$ 当作"$b$ 次观测、$a$ 个变量"来看，$b$ 恰好是观测数。</p>
+<h2 id="sec-1">定理</h2>
+<p>定理 2.2.10 设 $\mathbf{M}\sim W_p(n,\Sigma)$，$n\ge p$，$\Sigma&gt;0$，分块</p>
+<p>$$\mathbf{M}=\begin{pmatrix}\mathbf{M}_{11}&amp;\mathbf{M}_{12}\\ \mathbf{M}_{21}&amp;\mathbf{M}_{22}\end{pmatrix},\qquad \Sigma=\begin{pmatrix}\Sigma_{11}&amp;\Sigma_{12}\\ \Sigma_{21}&amp;\Sigma_{22}\end{pmatrix},$$</p>
+<p>其中 $\mathbf{M}_{11}$ 为 $a\times a$ 阶、$\mathbf{M}_{22}$ 为 $b\times b$ 阶、$a+b=p$，记 $\Sigma_{2\cdot1}=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$，则在给定 $\mathbf{M}_{11}$ 下</p>
+<p>$$\mathbf{M}_{21}\sim N_{b,a}\big(\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11},\ \Sigma_{2\cdot1},\ \mathbf{M}_{11}\big).$$</p>
+<hr>
+<h2 id="sec-2">第一步，把 $\mathbf{X}$ 的两块解耦</h2>
+<p>由定义 2.2.1，$\mathbf{M}\sim W_p(n,\Sigma)$ 意味着存在 $n\times p$ 的数据阵 $\mathbf{X}$，各行独立地服从 $N_p(0,\Sigma)$，使 $\mathbf{M}=\mathbf{X}'\mathbf{X}$。按列分块</p>
+<p>$$\mathbf{X}=(\mathbf{X}_1,\mathbf{X}_2),\qquad \mathbf{X}_1\ \text{是}\ n\times a\ \text{阶},\quad \mathbf{X}_2\ \text{是}\ n\times b\ \text{阶},$$</p>
+<p>于是</p>
+<p>$$\mathbf{M}_{ij}=\mathbf{X}_i'\mathbf{X}_j,\qquad i,j\in\{1,2\}.$$</p>
+<p>这里要注意次序，$\mathbf{M}_{21}=\mathbf{X}_2'\mathbf{X}_1$，第一块在前是 $n\times a$、第二块在后是 $n\times b$，乘出来是 $b\times a$ 阶，与 $\mathbf{M}_{21}$ 的位置相符。</p>
+<p>定理 2.2.10 (a) 的做法是把 $\mathbf{X}_2$ 里能被 $\mathbf{X}_1$ 解释的部分扣掉。这里也一样，令</p>
+<p>$$\mathbf{X}_{2\cdot1}=\mathbf{X}_2-\mathbf{X}_1\Sigma_{11}^{-1}\Sigma_{12}.$$</p>
+<p>这是第 1 章推论 1.4.2 里那个残差阵，那里的结论有两条，一是 $\mathbf{X}_{2\cdot1}$ 与 $\mathbf{X}_1$ 独立，二是 $\mathbf{X}_{2\cdot1}$ 的各行独立地服从 $N_b(0,\Sigma_{2\cdot1})$。这两条是下面全部推导的台阶。</p>
+<h2 id="sec-3">第二步，把 $\mathbf{M}_{21}$ 写成两部分之和</h2>
+<p>要让 $\mathbf{X}_{2\cdot1}$ 露面，把 $\mathbf{X}_2=\mathbf{X}_{2\cdot1}+\mathbf{X}_1\Sigma_{11}^{-1}\Sigma_{12}$ 代进 $\mathbf{M}_{21}$：</p>
+<p>$$\mathbf{M}_{21}=\mathbf{X}_2'\mathbf{X}_1=\big(\mathbf{X}_{2\cdot1}+\mathbf{X}_1\Sigma_{11}^{-1}\Sigma_{12}\big)'\mathbf{X}_1=\mathbf{X}_{2\cdot1}'\mathbf{X}_1+\Sigma_{21}\Sigma_{11}^{-1}\mathbf{X}_1'\mathbf{X}_1.$$</p>
+<p>最后那个等号用了 $\Sigma_{12}'=\Sigma_{21}$（$\Sigma$ 对称）与 $(\Sigma_{11}^{-1})'=\Sigma_{11}^{-1}$。把 $\mathbf{X}_1'\mathbf{X}_1=\mathbf{M}_{11}$ 认出来，</p>
+<p>$$\mathbf{M}_{21}=\underbrace{\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11}}_{\text{由}\ \mathbf{X}_1\ \text{决定}}+\underbrace{\mathbf{X}_{2\cdot1}'\mathbf{X}_1}_{\text{残差项}}. \tag{2.2.5a}$$</p>
+<p>这一步就是条件分布的全部代数内容。它把 $\mathbf{M}_{21}$ 劈成两块，前一块只含 $\mathbf{X}_1$，所以在给定 $\mathbf{M}_{11}$ 时它是个常数，后一块含 $\mathbf{X}_{2\cdot1}$，是随机的。条件分布要算的就是后一块的分布。</p>
+<h2 id="sec-4">第三步，残差项的条件分布</h2>
+<p>给定 $\mathbf{M}_{11}$，第一步那条独立性说 $\mathbf{X}_{2\cdot1}$ 与 $\mathbf{X}_1$ 独立，于是给定 $\mathbf{X}_1$（给定 $\mathbf{M}_{11}$ 时 $\mathbf{X}_1$ 的信息还可能更多，先给定 $\mathbf{X}_1$）下 $\mathbf{X}_{2\cdot1}$ 的分布不变，仍是各行独立地服从 $N_b(0,\Sigma_{2\cdot1})$。</p>
+<p>现在看 $\mathbf{X}_{2\cdot1}'\mathbf{X}_1$。把 $\mathbf{X}_{2\cdot1}$ 按行写成 $\mathbf{u}_1',\dots,\mathbf{u}_n'$，每个 $\mathbf{u}_i$ 是 $b$ 维、服从 $N_b(0,\Sigma_{2\cdot1})$，它们的转置摞起来就是 $\mathbf{X}_{2\cdot1}'$（$b\times n$ 阶）。于是</p>
+<p>$$\mathbf{X}_{2\cdot1}'\mathbf{X}_1=\begin{pmatrix}\mathbf{u}_1'\\ \vdots\\ \mathbf{u}_n'\end{pmatrix}\mathbf{X}_1=\sum_{i=1}^n\begin{pmatrix}\mathbf{u}_i'\mathbf{X}_{1,i}\\ 0\\ \vdots\end{pmatrix},$$</p>
+<p>这个写法不便于直接乘，换成拉直。把 $\mathbf{X}_{2\cdot1}'$ 按列拉直，得 $(\mathbf{u}_1,\dots,\mathbf{u}_n)'$，而右乘 $\mathbf{X}_1$ 在拉直之后对应左乘 $\mathbf{X}_1'\otimes I_b$：</p>
+<p>$$\mathrm{vec}\big(\mathbf{X}_{2\cdot1}'\mathbf{X}_1\big)=\big(\mathbf{X}_1'\otimes I_b\big)\,\mathrm{vec}\big(\mathbf{X}_{2\cdot1}'\big)=\big(\mathbf{X}_1'\otimes I_b\big)\begin{pmatrix}\mathbf{u}_1\\ \vdots\\ \mathbf{u}_n\end{pmatrix}.$$</p>
+<p>这一步用的是 1.4 节的恒等式 $\mathrm{vec}(A\mathbf{X}B)=(B'\otimes A)\mathrm{vec}(\mathbf{X})$，取 $A=I_b$、$\mathbf{X}=\mathbf{X}_{2\cdot1}'$、$B=\mathbf{X}_1$，得 $\mathrm{vec}(\mathbf{X}_{2\cdot1}'\mathbf{X}_1)=(\mathbf{X}_1'\otimes I_b)\mathrm{vec}(\mathbf{X}_{2\cdot1}')$。</p>
+<p>这条式子里，$\mathbf{u}_1,\dots,\mathbf{u}_n$ 是 $n$ 个独立同分布的正态向量，$\mathbf{X}_1'$ 是 $a\times n$ 的常数阵（给定 $\mathbf{X}_1$ 时），所以 $\mathrm{vec}(\mathbf{X}_{2\cdot1}'\mathbf{X}_1)$ 是独立正态向量的线性变换，仍正态、均值为零。协差阵按混合积算得</p>
+<p>$$\big(\mathbf{X}_1'\otimes I_b\big)\big(I_n\otimes\Sigma_{2\cdot1}\big)\big(\mathbf{X}_1\otimes I_b\big)=\big(\mathbf{X}_1'I_n\mathbf{X}_1\big)\otimes\big(I_b\Sigma_{2\cdot1}I_b\big)=\mathbf{X}_1'\mathbf{X}_1\otimes\Sigma_{2\cdot1}.$$</p>
+<p>中间那个 $(I_n\otimes\Sigma_{2\cdot1})$ 是 $(\mathbf{u}_1',\dots,\mathbf{u}_n')'$ 的协差阵，因为 $n$ 个 $\mathbf{u}_i$ 独立、每个协差阵是 $\Sigma_{2\cdot1}$。于是</p>
+<p>$$\mathrm{vec}\big(\mathbf{X}_{2\cdot1}'\mathbf{X}_1\big)\mid\mathbf{X}_1\sim N_{ab}\big(0,\ \mathbf{X}_1'\mathbf{X}_1\otimes\Sigma_{2\cdot1}\big). \tag{2.2.5b}$$</p>
+<h2 id="sec-5">第四步，整理成矩阵正态</h2>
+<p>把 (2.2.5b) 的协差阵 $\mathbf{X}_1'\mathbf{X}_1\otimes\Sigma_{2\cdot1}$ 与矩阵正态的定义 1.4.1 对照。定义 1.4.1 里的协差阵写成 $\Sigma\otimes V$，第一块因子管列、第二块管行。所以要写成"变量方向在前、观测方向在后"的样子，这只需把次序换一下，</p>
+<p>$$\mathbf{X}_1'\mathbf{X}_1\otimes\Sigma_{2\cdot1}=\Sigma_{2\cdot1}\otimes\mathbf{M}_{11}.$$</p>
+<p>两个因子都是方阵，把它们换位置只是把两块协差阵归到该去的位置上。$\Sigma_{2\cdot1}$ 是 $b\times b$ 的，管的是 $\mathbf{X}_{2\cdot1}$ 那 $b$ 个观测方向，$\mathbf{M}_{11}=\mathbf{X}_1'\mathbf{X}_1$ 是 $a\times a$ 的，管的是 $a$ 个变量方向。于是按矩阵正态的记法</p>
+<p>$$\mathbf{X}_{2\cdot1}'\mathbf{X}_1\mid\mathbf{X}_1\sim N_{b,a}\big(0,\ \mathbf{M}_{11},\ \Sigma_{2\cdot1}\big),$$</p>
+<p>其中均值阵是零，变量方向的协差阵是 $\mathbf{M}_{11}$，观测方向的协差阵是 $\Sigma_{2\cdot1}$。这正是 (c) 里残差项该有的分布。</p>
+<h2 id="sec-6">第五步，加回条件均值</h2>
+<p>把第四步的结果代进 (2.2.5a)。给定 $\mathbf{M}_{11}$，第一项 $\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11}$ 是常数，矩阵正态加一个常数阵还是矩阵正态、协差阵不动，于是</p>
+<p>$$\mathbf{M}_{21}\mid\mathbf{M}_{11}\sim N_{b,a}\big(\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11},\ \mathbf{M}_{11},\ \Sigma_{2\cdot1}\big).$$</p>
+<p>剩下要确认一件事，$\mathbf{X}_{2\cdot1}'\mathbf{X}_1$ 的分布只通过 $\mathbf{M}_{11}=\mathbf{X}_1'\mathbf{X}_1$ 依赖 $\mathbf{X}_1$，所以把条件从"给定 $\mathbf{X}_1$"换成"给定 $\mathbf{M}_{11}$"不改变分布。第四步那个协差阵里只出现 $\mathbf{X}_1'\mathbf{X}_1$ 这一个 $\mathbf{X}_1$ 的函数，均值是零，都不含别的 $\mathbf{X}_1$ 信息，因此条件分布对 $\mathbf{M}_{11}$ 的条件化成立。</p>
+<p>证毕。</p>
+<p>写完之后要留一句提醒。矩阵正态 $N_{b,a}(M,\Sigma,V)$ 里第二、第三个位置的次序，各本教材并不统一。这里按定义 1.4.1 的 $N_{n,p}(M,\Sigma,V)$ 走，即第二个位置管变量方向、第三个位置管观测方向。定理 2.2.10 (c) 的写法 $N_{b,a}(\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11},\Sigma_{2\cdot1},\mathbf{M}_{11})$ 与这个约定相反，第二个位置给的是观测方向的 $\Sigma_{2\cdot1}$、第三个位置给的是变量方向的 $\mathbf{M}_{11}$，读的时候要对齐位置，别按字面顺序套。</p>
+<hr>
+<h2 id="sec-7">数字验算</h2>
+<p>取 $p=3$、$a=2$、$b=1$、$n=8$，</p>
+<p>$$\Sigma=\begin{pmatrix}2&amp;1&amp;0.5\\1&amp;2&amp;1\\0.5&amp;1&amp;2\end{pmatrix},\qquad \Sigma_{11}=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix},\qquad \Sigma_{21}=(0.5,\ 1),$$</p>
+<p>$$\Sigma_{2\cdot1}=2-(0.5,\ 1)\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}^{-1}\binom{0.5}{1}=2-0.5=1.5 .$$</p>
+<p>抽 $400000$ 组 $\mathbf{X}$（$8\times3$，各行独立服从 $N_3(0,\Sigma)$），算 $\mathbf{M}=\mathbf{X}'\mathbf{X}$。先核对 $\mathbf{M}_{11}$ 本身，抽样均值是</p>
+<p>$$\begin{pmatrix}15.991713&amp;8.001861\\8.001861&amp;16.015634\end{pmatrix},$$</p>
+<p>与理论值 $n\Sigma_{11}=\begin{pmatrix}16&amp;8\\8&amp;16\end{pmatrix}$ 逐元吻合。</p>
+<h3>一、条件均值</h3>
+<p>(c) 说 $E(\mathbf{M}_{21}\mid\mathbf{M}_{11})=\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11}$。先算系数</p>
+<p>$$\Sigma_{21}\Sigma_{11}^{-1}=(0.5,\ 1)\cdot\frac{1}{3}\begin{pmatrix}2&amp;-1\\-1&amp;2\end{pmatrix}=\frac{1}{3}(1-1,\ -0.5+2)=(0,\ 0.5).$$</p>
+<p>（$\det\Sigma_{11}=4-1=3$，逆是交换对角、非对角取负、除以 3。）</p>
+<p>于是条件均值是 $0.5\,m_{21}$，只用到 $\mathbf{M}_{11}$ 的 $(2,1)$ 元，$m_{11}$ 前面的系数是零。把 $\mathbf{M}_{11}$ 的抽样均值代进去，</p>
+<p>$$(0,\ 0.5)\begin{pmatrix}15.991713&amp;8.001861\\8.001861&amp;16.015634\end{pmatrix}=(4.000931,\ 8.007817),$$</p>
+<p>而 $\mathbf{M}_{21}$ 自己的抽样均值是 $(4.010748,\ 8.008314)$，两个向量逐元相符。这并非巧合，无条件下 $E\mathbf{M}_{21}=\Sigma_{21}\Sigma_{11}^{-1}E\mathbf{M}_{11}$，由重期望公式（见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.3-%E9%87%8D%E6%9C%9F%E6%9C%9B%E5%85%AC%E5%BC%8F%E4%B8%8E%E6%9D%A1%E4%BB%B6%E5%88%86%E8%A7%A3%E5%BE%8B.html">证明过程 1.1.3 重期望公式与条件分解律</a>）条件均值再取一次期望就得到它。</p>
+<p>残差 $\mathbf{M}_{21}-\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11}$ 的抽样均值是 $(0.009818,\ 0.000497)$，两个分量的标准差都是 $4.886$，对应的标准误是 $4.886/\sqrt{400000}=0.007726$，偏差分别是 $1.27$ 与 $0.06$ 倍标准误，落在抽样误差以内。</p>
+<h3>二、条件协差阵随 $\mathbf{M}_{11}$ 缩放，而不随它跑偏</h3>
+<p>(c) 说的条件协差阵是 $\Sigma_{2\cdot1}\otimes\mathbf{M}_{11}$，$b=1$ 时退成 $1.5\,\mathbf{M}_{11}$。这一条有两层意思，一是协差阵是 $\mathbf{M}_{11}$ 的一次函数（不是一个常数），二是除了这个线性倍数之外没有别的依赖。分位数分组能同时看到这两层。</p>
+<p>按 $\mathbf{M}_{11}$ 的 $(1,1)$ 元把样本分成三组，每组算残差的样本协差阵，再与该组的 $1.5\,\overline{\mathbf{M}}_{11}$ 比。</p>
+<table>
+<thead>
+<tr>
+<th>分组</th>
+<th>样本量</th>
+<th>经验协差阵</th>
+<th>$1.5\times\overline{\mathbf{M}}_{11}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最低十分位</td>
+<td>$40000$</td>
+<td>$\begin{pmatrix}7.7805&amp;3.807\\3.807&amp;19.9085\end{pmatrix}$</td>
+<td>$\begin{pmatrix}7.8142&amp;3.9052\\3.9052&amp;19.9209\end{pmatrix}$</td>
+</tr>
+<tr>
+<td>中间</td>
+<td>$320000$</td>
+<td>$\begin{pmatrix}22.7997&amp;11.372\\11.372&amp;23.6025\end{pmatrix}$</td>
+<td>$\begin{pmatrix}22.8884&amp;11.462\\11.462&amp;23.7654\end{pmatrix}$</td>
+</tr>
+<tr>
+<td>最高十分位</td>
+<td>$40000$</td>
+<td>$\begin{pmatrix}48.5895&amp;24.3373\\24.3373&amp;30.0493\end{pmatrix}$</td>
+<td>$\begin{pmatrix}48.9543&amp;24.4265\\24.4265&amp;30.1901\end{pmatrix}$</td>
+</tr>
+</tbody>
+</table>
+<p>三组的经验协差阵差了将近七倍，可每一组都与各自的 $1.5\,\overline{\mathbf{M}}_{11}$ 逐元吻合。这就是"条件协差阵 $=\Sigma_{2\cdot1}\otimes\mathbf{M}_{11}$"的全部含义。<strong>不同样本的条件协差阵不一样大，但对每一个给定的 $\mathbf{M}_{11}$，它恰好是 $1.5\,\mathbf{M}_{11}$，一个多余的自由参数都没有。</strong></p>
+<h3>三、条件分布是矩阵正态</h3>
+<p>条件正态的形状光看均值与协差阵不够，还要看标准化之后是不是标准正态。给每组样本用 $1.5\,\mathbf{M}_{11}$ 的平方根把残差标准化，取 $\Sigma_{2\cdot1}$ 的平方根 $1.5^{1/2}$ 与 $\mathbf{M}_{11}$ 的 Cholesky 因子 $\mathbf{L}$，令</p>
+<p>$$\mathbf{Z}=\frac{1}{\sqrt{1.5}}\,\big(\mathbf{M}_{21}-\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11}\big)\mathbf{L}^{-1},$$</p>
+<p>（从右边乘 $\mathbf{L}^{-1}$，是因为条件协差阵里的 $\mathbf{M}_{11}=\mathbf{L}\mathbf{L}'$ 出现在右侧。）标准化之后两个分量的方差是</p>
+<p>$$0.9965,\qquad 0.99598,$$</p>
+<p>相关系数是 $-0.00016$。两个数都贴住 $1$ 与 $0$，所以残差的条件分布是 $N(0,1.5\,\mathbf{M}_{11})$ 的形状，(c) 里那个矩阵正态成立。</p>
+<h3>四、对照组说明这个核对是有分辨力的</h3>
+<p>同一份抽样里，$\mathbf{M}_{21}$ 与 $\mathbf{M}_{11}$ 本来是相关的，具体的样本相关系数如下。</p>
+<table>
+<thead>
+<tr>
+<th>对照量</th>
+<th>样本相关系数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$(\mathbf{M}_{21})_1$ 与 $(\mathbf{M}_{11})_{11}$</td>
+<td>$0.34446$</td>
+</tr>
+<tr>
+<td>$(\mathbf{M}_{21})_1$ 与 $(\mathbf{M}_{11})_{12}$</td>
+<td>$0.54446$</td>
+</tr>
+<tr>
+<td>$(\mathbf{M}_{21})_2$ 与 $(\mathbf{M}_{11})_{12}$</td>
+<td>$0.40110$</td>
+</tr>
+</tbody>
+</table>
+<p>三个数都远离零。这说明上面"标准化之后彼此无关"不是抽样太粗看不出来，而是条件分布真的把相关消掉了。$\mathbf{M}_{21}$ 里与 $\mathbf{M}_{11}$ 相关的那部分，已经被 $\Sigma_{21}\Sigma_{11}^{-1}\mathbf{M}_{11}$ 这一项吸收干净，剩下的残差与 $\mathbf{M}_{11}$ 独立。</p>
+<h2 id="sec-8">对拍</h2>
+<p>对拍做两件事。</p>
+<p>第一件是核对"条件协差阵里 $\mathbf{M}_{11}$ 必须出现"。用全方差公式（见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.3-%E9%87%8D%E6%9C%9F%E6%9C%9B%E5%85%AC%E5%BC%8F%E4%B8%8E%E6%9D%A1%E4%BB%B6%E5%88%86%E8%A7%A3%E5%BE%8B.html">证明过程 1.1.3 重期望公式与条件分解律</a>）把 $\mathbf{M}_{21}$ 第一个分量的总方差拆成两块。</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>抽样值</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\operatorname{Var}(\mathbf{M}_{21})_1$</td>
+<td>$33.94$</td>
+<td>无条件方差</td>
+</tr>
+<tr>
+<td>$E\big[\operatorname{Var}\big((\mathbf{M}_{21})_1\mid\mathbf{M}_{11}\big)\big]$</td>
+<td>$23.99$</td>
+<td>条件方差那一块的期望，即 $E[1.5\,(\mathbf{M}_{11})_{11}]=1.5\times15.99$</td>
+</tr>
+<tr>
+<td>$\operatorname{Var}\big(E[(\mathbf{M}_{21})_1\mid\mathbf{M}_{11}]\big)$</td>
+<td>$10.00$</td>
+<td>条件均值那一块的方差</td>
+</tr>
+<tr>
+<td>两项之和</td>
+<td>$33.99$</td>
+<td>与总方差相符</td>
+</tr>
+</tbody>
+</table>
+<p>拆开看才明白条件协差阵里那个 $\mathbf{M}_{11}$ 的角色。总方差 $33.94$ 里只有 $23.99$ 来自残差，另外 $10.00$ 来自条件均值的抖动。若误把 $\mathbf{M}_{11}$ 当成常数、用 $E[\operatorname{Var}]$ 那一块去当 $\mathbf{M}_{21}$ 的方差，就漏掉了 $\operatorname{Var}(E[\cdot\mid\cdot])$ 这一项，算出来偏小三成。这一项之所以不能漏，正是因为 $\mathbf{M}_{21}$ 与 $\mathbf{M}_{11}$ 相关，相关这件事全在条件均值里，扣掉之后残差才与 $\mathbf{M}_{11}$ 干净地分开。</p>
+<p>顺带看到一个容易看错的地方，$n\Sigma_{22}$ 的对角元是 $16$，它既不是 $\mathbf{M}_{21}$ 的方差（$33.94$），也不是条件方差（$1.5\,\mathbf{M}_{11}$ 那一块），三个数各有各的来路，相互之间没有简单的倍数关系。</p>
+<p>第二件是把 (c) 与 (a) 接起来看。定理 2.2.10 (a) 说 $\mathbf{M}_{2\cdot1}$ 与 $(\mathbf{M}_{11},\mathbf{M}_{12})$ 独立，(c) 说 $\mathbf{M}_{21}$ 在给定 $\mathbf{M}_{11}$ 下条件正态。两条合起来才完整。分块 Wishart 的三块 $\mathbf{M}_{11}$、$\mathbf{M}_{21}$、$\mathbf{M}_{2\cdot1}$ 里，$\mathbf{M}_{11}$ 与 $\mathbf{M}_{2\cdot1}$ 独立，$\mathbf{M}_{21}$ 则是被 $\mathbf{M}_{11}$ 决定着一个均值、再叠上一个与 $\mathbf{M}_{11}$ 独立的残差。第 4 章构造检验统计量时用的正是这个结构。</p>
+<p>对拍查出的是一个容易顺手写错的地方，就是 $N_{b,a}$ 的两个下标各管什么、以及 $\Sigma_{2\cdot1}$ 与 $\mathbf{M}_{11}$ 在括号里谁在前谁在后。数字上最容易混的是 $\Sigma_{2\cdot1}$ 这个系数，本例里它等于 $1.5$，而 $\Sigma_{22}$ 的对角元是 $2$，$\Sigma_{11}^{-1}$ 的 $(1,1)$ 元是 $2/3$，几个数凑得近，抄错一处就分辨不出来，分组表把 $1.5\,\mathbf{M}_{11}$ 一列摆出来才对得上。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.2.4-Wishart-%E5%AF%86%E5%BA%A6%E5%87%BD%E6%95%B0%E7%9A%84%E6%8E%A8%E5%AF%BC.html" title="证明过程 2.2.4 Wishart 密度函数的推导">← 证明过程 2.2.4 Wishart 密度函数的推导</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.3.1-%E9%A9%AC%E6%B0%8F%E8%B7%9D%E7%A6%BB%E7%9A%84%E5%88%86%E8%A7%A3.html" title="证明过程 2.3.1 马氏距离的分解">证明过程 2.3.1 马氏距离的分解 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

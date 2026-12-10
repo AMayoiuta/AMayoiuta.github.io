@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 3.1.1 最小二乘估计的驻点与极小值">
+  <title>证明过程 3.1.1 最小二乘估计的驻点与极小值 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.1.1 最小二乘估计的驻点与极小值</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">目标函数展开</a></li>
+          <li><a href="#sec-2">向量函数对向量求导的两个公式</a></li>
+          <li><a href="#sec-3">正则方程</a></li>
+          <li><a href="#sec-4">第一条路，二阶导正定</a></li>
+          <li><a href="#sec-5">第二条路，配平方分解</a></li>
+          <li><a href="#sec-6">两条路的对照</a></li>
+          <li><a href="#sec-7">一角特例对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.1.1 最小二乘估计的驻点与极小值</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a> 3.1 节里正则方程的求法，课件第 6 到 11 页，教材的对应位置是 3.1 节开头到 (3.1.10) 式。课件在写下 $Q(\beta)=y'y-2y'X\beta+\beta'X'X\beta$ 之后，只留了两句"求驻点，要求 $\dfrac{\partial(A\beta)'}{\partial\beta}=?$、$\dfrac{\partial(\beta'A\beta)}{\partial\beta}=?$"，把向量求导的两个公式放到了第 7、8 页的定义里，随后直接给出 $X'X\beta=X'y$，没有展示求导那一步的代数。极小值的验证课件给了两条路，一条是二阶导 $2X'X$ 正定，一条是教材 (3.1.9) 与 (3.1.10) 的配平方分解，两条路都停在结论上。下面把求导与两条验证都摊开。编号是本篇自己的连续编号。</p>
+<hr>
+<h2 id="sec-1">目标函数展开</h2>
+<p>模型是</p>
+<p>$$y=X\beta+e,\qquad E(e)=0,\qquad \operatorname{Cov}(e)=\sigma^2I_n, \tag{1}$$</p>
+<p>其中 $y$ 为 $n\times1$ 的观测向量，$X$ 为 $n\times p$ 的已知设计阵，$\beta$ 为 $p\times1$ 的未知参数向量。最小二乘法的想法是找一个 $\beta$，让偏差向量 $y-X\beta$ 的长度平方达到最小，记</p>
+<p>$$Q(\beta)=\|y-X\beta\|^2=(y-X\beta)'(y-X\beta). \tag{2}$$</p>
+<p>把 (2) 式里的内积展开。用分配律，$(y-X\beta)'=y'-(X\beta)'=y'-\beta'X'$，于是</p>
+<p>$$Q(\beta)=(y'-\beta'X')(y-X\beta)=y'y-y'X\beta-\beta'X'y+\beta'X'X\beta. \tag{3}$$</p>
+<p>中间两项是同一个数，因为它的转置等于自身，$(y'X\beta)'=\beta'X'y$，而一个 $1\times1$ 矩阵与它的转置相等，所以两项都是 $y'X\beta$，合并得</p>
+<p>$$Q(\beta)=y'y-2y'X\beta+\beta'X'X\beta. \tag{4}$$</p>
+<p>第一项 $y'y$ 不含 $\beta$，求导时它自动消失，它在最小二乘里只起一个常数底座的作用，真正决定极小点的是后两项。这就是课件第 6 页写在三个等号之下的那个式子。</p>
+<hr>
+<h2 id="sec-2">向量函数对向量求导的两个公式</h2>
+<p>课件第 7 页先给了记号。设 $y$ 是 $m\times1$ 的向量，它的分量都是 $x$ 的 $n$ 个分量的函数，记</p>
+<p>$$\frac{\partial y'}{\partial x}=\left(\frac{\partial y_j}{\partial x_i}\right)_{n\times m}, \tag{5}$$</p>
+<p>也就是一个 $n$ 行 $m$ 列的矩阵，第 $i$ 行第 $j$ 列放 $\partial y_j/\partial x_i$。这个约定与很多工科教材把行号列号颠过来的写法不同，读别处的书时要先确认一眼。下面要用的两个公式都在 (5) 式的约定下成立。</p>
+<p>第一个公式，$\dfrac{\partial(Ax)'}{\partial x}=A'$，其中 $A$ 是 $m\times n$ 的常数阵。把 $Ax$ 写成分量，$(Ax)_j=\sum_k a_{jk}x_k$，对 $x_i$ 求偏导只留下 $a_{ji}$，也就是 $\partial(Ax)_j/\partial x_i=a_{ji}=(A')_{ij}$。按 (5) 式逐元素填进去，得到的就是 $A'$。同一条也可以记成对列向量的形式，$\dfrac{\partial(x'A')}{\partial x}=A'$，因为 $(Ax)'=x'A'$。</p>
+<p>第二个公式，$\dfrac{\partial(x'Ax)}{\partial x}=(A+A')x$，其中 $A$ 是 $n\times n$ 的常数阵，且不要求对称。把 $x'Ax$ 展开成分量形式 $x'Ax=\sum_{j}\sum_{k}a_{jk}x_jx_k$，对 $x_i$ 求偏导。求导时要分清两条来源，$x_i$ 作为第一个下标出现时它贴着 $a_{ii}$ 这一项，$x_i$ 作为第二个下标出现时它贴着 $a_{ii}$ 这一项的另一半，交叉项里 $x_i$ 出现两次。具体写出来</p>
+<p>$$\frac{\partial}{\partial x_i}\sum_{j,k}a_{jk}x_jx_k=\sum_k a_{ik}x_k+\sum_j a_{ji}x_j. \tag{6}$$</p>
+<p>右端第一项来自 $j=i$ 的那些项，第二项来自 $k=i$ 的那些项，两处对 $j=k=i$ 的项各贡献一次，合起来正好是 $a_{ii}x_i$ 被数了两遍而没有漏。把 (6) 式的第一项读成一个矩阵乘法，$\sum_k a_{ik}x_k$ 是 $Ax$ 的第 $i$ 个分量；第二项 $\sum_j a_{ji}x_j$ 是 $A'x$ 的第 $i$ 个分量。所以</p>
+<p>$$\frac{\partial(x'Ax)}{\partial x}=Ax+A'x=(A+A')x. \tag{7}$$</p>
+<p>若 $A$ 对称，则 (7) 式为 $2Ax$，这是最常见的特例。特别地，$A=I$ 时 $\partial(x'x)/\partial x=2x$，与一元微积分里 $\mathrm d(x^2)/\mathrm dx=2x$ 的形状一致，可以拿它做一次肉眼校验。</p>
+<hr>
+<h2 id="sec-3">正则方程</h2>
+<p>把 (4) 式对 $\beta$ 求导，三项分开处理。第一项是常数，导数为零。第二项 $-2y'X\beta$ 里，括号中的结构是 $A\beta$ 的形状，取 $A=y'X$，套第一个公式得</p>
+<p>$$\frac{\partial(-2y'X\beta)}{\partial\beta}=-2(y'X)'=-2X'y. \tag{8}$$</p>
+<p>第三项 $\beta'X'X\beta$ 是二次型，取 $A=X'X$，套第二个公式</p>
+<p>$$\frac{\partial(\beta'X'X\beta)}{\partial\beta}=(X'X+(X'X)')\beta=(X'X+X'X)\beta=2X'X\beta, \tag{9}$$</p>
+<p>中间一步用到 $(X'X)'=X'X$，$X'X$ 对称，所以 (7) 式里的 $A+A'$ 退化成 $2A$。两项相加并令其为零，</p>
+<p>$$\frac{\partial Q(\beta)}{\partial\beta}=-2X'y+2X'X\beta=0, \tag{10}$$</p>
+<p>约去公共的因子 $2$ 并移项，得到</p>
+<p>$$X'X\beta=X'y. \tag{11}$$</p>
+<p>这就是课件第 8 页与教材 (3.1.7) 式的正则方程。它是 $p$ 个未知量、$p$ 个方程的线性方程组，系数阵 $X'X$ 对称半正定。(11) 式总有解，因为 $X'y$ 落在 $X'X$ 的列空间里，理由把 $X'y$ 写成 $X'(X\beta)$ 的形状就看得出来，右端是 $X'X$ 作用在 $\beta$ 上的结果。解唯一当且仅当 $X'X$ 可逆，也就是 $\operatorname{rank}(X'X)=p$，等价于 $\operatorname{rank}(X)=p$。以后凡讨论最小二乘估计都默认这个条件成立，它的统计含义在 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.2-%E8%AE%BE%E8%AE%A1%E9%98%B5%E5%88%97%E6%BB%A1%E7%A7%A9%E4%B8%8E%E5%8F%82%E6%95%B0%E5%8F%AF%E4%BC%B0.html">证明过程 1.2.2 设计阵列满秩与参数可估</a> 里讨论过。于是驻点唯一，写成</p>
+<p>$$\hat\beta=(X'X)^{-1}X'y. \tag{12}$$</p>
+<p>这里要停一下，微积分的极值理论只保证 $\hat\beta$ 是 $Q(\beta)$ 的驻点，也就是一阶导为零的点。一元情形里一阶导为零可能是极大值也可能是极小值，多元情形还要更复杂些，鞍点也会出现。所以 (12) 式给出的点究竟是不是极小点，必须单独验证。下面给两条路。</p>
+<hr>
+<h2 id="sec-4">第一条路，二阶导正定</h2>
+<p>把 (10) 式再对 $\beta'$ 求一次导，得到 $Q$ 的二阶导矩阵。由 (9) 式，$\partial Q/\partial\beta$ 里含 $\beta$ 的部分是 $2X'X\beta$，对它再用一次第一个公式，取 $A=2X'X$，</p>
+<p>$$\frac{\partial^2Q(\beta)}{\partial\beta'\partial\beta}=2X'X. \tag{13}$$</p>
+<p>$X'X$ 是对称半正定阵，对任意 $u\ne0$ 有 $u'X'Xu=\|Xu\|^2\ge0$；在 $\operatorname{rank}(X)=p$ 的条件下，$Xu=0$ 只有零解，因而 $u\ne0$ 时 $\|Xu\|^2&gt;0$，这说明 $X'X$ 是正定阵。$2X'X$ 作为正定阵的正数倍仍然正定，所以 (13) 式在 $\beta$ 的整个取值范围内都是正定阵，与 $\beta$ 取在哪儿无关，因为 $Q$ 本身就是一个二次函数，它的二阶导是常数阵。二次函数的二阶导处处正定，意味着这个函数是严格凸的，它的唯一驻点就是全局极小点。到此 $\hat\beta$ 的极小性得证。</p>
+<p>这条路走起来最短，代价是要先知道 $X'X$ 正定这个判断。正定性由 $\operatorname{rank}(X)=p$ 直接给出，这个条件前面已经假定了，所以没有额外负担。下面第二条路完全不提二阶导，把 $Q(\beta)-Q(\hat\beta)$ 的符号直接算出来，对不熟悉矩阵求导的读者更友好，而且它顺带给出了极值差的表达式，后面讲约束最小二乘和方差分析时反复要用。</p>
+<hr>
+<h2 id="sec-5">第二条路，配平方分解</h2>
+<p>目标是把 $\|y-X\beta\|^2$ 改写成 $\|y-X\hat\beta\|^2$ 加上一个显然非负的项。做代换时在括号里同时加减 $X\hat\beta$，</p>
+<p>$$y-X\beta=(y-X\hat\beta)+X(\hat\beta-\beta). \tag{14}$$</p>
+<p>这个等式的右端展开后中间两项 $X\hat\beta$ 与 $-X\hat\beta$ 相消，回到左端，所以是一个恒等式，对任意 $\beta$ 都成立。取范数平方，记 $u=y-X\hat\beta$、$v=X(\hat\beta-\beta)$，则</p>
+<p>$$\|u+v\|^2=(u+v)'(u+v)=u'u+u'v+v'u+v'v=\|u\|^2+\|v\|^2+2u'v, \tag{15}$$</p>
+<p>中间用了一次 $u'v=v'u$，两者都是同一个数。把 $u$、$v$ 代回去，</p>
+<p>$$Q(\beta)=\|y-X\hat\beta\|^2+\|X(\hat\beta-\beta)\|^2+2(y-X\hat\beta)'X(\hat\beta-\beta). \tag{16}$$</p>
+<p>(16) 式就是教材 (3.1.9) 式，只是教材把第三项写成 $2(\hat\beta-\beta)'X'(y-X\hat\beta)$，两者用转置相等可以互推。</p>
+<p>现在看第三项。把它拆开，</p>
+<p>$$(y-X\hat\beta)'X(\hat\beta-\beta)=(y'X-\hat\beta'X'X)(\hat\beta-\beta). \tag{17}$$</p>
+<p>括号里出现 $y'X$ 与 $\hat\beta'X'X$。由 (11) 式两边取转置得 $\beta'X'X=y'X$，把它代入 $\hat\beta$ 的位置，$\hat\beta'X'X=(X'X\hat\beta)'=(X'y)'=y'X$，于是 (17) 式括号里的两项相消，第三项等于零。这一步是整段推导的枢纽，它用到的是 $\hat\beta$ 满足正则方程这一条，(12) 式的来历也正在这里发挥作用。于是 (16) 式简化为</p>
+<p>$$\|y-X\beta\|^2=\|y-X\hat\beta\|^2+(\hat\beta-\beta)'X'X(\hat\beta-\beta), \tag{18}$$</p>
+<p>即教材 (3.1.10) 式。右端第二项是一个二次型，用 $X'X$ 正定可以判断它的符号，</p>
+<p>$$(\hat\beta-\beta)'X'X(\hat\beta-\beta)=\|X(\hat\beta-\beta)\|^2\ge0, \tag{19}$$</p>
+<p>对任意 $\beta$ 成立。代回 (18) 式得</p>
+<p>$$Q(\beta)\ge\|y-X\hat\beta\|^2=Q(\hat\beta). \tag{20}$$</p>
+<p>$\hat\beta$ 使 $Q$ 达到全局最小，这一点与第一条路得到的结论一致，而全程没有出现二阶导数。</p>
+<p>等号条件也一并从 (18) 式读出来。(20) 式取等号当且仅当 (19) 式为零，即 $\|X(\hat\beta-\beta)\|^2=0$，也就是 $X(\hat\beta-\beta)=0$。由 $\operatorname{rank}(X)=p$，$X$ 的零空间只有零向量，所以这个条件等价于 $\hat\beta-\beta=0$，即 $\beta=\hat\beta$。极小点唯一，与正则方程解唯一这件事互相印证。课件第 11 页正是这么收尾的。</p>
+<hr>
+<h2 id="sec-6">两条路的对照</h2>
+<p>两条路的机制不同。二阶导那一条看的是函数在极小点附近的弯曲方向，只要曲率处处为正，驻点就只能是谷底；配平方那一条不做局部判断，直接比较函数在任意一点与在驻点处的取值，得到的是一个全局的不等式。后一条更强一点，它不需要 $Q$ 是二次函数，凡是能用 (14) 式的加减技巧拆开的都能用；前一条更省事，但要求函数二阶可导并且能判断二阶导的符号。</p>
+<p>两条路都要用到 $\hat\beta$ 满足正则方程这一条。第一条路里 $\hat\beta$ 是 (10) 式的解，第二条路里这个条件出现在 (17) 式括号相消那一步。所以 (11) 式的求导过程虽然只是几步代数，它却是后面所有结论的支点。</p>
+<p>(18) 式本身比极小性更有用。它把任意一点的偏差平方和分解成残差平方和与参数偏差的加权平方和两部分，第二部分就是最小二乘估计偏离真参数所带来的代价。讲最小二乘估计的性质时，$\operatorname{Cov}(\hat\beta)=\sigma^2(X'X)^{-1}$ 这个协差阵里出现的也是 $X'X$，Gauss-Markov 定理里那个分解式也带着同一个因子 $X'X$，教材 (3.1.10) 式可以说是它们的共同出处。极小性本身在下一节会以另一种形式重述，那里换掉的是比较的对象，从"不同的 $\beta$ 之间比 $Q$"变成"不同的线性无偏估计之间比方差"。详见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.2.1-Gauss-Markov-%E5%AE%9A%E7%90%86.html">证明过程 3.2.1 Gauss-Markov 定理</a>。</p>
+<hr>
+<h2 id="sec-7">一角特例对拍</h2>
+<p>取 $p=1$、$X=1_n$，模型退化成 $y_i=\beta+e_i$，此时 $\beta$ 就是总体均值。$X'X=1_n'1_n=n$，$X'y=1_n'y=\sum_iy_i$，正则方程 (11) 式给出 $n\beta=\sum_iy_i$，即 $\hat\beta=\bar y$，与直观相符。配平方分解 (18) 式此时写作</p>
+<p>$$\|y-\beta1_n\|^2=\|y-\bar y1_n\|^2+n(\bar y-\beta)^2, \tag{21}$$</p>
+<p>右端第二项显然非负，且只在 $\beta=\bar y$ 处归零，极小点与驻点重合。把两边都展开还可以核对一遍，(21) 式左端 $=y'y-2\beta1_n'y+n\beta^2$，右端 $=y'y-n\bar y^2+n(\bar y-\beta)^2=y'y-n\bar y^2+n\bar y^2-2n\bar y\beta+n\beta^2=y'y-2\beta1_n'y+n\beta^2$，两边确实相等，说明前面的代数没有记错符号。</p>
+<p>再取 $X$ 为一般的 $n\times p$ 阵而令 $y=X\beta_0$ 恰好在 $X$ 的列空间里，即没有误差的理想情形。此时正则方程的解 $\hat\beta$ 满足 $X\hat\beta=X\beta_0$，残差向量为零，(18) 式给出 $\|y-X\beta\|^2=(X(\hat\beta-\beta))'(X(\hat\beta-\beta))$，与直接计算一致。这组对拍说明 (18) 式里那个"残差项加偏差项"的分解在极端情形下也站得住，没有把哪一头的系数写错。</p>
+<!-- 自检 bold=0 dash=0 colon=0 glue=0 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.2-%E5%AF%B9%E7%A7%B0%E5%B9%82%E7%AD%89%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E8%87%AA%E7%94%B1%E5%BA%A6.html" title="证明过程 2.4.2 对称幂等二次型的自由度">← 证明过程 2.4.2 对称幂等二次型的自由度</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.2.1-Gauss-Markov-%E5%AE%9A%E7%90%86.html" title="证明过程 3.2.1 Gauss-Markov 定理">证明过程 3.2.1 Gauss-Markov 定理 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 3.8.1 岭估计的均方误差与岭参数">
+  <title>证明过程 3.8.1 岭估计的均方误差与岭参数 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.8.1 岭估计的均方误差与岭参数</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">岭估计的定义与有偏性</a></li>
+          <li><a href="#sec-2">典则形式</a></li>
+          <li><a href="#sec-3">均方误差的两个组成部分</a></li>
+          <li><a href="#sec-4">求导与定理的证明</a></li>
+          <li><a href="#sec-5">关于这个 $k$ 的两点说明</a></li>
+          <li><a href="#sec-6">两种选岭参数的办法</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.8.1 岭估计的均方误差与岭参数</h1>
+<p>教材 §3.8 要回答的问题是，既然复共线性让最小二乘估计的均方误差大到不能接受，能不能换一个估计把均方误差压下去。答案是能，代价是放弃无偏性。这份文件把定理 3.8.1 的推导补齐，并把两种选岭参数的办法的来历交代清楚。公式编号沿用教材 §3.8 的原编号。</p>
+<h2 id="sec-1">岭估计的定义与有偏性</h2>
+<p>对 §3.7 的模型，回归系数 $\beta$ 的岭估计定义为</p>
+<p>$$\hat\beta(k)=(X'X+kI)^{-1}X'y,\qquad k&gt;0. \tag{3.8.1}$$</p>
+<p>$k$ 是可以选择的参数，称为岭参数或偏参数。它在 $(0,\infty)$ 上取不同的值就得到不同的估计，所以 $\hat\beta(k)$ 是一个估计类。$k=0$ 时它退化回 $(X'X)^{-1}X'y$，也就是通常的最小二乘估计，严格说来最小二乘估计也是这个类中的一员，只是谈岭估计时一般把它排除在外。这个定义有两个立刻可用的性质。其一，$X'X$ 的特征根可以接近零，加上 $kI$ 之后最小特征根至少为 $k$，逆矩阵一定存在，不会出现 $X'X$ 接近奇异时的数值灾难。其二，$k$ 与 $y$ 无关，所以 $\hat\beta(k)$ 仍然是 $y$ 的线性估计，只不过不再是无偏的。</p>
+<p>把 $Ey=X\beta$ 代进去算期望</p>
+<p>$$E\hat\beta(k)=(X'X+kI)^{-1}X'Ey=(X'X+kI)^{-1}X'X\beta. \tag{3.8.2}$$</p>
+<p>对一切 $k\neq0$ 与 $\beta\neq0$，这个向量都不等于 $\beta$。检验的办法是对两边用 $X'X+kI$ 左乘，得到 $(X'X+kI)E\hat\beta(k)=X'X\beta$，而 $(X'X+kI)\beta=X'X\beta+k\beta$，两者相差一个 $k\beta$，只要 $k$ 与 $\beta$ 都不为零就不相等。岭估计是有偏估计，这是它与最小二乘估计最重要的区别。引进它是一次交换，用偏差换取方差的大幅度降低，总账能不能赢下来取决于 $k$ 选得对不对。</p>
+<h2 id="sec-2">典则形式</h2>
+<p>要算均方误差就得把 $X'X$ 的谱分解用上。设 $\lambda_1\geqslant\dots\geqslant\lambda_p$ 为 $X'X$ 的特征根，$\varphi_1,\dots,\varphi_p$ 为对应的标准正交化特征向量，$\Phi=(\varphi_1,\dots,\varphi_p)$ 是正交阵，$\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_p)$，则 $X'X=\Phi\Lambda\Phi'$。作变换</p>
+<p>$$Z=X\Phi,\qquad \alpha=\Phi'\beta, \tag{3.8.3}$$</p>
+<p>模型就改写成</p>
+<p>$$y=\alpha_01+Z\alpha+e,\qquad E(e)=0,\qquad \operatorname{Cov}(e)=\sigma^2I. \tag{3.8.4}$$</p>
+<p>这里常数项记作 $\alpha_0$，$\alpha$ 称为典则回归系数，(3.8.4) 称为线性回归模型的典则形式。$X$ 中心化保证了 $Z$ 也中心化，$1'Z=1'X\Phi=0$。新设计阵的交叉乘积矩阵很简洁</p>
+<p>$$Z'Z=\Phi'X'X\Phi=\Phi'\Phi\Lambda\Phi'\Phi=\Lambda. \tag{3.8.5}$$</p>
+<p>$Z$ 的各列两两正交，第 $i$ 列的平方和恰为 $\lambda_i$，复共线性在这里被完全解耦，特征根小的那几列就是变动幅度小的那几列。</p>
+<p>典则参数的最小二乘估计是 $\hat\alpha=\Lambda^{-1}Z'y$，因为 $\hat\beta=(X'X)^{-1}X'y=\Phi\Lambda^{-1}\Phi'X'y$，把 $Z'=\Phi'X'$ 和 $\hat\alpha$ 的关系接起来就得到</p>
+<p>$$\hat\alpha=\Phi'\hat\beta. \tag{3.8.6}$$</p>
+<p>按定义典则回归系数的岭估计为 $\hat\alpha(k)=\Phi'\hat\beta(k)$，展开就是</p>
+<p>$$
+\begin{aligned}
+\hat\alpha(k)
+&amp;=\Phi'(X'X+kI)^{-1}X'y\\
+&amp;=\Phi'(\Phi\Lambda\Phi'+kI)^{-1}\Phi Z'y\\
+&amp;=(\Lambda+kI)^{-1}Z'y,
+\end{aligned} \tag{3.8.7}
+$$</p>
+<p>第二步用到了 $\Phi\Phi'=I$ 把 $(X'X+kI)$ 写成 $\Phi(\Lambda+kI)\Phi'$，取逆后外侧的两个 $\Phi$ 与前后相乘的正交阵相消。$\hat\alpha(k)$ 的每个分量只依赖 $\hat\alpha$ 的同一个分量，$\hat\alpha_i(k)=\lambda_i\hat\alpha_i/(\lambda_i+k)$。</p>
+<p>(3.8.6) 说明典则参数与原参数的最小二乘估计之间只差一个正交阵。均方误差在正交变换下不变，因为 $\|\Phi'v\|=\|v\|$ 对任何向量 $v$ 成立，协方差阵的迹在正交相似变换下也不变，于是</p>
+<p>$$MSE(\hat\alpha)=MSE(\hat\beta),\qquad MSE(\hat\alpha(k))=MSE(\hat\beta(k)). \tag{3.8.8}$$</p>
+<p>这两个等式在证明定理 3.8.1 时把大部分代数省了下来，它们允许我们在解耦得最干净的典则形式里把均方误差算出来，结论自动对原参数成立，不必去碰 $(X'X+kI)^{-1}$ 这个又大又难看的矩阵。</p>
+<h2 id="sec-3">均方误差的两个组成部分</h2>
+<p>在典则形式里算期望与协方差阵。因为 $Z$ 中心化，$Z'1=0$，所以 $1$ 这一项在投影时消失</p>
+<p>$$E\hat\alpha(k)=(\Lambda+kI)^{-1}Z'Ey=(\Lambda+kI)^{-1}Z'(\alpha_01+Z\alpha)=(\Lambda+kI)^{-1}\Lambda\alpha. \tag{3.8.9}$$</p>
+<p>协方差阵按线性变换的公式给出，$\operatorname{Cov}(Z'y)=Z'\operatorname{Cov}(y)Z=\sigma^2Z'Z=\sigma^2\Lambda$，于是</p>
+<p>$$\operatorname{Cov}\hat\alpha(k)=\sigma^2(\Lambda+kI)^{-1}Z'Z(\Lambda+kI)^{-1}=\sigma^2(\Lambda+kI)^{-1}\Lambda(\Lambda+kI)^{-1}. \tag{3.8.10}$$</p>
+<p>这两个式子都是对角阵，逐个对角元看就行。代入定理 3.7.1，偏差部分用 $E\hat\alpha(k)-\alpha$ 来算，第 $i$ 个分量的偏差是 $\lambda_i\alpha_i/(\lambda_i+k)-\alpha_i=-k\alpha_i/(\lambda_i+k)$，取平方和得 $k^2\sum_i\alpha_i^2/(\lambda_i+k)^2$</p>
+<p>$$
+\begin{aligned}
+MSE(\hat\alpha(k))
+&amp;=\operatorname{tr}\operatorname{Cov}\hat\alpha(k)+\|E\hat\alpha(k)-\alpha\|^2\\
+&amp;=\sigma^2\sum_{i=1}^p\frac{\lambda_i}{(\lambda_i+k)^2}+k^2\sum_{i=1}^p\frac{\alpha_i^2}{(\lambda_i+k)^2}\\
+&amp;=f_1(k)+f_2(k)=f(k).
+\end{aligned} \tag{3.8.11}
+$$</p>
+<p>$f_1(k)$ 来自方差，是 $k$ 的减函数，加进 $kI$ 把每个分母撑大，方差被压下去，这正是引进岭估计想要的效果。$f_2(k)$ 来自偏差，是 $k$ 的增函数，$k$ 越大压得越狠，偏离真值越远。$k=0$ 时 $f_1$ 退化成 $\sigma^2\sum_i1/\lambda_i$，与 (3.7.10) 一致，而 $f_2(0)=0$，最小二乘估计的无偏性在这里表现为偏差项为零。</p>
+<h2 id="sec-4">求导与定理的证明</h2>
+<p>对 $k$ 逐项求导，注意 $\frac{d}{dk}\frac{\lambda_i}{(\lambda_i+k)^2}=-\frac{2\lambda_i}{(\lambda_i+k)^3}$，以及 $\frac{d}{dk}\frac{k^2}{(\lambda_i+k)^2}=\frac{2k(\lambda_i+k)^2-2k^2(\lambda_i+k)}{(\lambda_i+k)^4}=\frac{2k\lambda_i}{(\lambda_i+k)^3}$，于是</p>
+<p>$$f_1'(k)=-2\sigma^2\sum_{i=1}^p\frac{\lambda_i}{(\lambda_i+k)^3}, \tag{3.8.12}$$</p>
+<p>$$f_2'(k)=2k\sum_{i=1}^p\frac{\lambda_i\alpha_i^2}{(\lambda_i+k)^3}. \tag{3.8.13}$$</p>
+<p>在 $k=0$ 处取值</p>
+<p>$$f_1'(0)=-2\sigma^2\sum_{i=1}^p\frac{1}{\lambda_i^2}&lt;0,\qquad f_2'(0)=0, \tag{3.8.14}$$</p>
+<p>因为 $f_2'$ 里带着因子 $k$。两个导数都是负号，于是 $f'(0)=f_1'(0)+f_2'(0)&lt;0$。$f_1'$ 与 $f_2'$ 作为 $k$ 的函数在 $k\geqslant0$ 上连续，分母 $(\lambda_i+k)^3$ 在 $\lambda_i&gt;0$、$k\geqslant0$ 时不为零，所以 $f'$ 也连续。连续函数在一点的值为负，它在这点的一个邻域内就仍然为负，因而存在 $k^*&gt;0$，当 $0&lt;k&lt;k^*$ 时 $f'(k)&lt;0$。导数恒负意味着 $f$ 在这一段上单调下降，于是</p>
+<p>$$f(k)&lt;f(0)=MSE(\hat\alpha)=MSE(\hat\beta),\qquad 0&lt;k&lt;k^*. \tag{3.8.15}$$</p>
+<p>结合 (3.8.8) 就得到存在 $k&gt;0$ 使 $MSE(\hat\beta(k))&lt;MSE(\hat\beta)$，定理证毕。</p>
+<p>这里有一条容易读漏的地方。$f_2'(0)=0$ 并不是说偏差项的导数不重要，恰恰是它保证了 $f'(0)$ 由 $f_1'(0)$ 的负号主宰。若偏差项的导数在原点不为零，$f'(0)$ 的符号就要看两者谁大，定理的结论也就不一定成立。复共线性帮上忙的地方在 $f_1'(0)=-2\sigma^2\sum_i\lambda_i^{-2}$ 上，某个 $\lambda_i$ 很小时这个和的某一项以 $\lambda_i^{-2}$ 的速度变大，原点附近的下降势头很猛，能保证 $k^*$ 不必取得过小。</p>
+<h2 id="sec-5">关于这个 $k$ 的两点说明</h2>
+<p>第一点，定理只给存在性。使得 (3.8.15) 成立的那个 $k^*$ 依赖 $\sigma^2$ 与 $\alpha_i$，也就是依赖未知参数，所以从证明里读不出一个可用的算法。反过来看，定理对固定的 $k$ 并不宣称岭估计在整个参数空间上一致优于最小二乘估计，它说的是每个具体的 $\beta$ 与 $\sigma^2$ 对应的那个 $k$ 存在。教材注明这个结论只能对相对比较小的 $\beta$ 成立，参数很大的时候偏差项 $f_2$ 会反超，岭估计就不一定划算了。这也解释了为什么选 $k$ 的办法那么多却没有一个能统一取胜。</p>
+<p>第二点，岭估计总比最小二乘估计短。因为 $\hat\alpha(k)=\Phi'\hat\beta(k)$ 与 $\hat\alpha=\Phi'\hat\beta$ 之间隔着同一个正交阵，向量长度不变，而 $\hat\alpha_i(k)=\frac{\lambda_i}{\lambda_i+k}\hat\alpha_i$ 的每个分量都被乘上一个小于 $1$ 的因子，于是</p>
+<p>$$\|\hat\beta(k)\|=\|\hat\alpha(k)\|=\|(\Lambda+kI)^{-1}\Lambda\hat\alpha\|&lt;\| \hat\alpha\|=\|\hat\beta\|. \tag{3.8.16}$$</p>
+<p>严格小于在 $\|\hat\beta\|\neq0$ 且 $k&gt;0$ 时成立。所以岭估计是把最小二乘估计向原点做的一种压缩，通常也称它为压缩估计。在复共线的情形下 $\hat\beta$ 平均说来比 $\beta$ 长出一大截，把它往原点拉回来这个动作本身就有道理。</p>
+<h2 id="sec-6">两种选岭参数的办法</h2>
+<p>理论上最优的 $k$ 应该在 $f'(k)=0$ 的根里找。把 (3.8.12) 与 (3.8.13) 合并</p>
+<p>$$f'(k)=2\sum_{i=1}^p\frac{\lambda_i(k\alpha_i^2-\sigma^2)}{(\lambda_i+k)^3}=0. \tag{3.8.17}$$</p>
+<p>通分之后这是一个关于 $k$ 的四次多项式方程，系数里含未知的 $\alpha_i$ 与 $\sigma^2$，所以没办法通过解方程拿到最优值。实际可行的做法是从别的途径定 $k$，下面两种用得最多。</p>
+<p>Hoerl 与 Kennard 在提出岭估计时用的公式是</p>
+<p>$$\hat k=\frac{\hat\sigma^2}{\max_i\hat\alpha_i^2}. \tag{3.8.18}$$</p>
+<p>它的来历可以直接从 (3.8.17) 读出来。若对一切 $i$ 都有 $k\alpha_i^2-\sigma^2&lt;0$，则每一项都取负号，$f'(k)&lt;0$ 在整个区间上成立。把最危险的那一项控制住，令 $k$ 等于</p>
+<p>$$k^*=\frac{\sigma^2}{\max_i\alpha_i^2} \tag{3.8.19}$$</p>
+<p>就保证了 $0&lt;k&lt;k^*$ 时 $f'(k)&lt;0$，$f$ 单调下降，从而 $f(k^*)&lt;f(0)$。用 $\hat\alpha_i$ 与 $\hat\sigma^2$ 替换掉 (3.8.19) 里未知的 $\alpha_i$ 与 $\sigma^2$，得到 (3.8.18)。这里选择用 $\max_i\alpha_i^2$ 而不是别的什么量，是因为 $k\alpha_i^2-\sigma^2$ 对 $i$ 的依赖只通过 $\alpha_i^2$，$\alpha_i^2$ 最大的那一项最难满足条件，把它管住了其余的自动满足。</p>
+<p>另一种办法是把岭迹画出来看。$\hat\beta_i(k)$ 是 $k$ 的一元函数，把 $\hat\beta_1(k),\dots,\hat\beta_p(k)$ 画在同一张图上，这条曲线族称为岭迹。选 $k$ 的原则是让各条岭迹大体稳定下来，让原本符号不合理的系数翻回合理的一侧，同时留意残差平方和不要上升太多。残差平方和随 $k$ 单调上升，因为最小二乘估计本来就以残差平方和最小为宗旨，离开它之后残差只会变大，这条单调性在教材表 3.8.3 的最后一列里一目了然。这几个原则彼此会打架，顾此失彼是常态，只能按具体问题权衡。岭迹法的好处是直观，缺点是它没有严格的理论依据，$k$ 的确定带有相当的主观成分。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.7.1-%E5%9D%87%E6%96%B9%E8%AF%AF%E5%B7%AE%E7%9A%84%E5%88%86%E8%A7%A3%E4%B8%8E%E5%A4%8D%E5%85%B1%E7%BA%BF%E6%80%A7.html" title="证明过程 3.7.1 均方误差的分解与复共线性">← 证明过程 3.7.1 均方误差的分解与复共线性</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.9.1-%E4%B8%BB%E6%88%90%E5%88%86%E4%BC%B0%E8%AE%A1%E7%9A%84%E5%9D%87%E6%96%B9%E8%AF%AF%E5%B7%AE%E6%AF%94%E8%BE%83.html" title="证明过程 3.9.1 主成分估计的均方误差比较">证明过程 3.9.1 主成分估计的均方误差比较 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

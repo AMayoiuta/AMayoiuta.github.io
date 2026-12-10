@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 3.4.1 残差的性质与帽子矩阵">
+  <title>证明过程 3.4.1 残差的性质与帽子矩阵 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.4.1 残差的性质与帽子矩阵</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">模型与两个向量</a></li>
+          <li><a href="#sec-2">帽子矩阵的四条性质</a></li>
+          <li><a href="#sec-3">残差写成误差的线性变换</a></li>
+          <li><a href="#sec-4">定理 3.4.1 的两条结论</a></li>
+          <li><a href="#sec-5">为什么方差会不相等</a></li>
+          <li><a href="#sec-6">学生化残差</a></li>
+          <li><a href="#sec-7">拟合值与残差相互独立</a></li>
+          <li><a href="#sec-8">与下一节的接口</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.4.1 残差的性质与帽子矩阵</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a> 3.4 节里定理 3.4.1 的证明，教材第 124 到第 127 页。3.4 节的内容课件没有讲，第三章的课件只到 3.2 节为止，所以下面的页码夹注一律写教材页码。教材的证明写得很短，(a) 用一句话带过，(b) 用一句话带过，中间那几步代数没有展开；拟合值与残差相互独立这一条教材只提了结论，说"可以证明"，也没有给证明。下面把这些补齐，并且把 $h_{ii}$ 的取值范围与迹这两件事算清楚，因为它们决定了学生化残差为什么非引入不可。编号是本篇自己的连续编号。</p>
+<h2 id="sec-1">模型与两个向量</h2>
+<p>回归模型仍是</p>
+<p>$$y=X\beta+e,\qquad E(e)=0,\qquad \operatorname{Cov}(e)=\sigma^2I_n, \tag{1}$$</p>
+<p>$X$ 是 $n\times p$ 的设计阵，秩为 $p$。第 $i$ 次观测的残差定义为</p>
+<p>$$\hat e_i=y_i-x_i'\hat\beta,\qquad i=1,\dots,n, \tag{2}$$</p>
+<p>其中 $x_i'$ 是 $X$ 的第 $i$ 行。把残差堆成列向量 $\hat e=(\hat e_1,\dots,\hat e_n)'$，拟合值向量是 $\hat y=X\hat\beta$，代入 $\hat\beta=(X'X)^{-1}X'y$ 得</p>
+<p>$$\hat y=X(X'X)^{-1}X'y=Hy,\qquad H=X(X'X)^{-1}X'. \tag{3}$$</p>
+<p>$H$ 作用在 $y$ 上相当于给 $y$ 戴上一顶帽子，把观测值变成拟合值，所以文献里称它为帽子矩阵。$H$ 是 $n\times n$ 的方阵，作用一次与作用两次的效果相同，下面第一条性质说的就是这件事。</p>
+<h2 id="sec-2">帽子矩阵的四条性质</h2>
+<p>第一条，$H$ 对称且幂等。对称性来自转置的乘积法则，</p>
+<p>$$H'=\left(X(X'X)^{-1}X'\right)'=X\left((X'X)^{-1}\right)'X'=X(X'X)^{-1}X'=H, \tag{4}$$</p>
+<p>中间那一步用到 $X'X$ 对称，对称阵的逆仍然对称。幂等性是</p>
+<p>$$H^2=X(X'X)^{-1}X'X(X'X)^{-1}X'=X(X'X)^{-1}X'=H, \tag{5}$$</p>
+<p>中间那一步把 $X'X$ 与它的逆消成一个单位阵。对称幂等这两个性质合起来，使 $H$ 成为一个到 $X$ 的列空间上的正交投影矩阵，$Hy$ 就是把 $y$ 投影到 $X$ 各列张成的平面上得到的向量。</p>
+<p>第二条，$HX=X$。这一条说明 $X$ 的每一列在投影之下都不动，理由很直接，</p>
+<p>$$HX=X(X'X)^{-1}X'X=X, \tag{6}$$</p>
+<p>也就是 $X$ 的列本来就是那个投影平面里的向量。由 $HX=X$ 立刻得到 $(I-H)X=0$，这条等式在下面把 $\hat e$ 换成 $e$ 时要用。</p>
+<p>第三条，$H$ 的迹等于 $p$。利用迹的轮换性质把三个因子转一圈，</p>
+<p>$$\operatorname{tr}(H)=\operatorname{tr}\left(X(X'X)^{-1}X'\right)=\operatorname{tr}\left((X'X)^{-1}X'X\right)=\operatorname{tr}(I_p)=p. \tag{7}$$</p>
+<p>$p$ 是参数的个数，也是设计阵的列数，所以 $H$ 的迹正好等于列数。</p>
+<p>第四条，$H$ 的秩等于 $p$。$H=XC$ 的形式可以把秩夹住，其中 $C=(X'X)^{-1}X'$ 是 $p\times n$ 的。由秩不超过因子中较小的那个，$\operatorname{rank}(H)\le\operatorname{rank}(X)=p$；另一个方向，$HX=X$ 意味着对任意 $u$ 有 $H(Xu)=Xu$，所以 $X$ 的列空间整个落在 $H$ 的列空间里，$\operatorname{rank}(H)\ge\operatorname{rank}(X)=p$。两头一夹得到 $\operatorname{rank}(H)=p$。把它与 (7) 式放在一起读，$\operatorname{tr}(H)=\operatorname{rank}(H)=p$ 正是 2.4 节里对称幂等阵的一般性质在 $H$ 上的体现，那里已经证明过幂等阵的秩等于它的迹，见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.2-%E5%AF%B9%E7%A7%B0%E5%B9%82%E7%AD%89%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E8%87%AA%E7%94%B1%E5%BA%A6.html">证明过程 2.4.2 对称幂等二次型的自由度</a>。</p>
+<h2 id="sec-3">残差写成误差的线性变换</h2>
+<p>把 (3) 式代进残差的定义，</p>
+<p>$$\hat e=y-\hat y=y-Hy=(I-H)y. \tag{8}$$</p>
+<p>再把 $y=X\beta+e$ 代进去，并用第二条性质 $HX=X$，</p>
+<p>$$\hat e=(I-H)(X\beta+e)=(I-H)X\beta+(I-H)e=(I-H)e. \tag{9}$$</p>
+<p>这一步是整节的枢纽。它说明残差只由误差 $e$ 决定，与未知的 $\beta$ 无关，因此残差的分布不依赖回归系数，用残差去检查模型的假定在操作上是可行的。同时 $I-H$ 也是对称幂等阵，因为 $(I-H)'=I-H$ 且 $(I-H)^2=I-2H+H^2=I-H$，所以 $\hat e$ 是 $e$ 的一个正交投影，投影掉的正是 $X$ 的列空间，剩下的部分是 $X$ 列空间的正交补。</p>
+<h2 id="sec-4">定理 3.4.1 的两条结论</h2>
+<p>先看 (a)。期望这一头由 $E(e)=0$ 直接得到，</p>
+<p>$$E(\hat e)=E\left[(I-H)e\right]=(I-H)E(e)=0. \tag{10}$$</p>
+<p>协差阵这一头用 2.1 节定理 2.1.3 的线性变换公式 $\operatorname{Cov}(Ae)=A\operatorname{Cov}(e)A'$，取 $A=I-H$，</p>
+<p>$$\operatorname{Cov}(\hat e)=(I-H)\operatorname{Cov}(e)(I-H)'=\sigma^2(I-H)(I-H)'=\sigma^2(I-H), \tag{11}$$</p>
+<p>最后一步用了 $I-H$ 的对称幂等性，$(I-H)(I-H)'=(I-H)^2=I-H$。这里若漏掉对称性就无法化简，教材在这一步只写了两行，读者容易看不出第二个等号右边的 $(I-H)'$ 是怎么消失的。</p>
+<p>再看 (b)。在 (1) 式的假定之上再加 $e\sim N(0,\sigma^2I_n)$，则 $y\sim N(X\beta,\sigma^2I_n)$。$\hat e=(I-H)y$ 是 $y$ 的线性变换，按 2.3 节定理 2.3.2 关于正态在可逆线性变换下的封闭性（定理本身只要求变换矩阵可逆，但正态的线性变换结论对一般矩阵也成立，差别只在协差阵可能降秩），$\hat e$ 仍然服从正态分布，均值由 (10) 式是零，协差阵由 (11) 式是 $\sigma^2(I-H)$，于是</p>
+<p>$$\hat e\sim N\left(0,\sigma^2(I-H)\right). \tag{12}$$</p>
+<p>这里要交代一句，$(I-H)$ 的秩是 $n-p$。由 $\operatorname{rank}(I-H)=\operatorname{tr}(I-H)=n-\operatorname{tr}(H)=n-p$，当 $n&gt;p$ 时这个秩大于零而小于 $n$，所以 $\sigma^2(I-H)$ 是一个奇异阵，(12) 式说的是一个退化正态分布。退化的意思不是 $\hat e$ 的分布不存在，而是它的取值被限制在一个 $n-p$ 维的线性子空间里，密度在这个子空间上不关于整个 $\mathbb R^n$ 有定义。教材在 (3.4.5) 式之后用"便可推出"四个字跳过了对奇异的处理，这里补出来是因为后面用学生化残差时，$(I-H)$ 的奇异与对角元 $h_{ii}$ 的取值直接相关。</p>
+<h2 id="sec-5">为什么方差会不相等</h2>
+<p>把 (11) 式的对角元读出来。$\operatorname{Cov}(\hat e)$ 的第 $i$ 个对角元是 $\hat e_i$ 的方差，</p>
+<p>$$\operatorname{Var}(\hat e_i)=\sigma^2(1-h_{ii}),\qquad h_{ii}=\left[X(X'X)^{-1}X'\right]_{ii}. \tag{13}$$</p>
+<p>一般情况下 $h_{ii}$ 随 $i$ 变动，所以各个残差的方差不相等。这一条与 3.2 节里误差方差的那种整齐形成了对照，误差 $e_1,\dots,e_n$ 是同方差的，经过投影之后，残差的方差被 $1-h_{ii}$ 拉得不齐了。</p>
+<p>$h_{ii}$ 的取值范围可以定死在 $[0,1]$ 里，两头的界都有具体的来处。下界这一头，$H$ 是对称幂等阵，把它写成谱分解并把特征值排好，主对角元可以写成</p>
+<p>$$h_{ii}=\sum_{j=1}^{p}q_{ij}^2, \tag{14}$$</p>
+<p>其中 $q_{ij}$ 是谱分解里正交阵的第 $i$ 行第 $j$ 列元素，求和只跑在 $p$ 个取值为 $1$ 的特征值上。这是一堆平方之和，所以 $h_{ii}\ge0$；又因为正交阵的每一行长度是 $1$，限制在 $p$ 个坐标上的平方和不超过整行的 $1$，所以 $h_{ii}\le1$。上界还有一个更直接的算法，$\hat y_i$ 在 (3.4.5) 式的意义下是 $y$ 的一个投影分量，</p>
+<p>$$\operatorname{Var}(\hat y_i)=\sigma^2h_{ii}, \tag{15}$$</p>
+<p>方差不能为负，于是 $h_{ii}\ge0$；而 $\hat y_i$ 与 $\hat e_i$ 的协方差是</p>
+<p>$$\operatorname{Cov}(\hat y_i,\hat e_i)=\sigma^2\left[H(I-H)\right]_{ii}=0, \tag{16}$$</p>
+<p>因为 $H(I-H)=H-H^2=0$，两个变量不相关。把 $\operatorname{Var}(y_i)=\operatorname{Var}(\hat y_i+\hat e_i)=\operatorname{Var}(\hat y_i)+\operatorname{Var}(\hat e_i)$ 与 (13)、(15) 两式对上，得 $\sigma^2=\sigma^2h_{ii}+\sigma^2(1-h_{ii})$，恒成立，但若 $h_{ii}$ 超过 $1$，则 (13) 式给出的 $\operatorname{Var}(\hat e_i)$ 为负，这是不可能的，所以 $h_{ii}\le1$ 是必须的。</p>
+<p>$h_{ii}$ 的统计含义是第 $i$ 组数据到试验中心的远近。把 $H$ 的第 $i$ 个对角元展开成 $h_{ii}=x_i'(X'X)^{-1}x_i$，这个二次型度量的是 $x_i$ 在 $(X'X)^{-1}$ 这个度量下的长度，位置越靠外的观测点给出的 $h_{ii}$ 越大。取极端的例子，若某个 $x_i$ 与其余的观测点相差很远，$h_{ii}$ 会接近 $1$，此时 (13) 式给出的 $\operatorname{Var}(\hat e_i)$ 接近零，残差被强行压到零附近，这个点自己几乎无法在残差上暴露出来。这一点在下一个证明里还会用到。</p>
+<p>$h_{ii}$ 的总和还有一个漂亮的数。把 (13) 式对 $i$ 求和，</p>
+<p>$$\sum_{i=1}^nh_{ii}=\operatorname{tr}(H)=p, \tag{17}$$</p>
+<p>$n$ 个非负数之和等于 $p$，平均每个是 $p/n$。这个数与 $1$ 差着多远，代表了数据的分布有多集中在少数几个点上。若 $X$ 的列里有一列全是 $1$，也就是模型带常数项，那么 $h_{ii}\ge1/n$，因为 $x_i$ 的第一个分量是 $1$，二次型里至少包含 $\left[(X'X)^{-1}\right]_{11}$ 这一项，而中心化之后 $\left[(X'X)^{-1}\right]_{11}=1/n$。所以这类模型里 $h_{ii}$ 的取值落在 $[1/n,1]$ 内。</p>
+<h2 id="sec-6">学生化残差</h2>
+<p>(13) 式那个不相等的方差不便于使用，做残差图时同一个水平带的宽度对不同的点含义不同，也不能拿残差直接与 $\pm2\sigma$ 比较。处理办法是把每个残差各自标准化，除以它自己的标准差，</p>
+<p>$$\frac{\hat e_i}{\sigma\sqrt{1-h_{ii}}}, \tag{18}$$</p>
+<p>再把未知的 $\sigma$ 换成它的估计 $\hat\sigma=\sqrt{RSS/(n-p)}$，得到学生化残差</p>
+<p>$$r_i=\frac{\hat e_i}{\hat\sigma\sqrt{1-h_{ii}}},\qquad i=1,\dots,n. \tag{19}$$</p>
+<p>教材在这里交代了一句，即使 $e\sim N(0,\sigma^2I_n)$，$r_i$ 的精确分布仍然比较复杂，但可以近似地认为 $r_1,\dots,r_n$ 相互独立且服从 $N(0,1)$。近似这个说法的来处是 $\hat\sigma$ 与 $\hat e_i$ 不独立，分子分母带着共同的随机性，精确分布要写成 $t$ 分布的形式再作修正。就 3.4 节的用途而言，近似足够了，因为残差图的判读本来就是看整体形态，不是查表定界。据此，大约 $95.4\%$ 的 $r_i$ 应当落在 $[-2,2]$ 里，以拟合值 $\hat y_i$ 为横轴、$r_i$ 为纵轴作散点图，点应当落在宽度为 $4$ 的水平带里且不呈趋势。教材把它画成图 3.4.1，其中 (b) 到 (d) 三张显示误差方差随 $\hat y_i$ 变化，(e) 与 (f) 两张显示回归函数可能不是直线、或者误差之间相关、或者漏掉了重要的自变量。</p>
+<h2 id="sec-7">拟合值与残差相互独立</h2>
+<p>这一条教材在 (3.4.6) 式之后只写了"可以证明"，证明本身放在 2.4 节的独立判据上。把 $y=X\beta+e$ 代进两个向量的表达式，</p>
+<p>$$\hat y=Hy=HX\beta+He=X\beta+He,\qquad \hat e=(I-H)e, \tag{20}$$</p>
+<p>第二项里第一项用了 $HX=X$。两个向量都是 $e$ 的线性变换，变换矩阵分别是 $H$ 与 $I-H$。两个变换矩阵的乘积是</p>
+<p>$$H(I-H)=H-H^2=H-H=0, \tag{21}$$</p>
+<p>于是 $H\hat e=H(I-H)e=0$，恒等于零，也就必然与 $\hat e$ 不相关。更彻底地说，$H$ 的行空间与 $(I-H)$ 的列空间正交，$\hat y$ 与 $\hat e$ 落在互相垂直的两块里，在 $e$ 正态的假定下正交与独立是一回事，所以两个向量相互独立。学生化残差 $r_i$ 是 $\hat e$ 与 $RSS$ 的函数，而 $RSS=\|\hat e\|^2$ 也只依赖 $\hat e$，因此 $r_i$ 与 $\hat y$ 独立。这一条是残差图能够作为诊断工具的前提，它保证横轴上的位置与纵轴上残差的大小之间没有必然的联系，图上若出现趋势，就是模型之外的东西造成的。</p>
+<h2 id="sec-8">与下一节的接口</h2>
+<p>这里留下的两个量会在 3.4 节后半段反复出现，一个是残差 $\hat e_i$，一个是帽子矩阵的对角元 $h_{ii}$。Cook 统计量的计算式完全由它们与 $r_i$ 拼成，推导的过程要用到 $H$ 的对称幂等性以及一个矩阵求逆恒等式，见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.2-Cook-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E8%AE%A1%E7%AE%97%E5%BC%8F.html">证明过程 3.4.2 Cook 统计量的计算式</a>。另外，$RSS/\sigma^2\sim\chi^2_{n-p}$ 这一条在 3.2 节已经证过，它的自由度 $n-p$ 与这里 $(I-H)$ 的秩是同一个数，两处指的是同一件事。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.3.1-%E7%BA%A6%E6%9D%9F%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E4%BC%B0%E8%AE%A1%E7%9A%84%E6%8E%A8%E5%AF%BC.html" title="证明过程 3.3.1 约束最小二乘估计的推导">← 证明过程 3.3.1 约束最小二乘估计的推导</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.2-Cook-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E8%AE%A1%E7%AE%97%E5%BC%8F.html" title="证明过程 3.4.2 Cook 统计量的计算式">证明过程 3.4.2 Cook 统计量的计算式 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

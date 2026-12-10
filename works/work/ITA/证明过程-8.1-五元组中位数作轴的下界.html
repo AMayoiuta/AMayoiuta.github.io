@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Lantern 的算法基础笔记 — 证明过程 6.1 五元组中位数作轴的下界">
-  <title>证明过程 6.1 五元组中位数作轴的下界 · Lantern 的算法基础笔记</title>
+  <meta name="description" content="Lantern 的算法基础笔记 — 证明过程 8.1 五元组中位数作轴的下界">
+  <title>证明过程 8.1 五元组中位数作轴的下界 · Lantern 的算法基础笔记</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <link rel="stylesheet" href="../../../styles.css?v=5">
   <link rel="stylesheet" href="assets/notes.css">
@@ -15,7 +15,7 @@
 <canvas id="starfield"></canvas>
   <div class="page-wrap notes-page">
     <div class="page-header">
-      <h1>证明过程 6.1 五元组中位数作轴的下界</h1>
+      <h1>证明过程 8.1 五元组中位数作轴的下界</h1>
       <div class="header-links">
         <a class="back" href="./">← 返回目录</a>
         <a class="back" href="../../../../">主页</a>
@@ -27,11 +27,11 @@
   <ol>
           <li><a href="#sec-1">一、至少一半的组中位数不大于 $x$</a></li>
           <li><a href="#sec-2">二、每个这样的组贡献三个元素</a></li>
-          <li><a href="#sec-3">三、$n\ge50$ 时 $3\lfloor n/10\rfloor\ge n/4$</a></li>
+          <li><a href="#sec-3">三、较大一侧到底剩多少</a></li>
   </ol>
 </nav>
-<h1>证明过程 6.1 五元组中位数作轴的下界</h1>
-<p>本证明对应 <a class="wikilink" href="Lecture-6.html">Lecture 6</a> 里最坏情形线性时间算法 SELECT 的轴分析。那个算法把 $n$ 个元素按每 $5$ 个分成一组，求出每组的中位数，再递归求出这些组中位数的中位数 $x$，拿 $x$ 当轴。要说明这个轴足够好，需要一条计数断言，即至少有 $3\lfloor n/10\rfloor$ 个元素不大于 $x$，对称地也至少有这么多元素不小于 $x$。讲义第 24 到第 26 页把它分成三层来数，这里把每一层推严。</p>
+<h1>证明过程 8.1 五元组中位数作轴的下界</h1>
+<p>本证明对应 <a class="wikilink" href="Lecture-8.html">Lecture 8</a> 里最坏情形线性时间算法 SELECT 的轴分析。那个算法把 $n$ 个元素按每 $5$ 个分成一组，求出每组的中位数，再递归求出这些组中位数的中位数 $x$，拿 $x$ 当轴。要说明这个轴足够好，需要一条计数断言，即至少有 $3\lfloor n/10\rfloor$ 个元素不大于 $x$，对称地也至少有这么多元素不小于 $x$。讲义第 26 到第 28 页把它分成三层来数，这里把每一层推严，并把讲义上一笔带过的常数误差交代清楚。</p>
 <hr>
 <h2 id="sec-1">一、至少一半的组中位数不大于 $x$</h2>
 <p>把 $n$ 个元素分成每 $5$ 个一组，末尾若有余数就并入最后一组，余数不影响组数的下界，组数为</p>
@@ -46,19 +46,26 @@
 <p>各组之间互不重叠，一个元素只属于它所在的那一个五元组，所以把上面这段计数在各组上累加不会重复。设有 $\lfloor n/10\rfloor$ 个组的中位数不大于 $x$，每组至少贡献 $3$ 个不大于 $x$ 的元素，于是</p>
 <p>$$\left|\{a : a \le x\}\right| \;\ge\; 3\left\lfloor\frac n{10}\right\rfloor \tag{4}$$</p>
 <p>这就是第一节要证的断言。同样的计数用在组中位数不小于 $x$ 的那些组上，每组的中位数排第 $3$ 小，组里至少还有两个元素不小于它，加上它自己也是 $3$ 个，因此不小于 $x$ 的元素也不少于 $3\lfloor n/10\rfloor$ 个。</p>
-<h2 id="sec-3">三、$n\ge50$ 时 $3\lfloor n/10\rfloor\ge n/4$</h2>
-<p>仍然写 $n=10q+r$，其中 $q=\lfloor n/10\rfloor$、$0\le r\le9$。条件 $n\ge50$ 给出 $q\ge5$，也就是 $q$ 至少是 $5$。作差，</p>
-<p>$$3\left\lfloor\frac n{10}\right\rfloor - \frac n4 = 3q - \frac{10q+r}{4} = \frac{12q-10q-r}{4} = \frac{2q-r}{4} \tag{5}$$</p>
-<p>分子里的 $2q$ 至少有 $10$，而余数 $r$ 至多是 $9$，所以 $2q-r\ge10-9=1&gt;0$。代回第 (5) 式，</p>
-<p>$$3\left\lfloor\frac n{10}\right\rfloor \ge \frac n4 \tag{6}$$</p>
-<p>取 $n=50$ 检验一下，左边是 $15$，右边是 $12.5$，不等式成立；取靠近下界的奇数 $n=59$，左边是 $15$，右边是 $14.75$，仍然严格成立。这就说明 $n\ge50$ 时，不大于 $x$ 与不小于 $x$ 的元素各占去至少 $n/4$ 个，第 4 步无论往哪一侧递归，被抛下的另一侧至少有 $n/4$ 个元素，剩下的至多 $3n/4$ 个。$n&lt;50$ 时规模本身已经是常数，第 4 步的代价记作 $\Theta(1)$，并入归纳的初始条件。</p>
+<h2 id="sec-3">三、较大一侧到底剩多少</h2>
+<p>划分之后轴 $x$ 落在中间，两侧各占有多少个元素，直接决定第 4 步递归的规模。由式 (4)，不小于 $x$ 的元素至少 $3\lfloor n/10\rfloor$ 个，取补集即知严格小于 $x$ 的元素至多 $n-3\lfloor n/10\rfloor$ 个。不大于 $x$ 的那一侧在递归时还要把 $x$ 自己算进去，所以两侧中较大的一侧至多</p>
+<p>$$n-3\left\lfloor\frac n{10}\right\rfloor+1 \tag{5}$$</p>
+<p>讲义第 29 页把这个量直接写成 $7n/10$，其实差着一个常数。仍然写 $n=10q+r$，$q=\lfloor n/10\rfloor$、$0\le r\le9$，代入式 (5)，</p>
+<p>$$n-3q+1 = 10q+r-3q+1 = 7q+r+1 \tag{6}$$</p>
+<p>而</p>
+<p>$$\frac{7n}{10} = 7q+\frac{7r}{10} \tag{7}$$</p>
+<p>两式相减，差是 $\frac{3r}{10}+1$，在 $r$ 取到 $9$ 时是 $3.7$，也就是不超过 $4$。于是</p>
+<p>$$n-3\left\lfloor\frac n{10}\right\rfloor+1 \;\le\; \frac{7n}{10}+4 \tag{8}$$</p>
+<p>取 $n=100$ 验一下，$q=10$、$r=0$，式 (5) 给 $71$，$7n/10$ 给 $70$，差 $1$，与式 (8) 的余量 $4$ 相容。取 $n=99$，$q=9$、$r=9$，式 (5) 给 $73$，$7n/10$ 给 $69.3$，差 $3.7$，正好顶到余量的上界。</p>
+<p>这个 $+4$ 不影响结论，理由在代换法那一步。递归式实际是</p>
+<p>$$T(n)\le T(\lfloor n/5\rfloor)+T\!\left(\frac{7n}{10}+4\right)+\Theta(n) \tag{9}$$</p>
+<p>而 $\frac n5+\frac{7n}{10}+4=\frac{9n}{10}+4$，只要 $n&gt;40$ 就严格小于 $n$，归纳仍然闭合。讲义把常数并进 $\Theta(n)$，于是递归式写成干净的 $T(n)=T(n/5)+T(7n/10)+\Theta(n)$。$n\le40$ 的那些规模只有常数个元素，代价记作 $\Theta(1)$，并入归纳的初始条件，这也正是讲义第 36 页那句「$c$ 要大到同时照顾 $\Theta(n)$ 与初始条件」的一半来历。</p>
 <hr>
-<p>这三步合起来，就是 <a class="wikilink" href="Lecture-6.html">Lecture 6</a> 里把 $T(n)$ 中的 $T(3n/4)$ 这一项写出来的全部依据。值得单独写出来的理由在于第二步的乘法，从"$\lfloor n/10\rfloor$ 个组中位数"变成"$3\lfloor n/10\rfloor$ 个元素"，靠的是五元组里中位数以下还有两个元素这一条组内事实，而这一步很容易被写成把组中位数本身当作唯一贡献的元素，从而把常数 $3$ 丢成 $1$。三步各自都不难，串起来之后 $3n/4$ 这个递归规模才立得住。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-5.1-%E5%88%A4%E5%AE%9A%E6%A0%91%E4%B8%8B%E7%95%8C-%CE%A9%28n-lg-n%29-%E7%9A%84%E5%BE%97%E6%9D%A5.html" title="证明过程 5.1 判定树下界 Ω(n lg n) 的得来">← 证明过程 5.1 判定树下界 Ω(n lg n) 的得来</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-7.1-%E5%BC%80%E6%94%BE%E5%AF%BB%E5%9D%80%E4%B8%8D%E6%88%90%E5%8A%9F%E6%9F%A5%E6%89%BE%E7%9A%84%E6%9C%9F%E6%9C%9B%E6%8E%A2%E6%B5%8B%E6%AC%A1%E6%95%B0.html" title="证明过程 7.1 开放寻址不成功查找的期望探测次数">证明过程 7.1 开放寻址不成功查找的期望探测次数 →</a></nav>
+<p>这三步合起来，就是 <a class="wikilink" href="Lecture-8.html">Lecture 8</a> 里把 $T(n)$ 中的 $T(7n/10)$ 这一项写出来的全部依据。值得单独写出来的理由在于第二步的乘法，从「$\lfloor n/10\rfloor$ 个组中位数」变成「$3\lfloor n/10\rfloor$ 个元素」，靠的是五元组里中位数以下还有两个元素这一条组内事实，而这一步很容易被写成把组中位数本身当作唯一贡献的元素，从而把常数 $3$ 丢成 $1$。第三步则提醒一件事，讲义为了版面把 $7n/10+O(1)$ 写成 $7n/10$，省掉的那个常数在递归式里会被吸收，但如果组的大小取得更小，比如 $3$ 个一组，被吸收的就不再是常数而是整个结论。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-7.1-%E5%88%A4%E5%AE%9A%E6%A0%91%E4%B8%8B%E7%95%8C-%CE%A9%28n-lg-n%29-%E7%9A%84%E5%BE%97%E6%9D%A5.html" title="证明过程 7.1 判定树下界 Ω(n lg n) 的得来">← 证明过程 7.1 判定树下界 Ω(n lg n) 的得来</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-10.1-%E7%BA%A2%E9%BB%91%E6%A0%91%E7%9A%84%E9%AB%98%E5%BA%A6%E7%95%8C.html" title="证明过程 10.1 红黑树的高度界">证明过程 10.1 红黑树的高度界 →</a></nav>
     </article>
     <section class="backlinks">
       <h2>被引用</h2>
       <ul>
-        <li><a href="Lecture-6.html">Lecture 6</a></li>
+        <li><a href="Lecture-8.html">Lecture 8</a></li>
       </ul>
     </section>
   </div>

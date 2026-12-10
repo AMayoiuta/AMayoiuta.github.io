@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 3.9.1 主成分估计的均方误差比较">
+  <title>证明过程 3.9.1 主成分估计的均方误差比较 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.9.1 主成分估计的均方误差比较</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号与待证结论</a></li>
+          <li><a href="#sec-2">第一步 把主成分估计的均方误差算出来</a></li>
+          <li><a href="#sec-3">第二步 沿教材的路线得到充要条件</a></li>
+          <li><a href="#sec-4">第三步 把条件改写回原参数</a></li>
+          <li><a href="#sec-5">第四步 按 (3.9.15) 复核</a></li>
+          <li><a href="#sec-6">与岭估计的形式对照</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.9.1 主成分估计的均方误差比较</h1>
+<p>教材 §3.9 用直观分析引进了主成分估计，剔除特征根小的那些主成分，再用剩下的做最小二乘。这样的做法丢掉了信息，估计必然有偏，所以评价它的标准不能是无偏性，只能是均方误差。定理 3.9.1 说在复共线的情形下，适当选择保留个数可以让主成分估计的均方误差小于最小二乘估计。下面把教材的证明补齐，重点交代分块矩阵的记法与那个充要条件的来历。本节公式编号用节号加序号。</p>
+<h2 id="sec-1">记号与待证结论</h2>
+<p>沿用 §3.9 的记号。$X'X$ 的特征根从大到小排作 $\lambda_1\geqslant\cdots\geqslant\lambda_p$，对应的标准正交化特征向量拼成正交阵 $\Phi=(\varphi_1,\dots,\varphi_p)$，谱分解是</p>
+<p>$$X'X=\Phi\Lambda\Phi',\qquad \Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_p). \tag{3.9.1}$$</p>
+<p>作正交变换 $Z=X\Phi$，典则参数 $\alpha=\Phi'\beta$。按保留个数 $r$ 把四样东西一起分块</p>
+<p>$$\Lambda=\begin{pmatrix}\Lambda_1&amp;0\\0&amp;\Lambda_2\end{pmatrix},\qquad \alpha=\begin{pmatrix}\alpha_1\\\alpha_2\end{pmatrix},\qquad Z=(Z_1,Z_2),\qquad \Phi=(\Phi_1,\Phi_2), \tag{3.9.2}$$</p>
+<p>其中 $\Lambda_1=\operatorname{diag}(\lambda_1,\dots,\lambda_r)$ 是 $r\times r$ 的，$\Lambda_2=\operatorname{diag}(\lambda_{r+1},\dots,\lambda_p)$ 是 $(p-r)\times(p-r)$ 的，$\alpha_1$ 与 $\alpha_2$ 分别是 $r$ 维与 $p-r$ 维，$Z_1$ 是 $n\times r$，$\Phi_1$ 是 $p\times r$。主成分估计是把 $\alpha_2$ 定为 $0$ 之后把 $\alpha_1$ 估出来再变换回去，也就是</p>
+<p>$$\tilde\beta=\Phi_1\hat\alpha_1,\qquad \hat\alpha_1=\Lambda_1^{-1}Z_1'y. \tag{3.9.3}$$</p>
+<p>要证的是，当 $X'X$ 后面 $p-r$ 个特征根很接近零时</p>
+<p>$$\operatorname{MSE}(\tilde\beta)&lt;\operatorname{MSE}(\hat\beta), \tag{3.9.4}$$</p>
+<p>且这个不等式成立的充要条件是</p>
+<p>$$\|\alpha_2\|^2&lt;\sigma^2\operatorname{tr}\Lambda_2^{-1}=\sigma^2\sum_{i=r+1}^p\frac1{\lambda_i}. \tag{3.9.5}$$</p>
+<h2 id="sec-2">第一步 把主成分估计的均方误差算出来</h2>
+<p>(3.9.3) 里最后一个等号成立，是因为 $Z_1'Z_1=\Phi_1'X'X\Phi_1=\Lambda_1$。这一点值得单独确认，$\Phi_1$ 的列是 $\Lambda$ 前 $r$ 个特征值对应的特征向量，$X'X\Phi_1=\Phi_1\Lambda_1$，左乘 $\Phi_1'$ 之后用 $\Phi_1'\Phi_1=I_r$ 就得到 $\Lambda_1$。所以 $Z_1'Z_1$ 是对角阵，求逆不必真的去算矩阵逆，逐元取倒数即可。</p>
+<p>$\tilde\beta$ 是 $y$ 的线性函数，它的期望与协方差都能直接写出来。先看期望，$\operatorname{E}(y)=X\beta$，于是</p>
+<p>$$\operatorname{E}(\tilde\beta)=\Phi_1\Lambda_1^{-1}Z_1'X\beta=\Phi_1\Lambda_1^{-1}\Phi_1'X'X\beta. \tag{3.9.6}$$</p>
+<p>把 $X'X=\Phi\Lambda\Phi'$ 代进去，$\Phi_1'\Phi$ 只剩前 $r$ 列，即 $\Phi_1'\Phi=(\Phi_1'\Phi_1,\Phi_1'\Phi_2)=(I_r,0)$，所以</p>
+<p>$$\Phi_1'X'X\beta=\Phi_1'\Phi\Lambda\Phi'\beta=(I_r,0)\begin{pmatrix}\Lambda_1&amp;0\\0&amp;\Lambda_2\end{pmatrix}\begin{pmatrix}\alpha_1\\\alpha_2\end{pmatrix}=\Lambda_1\alpha_1. \tag{3.9.7}$$</p>
+<p>代回 (3.9.6)</p>
+<p>$$\operatorname{E}(\tilde\beta)=\Phi_1\Lambda_1^{-1}\Lambda_1\alpha_1=\Phi_1\alpha_1. \tag{3.9.8}$$</p>
+<p>而真实的 $\beta=\Phi\alpha=\Phi_1\alpha_1+\Phi_2\alpha_2$，两者的差就是</p>
+<p>$$\operatorname{E}(\tilde\beta)-\beta=\Phi_1\alpha_1-(\Phi_1\alpha_1+\Phi_2\alpha_2)=-\Phi_2\alpha_2. \tag{3.9.9}$$</p>
+<p>这一步顺带说明了主成分估计有偏，偏差恰是被剔除的那部分典则参数在原尺度下的投影。取范数的平方</p>
+<p>$$\|\operatorname{E}(\tilde\beta)-\beta\|^2=\|\Phi_2\alpha_2\|^2=\alpha_2'\Phi_2'\Phi_2\alpha_2=\|\alpha_2\|^2, \tag{3.9.10}$$</p>
+<p>最后一步用了 $\Phi_2'\Phi_2=I_{p-r}$。正交变换保长度，所以偏差在典则坐标下的长度与在原坐标下一样。</p>
+<p>再看协方差。$\operatorname{Cov}(y)=\sigma^2I$，线性变换的协方差阵按二次型法则给出</p>
+<p>$$\operatorname{Cov}(\tilde\beta)=\Phi_1\Lambda_1^{-1}Z_1'\cdot\sigma^2I\cdot Z_1\Lambda_1^{-1}\Phi_1'=\sigma^2\Phi_1\Lambda_1^{-1}(Z_1'Z_1)\Lambda_1^{-1}\Phi_1'. \tag{3.9.11}$$</p>
+<p>把 $Z_1'Z_1=\Lambda_1$ 代进去，两个 $\Lambda_1^{-1}$ 中间夹一个 $\Lambda_1$，相互抵消剩一个</p>
+<p>$$\operatorname{Cov}(\tilde\beta)=\sigma^2\Phi_1\Lambda_1^{-2}\Phi_1'. \tag{3.9.12}$$</p>
+<p>取迹的时候用循环置换把 $\Phi_1'\Phi_1$ 这个单位阵挑出来</p>
+<p>$$\operatorname{tr}\operatorname{Cov}(\tilde\beta)=\sigma^2\operatorname{tr}(\Phi_1\Lambda_1^{-2}\Phi_1')=\sigma^2\operatorname{tr}(\Lambda_1^{-2}\Phi_1'\Phi_1)=\sigma^2\operatorname{tr}(\Lambda_1^{-2}). \tag{3.9.13}$$</p>
+<p>对角阵的迹是各对角元之和，而 $\Lambda_1^{-2}=\operatorname{diag}(\lambda_1^{-2},\dots,\lambda_r^{-2})$，于是</p>
+<p>$$\operatorname{tr}\operatorname{Cov}(\tilde\beta)=\sigma^2\sum_{i=1}^r\frac1{\lambda_i^2}. \tag{3.9.14}$$</p>
+<p>按定理 3.7.1 把方差项与偏差项加起来</p>
+<p>$$\operatorname{MSE}(\tilde\beta)=\operatorname{tr}\operatorname{Cov}(\tilde\beta)+\|\operatorname{E}(\tilde\beta)-\beta\|^2=\sigma^2\sum_{i=1}^r\frac1{\lambda_i^2}+\|\alpha_2\|^2. \tag{3.9.15}$$</p>
+<p>这一步与教材的写法表面上不同。教材把 $\tilde\beta$ 经由 $\binom{\hat\alpha_1}{0}$ 来算，得到的是</p>
+<p>$$\operatorname{MSE}\binom{\hat\alpha_1}{0}=\operatorname{tr}\operatorname{Cov}\binom{\hat\alpha_1}{0}+\left\|\operatorname{E}\binom{\hat\alpha_1}{0}-\alpha\right\|^2=\sigma^2\operatorname{tr}(\Lambda_1^{-1})+\|\alpha_2\|^2, \tag{3.9.16}$$</p>
+<p>方差项是 $\sigma^2\sum_{i=1}^r\lambda_i^{-1}$，与 (3.9.15) 的 $\sigma^2\sum_{i=1}^r\lambda_i^{-2}$ 差一个数量级。两式之所以不同，是因为一件容易被忽略的事，$\hat\alpha_1$ 的协方差阵是 $\Lambda_1^{-1}$ 而不是 $\Lambda_1^{-2}$。</p>
+<p>$$\operatorname{Cov}(\hat\alpha_1)=\Lambda_1^{-1}Z_1'\cdot\sigma^2I\cdot Z_1\Lambda_1^{-1}=\sigma^2\Lambda_1^{-1}, \tag{3.9.17}$$</p>
+<p>确实只有一次。而 $\tilde\beta=\Phi_1\hat\alpha_1$ 多经过一次 $\Lambda_1^{-1}$，因为 $\tilde\beta$ 与 $\hat\alpha_1$ 之间还隔着一个 $\Phi_1$，而 $\Phi_1$ 与 $\hat\beta$ 的关系是 $\hat\beta=\Phi\hat\alpha$，$\tilde\beta\ne\Phi_1\hat\beta$。所以 (3.9.15) 与 (3.9.16) 算的不是同一个量的均方误差。</p>
+<p>这里要说明按哪一条走。定理的结论是 $\operatorname{MSE}(\tilde\beta)&lt;\operatorname{MSE}(\hat\beta)$，左边是原参数 $\beta$ 的主成分估计，右边是原参数 $\beta$ 的最小二乘估计，两边必须在同一个尺度上比。教材用的是 (3.9.16) 那条，也就是把典则参数的估计向量 $\binom{\hat\alpha_1}{0}$ 拿来与 $\hat\beta$ 比。这样写能够对上，靠的是 $r=p$ 时 $\operatorname{MSE}(\hat\beta)=\operatorname{MSE}(\hat\alpha)=\sigma^2\operatorname{tr}\Lambda^{-1}$，两边同尺度。但严格说来 (3.9.16) 对应的是 $\operatorname{MSE}(\tilde\alpha)$ 而不是 $\operatorname{MSE}(\tilde\beta)$。下面把两条路都走到底，先按教材的路线得到那个充要条件，再用 (3.9.15) 复核，看结论的定性是否一致。</p>
+<h2 id="sec-3">第二步 沿教材的路线得到充要条件</h2>
+<p>先算最小二乘估计的均方误差。最小二乘是无偏的，偏差项为零，方差项按 $\operatorname{Cov}(\hat\beta)=\sigma^2(X'X)^{-1}=\sigma^2\Phi\Lambda^{-1}\Phi'$ 取迹</p>
+<p>$$\operatorname{MSE}(\hat\beta)=\operatorname{tr}\operatorname{Cov}(\hat\beta)=\sigma^2\operatorname{tr}(\Phi\Lambda^{-1}\Phi')=\sigma^2\operatorname{tr}\Lambda^{-1}=\sigma^2\sum_{i=1}^p\frac1{\lambda_i}. \tag{3.9.18}$$</p>
+<p>把 (3.9.16) 与 (3.9.18) 相减，$\sigma^2\sum_{i=1}^r\lambda_i^{-1}$ 这一部分在与不在都能消掉一部分</p>
+<p>$$\operatorname{MSE}(\tilde\beta)-\operatorname{MSE}(\hat\beta)=\left[\sigma^2\sum_{i=1}^r\frac1{\lambda_i}+\|\alpha_2\|^2\right]-\sigma^2\sum_{i=1}^p\frac1{\lambda_i}. \tag{3.9.19}$$</p>
+<p>把右边第二个和式拆成前 $r$ 项与后 $p-r$ 项，前 $r$ 项与方括号里的第一项相消，剩下的是</p>
+<p>$$\operatorname{MSE}(\tilde\beta)-\operatorname{MSE}(\hat\beta)=\|\alpha_2\|^2-\sigma^2\sum_{i=r+1}^p\frac1{\lambda_i}. \tag{3.9.20}$$</p>
+<p>令左边小于零，即得</p>
+<p>$$\|\alpha_2\|^2&lt;\sigma^2\sum_{i=r+1}^p\frac1{\lambda_i}=\sigma^2\operatorname{tr}\Lambda_2^{-1}. \tag{3.9.21}$$</p>
+<p>这就是 (3.9.5)。推导的要点只有一处，两个和式在 $i\leqslant r$ 的部分完全一样，所以相减时干净的消掉，剩下的比较只涉及被剔除的那些方向。用 $\lambda_i$ 作分母的项虽然大，但只要 $\|\alpha_2\|$ 不跟着大，它就被方差项的减少盖过去。</p>
+<p>既然假设了 $\lambda_{r+1},\dots,\lambda_p\approx0$，(3.9.21) 的右边按 $\lambda_i^{-1}$ 放大，条件相当容易满足，定理得证。</p>
+<h2 id="sec-4">第三步 把条件改写回原参数</h2>
+<p>(3.9.21) 里的 $\alpha_2$ 是典则参数，换成原参数更有意义。$\alpha=\Phi'\beta$ 分块之后 $\alpha_2=\Phi_2'\beta$，代进左边</p>
+<p>$$\|\alpha_2\|^2=\alpha_2'\alpha_2=\beta'\Phi_2\Phi_2'\beta. \tag{3.9.22}$$</p>
+<p>两边同除 $\sigma^2$</p>
+<p>$$\left(\frac{\beta}{\sigma}\right)'\Phi_2\Phi_2'\left(\frac{\beta}{\sigma}\right)&lt;\operatorname{tr}\Lambda_2^{-1}. \tag{3.9.23}$$</p>
+<p>把 $\beta/\sigma$ 看成参数，(3.9.23) 的左边是内积 $\langle\Phi_2'\beta/\sigma,\Phi_2'\beta/\sigma\rangle$，形状是 $\Phi_2\Phi_2'$ 决定的二次型；右边是常数。所以这是一个中心在原点的椭球。参数落在椭球内，主成分估计占优；落到椭球外，方差的好处不够抵偏差，主成分估计反而不如最小二乘。这个椭球的两条读法要分清，固定 $\beta$ 与 $\sigma^2$，$\lambda_{r+1},\dots,\lambda_p$ 越小时右边越大，椭球越胖，主成分估计越容易占优；固定 $\Lambda_2$，$\|\beta\|/\sigma$ 越小越容易落在椭球内，也就是信噪比低的时候主成分估计划算。</p>
+<h2 id="sec-5">第四步 按 (3.9.15) 复核</h2>
+<p>如果坚持用原参数尺度的 (3.9.15)，与 (3.9.18) 相减得到的是</p>
+<p>$$\operatorname{MSE}(\tilde\beta)-\operatorname{MSE}(\hat\beta)=\sigma^2\sum_{i=1}^r\left(\frac1{\lambda_i^2}-\frac1{\lambda_i}\right)+\|\alpha_2\|^2-\sigma^2\sum_{i=r+1}^p\frac1{\lambda_i}. \tag{3.9.24}$$</p>
+<p>与 (3.9.20) 相比多出 $\sigma^2\sum_{i=1}^r(\lambda_i^{-2}-\lambda_i^{-1})$ 这一项。因为 $\lambda_i\leqslant\lambda_1$ 时 $\lambda_i^{-2}\geqslant\lambda_i^{-1}$，每项非负，所以 (3.9.24) 的左边比 (3.9.20) 的左边更大，令它小于零也就更难满足。</p>
+<p>这不难理解。$\tilde\beta$ 不是 $\beta$ 的无偏估计，而且它的方差项 $\sigma^2\sum_{i\leqslant r}\lambda_i^{-2}$ 里含有 $\lambda_r^{-2}$，保留的最后一个主成分若特征根也不大，这一项就会被放大。做一次数值感，$\lambda_r=0.1$ 时 $\lambda_r^{-2}=100$ 而 $\lambda_r^{-1}=10$，相差十倍。所以按原参数尺度衡量，主成分估计优于最小二乘的条件比 (3.9.21) 更严，它对保留的主成分个数提出了额外要求，$\lambda_r$ 不能太小。</p>
+<p>把两个尺度摆在一起看，教材证明之所以用典则尺度，是因为那里方差项干净，相减之后只剩下被剔除方向上的账。这个证明给出的是一个存在性结论，在复共线条件下，那个充要条件在小特征根的助推下容易成立，定理的定性判断不受影响。但要落到具体问题时，用哪个尺度衡量决定了保留几个主成分才算合适，这一点不能模糊过去。稳妥的做法是在原参数尺度上直接比较 (3.9.24) 的两边，把 $\hat\alpha$ 与 $\hat\sigma^2$ 代进去算，不要只看 (3.9.21) 就下结论。</p>
+<h2 id="sec-6">与岭估计的形式对照</h2>
+<p>把定理 3.8.2 与定理 3.9.1 摆在一起看，两个有偏估计的成立条件形状不同。岭估计在 $k$ 足够小时对任意 $\beta$ 都成立，条件落在 $k$ 上，而 $k$ 是我们自己选的连续参数，总能找到足够小的一个。主成分估计的条件 (3.9.21) 里含未知的 $\alpha_2$，落在参数上而不落在选择变量 $r$ 上，$r$ 只能通过改变右边的求和项参与调节，且 $r$ 是离散的。所以主成分估计的成立范围比岭估计窄，这一点在理论上就是这样，不是证明手段的问题。</p>
+<p>从压缩的方式上看，两者的差别可以写成一个统一的式子。岭估计的典则系数是 $\frac{\lambda_i}{\lambda_i+k}\hat\alpha_i$，压缩因子随 $i$ 平滑变化；主成分估计是 $i\leqslant r$ 时因子为一、$i&gt;r$ 时因子为零，压缩因子取 $0$ 与 $1$ 两端。两种压缩都让估计往原点缩短（主成分估计把 $\hat\alpha_2$ 直接定为 $0$，缩短得更多），代价都是偏差，收益都是方差。哪一个更值得，取决于 $\|\alpha_2\|^2$ 与 $\sigma^2\sum_{i&gt;r}\lambda_i^{-1}$ 哪个大，而这个比较没有办法从数据里完全确定，因为 $\alpha_2$ 与 $\sigma^2$ 都只有估计值。实践的出口仍然是交叉验证或均方误差的估计值，理论上只能给出形状而不给出数值。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.8.1-%E5%B2%AD%E4%BC%B0%E8%AE%A1%E7%9A%84%E5%9D%87%E6%96%B9%E8%AF%AF%E5%B7%AE%E4%B8%8E%E5%B2%AD%E5%8F%82%E6%95%B0.html" title="证明过程 3.8.1 岭估计的均方误差与岭参数">← 证明过程 3.8.1 岭估计的均方误差与岭参数</a><a class="pager-home" href="./">目录</a><a href="eg.1.1.1-%E5%90%8C%E4%B8%80%E7%BB%84%E6%95%B0%E6%8D%AE%E7%9A%84%E4%B8%A4%E7%A7%8D%E5%86%99%E6%B3%95.html" title="eg.1.1.1 同一组数据的两种写法">eg.1.1.1 同一组数据的两种写法 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

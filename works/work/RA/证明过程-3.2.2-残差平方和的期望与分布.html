@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 3.2.2 残差平方和的期望与分布">
+  <title>证明过程 3.2.2 残差平方和的期望与分布 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.2.2 残差平方和的期望与分布</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">残差向量与残差平方和</a></li>
+          <li><a href="#sec-2">帽子矩阵是对称幂等阵</a></li>
+          <li><a href="#sec-3">定理 3.2.3(a) 残差平方和的二次型表达式</a></li>
+          <li><a href="#sec-4">定理 3.2.3(b) 用二次型的期望算 $E(\mathrm{RSS})$</a></li>
+          <li><a href="#sec-5">定理 3.2.3(b) 的具体计算</a></li>
+          <li><a href="#sec-6">总平方和、回归平方和与残差平方和</a></li>
+          <li><a href="#sec-7">定理 3.2.4 的正态假设</a></li>
+          <li><a href="#sec-8">定理 3.2.4(b) 正态下 $\mathrm{RSS}$ 的分布</a></li>
+          <li><a href="#sec-9">定理 3.2.4(c) $\hat\beta$ 与 $\mathrm{RSS}$ 相互独立</a></li>
+          <li><a href="#sec-10">与中心化模型的接口</a></li>
+          <li><a href="#sec-11">一处对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.2.2 残差平方和的期望与分布</h1>
+<p>本证明把 <a class="wikilink" href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a> 3.2 节里定理 3.2.3 与定理 3.2.4 的证明合并起来写，课件第 31 到 37 页，教材的对应位置是 (3.2.4) 到 (3.2.9) 式。两条定理的内容是连着的，前一条给出残差平方和的表达式与期望，后一条在正态假设下给出它的分布以及它与 $\hat\beta$ 的独立性，中间只有"是否假定误差正态"这一个分界，所以放在一处推导反而更顺。课件在两处都用了"注意到 $NX=0$""因为 $N$ 幂等，它的秩等于它的迹"这类一句话带过的推理，下面把它们补成可检查的步骤。编号是本篇自己的连续编号。</p>
+<hr>
+<h2 id="sec-1">残差向量与残差平方和</h2>
+<p>模型是</p>
+<p>$$y=X\beta+e,\qquad E(e)=0,\qquad \operatorname{Cov}(e)=\sigma^2I_n, \tag{1}$$</p>
+<p>$\operatorname{rank}(X)=p$。误差向量 $e=y-X\beta$ 含未知的 $\beta$，不能直接观测，用 $\hat\beta$ 替换掉其中的 $\beta$ 得到残差向量</p>
+<p>$$\hat e=y-X\hat\beta. \tag{2}$$</p>
+<p>把 $\hat\beta=(X'X)^{-1}X'y$ 代进去，$\hat e$ 就化成 $y$ 的一个线性变换，</p>
+<p>$$\hat e=y-X(X'X)^{-1}X'y=\big(I_n-X(X'X)^{-1}X'\big)y. \tag{3}$$</p>
+<p>括号里那个矩阵在回归分析里出现得极频繁，记</p>
+<p>$$H=X(X'X)^{-1}X', \tag{4}$$</p>
+<p>称为帽子矩阵，这个名字来自把它作用在 $y$ 上得到拟合值 $\hat y=Hy$，它把观测值戴上了一顶"预测"的帽子。残差平方和（Residual Sum of Squares）是 $\hat e$ 各分量的平方和，</p>
+<p>$$\mathrm{RSS}=\hat e'\hat e=\sum_{i=1}^n\hat e_i^2. \tag{5}$$</p>
+<p>它衡量实际数据与理论模型的偏离程度，$\mathrm{RSS}$ 小说明拟合得好。</p>
+<hr>
+<h2 id="sec-2">帽子矩阵是对称幂等阵</h2>
+<p>(4) 式里的 $H$ 有两条性质要先用上，两条都从 $X'X$ 可逆直接算出。</p>
+<p>对称性，$H'=(X(X'X)^{-1}X')'=X(X'X)^{-1}X'=H$，第二个等号用到 $(X'X)^{-1}$ 也是对称的，这一点由 $(X'X)'=X'X$ 两边取逆得到。</p>
+<p>幂等性，用一次矩阵乘法的结合律，</p>
+<p>$$H^2=X(X'X)^{-1}X'X(X'X)^{-1}X'=X(X'X)^{-1}\big(X'X\big)(X'X)^{-1}X'=X(X'X)^{-1}X'=H, \tag{6}$$</p>
+<p>中间那对 $X'X$ 与 $(X'X)^{-1}$ 相邻，乘积为单位阵，消掉之后就回到 $H$。</p>
+<p>幂等性还有一个等价的说法，就是 $H$ 作用在一个向量上两次与作用一次的结果相同。对任意的 $\beta$ 有 $HX\beta=X(X'X)^{-1}X'X\beta=X\beta$，所以 $H$ 在 $X$ 的列空间上的作用是恒等映射；而在与列空间正交的方向上，若 $X'v=0$，则 $Hv=X(X'X)^{-1}X'v=0$，$H$ 把它打到零。整个空间按 $X$ 的列空间与它的正交补直和分解，$H$ 沿着正交补方向做投影，投影到列空间上，这就是 $H$ 作为投影阵的几何含义。</p>
+<hr>
+<h2 id="sec-3">定理 3.2.3(a) 残差平方和的二次型表达式</h2>
+<p>把 (3) 式代入 (5) 式，</p>
+<p>$$\mathrm{RSS}=\hat e'\hat e=\big[(I_n-H)y\big]'\big[(I_n-H)y\big]=y'(I_n-H)'(I_n-H)y. \tag{7}$$</p>
+<p>这里要在中间插入幂等条件，把外层的转置化掉。由 $H'=H$ 与 $H^2=H$，</p>
+<p>$$(I_n-H)'(I_n-H)=(I_n-H)(I_n-H)=I_n-2H+H^2=I_n-2H+H=I_n-H. \tag{8}$$</p>
+<p>括号里的矩阵自己也对称幂等。把 (8) 式代回 (7) 式，</p>
+<p>$$\mathrm{RSS}=y'(I_n-H)y=y'\big(I_n-X(X'X)^{-1}X'\big)y. \tag{9}$$</p>
+<p>这就是定理 3.2.3(a)，也是教材 (3.2.6) 式之后的那个表达式。下面把这个矩阵记作</p>
+<p>$$N=I_n-H=I_n-X(X'X)^{-1}X'. \tag{10}$$</p>
+<p>教材直接用 $N$ 这个记号，本笔记沿用它。$N$ 由 (8) 式同样是对称幂等阵，它还把 $X$ 整个打成零，</p>
+<p>$$NX=\big(I_n-X(X'X)^{-1}X'\big)X=X-X(X'X)^{-1}X'X=X-X=0. \tag{11}$$</p>
+<p>(11) 式是整条推导里最常被引用的一条，教材与课件都写成"注意到 $NX=0$"。它的几何含义是 $N$ 把 $X$ 的列空间装进自己的零空间，也就是 $N$ 只在这种与列空间正交的方向上留下分量，残差向量的分量本来就在那个方向上。</p>
+<hr>
+<h2 id="sec-4">定理 3.2.3(b) 用二次型的期望算 $E(\mathrm{RSS})$</h2>
+<p>$\mathrm{RSS}$ 现在是 $y$ 的二次型 (9) 式，系数阵是 $N$。由 (1) 式，$y$ 的一阶矩与二阶矩为</p>
+<p>$$E(y)=X\beta,\qquad \operatorname{Cov}(y)=\operatorname{Cov}(e)=\sigma^2I_n. \tag{12}$$</p>
+<p>二次型的期望有一条现成的公式，即</p>
+<p>$$E(y'Ay)=(Ey)'A(Ey)+\operatorname{tr}\big(A\operatorname{Cov}(y)\big), \tag{13}$$</p>
+<p>这就是 2.2 节的定理 2.2.1，它的完整推导与几个特例写在 <a class="wikilink" href="%E7%AC%AC-2-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F.html">第 2 章 随机向量</a> 的 2.2 节里。它把"求一个二次型的期望"归结为"算一个乘积的迹"，这里要求的 $\mathrm{RSS}$ 用的正是 $A=N$ 这一份。</p>
+<hr>
+<h2 id="sec-5">定理 3.2.3(b) 的具体计算</h2>
+<p>把 (12) 式与 $A=N$ 代入定理 2.2.1，</p>
+<p>$$E(\mathrm{RSS})=(X\beta)'N(X\beta)+\operatorname{tr}(N\cdot\sigma^2I_n). \tag{14}$$</p>
+<p>两项分别算。第一项里中间夹着 $NX$，由 (11) 式为零，</p>
+<p>$$(X\beta)'N(X\beta)=\beta'X'(NX)\beta=0. \tag{15}$$</p>
+<p>这一项归零是整个计算里最省力的一步，不必真去展开 $\beta'X'NX\beta$，只要看到 $NX=0$ 就够了。第二项用迹对纯量乘法与转置的相容性，</p>
+<p>$$\operatorname{tr}(N\sigma^2I_n)=\sigma^2\operatorname{tr}(N)=\sigma^2\operatorname{tr}(I_n-H)=\sigma^2\big(n-\operatorname{tr}(H)\big). \tag{16}$$</p>
+<p>于是只剩下算 $\operatorname{tr}(H)$ 这一件事。</p>
+<p>把 $H=X(X'X)^{-1}X'$ 代进去，注意 $H$ 是三个矩阵的连乘，直接数对角元很麻烦，用迹的轮换性质把顺序换一换。对任意能使两个乘积都有定义的矩阵 $A$、$B$，都有</p>
+<p>$$\operatorname{tr}(AB)=\operatorname{tr}(BA), \tag{17}$$</p>
+<p>这条等式逐元素看就明白，$\operatorname{tr}(AB)=\sum_i\sum_ka_{ik}b_{ki}=\sum_k\sum_ib_{ki}a_{ik}=\operatorname{tr}(BA)$，两边只是把同一个双重和换了求和的次序。把 $H$ 写成 $A=X$、$B=(X'X)^{-1}X'$，则</p>
+<p>$$\operatorname{tr}(H)=\operatorname{tr}\big(X(X'X)^{-1}X'\big)=\operatorname{tr}\big((X'X)^{-1}X'X\big). \tag{18}$$</p>
+<p>轮换之后中间出现 $X'X$ 与它的逆相邻，乘积消为单位阵，</p>
+<p>$$\operatorname{tr}(H)=\operatorname{tr}\big((X'X)^{-1}X'X\big)=\operatorname{tr}(I_p)=p. \tag{19}$$</p>
+<p>这一步把 $n$ 阶的 $H$ 的迹换成了 $p$ 阶单位阵的迹，$p$ 这个数就是这样冒出来的，它的来历是设计阵的列数，不是凑出来的修正。代回 (15) 式，</p>
+<p>$$E(\mathrm{RSS})=\sigma^2(n-p). \tag{20}$$</p>
+<p>于是 $\hat\sigma^2=\mathrm{RSS}/(n-p)$ 满足 $E(\hat\sigma^2)=\sigma^2$，它是 $\sigma^2$ 的无偏估计，定理 3.2.3(b) 得证。</p>
+<p>$\operatorname{tr}(H)=p$ 这个结果也顺带给出了帽子矩阵的秩。$H$ 幂等，秩等于迹（理由见下一节），所以 $\operatorname{rank}(H)=p$，$H$ 是一个秩为 $p$ 的投影阵，它把 $n$ 维空间投影到 $X$ 的 $p$ 维列空间上。相应地 $N=I_n-H$ 的秩是 $n-p$，这个数在下一节要用来定 $\mathrm{RSS}$ 的自由度。</p>
+<hr>
+<h2 id="sec-6">总平方和、回归平方和与残差平方和</h2>
+<p>(9) 式先把 $\mathrm{RSS}$ 写成 $y'y-y'Hy$。把 $Hy$ 记作拟合值 $\hat y$，则 $y'Hy=(Hy)'Hy=\hat y'\hat y$，所以</p>
+<p>$$\mathrm{RSS}=y'y-\hat y'\hat y. \tag{21}$$</p>
+<p>第一项 $y'y$ 称为总平方和（SST，total sum of squares），第二项 $\hat y'\hat y$ 称为回归平方和（SSR，sum of squares for regression）。把 $\hat y=X\hat\beta$ 代进第二项再用一次正则方程 $X'X\hat\beta=X'y$，</p>
+<p>$$\hat y'\hat y=\hat\beta'X'X\hat\beta=\hat\beta'X'y=\hat y'X\hat\beta=\hat\beta'X'X\hat\beta, \tag{22}$$</p>
+<p>右端几种写法都相等，最常用的是 $\hat\beta'X'y$ 这一种，因为它是 $\hat\beta$ 与 $X'y$ 的内积，算起来只要一次向量乘。于是 (20) 式读作残差平方和等于总平方和减去回归平方和，三者之间的关系式就是它。这个分解在讲判定系数时还要再用一次，那里要把它改写成围绕均值的形式。</p>
+<hr>
+<h2 id="sec-7">定理 3.2.4 的正态假设</h2>
+<p>以上都只用到前两阶矩。若进一步假定误差向量服从正态分布，</p>
+<p>$$e\sim N_n(0,\sigma^2I_n), \tag{23}$$</p>
+<p>则 $y=X\beta+e$ 也是正态向量，$y\sim N_n(X\beta,\sigma^2I_n)$。在这条假设下 $\mathrm{RSS}$ 的分布可以完全定出来，$\hat\beta$ 与 $\mathrm{RSS}$ 的独立性也成立，这就是定理 3.2.4 的 (a)(b)(c) 三条。其中 (a) 说 $\hat\beta$ 仍服从正态，$\hat\beta\sim N(\beta,\sigma^2(X'X)^{-1})$，它的推导走 $y$ 的线性变换这一条路，均值与协差阵直接由定理 3.2.1 得出，正态性由正态向量在仿射变换下仍为正态这一条保下来。下面把 (b) 与 (c) 两条补全，这两条是本章后面构造检验统计量的基础。</p>
+<hr>
+<h2 id="sec-8">定理 3.2.4(b) 正态下 $\mathrm{RSS}$ 的分布</h2>
+<p>由 (9)、(10) 两式，</p>
+<p>$$\mathrm{RSS}=y'Ny. \tag{24}$$</p>
+<p>先把 $N$ 的零空间性质用上，把 $y$ 换成 $e$。由 $y=X\beta+e$ 与 $NX=0$ 展开，</p>
+<p>$$y'Ny=(X\beta+e)'N(X\beta+e)=\beta'X'NX\beta+2\beta'X'Ne+e'Ne. \tag{25}$$</p>
+<p>第一项含 $X'NX=(NX)'X=0$，第二项含 $NX=0$，两项都归零，剩下</p>
+<p>$$\mathrm{RSS}=e'Ne. \tag{26}$$</p>
+<p>这一步说明未知参数 $\beta$ 被 $N$ 从二次型里挤出去了，$\mathrm{RSS}$ 只依赖误差向量。这正是 $\mathrm{RSS}$ 能用来估计 $\sigma^2$ 而不必事先知道 $\beta$ 的原因。</p>
+<p>$N$ 由 (8) 式是对称幂等阵，$e\sim N(0,\sigma^2I_n)$，这是标准正态向量经幂等二次型的一个标准情形。把 $\sigma$ 提出来，令 $Z=e/\sigma$，则 $Z\sim N_n(0,I_n)$，且</p>
+<p>$$\frac{\mathrm{RSS}}{\sigma^2}=\frac{e'Ne}{\sigma^2}=Z'NZ. \tag{27}$$</p>
+<p>$N$ 对称幂等，设 $\operatorname{rank}(N)=r$，则 $Z'NZ\sim\chi^2_r$。这条结论就是 2.4 节的定理 2.4.4，它的详细推导见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.4.2-%E5%AF%B9%E7%A7%B0%E5%B9%82%E7%AD%89%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E8%87%AA%E7%94%B1%E5%BA%A6.html">证明过程 2.4.2 对称幂等二次型的自由度</a>，那里还补了一条幂等阵的迹等于它的秩。所以现在只需要算出 $N$ 的秩。</p>
+<p>$N$ 幂等，由迹等于秩这一条，秩可以由迹来算。把 (11) 与 (18) 两式的结果合起来，</p>
+<p>$$\operatorname{rank}(N)=\operatorname{tr}(N)=\operatorname{tr}(I_n)-\operatorname{tr}(H)=n-p. \tag{28}$$</p>
+<p>代回 (26) 式，</p>
+<p>$$\frac{\mathrm{RSS}}{\sigma^2}\sim\chi^2_{n-p}. \tag{29}$$</p>
+<p>这就是定理 3.2.4(b)。自由度 $n-p$ 的统计含义到这里也清楚了，它不是"样本量减去参数个数"这样一个经验规则，而是矩阵 $N$ 的秩，也就是 $y$ 在剔除掉 $X$ 的 $p$ 维列空间之后所剩下的维数。每估一个参数就要从 $y$ 身上拿走一个维度，$p$ 个参数拿走了 $p$ 个，剩下的 $n-p$ 个维度才轮得到残差向量去用，$\mathrm{RSS}$ 恰好是这 $n-p$ 个维度上的分量平方和。</p>
+<p>(28) 式还可以用 $\hat\sigma^2$ 写成一个独立的结论，$\hat\sigma^2$ 与 $\mathrm{RSS}$ 只差一个常数因子，$\hat\sigma^2/\sigma^2\sim\chi^2_{n-p}/(n-p)$。</p>
+<hr>
+<h2 id="sec-9">定理 3.2.4(c) $\hat\beta$ 与 $\mathrm{RSS}$ 相互独立</h2>
+<p>最后一条独立性。由 $\hat\beta=\beta+(X'X)^{-1}X'e$ 看出，$\hat\beta$ 与 $\beta$ 只差一个 $e$ 的线性型 $Be$，其中 $B=(X'X)^{-1}X'$；而 $\mathrm{RSS}=e'Ne$ 是 $e$ 的二次型。两条结论各是"线性型与二次型独立"那一条定理的应用场合。</p>
+<p>先验证一个矩阵乘积为零，</p>
+<p>$$BN=(X'X)^{-1}X'\big(I_n-X(X'X)^{-1}X'\big)=(X'X)^{-1}X'-(X'X)^{-1}X'X(X'X)^{-1}X'. \tag{30}$$</p>
+<p>第二项里 $X'X$ 夹在 $(X'X)^{-1}$ 与 $(X'X)^{-1}$ 之间消掉一个，剩下 $(X'X)^{-1}X'$，与第一项相同，两项相减为零，</p>
+<p>$$BN=(X'X)^{-1}X'N=0. \tag{31}$$</p>
+<p>$N$ 对称，$B$ 与 $N$ 的乘积为零，(30) 式说明 $Be$ 落在 $N$ 的零空间方向上。2.4 节的定理 2.4.5 说，若 $Z\sim N_n(0,I_n)$，$A$ 为对称阵，$B$ 为任意矩阵，且 $BA=0$，则 $BZ$ 与 $Z'AZ$ 相互独立；它在 $e\sim N_n(0,\sigma^2I_n)$ 的情形下同样成立，只要把 $e$ 写成 $\sigma Z$ 的形式，标量因子不影响独立性。这里取 $A=N$、$B=(X'X)^{-1}X'$，(30) 式正是那条定理要求的条件，于是 $(X'X)^{-1}X'e$ 与 $e'Ne$ 相互独立。</p>
+<p>$\hat\beta=\beta+(X'X)^{-1}X'e$ 与 $(X'X)^{-1}X'e$ 只差一个常数向量，$\mathrm{RSS}=e'Ne$，(28) 式已经给二者定好了分布。于是</p>
+<p>$$\hat\beta\ \text{与}\ \mathrm{RSS}\ \text{相互独立}, \tag{32}$$</p>
+<p>定理 3.2.4(c) 得证。这条独立性是构造 $t$ 统计量的支点，因为 $t$ 统计量的分母含未知的 $\sigma$，要用 $\hat\sigma$ 去代替它，而分子分母都写成含 $\sigma$ 的式子时，一个正态变量与一个 $\chi^2$ 变量独立，比值才能服从 $t$ 分布。关于 $t$ 分布的这条用法见 2.4 节里关于 $t$ 变量与 $\chi^2$ 变量的讨论。</p>
+<hr>
+<h2 id="sec-10">与中心化模型的接口</h2>
+<p>定理 3.2.3 与 3.2.4 都可以原样搬到中心化模型上。中心化模型是</p>
+<p>$$y=\alpha1_n+X_c\beta+e,\qquad E(e)=0,\qquad \operatorname{Cov}(e)=\sigma^2I_n, \tag{33}$$</p>
+<p>其中 $X_c$ 满足 $1_n'X_c=0$。它不过是一个系数阵换成 $\tilde X=(1_n,X_c)$ 的普通线性模型，把 (9) 式里的 $X$ 换成 $\tilde X$ 就得到对应的 $\mathrm{RSS}$。中心化带来的简化在 $\tilde X'\tilde X$ 的分块形状上，由 $1_n'X_c=0$ 有</p>
+<p>$$\tilde X'\tilde X=\begin{pmatrix}1_n'1_n&amp;1_n'X_c\\ X_c'1_n&amp;X_c'X_c\end{pmatrix}=\begin{pmatrix}n&amp;0\\ 0&amp;X_c'X_c\end{pmatrix}, \tag{34}$$</p>
+<p>分块对角。它的逆仍然是分块对角，$(\tilde X'\tilde X)^{-1}=\operatorname{diag}(1/n,(X_c'X_c)^{-1})$，把这一个式子代进协差阵就得到推论 3.2.3(b) 里 $\hat\alpha$ 与 $\hat\beta$ 的协方差为零那一句。$\operatorname{tr}(\tilde X(\tilde X'\tilde X)^{-1}\tilde X')=\operatorname{tr}(I_p)$ 这一步与 (17)、(18) 式同样，秩仍是 $p$，只是这里的 $p$ 计入了常数项这一列，所以 $\mathrm{RSS}$ 的自由度还是 $n-p$。定理 3.2.4(c) 的证明里 (30) 式也照旧成立，换成 $\tilde X$ 之后 $X_c'N=0$ 与 $1_n'N=0$ 都来自 $N\tilde X=0$，$\hat\alpha$ 与 $\hat\beta$ 一起与 $\mathrm{RSS}$ 独立。</p>
+<hr>
+<h2 id="sec-11">一处对拍</h2>
+<p>取 $p=1$、$X=1_n$ 的退化情形核对一遍。此时 $H=1_n(1_n'1_n)^{-1}1_n'=\frac1n1_n1_n'=P$，帽子矩阵化成了 2.2 节里那个把向量投影到均值方向上的矩阵。由 2.2 节算过的四条性质，$P$ 对称幂等，$\operatorname{tr}(P)=1$，所以 $\operatorname{tr}(H)=p=1$ 与 (18) 式相符。残差向量为 $\hat e=y-\bar y1_n$，$\mathrm{RSS}=\sum_i(y_i-\bar y)^2=(n-1)S^2$。(19) 式给出 $E(\mathrm{RSS})=\sigma^2(n-1)$，两边除以 $n-1$ 得 $E(S^2)=\sigma^2$，与 2.2 节独立算出的结论一致。$\mathrm{RSS}$ 的自由度在 (27) 式里是 $n-p=n-1$，正是 2.4 节从 $C$ 的秩那个角度数出来的同一个数。这一处对拍把三节的结论串在一起，同一批数量在不同章节里用不同方法算了两遍，落点相同。</p>
+<!-- 自检 bold=0 dash=0 colon=0 glue=0 --><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.2.1-Gauss-Markov-%E5%AE%9A%E7%90%86.html" title="证明过程 3.2.1 Gauss-Markov 定理">← 证明过程 3.2.1 Gauss-Markov 定理</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.3.1-%E7%BA%A6%E6%9D%9F%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E4%BC%B0%E8%AE%A1%E7%9A%84%E6%8E%A8%E5%AF%BC.html" title="证明过程 3.3.1 约束最小二乘估计的推导">证明过程 3.3.1 约束最小二乘估计的推导 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

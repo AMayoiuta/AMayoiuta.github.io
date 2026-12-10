@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 3.7.1 均方误差的分解与复共线性">
+  <title>证明过程 3.7.1 均方误差的分解与复共线性 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.7.1 均方误差的分解与复共线性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">均方误差与它的分解</a></li>
+          <li><a href="#sec-2">代入最小二乘估计</a></li>
+          <li><a href="#sec-3">与 Gauss-Markov 定理并不冲突</a></li>
+          <li><a href="#sec-4">小特征根在设计阵上意味着什么</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.7.1 均方误差的分解与复共线性</h1>
+<p>教材 §3.7 引进均方误差这个标准，是为了给最小二乘估计找一个比方差更全面的评价口径。Gauss-Markov 定理只在线性无偏估计类里比较方差，一旦回归自变量之间出现近似线性关系，这个类里方差最小的那个估计本身的方差就可能大得不可接受，定理却对此不置一词。下面把教材的推导补齐，顺带把矩阵代数的每一步都交代清楚。本节公式的编号沿用教材 §3.7 的原编号，与相邻分片不共享。</p>
+<h2 id="sec-1">均方误差与它的分解</h2>
+<p>设 $\theta$ 为 $p\times1$ 的未知参数向量，$\tilde\theta$ 是它的一个估计，把两者的偏离平方的期望称作 $\tilde\theta$ 的均方误差</p>
+<p>$$MSE(\tilde\theta)=E\|\tilde\theta-\theta\|^2=E(\tilde\theta-\theta)'(\tilde\theta-\theta). \tag{3.7.1}$$</p>
+<p>这里不要求 $\tilde\theta$ 无偏，也不要求它是 $\theta$ 的线性函数，凡是能算出期望和协方差阵的估计都可以用这个口径衡量。</p>
+<p>在括号里加减同一个 $E\tilde\theta$，把偏离拆成围绕自身期望的波动与期望本身的偏移两块</p>
+<p>$$
+\begin{aligned}
+MSE(\tilde\theta)
+&amp;=E\big[(\tilde\theta-E\tilde\theta)+(E\tilde\theta-\theta)\big]'\big[(\tilde\theta-E\tilde\theta)+(E\tilde\theta-\theta)\big]\\
+&amp;=E(\tilde\theta-E\tilde\theta)'(\tilde\theta-E\tilde\theta)+E(\tilde\theta-E\tilde\theta)'(E\tilde\theta-\theta)\\
+&amp;\quad+E(E\tilde\theta-\theta)'(\tilde\theta-E\tilde\theta)+E(E\tilde\theta-\theta)'(E\tilde\theta-\theta).
+\end{aligned} \tag{3.7.2}
+$$</p>
+<p>中间两个交叉项都等于零，理由要分开说。第一项与第三项的期望里都含 $E(\tilde\theta-E\tilde\theta)$，而期望算子是线性的，$E(\tilde\theta-E\tilde\theta)=E\tilde\theta-E\tilde\theta=0$，于是这两项整体归零。这里 $E\tilde\theta-\theta$ 是常数向量，可以从期望号里提出来，剩下的因子恰好为零向量，提出来的是一个零向量与常数向量的内积。第二步不需要任何关于分布形状的假设，中心化之后的向量期望为零是恒等式。</p>
+<p>第四项里两个因子都是常数向量，期望号形同虚设，它就是 $\|E\tilde\theta-\theta\|^2$。剩下第一项是 $E\|\tilde\theta-E\tilde\theta\|^2$，把它写成迹的形式再交换期望与迹的次序。迹是元素之和，求和与取期望可以互换，于是</p>
+<p>$$E\|\tilde\theta-E\tilde\theta\|^2=E\operatorname{tr}(\tilde\theta-E\tilde\theta)'(\tilde\theta-E\tilde\theta)=E\operatorname{tr}(\tilde\theta-E\tilde\theta)(\tilde\theta-E\tilde\theta)'. \tag{3.7.3}$$</p>
+<p>第二步用到了 $\operatorname{tr}(AB)=\operatorname{tr}(BA)$，把 $pq\times1$ 那种瘦长矩阵的内积换成一个 $p\times p$ 方阵的迹。到这一步括号里的东西正好是 $\operatorname{Cov}(\tilde\theta)$ 的定义式，所以</p>
+<p>$$MSE(\tilde\theta)=\operatorname{tr}\operatorname{Cov}(\tilde\theta)+\|E\tilde\theta-\theta\|^2. \tag{3.7.4}$$</p>
+<p>这就是定理 3.7.1。$\operatorname{tr}\operatorname{Cov}(\tilde\theta)=\sum_i\operatorname{Var}(\tilde\theta_i)$ 是各分量方差之和，$\|E\tilde\theta-\theta\|^2=\sum_i(E\tilde\theta_i-\theta_i)^2$ 是各分量偏差的平方和。一个估计的均方误差只由这两件事决定，方差的贡献是算术叠加，偏差的贡献按分量平方叠加。</p>
+<h2 id="sec-2">代入最小二乘估计</h2>
+<p>现在回到中心化与标准化之后的线性回归模型</p>
+<p>$$y=\alpha1+X\beta+e,\qquad E(e)=0,\qquad \operatorname{Cov}(e)=\sigma^2I, \tag{3.7.5}$$</p>
+<p>其中 $n\times p$ 的设计阵 $X$ 秩为 $p$。设计阵中心化以后常数项与回归系数可以分离开来，$\hat\alpha=\bar y$，$\hat\beta=(X'X)^{-1}X'y$。最小二乘估计的无偏性在前面已经证过，$E\hat\beta=\beta$，于是 (3.7.4) 的第二项为零。又 $\operatorname{Cov}(\hat\beta)=\sigma^2(X'X)^{-1}$，代入得</p>
+<p>$$MSE(\hat\beta)=\operatorname{tr}\operatorname{Cov}(\hat\beta)=\sigma^2\operatorname{tr}(X'X)^{-1}. \tag{3.7.6}$$</p>
+<p>要把它算到底就得把 $(X'X)^{-1}$ 的迹写开。$X'X$ 是对称正定阵，于是存在正交阵 $\Phi$ 使它对角化</p>
+<p>$$X'X=\Phi\Lambda\Phi',\qquad \Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_p),\qquad \lambda_1\geqslant\dots\geqslant\lambda_p&gt;0,\qquad \Phi'\Phi=I. \tag{3.7.7}$$</p>
+<p>把 $\Phi=(\varphi_1,\dots,\varphi_p)$ 按列看，$\varphi_i$ 就是对应于 $\lambda_i$ 的单位特征向量，它们两两正交。对 (3.7.7) 两边取逆，中间那个对角阵取逆就是把每个对角元换成倒数，两侧的正交阵取逆就是自身的转置</p>
+<p>$$(X'X)^{-1}=\Phi\Lambda^{-1}\Phi',\qquad \Lambda^{-1}=\operatorname{diag}(1/\lambda_1,\dots,1/\lambda_p). \tag{3.7.8}$$</p>
+<p>顺带得到一个有用的观察，$\lambda_i^{-1}$ 正是 $(X'X)^{-1}$ 的特征值。再取迹</p>
+<p>$$\operatorname{tr}(X'X)^{-1}=\operatorname{tr}(\Phi\Lambda^{-1}\Phi')=\operatorname{tr}(\Lambda^{-1}\Phi'\Phi)=\operatorname{tr}\Lambda^{-1}=\sum_{i=1}^p\frac{1}{\lambda_i}. \tag{3.7.9}$$</p>
+<p>中间一步在 $\Phi'$ 与 $\Phi$ 之间插入了一个迹的轮换，把 $\Phi\Lambda^{-1}\Phi'$ 换成 $\Lambda^{-1}\Phi'\Phi$，再用 $\Phi'\Phi=I$ 把它消掉。至此</p>
+<p>$$MSE(\hat\beta)=\sigma^2\sum_{i=1}^p\frac{1}{\lambda_i}. \tag{3.7.10}$$</p>
+<p>这个式子是本节的核心。它的形状很不对称，$\lambda_i$ 出现在分母上，只要有一个特征根非常接近零，对应的那一项就非常大，把整个和拖起来。</p>
+<h2 id="sec-3">与 Gauss-Markov 定理并不冲突</h2>
+<p>这里容易生出一个疑问。Gauss-Markov 定理说的是在线性无偏估计类中最小二乘估计方差最小，而这个方差最小的估计此刻表现得如此糟糕，定理岂不是失效了。问题出在定理的适用范围。它比较的是同一个类里不同估计的方差，得到的结论是最小二乘估计的方差是这一类中最小的，可它并没有承诺这个最小者本身有多大。$X'X$ 有一个很小的特征根时，(3.7.10) 给出的那个最小值本身就很大，最小的方差可以很大，这两件事同时在成立。均方误差这个标准比方差更宽，它把类外那些有偏的估计也纳入了比较，在类外完全可以找到方差更小、总均方误差更小的估计，这正是下面两节要构造的东西。</p>
+<p>教材还给出了最小二乘估计长度的一个估计式。由 $MSE(\hat\beta)$ 的定义展开</p>
+<p>$$MSE(\hat\beta)=E(\hat\beta'\hat\beta-2\beta'\hat\beta+\beta'\beta)=E\|\hat\beta\|^2-E(2\beta'\hat\beta)+\|\beta\|^2, \tag{3.7.11}$$</p>
+<p>而 $E\hat\beta=\beta$，所以 $E(2\beta'\hat\beta)=2\beta'E\hat\beta=2\|\beta\|^2$，整理得</p>
+<p>$$E\|\hat\beta\|^2=\|\beta\|^2+MSE(\hat\beta)=\|\beta\|^2+\sigma^2\sum_{i=1}^p\frac{1}{\lambda_i}. \tag{3.7.12}$$</p>
+<p>最小二乘估计平均说来比真参数长，长出来的那一截正好等于它的均方误差。特征根很小时这一截很大，反映到分量上就是某些 $\hat\beta_i$ 的绝对值大得异常。教材例 3.7.1 里最小二乘估计的系数大到十几个，与真参数的 $2.0$、$1.0$ 等完全不成比例，就是这个效应。</p>
+<h2 id="sec-4">小特征根在设计阵上意味着什么</h2>
+<p>到这里还只是说 $X'X$ 的特征根小则估计不好，还没说清特征根小对应自变量之间的什么情况。设 $\lambda$ 是 $X'X$ 的一个特征值，$\varphi$ 是长度为 $1$ 的对应特征向量，则</p>
+<p>$$X'X\varphi=\lambda\varphi\approx0. \tag{3.7.13}$$</p>
+<p>用 $\varphi'$ 左乘，左边成为 $\|X\varphi\|^2$</p>
+<p>$$\varphi'X'X\varphi=(X\varphi)'(X\varphi)=\|X\varphi\|^2=\lambda\varphi'\varphi=\lambda\approx0. \tag{3.7.14}$$</p>
+<p>第一步用到 $\varphi'\varphi=1$。一个向量长度为零只可能是零向量，所以 $X\varphi\approx0$。把 $\varphi=(c_1,\dots,c_p)'$ 写成分量形式并记 $X=(x_{(1)},\dots,x_{(p)})$，即 $x_{(i)}$ 为设计阵的第 $i$ 列，则</p>
+<p>$$c_1x_{(1)}+\dots+c_px_{(p)}\approx0. \tag{3.7.15}$$</p>
+<p>这就是设计阵列向量之间的近似线性关系。换成原来的回归自变量 $X_1,\dots,X_p$，同一组系数也给出</p>
+<p>$$c_1X_1+\dots+c_pX_p\approx0. \tag{3.7.16}$$</p>
+<p>(3.7.15) 或等价的 (3.7.16) 称为复共线关系，此时称设计阵 $X$ 存在复共线性，也说 $X$ 是病态的。因为 $\|\varphi\|=1$ 排除了所有系数同时趋近于零的退化可能，这个线性关系是实的，不是把系数全压小就糊弄过去的那种。由这段推导还可以得到一个对应关系，$X'X$ 有几个特征根接近于零，设计阵就有几个复共线关系，特征根小的个数就是自变量之间冗余的方向数。</p>
+<p>复共线性的严重程度用条件数度量</p>
+<p>$$k=\frac{\lambda_1}{\lambda_p}, \tag{3.7.17}$$</p>
+<p>也就是最大特征根与最小特征根之比。它是纯数，与自变量的度量单位无关。从经验上看，$k&lt;100$ 时复共线性程度很小，$100\leqslant k\leqslant1000$ 时存在中等程度或较强的复共线性，$k&gt;1000$ 时存在严重的复共线性。三条界线是实践中的约定而不是定理，$1000$ 这一条尤其只是提醒，别把它当作判决。</p>
+<p>教材 §3.7 末尾的例 3.7.1 展示了这套办法的用处。那份数据有六个自变量，相关阵的非对角元绝对值都不大，看起来彼此无关，可特征根是 $2.24879$、$1.54615$、$0.92208$、$0.79399$、$0.30789$、$0.00111$，条件数 $2025.94$ 远超 $1000$。对应最小特征根的特征向量给出的复共线关系里，前四个变量的系数是 $-0.44768$、$-0.42114$、$-0.54169$、$-0.57337$，数值相近，后两个只有 $-0.00605$ 与 $-0.00217$，几乎不起作用。略去后两个就得到 $X_1,X_2,X_3,X_4$ 的一个近似线性关系，这与构造数据时用的人为关系 $X_1+X_2+X_3+X_4=10$ 大体吻合。所谓相关阵看着干净，是因为复共线性可以由四个变量一起承担，任何一对之间的相关系数都不必很大。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.2-Cook-%E7%BB%9F%E8%AE%A1%E9%87%8F%E7%9A%84%E8%AE%A1%E7%AE%97%E5%BC%8F.html" title="证明过程 3.4.2 Cook 统计量的计算式">← 证明过程 3.4.2 Cook 统计量的计算式</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.8.1-%E5%B2%AD%E4%BC%B0%E8%AE%A1%E7%9A%84%E5%9D%87%E6%96%B9%E8%AF%AF%E5%B7%AE%E4%B8%8E%E5%B2%AD%E5%8F%82%E6%95%B0.html" title="证明过程 3.8.1 岭估计的均方误差与岭参数">证明过程 3.8.1 岭估计的均方误差与岭参数 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

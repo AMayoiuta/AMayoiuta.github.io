@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 2.1.3 数据阵二次型与线性型的独立性">
+  <title>证明过程 2.1.3 数据阵二次型与线性型的独立性 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 2.1.3 数据阵二次型与线性型的独立性</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">B′Σ = 0 的情形</a></li>
+          <li><a href="#sec-2">AC = 0 的情形</a></li>
+          <li><a href="#sec-3">拉直之后：定理 2.1.8 的直接应用</a></li>
+          <li><a href="#sec-4">反向：两个条件是不是必要的</a></li>
+          <li><a href="#sec-5">对拍</a></li>
+          <li><a href="#sec-6">注记</a></li>
+  </ol>
+</nav>
+<h1>证明过程 2.1.3 数据阵二次型与线性型的独立性</h1>
+<p>本证明补的是张润楚书习题二的 2.13 题：设 $\mathbf{X}_{(n\times p)}$ 为来自 $N_p(\boldsymbol{\mu},\Sigma)$ 的数据阵，$C$ 为 $n\times n$ 阶对称阵，则 $\mathbf{X}'C\mathbf{X}$ 与 $A\mathbf{X}B$ 独立，只要 $B'\Sigma=0$ 或者 $AC=0$。$A$ 为 $q\times n$ 阶、$B$ 为 $p\times r$ 阶，$A\mathbf{X}B$ 是 $q\times r$ 阶。题面写的是"只要"，所以主体是充分性；两个条件反过来是不是必要的，单列一节说。</p>
+<p>两个条件各管一头。$B'\Sigma=0$ 管列方向，把线性型的随机性整个掐掉；$AC=0$ 管行方向，让线性型看不见二次型正在搅拌的那批方向。</p>
+<hr>
+<h2 id="sec-1">B′Σ = 0 的情形</h2>
+<p>$\Sigma$ 对称，$B'\Sigma=0$ 等价于取转置 $\Sigma B=0$，即 $B$ 的每一列 $\mathbf{b}$ 都落在 $\Sigma$ 的零空间里。</p>
+<p>不必逐列走，按矩阵整体写更快。这里取一行的协差阵：向量跟自身的协方差就是它的协差阵，$\operatorname{Var}$ 与 $\operatorname{Cov}$ 在这个位置上是一回事，$\operatorname{Var}(\mathbf{x}_1'B)$ 的 $(s,t)$ 元正是两个分量之间的协方差 $\operatorname{Cov}(\mathbf{x}_1'\mathbf{b}_s,\mathbf{x}_1'\mathbf{b}_t)=\mathbf{b}_s'\Sigma\mathbf{b}_t$，对角线逐个落在 $B$ 的各列上。行与行同分布，每行的协差阵都一样，取一行即可；行与行相互独立那一条由题设直接给出，不归 $B'\Sigma B$ 管。于是</p>
+<p>$$\operatorname{Var}(\mathbf{x}_1'B)=B'\Sigma B=(B'\Sigma)B=0 .$$</p>
+<p>一个式子把 $r$ 列的方差与它们之间的协方差一次算清——$B'\Sigma$ 已经为零，左乘 $B'$ 仍为零。要写整个数据阵就得拉直，$\operatorname{Var}(\operatorname{vec}(\mathbf{X}B))=I_n\otimes(B'\Sigma B)$，外面那个 $I_n$ 正是刚才那句"行与行独立"，归零的条件仍旧只是 $B'\Sigma B=0$ 这一条。协差阵是零阵的随机向量几乎必然等于它的期望，各行又同分布，故</p>
+<p>$$\mathbf{x}_i'B=\boldsymbol{\mu}'B\quad\text{a.s.},\qquad i=1,\cdots,n .$$</p>
+<p>行数有限，这些几乎必然等式可以同时落在同一个概率为 $1$ 的集合上（有限个概率 $1$ 事件之交仍概率 $1$）。于是</p>
+<p>$$\mathbf{X}B=\mathbf{1}_n\,\boldsymbol{\mu}'B\quad\text{a.s.},\qquad A\mathbf{X}B=(A\mathbf{1}_n)\,\boldsymbol{\mu}'B\quad\text{a.s.}$$</p>
+<p>是常数矩阵。按独立性的定义验一句：设常值为 $M_0$，对任意 Borel 集 $\mathcal{E}_1,\mathcal{E}_2$，事件 $\{A\mathbf{X}B\in\mathcal{E}_2\}$ 的概率随 $M_0\in\mathcal{E}_2$ 取 $1$ 或 $0$，两侧的联合概率与边际乘积恒相等。故 $\mathbf{X}'C\mathbf{X}$ 与 $A\mathbf{X}B$ 独立。</p>
+<p>条件的两种写法是同一件事，顺手连起来。由 $B'\Sigma=0$ 右乘 $B$ 得 $B'\Sigma B=0$；反过来，$\Sigma$ 半正定，$\Sigma=\Sigma^{1/2}\Sigma^{1/2}$ 给出 $B'\Sigma B$ 的对角元 $\mathbf{b}_s'\Sigma\mathbf{b}_s=\|\Sigma^{1/2}\mathbf{b}_s\|^2$，对角元为零即 $\Sigma^{1/2}\mathbf{b}_s=0$，再乘 $\Sigma^{1/2}$ 得 $\Sigma\mathbf{b}_s=0$，$s$ 遍历即 $\Sigma B=0$。所以 $B'\Sigma=0$ 与 $B'\Sigma B=0$ 互为充要，题面写哪个都一样，写成后者反倒把物理含义直接摆出来：线性型的协差阵为零。</p>
+<p>要把整个矩阵的协方差认清楚，拉直最省事：$\operatorname{vec}(\mathbf{X}B)=(I_n\otimes B')\operatorname{vec}(\mathbf{X})$，于是 $\operatorname{Var}\big(\operatorname{vec}(\mathbf{X}B)\big)=I_n\otimes(B'\Sigma B)$，$I_n$ 管行与行独立、$B'\Sigma B$ 管行内，两块各司一层；只看一行就是 $\operatorname{Var}(\mathbf{x}_1'B)=B'\Sigma B$。</p>
+<p>这一支简单得几乎不费力，但它不是敷衍：它说的是线性型的每个分量方差都为零时，线性型退化成常数，于是与任何对象独立。全程只用到各行同分布与二阶矩存在，正态性与 $C$ 的信息一点没用上——所以这一支实际上与 $\mathbf{X}'C\mathbf{X}$ 无关，$C$ 换成别的、把二次型换成任意统计量，结论照旧。出力的是另一支。</p>
+<hr>
+<h2 id="sec-2">AC = 0 的情形</h2>
+<p>$C$ 对称，取正交对角化</p>
+<p>$$C=\Gamma\Lambda\Gamma',\qquad \Gamma'\Gamma=I_n,\qquad \Lambda=\operatorname{diag}\{\lambda_1,\cdots,\lambda_n\},$$</p>
+<p>$\lambda_j$ 可正可负可为零，$\Gamma$ 的列 $\gamma_1,\cdots,\gamma_n$ 是标准正交特征向量。把零特征值与非零特征值分开写：$\Gamma=[\Gamma_1\ \Gamma_2]$、$\Lambda=\operatorname{diag}\{\Lambda_1,0\}$，$\Lambda_1$ 由非零 $\lambda_j$ 组成、可逆。$\Gamma$ 正交，把 $\Gamma=[\Gamma_1\ \Gamma_2]$ 代进 $\Gamma'\Gamma=I_n$ 按块读：</p>
+<p>$$\Gamma'\Gamma=\begin{pmatrix}\Gamma_1'\\[2pt]\Gamma_2'\end{pmatrix}[\Gamma_1\ \Gamma_2]=\begin{pmatrix}\Gamma_1'\Gamma_1 &amp; \Gamma_1'\Gamma_2\\ \Gamma_2'\Gamma_1 &amp; \Gamma_2'\Gamma_2\end{pmatrix}=\begin{pmatrix}I&amp;0\\0&amp;I\end{pmatrix},$$</p>
+<p>两个非对角块为零，即 $\Gamma_1'\Gamma_2=0$、$\Gamma_2'\Gamma_1=0$：两块的列彼此正交。于是</p>
+<p>$$C=\Gamma_1\Lambda_1\Gamma_1' .$$</p>
+<p>令 $\mathbf{Y}=\Gamma'\mathbf{X}$，它的第 $j$ 行是 $\mathbf{y}_j'=\gamma_j'\mathbf{X}$，即 $\mathbf{y}_j=\mathbf{X}'\gamma_j$：把各行按特征向量加权求和得到的 $p$ 维向量。同法分块记 $\mathbf{Y}_1=\Gamma_1'\mathbf{X}$、$\mathbf{Y}_2=\Gamma_2'\mathbf{X}$。</p>
+<p>先算这些行之间的协方差。对任意 $\mathbf{a},\mathbf{b}\in\mathbb{R}^n$，由习题 2.8 的 (b) 知 $\operatorname{Var}(\mathbf{X}'\mathbf{c})=\|\mathbf{c}\|^2\Sigma$，用内积把它极化：</p>
+<p>$$\operatorname{Cov}(\mathbf{X}'\mathbf{a},\mathbf{X}'\mathbf{b})=\frac{1}{2}\Big[\|\mathbf{a}+\mathbf{b}\|^2-\|\mathbf{a}\|^2-\|\mathbf{b}\|^2\Big]\Sigma=(\mathbf{a}'\mathbf{b})\,\Sigma . \tag{1}$$</p>
+<p>取 $\mathbf{a}=\gamma_j$、$\mathbf{b}=\gamma_k$，得 $\operatorname{Cov}(\mathbf{y}_j,\mathbf{y}_k)=\delta_{jk}\Sigma$：诸行互不相关。这里 $\Sigma$ 是作为一个整体提出去的——加权发生在行与行之间，而行与行本来就独立，$\Sigma$ 的内部结构没被搅动，正交性只负责把行间加权拆开。特别地，看 $\mathbf{Y}_1$ 与 $\mathbf{Y}_2$ 的跨块协方差：$\gamma_j$ 取自 $\Gamma_1$、$\gamma_k$ 取自 $\Gamma_2$，由 (1) 得 $\operatorname{Cov}(\mathbf{y}_j,\mathbf{y}_k)=(\gamma_j'\gamma_k)\Sigma$，而 $\Gamma_2'\Gamma_1=0$ 说的正是 $\gamma_j'\gamma_k=0$，故协方差为零。把这一步拆开看，是两个东西各出一半：正交性只提供那个内积为 $0$，而把内积换算成协方差的是 (1)——单看 $\Gamma_2'\Gamma_1=0$，它只是 $\Gamma$ 的几何事实，不含 $\mathbf{X}$ 的任何概率信息。$\mathbf{Y}_1$ 与 $\mathbf{Y}_2$ 都是 $\mathbf{X}$ 的线性变换，联合正态，跨块协方差为零即独立。</p>
+<p>再看两个对象各依赖谁。二次型一侧，$\mathbf{X}'\Gamma_1=(\Gamma_1'\mathbf{X})'=\mathbf{Y}_1'$，于是</p>
+<p>$$\mathbf{X}'C\mathbf{X}=\mathbf{X}'\Gamma_1\Lambda_1\Gamma_1'\mathbf{X}=\mathbf{Y}_1'\Lambda_1\mathbf{Y}_1 , \tag{2}$$</p>
+<p>只含 $\mathbf{Y}_1$。线性型一侧，用 $\Gamma\Gamma'=I_n$ 插一项：</p>
+<p>$$A\mathbf{X}B=A(\Gamma_1\Gamma_1'+\Gamma_2\Gamma_2')\mathbf{X}B=A\Gamma_1\mathbf{Y}_1B+A\Gamma_2\mathbf{Y}_2B . \tag{3}$$</p>
+<p>最后看条件。$AC=0$ 接同一个分块，右乘 $\Gamma$：</p>
+<p>$$AC=A\Gamma\Lambda\Gamma'=0\ \Longrightarrow\ A\Gamma\Lambda=0\ \Longrightarrow\ A\Gamma_1\Lambda_1=0\ \Longrightarrow\ A\Gamma_1=0 , \tag{4}$$</p>
+<p>末步用 $\Lambda_1$ 可逆。于是 (3) 里含 $\mathbf{Y}_1$ 的那一项整个消失，</p>
+<p>$$A\mathbf{X}B=A\Gamma_2\mathbf{Y}_2B , \tag{5}$$</p>
+<p>只含 $\mathbf{Y}_2$。(2) 与 (5) 分别是独立随机矩阵 $\mathbf{Y}_1$ 与 $\mathbf{Y}_2$ 的函数，故相互独立。$\square$</p>
+<p>证明没有用到 $\boldsymbol{\mu}$ 的数值，结论对一切 $\boldsymbol{\mu}$ 成立；也没有求逆 $\Sigma$，$\Sigma$ 半正定照样走。</p>
+<hr>
+<h2 id="sec-3">拉直之后：定理 2.1.8 的直接应用</h2>
+<p>上面两支都贴着 $\mathbf{X}$ 的行结构走，绕开了向量化。把 $\mathbf{X}$ 拉直，这道题就落回单个正态向量的二次型与线性型，可以直接套 2.1.4 节刚证过的定理 2.1.8，长度短很多。走一遍。</p>
+<p>这条路的骨架只有三层。定理 2.1.8 的形状是「一个标量二次型 $\mathbf{x}'A\mathbf{x}$ 配一个线性型 $B\mathbf{x}$」，而手头的对象是 $p\times p$ 的矩阵 $X'CX$ 与 $m\times q$ 的矩阵 $AXB$，形状不对。所以先把 $X'CX$ 拆成 $p^2$ 个标量元，再把每个元写成 $\mathbf{x}$ 的二次型——这一步就是造 $\mathcal{M}_{kl}$，也是全篇唯一需要动手算的地方；而 $AXB$ 本来就是 $\mathbf{x}$ 的线性型，拉直即得。形状对齐之后，剩下的就交给定理。</p>
+<p>设 $\mathbf{x}=\operatorname{vec}(\mathbf{X})$ 按列堆叠，为 $np$ 维。各行独立同分布，逐元算 $\operatorname{Cov}(x_{ik},x_{jl})=\delta_{ij}\sigma_{kl}$，得</p>
+<p>$$\mathbf{V}=\operatorname{Var}(\mathbf{x})=\Sigma\otimes I_n .$$</p>
+<p>线性型是现成的恒等式</p>
+<p>$$\operatorname{vec}(A\mathbf{X}B)=(B'\otimes A)\,\mathbf{x}=G\mathbf{x},\qquad G=B'\otimes A .$$</p>
+<p>二次型要多算一步。先认准 $(X'CX)_{kl}$ 是什么：它是矩阵 $X'CX$ 的第 $k$ 行第 $l$ 列那个数，也就是用 $C$ 把 $\mathbf{X}$ 的第 $k$ 列与第 $l$ 列按样本加权拧在一起。算开就是</p>
+<p>$$(\mathbf{X}'C\mathbf{X})_{kl}=\sum_{i,j}c_{ij}x_{ik}x_{jl}=\mathbf{x}'\mathcal{M}_{kl}\mathbf{x},$$</p>
+<p>它确实是 $\mathbf{x}$ 的二次型。$\mathbf{x}$ 的分量 $x_{ik}$ 落在合指标 $(k,i)$ 上，配上一个矩阵单位就够：$E_{(k,i),(l,j)}$ 记 $np\times np$ 矩阵里仅在第 $(k,i)$ 行、第 $(l,j)$ 列处为 $1$、其余全零的那个，于是</p>
+<p>$$\mathbf{x}'E_{(k,i),(l,j)}\mathbf{x}=\big(e_{(k,i)}'\mathbf{x}\big)\big(e_{(l,j)}'\mathbf{x}\big)=x_{ik}x_{jl},$$</p>
+<p>正好是求和号下的每一项，这就是它在这儿的作用。而它会自动按两套下标裂开：$\mathbb{R}^{np}$ 的第 $(k,i)$ 个基向量正是 $e_k\otimes e_i$，于是</p>
+<p>$$E_{(k,i),(l,j)}=e_{(k,i)}e_{(l,j)}'=(e_k\otimes e_i)(e_l\otimes e_j)'=(e_ke_l')\otimes(e_ie_j'),$$</p>
+<p>末步用了 $(A\otimes B)'=A'\otimes B'$ 与混合乘法法则。$(e_ke_l')$ 是 $p\times p$ 的、负责挑变量段的那一对位置，$(e_ie_j')$ 是 $n\times n$ 的、负责挑样本的那一对位置——一个 $np\times np$ 的大矩阵单位，写成两个小矩阵单位的 Kronecker 积。于是对称化得</p>
+<p>$$\mathcal{M}_{kl}=\frac{1}{2}\sum_{i,j}c_{ij}\big(E_{(k,i),(l,j)}+E_{(l,j),(k,i)}\big)=\frac{1}{2}\big(e_ke_l'+e_le_k'\big)\otimes C . \tag{6}$$</p>
+<p>这里要看清两套下标各归哪一侧。$\mathbf{x}$ 的合指标 $(k,i)$ 外层是变量下标 $k$、内层是样本下标 $i$，所以 $(e_ke_l')$ 落在变量那一侧、$(e_ie_j')$ 落在样本那一侧。对 $i,j$ 求和，$\sum_{i,j}c_{ij}e_ie_j'$ 正好认回 $C$：$C$ 整个待在样本一侧，与 $(k,l)$ 无关，$(k,l)$ 只决定挑出哪一对变量段。$\frac12$ 来自对称化：$\mathbf{x}'\mathcal{M}\mathbf{x}$ 把 $x_{(k,i)}x_{(l,j)}$ 与 $x_{(l,j)}x_{(k,i)}$ 认成同一对、只记一次，于是两块各记一半。</p>
+<p>换成块的说法更直观。$\mathbf{x}$ 按变量下标切成 $p$ 段、每段长 $n$；$\mathcal{M}_{kl}$ 是一个 $p\times p$ 的块阵、每块 $n\times n$，只有 $(k,l)$ 与 $(l,k)$ 两块非零、各等于 $\frac12 C$，其余全零。这也解释了 (7) 里那个 Kronecker 形状从哪来：变量下标与样本下标本来就分属两套独立的指标，矩阵自然裂成两半。</p>
+<p>定理 2.1.8（证明见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.4-%E4%B8%80%E8%88%AC%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E7%8B%AC%E7%AB%8B%E6%80%A7.html">证明过程 2.1.4 一般二次型的独立性</a>）说，$\mathbf{x}'\mathcal{M}\mathbf{x}$ 与 $G\mathbf{x}$ 对一切均值向量独立，当且仅当 $G\mathbf{V}\mathcal{M}=0$。这里的 $\mathcal{M}$ 对称、$\mathbf{V}$ 正定，条件齐备。对每个 $(k,l)$ 算这个乘积：</p>
+<p>$$G\mathbf{V}\mathcal{M}_{kl}=(B'\otimes A)(\Sigma\otimes I_n)\cdot\frac{1}{2}\big(e_ke_l'+e_le_k'\big)\otimes C=\frac{1}{2}\big[B'\Sigma\big(e_ke_l'+e_le_k'\big)\big]\otimes(AC). \tag{7}$$</p>
+<p>混合乘法法则 $(P\otimes Q)(R\otimes S)=PR\otimes QS$ 一路用下来，中间那个 $\Sigma\otimes I_n$ 正好把 $B'$ 和 $A$ 分送到两侧。右端第一个因子含 $B'\Sigma$、第二个就是 $AC$，题面那两个条件任一个成立都让 (7) 归零。于是每个 $(k,l)$ 下 $\mathbf{x}'\mathcal{M}_{kl}\mathbf{x}$ 与整个 $G\mathbf{x}$ 独立。再把它升成整个矩阵的独立：矩阵与 $G\mathbf{x}$ 独立，等价于它的一切线性组合与 $G\mathbf{x}$ 独立（特征函数判据），而线性组合 $\sum_{k,l}s_{kl}(X'CX)_{kl}=\mathbf{x}'(S\otimes C)\mathbf{x}$（$S=(s_{kl})$ 取遍对称阵）落回同一个定理，判据换成 $G\mathbf{V}(S\otimes C)=(B'\Sigma S)\otimes(AC)$，与 (7) 同型、同样任一条归零。所以逐元走一遍不损失东西，$(k,l)$ 遍历即得 $\mathbf{X}'C\mathbf{X}$ 与 $A\mathbf{X}B$ 独立。</p>
+<p>(7) 把前面两支并成了一句话：独立性只卡在 $G\mathbf{V}\mathcal{M}_{kl}$ 这一个乘积上，而它按 Kronecker 结构自动裂成两半，一半归列方向的 $B'\Sigma$、一半归行方向的 $AC$，任一为零即可。</p>
+<p>顺带看清那份「交叉协方差」解法错在哪。定理 2.1.8 里的 $G\mathbf{V}\mathcal{M}_{kl}$ 是系数阵与分布协差阵的代数乘积，它带信息：$AC=0$ 时它为零、$AC\ne0$ 时不为零，独立性跟着它走。而 $\operatorname{Cov}(\operatorname{vec}(\mathbf{X}'C\mathbf{X}),\operatorname{vec}(A\mathbf{X}B))$ 是另一码事，中心化正态下恒为零，与两个条件是否成立无关，拿它当判据只会推出「无条件独立」这个假结论。名字里都有「协方差」，一个是判据里的代数式、一个是统计量之间的矩，不是同一样东西。</p>
+<p>这条路有代价：定理 2.1.8 证的时候做了白化 $\mathbf{z}=\Sigma^{-1/2}\mathbf{x}$，要 $\Sigma&gt;0$；上面两支不做白化，$\Sigma$ 半正定就够。换来的是长度，从 (6) 到 (7) 一共四条显示公式，谱分解那一支要摆 $\Gamma$ 的分块、$\mathbf{Y}_1$ 与 $\mathbf{Y}_2$ 的独立、$AC=0$ 右乘 $\Gamma$ 的整条链。</p>
+<hr>
+<h2 id="sec-4">反向：两个条件是不是必要的</h2>
+<p>按书题只证充分性，这一节是附加的，用来交代这两个条件的分量——它们不是为推充分性临时凑的补贴，在非退化情形就是精确边界。用的工具是已证的定理 2.1.8（见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.4-%E4%B8%80%E8%88%AC%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E7%8B%AC%E7%AB%8B%E6%80%A7.html">证明过程 2.1.4 一般二次型的独立性</a> 第四步），不必新造。</p>
+<p>设 $\Sigma&gt;0$、$C\ne0$，且两个对象对一切 $\boldsymbol{\mu}$ 独立。$\mathbf{Y}_1$ 与 $\mathbf{Y}_2$ 独立，所以对每个 $\lambda_j\ne0$ 的 $j$，$\lambda_j\mathbf{y}_j\mathbf{y}_j'$ 的每个元素与 $(A\gamma_j)\mathbf{y}_j'B$ 的每个元素独立；后者的 $(r,s)$ 元是线性型 $(\mathbf{a}_r'\gamma_j)\,\mathbf{b}_s'\mathbf{y}_j$。由定理 2.1.8 的必要性，$\mathbf{y}'M\mathbf{y}$ 与 $\mathbf{c}'\mathbf{y}$ 对一切均值独立蕴含 $\mathbf{c}'\Sigma M=0$，取遍对称阵 $M$ 得 $\mathbf{c}'\Sigma=0$。代回系数：</p>
+<p>$$(\mathbf{a}_r'\gamma_j)\,\mathbf{b}_s'\Sigma=0,\qquad \text{对一切 }\lambda_j\ne0\text{ 的 }j\text{ 与一切 }r,s. \tag{8}$$</p>
+<p>若存在某个 $\lambda_j\ne0$ 的 $j$ 使 $A\gamma_j\ne0$，取 $r$ 使 $\mathbf{a}_r'\gamma_j\ne0$，(8) 便逼出 $\mathbf{b}_s'\Sigma=0$ 对一切 $s$，即 $B'\Sigma=0$；否则对一切 $\lambda_j\ne0$ 的 $j$ 有 $A\gamma_j=0$，由 (4) 的同一算法得 $AC=0$。所以非退化情形下这个析取反过来也成立，题面写"只要"是因为充分性已经够用、又省掉下面那条注记的麻烦。</p>
+<p>代价要说清：(8) 用到「$\mathbf{y}_j$ 的均值能随 $\boldsymbol{\mu}$ 自由移动」，而 $\mathbf{y}_j$ 的均值是 $(\gamma_j'\mathbf{1})\boldsymbol{\mu}$。若某个 $\lambda_j\ne0$ 的特征方向满足 $\gamma_j'\mathbf{1}=0$，它的均值被钉死在 $\mathbf{0}$，定理 2.1.8 的必要性那一半就套不上（这正是该定理把"对一切 $\boldsymbol{\mu}$"写进条件的原因）。上面这段反向推导按 $\Sigma&gt;0$、$C\ne0$、且 $\lambda_j\ne0$ 的特征方向均满足 $\gamma_j'\mathbf{1}\ne0$ 读；退化情形（例如 $C=0$，二次型本身是常数）里充分性条件已无内容，谈不上必要性。</p>
+<hr>
+<h2 id="sec-5">对拍</h2>
+<h3>正例（AC 支，B′Σ ≠ 0）</h3>
+<p>取 $n=2$，$p=2$，$\Sigma=\operatorname{diag}(1,4)$，$\boldsymbol{\mu}=\mathbf{0}$，$C=\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}$，$A=(1\ \ 1)$，$B=I_2$。$AC=(0\ \ 0)$，条件成立；$B'\Sigma=\Sigma\neq0$，所以这确确实实走的是第二支。</p>
+<p>$C$ 的非零特征对是 $\gamma_1=\tfrac{1}{\sqrt2}(1,-1)'$、$\lambda_1=2$，零特征方向 $\gamma_2=\tfrac{1}{\sqrt2}(1,1)'$，对应的</p>
+<p>$$\mathbf{Y}_1=\tfrac{1}{\sqrt2}(\mathbf{x}_1-\mathbf{x}_2)'=\tfrac{1}{\sqrt2}\mathbf{d}',\qquad \mathbf{Y}_2=\tfrac{1}{\sqrt2}(\mathbf{x}_1+\mathbf{x}_2)'=\tfrac{1}{\sqrt2}\mathbf{s}' .$$</p>
+<p>对照 (2)(5)：$\mathbf{X}'C\mathbf{X}=\mathbf{Y}_1'(2)\mathbf{Y}_1=\mathbf{d}\mathbf{d}'$ 只含 $\mathbf{Y}_1$；$A\Gamma_1=\tfrac{1}{\sqrt2}(1-1)=0$ 使 (3) 的第一项消失，$A\mathbf{X}B=A\Gamma_2\mathbf{Y}_2=\mathbf{s}'$ 只含 $\mathbf{Y}_2$。独立核一遍：$\mathbf{d},\mathbf{s}$ 联合正态，协方差逐元算，</p>
+<p>$$\operatorname{Cov}(d_1,s_1)=\operatorname{Var}(x_{11})-\operatorname{Var}(x_{21})=1-1=0 ,$$</p>
+<p>$$\operatorname{Cov}(d_2,s_2)=\operatorname{Var}(x_{12})-\operatorname{Var}(x_{22})=4-4=0 ,$$</p>
+<p>$$\operatorname{Cov}(d_1,s_2)=\operatorname{Cov}(x_{11},x_{12})-\operatorname{Cov}(x_{21},x_{22})=\sigma_{12}-\sigma_{12}=0 .$$</p>
+<p>联合正态加协方差全零，独立。这次对拍查出的东西：第三式里 $\sigma_{12}$ 被减没了——「差与和」的协方差恒为零不依赖 $\Sigma$ 的数值，它就是 (1) 里 $(\gamma_1'\gamma_2)\Sigma=0$ 在这个特例的化身。</p>
+<p>这条正例换到拉直那一节走一遍也对得上：$B'\Sigma=\Sigma\ne0$ 使 (7) 的左因子不消失，$AC=0$ 使右因子 $(AC)$ 为零，乘出全零，与谱分解的判断同步。</p>
+<h3>反例（两个条件都不满足时确实不独立）</h3>
+<p>取 $n=2$，$p=1$，$\mu=0$，$\sigma^2=1$，$C=\operatorname{diag}(1,0)$，$A=(1\ \ 1)$，$B=1$。$AC=(1\ \ 0)\neq0$，$B'\Sigma=1\neq0$。此时 $\mathbf{X}'C\mathbf{X}=x_1^2$，$A\mathbf{X}B=x_1+x_2$。$x_1$ 与 $v=x_1+x_2$ 联合正态，$x_1\mid v\sim N\big(\tfrac{v}{2},\tfrac12\big)$，于是条件期望</p>
+<p>$$E[x_1^2\mid v]=\frac{v^2}{4}+\frac12$$</p>
+<p>随 $v$ 移动：$v=0$ 处是 $\tfrac12$，$v=2$ 处是 $\tfrac32$。条件分布随条件值变，按定义不独立。用证明的语言看病灶：$C$ 的非零特征方向是 $\boldsymbol{e}_1$，$A\gamma_1=1\neq0$，线性型里那一项没被砍掉，同一个 $\mathbf{y}_1=x_1$ 同时进了两个对象；用 (8) 读，就是 $\mathbf{b}_s'\Sigma\cdot(\mathbf{a}_r'\gamma_1)=1\neq0$，两个条件缺一不可。</p>
+<p>用 (7) 读同一个病灶：$p=1$ 时 $\mathcal{M}_{kl}$ 只有一个，$e_1e_1'+e_1e_1'=2e_1e_1'$，$A\Sigma(e_1e_1')\otimes C$ 里 $C=\operatorname{diag}(1,0)$ 只留下 $(1,1)$ 位置的那个 $1$，与 $A\Sigma\ne0$ 一乘就不为零。</p>
+<hr>
+<h2 id="sec-6">注记</h2>
+<p>位置感。样本均值与样本协方差阵的独立是本题的直接推论：取 $A=\tfrac1n\mathbf{1}'$，$C=H=I_n-\tfrac1n\mathbf{1}\mathbf{1}'$，$B=I_p$，则 $AC=\tfrac1n\mathbf{1}'H=0$（$H\mathbf{1}=\mathbf{0}$），于是 $\bar{\mathbf{x}}=\tfrac1n\mathbf{1}'\mathbf{X}$ 与 $\mathbf{X}'H\mathbf{X}=(n-1)S$ 独立，对一切 $\boldsymbol{\mu}$ 成立。一元统计里「正态总体下样本均值与样本方差独立」这句老话，在数据阵层面的根据就是本题。若改从 (1) 看：$H$ 的非零特征方向恰好与 $\mathbf{1}$ 正交，$\mathbf{Y}_1$ 就是那组中心化对比，$\mathbf{Y}_2$ 是 $\sqrt n\bar{\mathbf{x}}$，两组正交即独立——这正是定理 2.2.13 里那一步。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.2-Cochran-%E5%AE%9A%E7%90%86%E7%9A%84%E5%8F%A6%E4%B8%80%E5%8D%8A.html" title="证明过程 2.1.2 Cochran 定理的另一半">← 证明过程 2.1.2 Cochran 定理的另一半</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-2.1.4-%E4%B8%80%E8%88%AC%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E7%8B%AC%E7%AB%8B%E6%80%A7.html" title="证明过程 2.1.4 一般二次型的独立性">证明过程 2.1.4 一般二次型的独立性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-2-%E7%AB%A0-Wishart%E5%88%86%E5%B8%83%E3%80%81T2%E5%88%86%E5%B8%83%E3%80%81%E5%A4%9A%E5%85%83Beta%E5%92%8C%CE%9B%E5%88%86%E5%B8%83.html">第 2 章 Wishart分布、T2分布、多元Beta和Λ分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

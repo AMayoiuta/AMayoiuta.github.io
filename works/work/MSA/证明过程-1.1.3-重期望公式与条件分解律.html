@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的多元统计分析笔记 — 证明过程 1.1.3 重期望公式与条件分解律">
+  <title>证明过程 1.1.3 重期望公式与条件分解律 · Lantern 的多元统计分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 1.1.3 重期望公式与条件分解律</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">记号</a></li>
+          <li><a href="#sec-2">(a)</a></li>
+          <li><a href="#sec-3">(b)</a></li>
+          <li><a href="#sec-4">(c)</a></li>
+          <li><a href="#sec-5">数字对拍</a></li>
+  </ol>
+</nav>
+<h1>证明过程 1.1.3 重期望公式与条件分解律</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a> 1.1.4 节末尾引自张润楚书第 5 页的全期望公式 (1.1.11)，连同它的两条伴生公式。书上把这三条合编在习题一的第 1.19 题里，只给题面不给证明：</p>
+<p>(a) $E(\mathbf{x}_1)=E[E(\mathbf{x}_1\mid\mathbf{x}_2)]$，即 (1.1.11) 本身；</p>
+<p>(b) $\mathrm{Var}(\mathbf{x}_1)=E[\mathrm{Var}(\mathbf{x}_1\mid\mathbf{x}_2)]+\mathrm{Var}[E(\mathbf{x}_1\mid\mathbf{x}_2)]$，通称全方差公式（law of total variance）；</p>
+<p>(c) $\mathrm{Cov}(\mathbf{x}_1,\mathbf{x}_2)=E[\mathrm{Cov}(\mathbf{x}_1,\mathbf{x}_2\mid\mathbf{x}_3)]+\mathrm{Cov}[E(\mathbf{x}_1\mid\mathbf{x}_3),\,E(\mathbf{x}_2\mid\mathbf{x}_3)]$，通称全协方差公式。</p>
+<p>三条的证法是同一个：把条件矩按定义写成积分，拆开，逐项用条件均值的定义式算掉。</p>
+<hr>
+<h2 id="sec-1">记号</h2>
+<p>设 $(\mathbf{x}_1',\mathbf{x}_2',\mathbf{x}_3)'$ 有联合 pdf $f(\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3)$（离散情形把积分换成求和，论证逐字照搬）。$f_2$ 与 $f_3$ 是 (1.1.5) 给出的边际密度：把 $f$ 对不需要的分量积掉，剩下只含 $\mathbf{x}_2$（或 $\mathbf{x}_3$）的那块。按 (1.1.7)，在 $f_2(\mathbf{y})&gt;0$ 处条件均值是</p>
+<p>$$\boldsymbol{m}(\mathbf{y})=E(\mathbf{x}_1\mid\mathbf{x}_2=\mathbf{y})=\int\mathbf{x}_1\,\frac{f(\mathbf{x}_1,\mathbf{y})}{f_2(\mathbf{y})}\,d\mathbf{x}_1 .$$</p>
+<p>积分号下的 $\mathbf{x}_1$ 是哑变量：对它积完就不在了，结果里只剩 $\mathbf{y}$，所以 $\boldsymbol{m}$ 只是 $\mathbf{y}$ 的函数。(b)(c) 里凡把 $\boldsymbol{m}(\mathbf{y})$ 当常数从对 $\mathbf{x}_1$ 的积分里提出来，靠的都是这一条。</p>
+<p>它与 $f_2$ 乘起来，就是全文反复用的恒等式：</p>
+<p>$$\int\mathbf{x}_1\,f(\mathbf{x}_1,\mathbf{y})\,d\mathbf{x}_1=\boldsymbol{m}(\mathbf{y})\,f_2(\mathbf{y}). \tag{1}$$</p>
+<p>同理对三元密度记 $\boldsymbol{m}_i(\mathbf{z})=E(\mathbf{x}_i\mid\mathbf{x}_3=\mathbf{z})$，$i=1,2$，有</p>
+<p>$$\iint\mathbf{x}_1\,f(\mathbf{x}_1,\mathbf{x}_2,\mathbf{z})\,d\mathbf{x}_1\,d\mathbf{x}_2=\boldsymbol{m}_1(\mathbf{z})\,f_3(\mathbf{z}),\qquad \iint\mathbf{x}_2\,f(\mathbf{x}_1,\mathbf{x}_2,\mathbf{z})\,d\mathbf{x}_1\,d\mathbf{x}_2=\boldsymbol{m}_2(\mathbf{z})\,f_3(\mathbf{z}). \tag{2}$$</p>
+<p>记号约定说死如下。$\boldsymbol{m}(\mathbf{y})$ 里的 $\mathbf{y}$ 是条件变量的取值，$\boldsymbol{m}$ 不是新对象，就是 $E(\mathbf{x}_1\mid\mathbf{x}_2)$ 换个写法；积分号下出现的 $\boldsymbol{m}$ 一律带自变量写成 $\boldsymbol{m}(\mathbf{y})$ 或 $\boldsymbol{m}_i(\mathbf{z})$，绝不省略；只有当它作为随机向量整体出现在期望号外面时，才写 $\boldsymbol{m}(\mathbf{x}_2)$。每个积分都把微分写全。$f_2=0$ 的点上 $\boldsymbol{m}$ 无定义但概率为零，取值随便规定，不影响任何积分。所有交换积分次序的合法性由题设二阶矩兜底：$E\|\mathbf{x}_1\|\le(E\|\mathbf{x}_1\|^2)^{1/2}&lt;\infty$。</p>
+<hr>
+<h2 id="sec-2">(a)</h2>
+<p>把随机向量 $\boldsymbol{m}(\mathbf{x}_2)$ 的期望按定义写出，先用一次 (1)，再合并二重积分：</p>
+<p>$$E[E(\mathbf{x}_1\mid\mathbf{x}_2)]=\int\left[\int\mathbf{x}_1\,\frac{f(\mathbf{x}_1,\mathbf{y})}{f_2(\mathbf{y})}\,d\mathbf{x}_1\right]f_2(\mathbf{y})\,d\mathbf{y}=\iint\mathbf{x}_1\,f(\mathbf{x}_1,\mathbf{y})\,d\mathbf{x}_1\,d\mathbf{y}=E(\mathbf{x}_1). \tag{3}$$</p>
+<p>中间那一步是全部内容：外层的 $f_2(\mathbf{y})$ 乘进内层，把条件密度还原成联合密度。$\square$</p>
+<hr>
+<h2 id="sec-3">(b)</h2>
+<p>第一步，把右端第一块写成二重积分。条件协方差阵在 $\mathbf{x}_2=\mathbf{y}$ 处的取值是</p>
+<p>$$V(\mathbf{y})=\int(\mathbf{x}_1-\boldsymbol{m}(\mathbf{y}))(\mathbf{x}_1-\boldsymbol{m}(\mathbf{y}))'\,\frac{f(\mathbf{x}_1,\mathbf{y})}{f_2(\mathbf{y})}\,d\mathbf{x}_1,$$</p>
+<p>它是 $\mathbf{y}$ 的函数，对它再取期望就是把 $V(\mathbf{x}_2)$ 的期望按定义写开：</p>
+<p>$$E[\mathrm{Var}(\mathbf{x}_1\mid\mathbf{x}_2)]=\int V(\mathbf{y})\,f_2(\mathbf{y})\,d\mathbf{y}=\iint(\mathbf{x}_1-\boldsymbol{m}(\mathbf{y}))(\mathbf{x}_1-\boldsymbol{m}(\mathbf{y}))'\,f(\mathbf{x}_1,\mathbf{y})\,d\mathbf{x}_1\,d\mathbf{y}, \tag{4}$$</p>
+<p>第二步，把被积的矩阵乘积拆成四项，四项共用同一对积分变量与同一个密度：</p>
+<p>$$\iint(\mathbf{x}_1-\boldsymbol{m}(\mathbf{y}))(\mathbf{x}_1-\boldsymbol{m}(\mathbf{y}))'\,f\,d\mathbf{x}_1\,d\mathbf{y}=\iint\mathbf{x}_1\mathbf{x}_1'\,f-\iint\mathbf{x}_1\boldsymbol{m}(\mathbf{y})'\,f-\iint\boldsymbol{m}(\mathbf{y})\mathbf{x}_1'\,f+\iint\boldsymbol{m}(\mathbf{y})\boldsymbol{m}(\mathbf{y})'\,f. \tag{5}$$</p>
+<p>后三项的被积函数里，$\boldsymbol{m}(\mathbf{y})$ 只含 $\mathbf{y}$、与 $\mathbf{x}_1$ 无关，所以每项都可以把含 $\mathbf{x}_1$ 的部分先积掉。逐个算。</p>
+<p>第二项，先积 $\mathbf{x}_1$，用 (1)：</p>
+<p>$$\iint\mathbf{x}_1\,\boldsymbol{m}(\mathbf{y})'\,f(\mathbf{x}_1,\mathbf{y})\,d\mathbf{x}_1\,d\mathbf{y}=\int\left[\int\mathbf{x}_1\,f(\mathbf{x}_1,\mathbf{y})\,d\mathbf{x}_1\right]\boldsymbol{m}(\mathbf{y})'\,d\mathbf{y}=\int\boldsymbol{m}(\mathbf{y})\,\boldsymbol{m}(\mathbf{y})'\,f_2(\mathbf{y})\,d\mathbf{y}. \tag{6}$$</p>
+<p>第三项，同样先积 $\mathbf{x}_1$，注意 $\left[\int\mathbf{x}_1'\,f\,d\mathbf{x}_1\right]=\boldsymbol{m}(\mathbf{y})'f_2(\mathbf{y})$ 是 (1) 两边的转置：</p>
+<p>$$\iint\boldsymbol{m}(\mathbf{y})\,\mathbf{x}_1'\,f(\mathbf{x}_1,\mathbf{y})\,d\mathbf{x}_1\,d\mathbf{y}=\int\boldsymbol{m}(\mathbf{y})\,\boldsymbol{m}(\mathbf{y})'\,f_2(\mathbf{y})\,d\mathbf{y}. \tag{7}$$</p>
+<p>第四项的被积函数根本不含 $\mathbf{x}_1$，先积 $\mathbf{x}_1$ 得 $f_2(\mathbf{y})$：</p>
+<p>$$\iint\boldsymbol{m}(\mathbf{y})\boldsymbol{m}(\mathbf{y})'\,f(\mathbf{x}_1,\mathbf{y})\,d\mathbf{x}_1\,d\mathbf{y}=\int\boldsymbol{m}(\mathbf{y})\boldsymbol{m}(\mathbf{y})'\,f_2(\mathbf{y})\,d\mathbf{y}. \tag{8}$$</p>
+<p>(6)(7)(8) 是同一个积分，给它一个名字：</p>
+<p>$$B=\int\boldsymbol{m}(\mathbf{y})\,\boldsymbol{m}(\mathbf{y})'\,f_2(\mathbf{y})\,d\mathbf{y}. \tag{9}$$</p>
+<p>第三步，代回 (5)。第一项按边际化合法性（均值性质第二条）是 $E(\mathbf{x}_1\mathbf{x}_1')$，于是</p>
+<p>$$E[\mathrm{Var}(\mathbf{x}_1\mid\mathbf{x}_2)]=E(\mathbf{x}_1\mathbf{x}_1')-B-B+B=E(\mathbf{x}_1\mathbf{x}_1')-B. \tag{10}$$</p>
+<p>第四步，算右端第二块。$E(\mathbf{x}_1\mid\mathbf{x}_2)=\boldsymbol{m}(\mathbf{x}_2)$，它的期望由 (a) 是 $E(\mathbf{x}_1)$；它的二阶矩按期望定义展开正是 (9) 的那个积分，$E[\boldsymbol{m}(\mathbf{x}_2)\boldsymbol{m}(\mathbf{x}_2)']=B$。由协差阵性质 (2)，</p>
+<p>$$\mathrm{Var}[E(\mathbf{x}_1\mid\mathbf{x}_2)]=B-E(\mathbf{x}_1)\,E(\mathbf{x}_1)'. \tag{11}$$</p>
+<p>第五步，两块相加，$B$ 消掉：</p>
+<p>$$E[\mathrm{Var}(\mathbf{x}_1\mid\mathbf{x}_2)]+\mathrm{Var}[E(\mathbf{x}_1\mid\mathbf{x}_2)]=E(\mathbf{x}_1\mathbf{x}_1')-E(\mathbf{x}_1)\,E(\mathbf{x}_1)'=\mathrm{Var}(\mathbf{x}_1).\qquad\square$$</p>
+<p>末一等号是协差阵性质 (2)。整个 (b) 只引入了一个辅助积分 $B$，它在两块中各出现一次、一正一负，这正是公式成立的原因。</p>
+<hr>
+<h2 id="sec-4">(c)</h2>
+<p>条件变量换成 $\mathbf{x}_3$，六步同构。条件协方差阵在 $\mathbf{x}_3=\mathbf{z}$ 处的取值是</p>
+<p>$$W(\mathbf{z})=\iint(\mathbf{x}_1-\boldsymbol{m}_1(\mathbf{z}))(\mathbf{x}_2-\boldsymbol{m}_2(\mathbf{z}))'\,\frac{f(\mathbf{x}_1,\mathbf{x}_2,\mathbf{z})}{f_3(\mathbf{z})}\,d\mathbf{x}_1\,d\mathbf{x}_2.$$</p>
+<p>第一步，对它取期望并拆四项：</p>
+<p>$$E[\mathrm{Cov}(\mathbf{x}_1,\mathbf{x}_2\mid\mathbf{x}_3)]=\int W(\mathbf{z})\,f_3(\mathbf{z})\,d\mathbf{z}=\iiint(\mathbf{x}_1-\boldsymbol{m}_1(\mathbf{z}))(\mathbf{x}_2-\boldsymbol{m}_2(\mathbf{z}))'\,f\,d\mathbf{x}_1\,d\mathbf{x}_2\,d\mathbf{z} \tag{12}$$</p>
+<p>$$=\iiint\mathbf{x}_1\mathbf{x}_2'\,f-\iiint\mathbf{x}_1\,\boldsymbol{m}_2(\mathbf{z})'\,f-\iiint\boldsymbol{m}_1(\mathbf{z})\,\mathbf{x}_2'\,f+\iiint\boldsymbol{m}_1(\mathbf{z})\,\boldsymbol{m}_2(\mathbf{z})'\,f.$$</p>
+<p>$\boldsymbol{m}_1(\mathbf{z}),\boldsymbol{m}_2(\mathbf{z})$ 只含 $\mathbf{z}$。第二项先积 $\mathbf{x}_1$（用 (2) 的第一式）：</p>
+<p>$$\iiint\mathbf{x}_1\,\boldsymbol{m}_2(\mathbf{z})'\,f=\int\left[\iint\mathbf{x}_1\,f\,d\mathbf{x}_1\,d\mathbf{x}_2\right]\boldsymbol{m}_2(\mathbf{z})'\,d\mathbf{z}=\int\boldsymbol{m}_1(\mathbf{z})\,\boldsymbol{m}_2(\mathbf{z})'\,f_3(\mathbf{z})\,d\mathbf{z}. \tag{13}$$</p>
+<p>第三项先积 $\mathbf{x}_2$（用 (2) 的第二式），得同一积分；第四项的被积函数不含 $\mathbf{x}_1,\mathbf{x}_2$，先积掉它们得 $f_3(\mathbf{z})$，也得同一积分。三个积分相同，记</p>
+<p>$$C=\int\boldsymbol{m}_1(\mathbf{z})\,\boldsymbol{m}_2(\mathbf{z})'\,f_3(\mathbf{z})\,d\mathbf{z}. \tag{14}$$</p>
+<p>第一项按边际化合法性是 $E(\mathbf{x}_1\mathbf{x}_2')$，代回 (12)：</p>
+<p>$$E[\mathrm{Cov}(\mathbf{x}_1,\mathbf{x}_2\mid\mathbf{x}_3)]=E(\mathbf{x}_1\mathbf{x}_2')-C-C+C=E(\mathbf{x}_1\mathbf{x}_2')-C. \tag{15}$$</p>
+<p>第二步，右端第二块。$E[\boldsymbol{m}_1(\mathbf{x}_3)\boldsymbol{m}_2(\mathbf{x}_3)']$ 按期望定义正是 (14) 的 $C$，$E\boldsymbol{m}_i(\mathbf{x}_3)=E(\mathbf{x}_i)$ 由 (a)，由协方差的定义，</p>
+<p>$$\mathrm{Cov}[E(\mathbf{x}_1\mid\mathbf{x}_3),\,E(\mathbf{x}_2\mid\mathbf{x}_3)]=C-E(\mathbf{x}_1)\,E(\mathbf{x}_2)'. \tag{16}$$</p>
+<p>第三步，两块相加，$C$ 消掉：</p>
+<p>$$E[\mathrm{Cov}(\mathbf{x}_1,\mathbf{x}_2\mid\mathbf{x}_3)]+\mathrm{Cov}[E(\mathbf{x}_1\mid\mathbf{x}_3),\,E(\mathbf{x}_2\mid\mathbf{x}_3)]=E(\mathbf{x}_1\mathbf{x}_2')-E(\mathbf{x}_1)\,E(\mathbf{x}_2)'=\mathrm{Cov}(\mathbf{x}_1,\mathbf{x}_2).\qquad\square$$</p>
+<p>退化检查：在 (c) 里取 $\mathbf{x}_2=\mathbf{x}_1$，式子退化成 (b) 把条件变量写作 $\mathbf{x}_3$ 的样子，两条公式在特例上咬合。</p>
+<hr>
+<h2 id="sec-5">数字对拍</h2>
+<p>四个点的最小例子。设 $t$ 以概率各 $\tfrac12$ 取 $0$ 或 $1$：给定 $t=0$，$(x_1,x_2)$ 取 $(0,0)$ 或 $(2,4)$；给定 $t=1$，取 $(4,4)$ 或 $(6,2)$，各 $\tfrac12$。</p>
+<p>无条件地算：$E(x_1)=3$，$E(x_2)=\tfrac52$，$E(x_1^2)=14$，$E(x_1x_2)=9$，故 $\mathrm{Var}(x_1)=14-9=5$，$\mathrm{Cov}(x_1,x_2)=9-\tfrac{15}2=\tfrac32$。</p>
+<p>按 (b) 拆：$E(x_1\mid t)$ 取 $1,5$ 各 $\tfrac12$，条件方差两组都是 $1$，故 $E[\mathrm{Var}(x_1\mid t)]=1$，$\mathrm{Var}[E(x_1\mid t)]=\tfrac{(1-3)^2+(5-3)^2}{2}=4$，合计 $5$，与无条件相合。</p>
+<p>按 (c) 拆：$t=0$ 时 $E(x_1x_2\mid t=0)-1\cdot2=4-2=2$，$t=1$ 时 $\tfrac{16+12}2-5\cdot3=-1$，故 $E[\mathrm{Cov}\mid t]=\tfrac{2-1}2=\tfrac12$；条件均值对 $(1,2),(5,3)$ 各 $\tfrac12$，$\mathrm{Cov}=\tfrac{17}2-3\cdot\tfrac52=1$。合计 $\tfrac32$，相合。</p>
+<p>对拍能抓住的典型错是条件方差不换组内中心：$E[\mathrm{Var}(x_1\mid t)]$ 的中心必须是各组的 $1$ 和 $5$，若拿总均值 $3$ 去算，第一项变成 $E[(x_1-3)^2]=5$，加第二项得 $9$，立刻对不上。</p>
+<hr>
+<blockquote>
+<p>题设里的二阶矩也不是装饰。习题 1.18 造了这样一个反例：$y\sim\chi_1^2$，$x\mid y\sim N(0,1/y)$，则每个条件均值 $E(x\mid y)=0$ 都有穷，$E(E(x\mid y))=0$ 也算得出，但 $x$ 的边际密度是 Cauchy 的 $1/[\pi(1+x^2)]$，无条件均值根本不存在。这就是 (1.1.11) 旁注「即使所有条件期望有穷，$E(\mathbf{x}_1)$ 仍可能无穷」的实例：二阶矩一举保住了 $E(\mathbf{x}_1)$ 的存在与所有换序的合法性。</p>
+</blockquote><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.1.2-%E4%BA%8C%E6%AC%A1%E5%9E%8B%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%B8%8E%E8%BF%B9.html" title="证明过程 1.1.2 二次型的期望与迹">← 证明过程 1.1.2 二次型的期望与迹</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-1.2.1-%E7%BA%BF%E6%80%A7%E7%BB%84%E5%90%88%E7%9A%84%E4%B8%80%E5%85%83%E6%AD%A3%E6%80%81%E6%80%A7.html" title="证明过程 1.2.1 线性组合的一元正态性">证明过程 1.2.1 线性组合的一元正态性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-1-%E7%AB%A0-%E9%9A%8F%E6%9C%BA%E5%90%91%E9%87%8F%E5%92%8C%E5%A4%9A%E5%85%83%E6%AD%A3%E6%80%81%E5%88%86%E5%B8%83.html">第 1 章 随机向量和多元正态分布</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

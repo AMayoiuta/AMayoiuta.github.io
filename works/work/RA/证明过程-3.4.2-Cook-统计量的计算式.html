@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 3.4.2 Cook 统计量的计算式">
+  <title>证明过程 3.4.2 Cook 统计量的计算式 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.4.2 Cook 统计量的计算式</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">Cook 统计量要解决的事</a></li>
+          <li><a href="#sec-2">矩阵求逆恒等式</a></li>
+          <li><a href="#sec-3">剔除一行之后的 $(X'X)^{-1}$</a></li>
+          <li><a href="#sec-4">由 $(X'X)^{-1}$ 到 $\hat\beta_{(i)}$</a></li>
+          <li><a href="#sec-5">代入定义得到计算式</a></li>
+          <li><a href="#sec-6">两部分的统计含义</a></li>
+          <li><a href="#sec-7">用置信椭球判读 $D_i$</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.4.2 Cook 统计量的计算式</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a> 3.4 节里定理 3.4.2 的证明，教材第 129 到第 133 页。这一定理在教材里写得很紧凑，从矩阵求逆恒等式到 (3.4.13) 式只用了三行，中间求 $\hat\beta_{(i)}$ 的那步代入跳过了好几处消元。下面把每一步摊开，末尾把 $D_i$ 的两部分各自的含义讲清楚，并交代教材给出的用 $F$ 分布置信椭球判读 $D_i$ 大小的做法。编号是本篇自己的连续编号。</p>
+<h2 id="sec-1">Cook 统计量要解决的事</h2>
+<p>影响分析要回答的问题是，第 $i$ 组数据对回归系数估计的影响有多大。最直接的量是 $\hat\beta-\hat\beta_{(i)}$，其中 $\hat\beta_{(i)}$ 是剔除第 $i$ 行之后用剩下的 $n-1$ 组数据算出来的最小二乘估计。这是一个 $p$ 维向量，方向与大小混在一起，不便于比较不同数据点的影响，所以要把它压成一个数。Cook 统计量的定义是</p>
+<p>$$D_i=\frac{\left(\hat\beta-\hat\beta_{(i)}\right)'X'X\left(\hat\beta-\hat\beta_{(i)}\right)}{p\hat\sigma^2},\qquad i=1,\dots,n, \tag{1}$$</p>
+<p>其中 $\hat\sigma^2=\|y-X\hat\beta\|^2/(n-p)$。分母里的 $p$ 与 $\hat\sigma^2$ 都只是定标用的常数，$D_i$ 之间的比较不受它们影响；分子里的 $X'X$ 则不是随便放的，它把参数空间里的距离换成拟合值空间里的距离，使向量各分量上的差异按其估计精度加权。换成 $X'X$ 的这个做法与置信椭球的形状是同一件事，后面会看到。</p>
+<p>按 (1) 式直接计算要拟合 $n+1$ 个回归，$n$ 次剔除数据的回归加一次完全数据的回归，计算量随 $n$ 增长得很快。定理 3.4.2 给的公式把这件事化掉了，只需要完全数据那一次回归。</p>
+<h2 id="sec-2">矩阵求逆恒等式</h2>
+<p>证明要用一条恒等式，设 $A$ 为 $n\times n$ 可逆阵，$u$ 与 $v$ 均为 $n\times 1$ 向量，且 $1-u'A^{-1}v\ne0$，则</p>
+<p>$$\left(A-uv'\right)^{-1}=A^{-1}+\frac{A^{-1}u\,v'A^{-1}}{1-u'A^{-1}v}. \tag{2}$$</p>
+<p>这条式子验起来很快，把右端乘以 $A-uv'$ 看是不是单位阵。记 $R=A^{-1}+\dfrac{A^{-1}uv'A^{-1}}{1-u'A^{-1}v}$，逐项展开，</p>
+<p>$$R\left(A-uv'\right)=A^{-1}A-\frac{A^{-1}u\,v'A^{-1}uv'}{1-u'A^{-1}v}+\frac{A^{-1}uv'A^{-1}A}{1-u'A^{-1}v}-A^{-1}uv'. \tag{3}$$</p>
+<p>注意 $v'A^{-1}u$ 是一个数，与 $u'A^{-1}v$ 相等，可以挪到中间，把它记为 $c$，则中间两项合并成</p>
+<p>$$\frac{A^{-1}uv'}{1-c}\left(1-c\right)=A^{-1}uv', \tag{4}$$</p>
+<p>它与第四项 $A^{-1}uv'$ 正好抵消，剩下 $A^{-1}A=I_n$。逆矩阵唯一，所以 (2) 式成立。这里用到 $1-c\ne0$ 这个条件，它就是恒等式右端那个分母不为零的要求。</p>
+<h2 id="sec-3">剔除一行之后的 $(X'X)^{-1}$</h2>
+<p>把恒等式用到 $X'X$ 上。$X_{(i)}$ 是把 $X$ 的第 $i$ 行删掉得到的 $(n-1)\times p$ 矩阵，而 $X'X$ 与 $X_{(i)}'X_{(i)}$ 只差一个外积，</p>
+<p>$$X'X=X_{(i)}'X_{(i)}+x_ix_i', \tag{5}$$</p>
+<p>因为 $X'X$ 是全部 $n$ 行外积之和，$X_{(i)}'X_{(i)}$ 是除第 $i$ 行以外的求和，两者相差的正是 $x_ix_i'$。反过来写成 $X_{(i)}'X_{(i)}=X'X-x_ix_i'$，取 $A=X'X$、$u=x_i$、$v=x_i$，代进 (2) 式得</p>
+<p>$$\left(X_{(i)}'X_{(i)}\right)^{-1}=\left(X'X\right)^{-1}+\frac{\left(X'X\right)^{-1}x_ix_i'\left(X'X\right)^{-1}}{1-x_i'(X'X)^{-1}x_i}=\left(X'X\right)^{-1}+\frac{\left(X'X\right)^{-1}x_ix_i'\left(X'X\right)^{-1}}{1-h_{ii}}, \tag{6}$$</p>
+<p>分母里那个 $x_i'(X'X)^{-1}x_i$ 就是帽子矩阵的第 $i$ 个对角元 $h_{ii}$。$h_{ii}\ne1$ 这个要求由 $h_{ii}&lt;1$ 保证，关于 $h_{ii}\in[0,1]$ 的来处见 <a class="wikilink" href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.1-%E6%AE%8B%E5%B7%AE%E7%9A%84%E6%80%A7%E8%B4%A8%E4%B8%8E%E5%B8%BD%E5%AD%90%E7%9F%A9%E9%98%B5.html">证明过程 3.4.1 残差的性质与帽子矩阵</a>。恒等式要求 $1-h_{ii}\ne0$，$h_{ii}=1$ 时 $X_{(i)}$ 降秩，剔除这一行之后参数不再可估，那种情形下面单独说。</p>
+<h2 id="sec-4">由 $(X'X)^{-1}$ 到 $\hat\beta_{(i)}$</h2>
+<p>把 (6) 式右乘 $x_i$，拆成两项，</p>
+<p>$$\left(X_{(i)}'X_{(i)}\right)^{-1}x_i=\left(X'X\right)^{-1}x_i+\frac{\left(X'X\right)^{-1}x_i\cdot x_i'\left(X'X\right)^{-1}x_i}{1-h_{ii}}=\left(X'X\right)^{-1}x_i\left(1+\frac{h_{ii}}{1-h_{ii}}\right). \tag{7}$$</p>
+<p>括号里的和是 $1+\frac{h_{ii}}{1-h_{ii}}=\frac{1-h_{ii}+h_{ii}}{1-h_{ii}}=\frac{1}{1-h_{ii}}$，所以</p>
+<p>$$\left(X_{(i)}'X_{(i)}\right)^{-1}x_i=\frac{1}{1-h_{ii}}\left(X'X\right)^{-1}x_i. \tag{8}$$</p>
+<p>这一步是教材从 (3.4.11) 式到 (3.4.13) 式之间省略的代数，它把剔除一行之后的回归量直接化成完全数据的量乘一个标量因子。</p>
+<p>接着把 $\hat\beta$ 与 $\hat\beta_{(i)}$ 的关系理出来。剔除一行之后的正则方程只少了一项，</p>
+<p>$$X'y=X_{(i)}'y_{(i)}+y_ix_i, \tag{9}$$</p>
+<p>$X'y$ 是全部 $n$ 个 $y_jx_j$ 之和，$X_{(i)}'y_{(i)}$ 少掉 $y_ix_i$ 这一项。用 (6) 式左乘 (9) 式，左边得到 $\hat\beta_{(i)}$，</p>
+<p>$$\hat\beta_{(i)}=\left(X_{(i)}'X_{(i)}\right)^{-1}X_{(i)}'y_{(i)}=\left(X'X\right)^{-1}X'y+\frac{\left(X'X\right)^{-1}x_ix_i'\left(X'X\right)^{-1}X'y}{1-h_{ii}}-\frac{\left(X'X\right)^{-1}x_iy_i}{1-h_{ii}}, \tag{10}$$</p>
+<p>其中第一项是 $\hat\beta$，第二项里的 $x_i'(X'X)^{-1}X'y$ 是一个数，等于 $x_i'\hat\beta$，也就是第 $i$ 个拟合值 $\hat y_i$。把两项合并，</p>
+<p>$$\hat\beta_{(i)}=\hat\beta+\frac{\left(X'X\right)^{-1}x_i}{1-h_{ii}}\left(x_i'\hat\beta-y_i\right)=\hat\beta-\frac{\hat e_i}{1-h_{ii}}\left(X'X\right)^{-1}x_i, \tag{11}$$</p>
+<p>最后一步用了 $\hat e_i=y_i-x_i'\hat\beta$，得到的正是教材 (3.4.13) 式。(11) 式的形状很好用，三个因子相乘给出剔除一行带来的全部变化，残差 $\hat e_i$、位置有关的 $(X'X)^{-1}x_i$、以及放大因子 $1/(1-h_{ii})$。若 $\hat e_i=0$，剔除这一行不改变估计；若 $h_{ii}$ 接近 $1$，同样的残差会被放大很多倍。</p>
+<h2 id="sec-5">代入定义得到计算式</h2>
+<p>把 (11) 式代进 (1) 式。先用 (11) 式算分子里的那个向量与 $X'X$ 的乘积，</p>
+<p>$$X\left(\hat\beta-\hat\beta_{(i)}\right)=X\cdot\frac{\hat e_i}{1-h_{ii}}\left(X'X\right)^{-1}x_i=\frac{\hat e_i}{1-h_{ii}}X\left(X'X\right)^{-1}x_i. \tag{12}$$</p>
+<p>分子的二次型就是 (12) 式那个向量的长度平方，</p>
+<p>$$\left(\hat\beta-\hat\beta_{(i)}\right)'X'X\left(\hat\beta-\hat\beta_{(i)}\right)=\left\|\frac{\hat e_i}{1-h_{ii}}X\left(X'X\right)^{-1}x_i\right\|^2=\frac{\hat e_i^2}{(1-h_{ii})^2}\,x_i'(X'X)^{-1}x_i, \tag{13}$$</p>
+<p>最后一步把标量提出来平方，剩下的 $x_i'(X'X)^{-1}X'X(X'X)^{-1}x_i$ 化简为 $x_i'(X'X)^{-1}x_i$，也就是 $h_{ii}$。于是分子等于</p>
+<p>$$\frac{\hat e_i^2\,h_{ii}}{(1-h_{ii})^2}. \tag{14}$$</p>
+<p>把 (14) 式代回 (1) 式，再乘上 $\hat\sigma^2$ 的拆分，</p>
+<p>$$D_i=\frac{1}{p\hat\sigma^2}\cdot\frac{\hat e_i^2h_{ii}}{(1-h_{ii})^2}=\frac{1}{p}\cdot\frac{h_{ii}}{1-h_{ii}}\cdot\frac{\hat e_i^2}{\hat\sigma^2(1-h_{ii})}. \tag{15}$$</p>
+<p>最后那个因子按 (19) 式的定义正是学生化残差的平方 $r_i^2$，于是</p>
+<p>$$D_i=\frac{1}{p}\left(\frac{h_{ii}}{1-h_{ii}}\right)r_i^2,\qquad i=1,\dots,n. \tag{16}$$</p>
+<p>这就是教材 (3.4.10) 式。整个定理的用处在于，算 $D_i$ 只需要完全数据那一次回归给出的 $h_{ii}$ 与 $r_i$，一次剔除数据的回归都不必做。</p>
+<h2 id="sec-6">两部分的统计含义</h2>
+<p>把 (16) 式里与 $i$ 无关的因子 $1/p$ 放到一边，$D_i$ 被拆成两块，一块是</p>
+<p>$$P_i=\frac{h_{ii}}{1-h_{ii}}, \tag{17}$$</p>
+<p>另一块是 $r_i^2$。两块管的是不同的事。</p>
+<p>$P_i$ 是 $h_{ii}$ 的单调增函数，随 $h_{ii}$ 增大而增大，而 $h_{ii}=x_i'(X'X)^{-1}x_i$ 度量的是第 $i$ 组数据的自变量取值 $x_i$ 到试验中心 $\bar x=\frac1n\sum_ix_i$ 的距离，这里的距离要在 $(X'X)^{-1}$ 这个度量下理解，位置越靠外的点 $P_i$ 越大。所以 $P_i$ 刻画的是第 $i$ 组数据在自变量这一头离其他数据有多远。学生化残差 $r_i$ 管的是另一头，它度量第 $i$ 组数据的因变量取值偏离回归关系的程度，经过方差标准化之后与其余点可以直接比较，绝对值超过 $2$ 就要留心。</p>
+<p>结合 (16) 式，一个点的 $D_i$ 大，要求两件事同时成立，它在自变量这一头离得远，同时在因变量这一头偏得多。两个条件缺一个，$D_i$ 都大不上去。这个形状与直觉吻合，一个位置很普通的点即使残差偏大，剔除它对整条回归线的影响也有限，因为别的点足以把它压住；反过来，一个位置极端的点即使残差不大，它也会在拉动回归线这件事上占很大的权重，因为它的杠杆很长。这正是 3.4 节开头那段"个别一两组数据对估计有异常大的影响"的准确说法，两个因子的乘积把这件事量化了。</p>
+<p>教材在 (16) 式之后还交代一句，给 Cook 统计量找一个判定强影响数据的临界值很困难，实际应用要视具体问题的实际情况而定。这句提醒与残差图那一头的处境相同，$D_i$ 是一个相对的量，它的大小要看数据整体的情形，不是划一条线就能定案的。</p>
+<h2 id="sec-7">用置信椭球判读 $D_i$</h2>
+<p>除了比较 $D_i$ 之间的相对大小，教材另给了一条把 $D_i$ 换算成概率的办法，思路是把 $\hat\beta_{(i)}$ 看成一个检验用的取值代入 $\beta$ 的置信椭球。回到 $\hat\beta$ 的分布，由定理 3.2.4，</p>
+<p>$$\hat\beta\sim N\left(\beta,\sigma^2(X'X)^{-1}\right), \tag{18}$$</p>
+<p>按 2.4 节定理 2.4.3 关于马氏距离平方的结论，把 $\hat\beta-\beta$ 用它的协差阵的逆去标准化，</p>
+<p>$$\frac{\left(\hat\beta-\beta\right)'X'X\left(\hat\beta-\beta\right)}{\sigma^2}\sim\chi^2_p. \tag{19}$$</p>
+<p>另一头，(3.2.5) 式给出 $(n-p)\hat\sigma^2/\sigma^2\sim\chi^2_{n-p}$，并且由定理 3.2.4 的 (c)，$\hat\beta$ 与 $RSS$ 相互独立，两个 $\chi^2$ 变量因此相互独立。两个独立的 $\chi^2$ 变量各自除以自由度再相除，得到</p>
+<p>$$\frac{\left(\hat\beta-\beta\right)'X'X\left(\hat\beta-\beta\right)}{p\hat\sigma^2}\sim F_{p,n-p}. \tag{20}$$</p>
+<p>对给定的 $\alpha\in(0,1)$，上侧 $\alpha$ 分位点记为 $F_{p,n-p}(\alpha)$，则</p>
+<p>$$\frac{\left(\hat\beta-\beta\right)'X'X\left(\hat\beta-\beta\right)}{p\hat\sigma^2}\le F_{p,n-p}(\alpha) \tag{21}$$</p>
+<p>这个事件发生的概率是 $1-\alpha$。把 $\beta$ 看作变量，(21) 式是参数空间里以 $\hat\beta$ 为中心的一个椭球，置信系数为 $1-\alpha$。</p>
+<p>现在把 (21) 式左端里的 $\beta$ 用 $\hat\beta_{(i)}$ 替换。替换之后的量按 (1) 式的定义就是 $D_i$，因为 $X'X$ 与 $\hat\sigma^2$ 的取法完全相同。于是得到一条判读规则，若 $D_i=F_{p,n-p}(\alpha)$，则第 $i$ 组数据被剔除之后，$\hat\beta_{(i)}$ 恰好落在 $\beta$ 的置信系数为 $1-\alpha$ 的椭球表面上。教材举的例子是，若 $D_i=F_{p,n-p}(0.80)$，则表示剔除第 $i$ 组数据之后 $\hat\beta_{(i)}$ 落在置信系数为 $1-0.80=20\%$ 的椭球上，置信系数愈小则椭球愈小、$\hat\beta_{(i)}$ 离 $\hat\beta$ 愈远。$D_i$ 对应的置信系数愈大，表明第 $i$ 组数据的影响愈大。</p>
+<p>按这个读法，$D_i$ 的大小可以通过查 $F$ 分布表换算成一个置信系数，从而与其他点在同一把尺子上比较。教材同时提醒，多数情况下对给定的 $D_i$ 难以从 $F$ 分布表反查出置信系数的精确值，因为表是按分位点排的，反查只能落在两行之间。实际使用时通常取几个常见的分位点作为参照，例如 $F_{p,n-p}(0.5)$ 对应置信系数 $50\%$，把 $D_i$ 与它比较，比它小的点可以认为影响不大。</p>
+<p>这条判读规则与 (16) 式的计算式是配套的，一个给出 $D_i$ 的算法，一个给出 $D_i$ 的读法。教材在例 3.4.2 里把这套做法用在了一组智力测试数据上，那里的诊断统计量列成表 3.4.3，其中第 $18$ 号数据的 $h_{18,18}=0.6516$ 远大于其余的 $0.05$ 到 $0.15$，$D_{18}=0.6781$ 也远大于其余各点；第 $19$ 号数据的残差绝对值最大，$r_{19}=2.8234$，但它的 $h_{19,19}=0.0531$ 很普通，$D_{19}=0.2233$ 就排到了第二位。这一组对比正好把 (16) 式那两个因子各自的角色演出来，一个点要成为强影响数据，仅仅残差大并不够，位置也要靠外。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.1-%E6%AE%8B%E5%B7%AE%E7%9A%84%E6%80%A7%E8%B4%A8%E4%B8%8E%E5%B8%BD%E5%AD%90%E7%9F%A9%E9%98%B5.html" title="证明过程 3.4.1 残差的性质与帽子矩阵">← 证明过程 3.4.1 残差的性质与帽子矩阵</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.7.1-%E5%9D%87%E6%96%B9%E8%AF%AF%E5%B7%AE%E7%9A%84%E5%88%86%E8%A7%A3%E4%B8%8E%E5%A4%8D%E5%85%B1%E7%BA%BF%E6%80%A7.html" title="证明过程 3.7.1 均方误差的分解与复共线性">证明过程 3.7.1 均方误差的分解与复共线性 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a></li>
+        <li><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.1-%E6%AE%8B%E5%B7%AE%E7%9A%84%E6%80%A7%E8%B4%A8%E4%B8%8E%E5%B8%BD%E5%AD%90%E7%9F%A9%E9%98%B5.html">证明过程 3.4.1 残差的性质与帽子矩阵</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>

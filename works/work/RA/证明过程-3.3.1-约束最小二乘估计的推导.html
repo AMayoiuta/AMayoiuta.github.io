@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lantern 的回归分析笔记 — 证明过程 3.3.1 约束最小二乘估计的推导">
+  <title>证明过程 3.3.1 约束最小二乘估计的推导 · Lantern 的回归分析笔记</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../styles.css?v=5">
+  <link rel="stylesheet" href="assets/notes.css">
+  <link rel="stylesheet" href="assets/pygments.css">
+</head>
+<body class="page">
+<canvas id="starfield"></canvas>
+  <div class="page-wrap notes-page">
+    <div class="page-header">
+      <h1>证明过程 3.3.1 约束最小二乘估计的推导</h1>
+      <div class="header-links">
+        <a class="back" href="./">← 返回目录</a>
+        <a class="back" href="../../../../">主页</a>
+      </div>
+    </div>
+    <article class="note-content">
+<nav class="toc-mini">
+  <span class="toc-mini-title">本页目录</span>
+  <ol>
+          <li><a href="#sec-1">问题的提法</a></li>
+          <li><a href="#sec-2">用 Lagrange 乘子法求驻点</a></li>
+          <li><a href="#sec-3">解出乘子与估计</a></li>
+          <li><a href="#sec-4">验证 $\hat\beta_c$ 确实是最小值点</a></li>
+          <li><a href="#sec-5">三点说明</a></li>
+  </ol>
+</nav>
+<h1>证明过程 3.3.1 约束最小二乘估计的推导</h1>
+<p>本证明补的是 <a class="wikilink" href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a> 3.3 节里定理 3.3.1 的证明，教材第 116 到第 120 页。这一节课件没有讲，第三章的课件只到 3.2 节为止，所以下面的页码夹注一律写教材的页码，读者凭这一串页码去翻书就能对上。教材把这个证明写得比较简略，有几处跳步，一是正则方程右侧的符号没有交代，二是不等式 (3.3.9) 与等式 (3.3.10) 之间的两行过渡没有写出来，三是 Lagrange 乘子解的合法性只用一句话带过。下面把这三处都补齐。编号是本篇自己的连续编号。</p>
+<h2 id="sec-1">问题的提法</h2>
+<p>线性回归模型还是 (3.1.6) 那一套，写成</p>
+<p>$$y=X\beta+e,\qquad E(e)=0,\qquad \operatorname{Cov}(e)=\sigma^2I_n, \tag{1}$$</p>
+<p>其中 $X$ 是 $n\times p$ 的设计阵，秩为 $p$，$\beta$ 是 $p\times 1$ 的未知参数向量。在 3.1 与 3.2 两节里，我们对 $\beta$ 没有附加任何限制，直接求 $Q(\beta)=\|y-X\beta\|^2$ 的最小值点，得到 $\hat\beta=(X'X)^{-1}X'y$。现在换一个提法，要求 $\beta$ 落在一个指定的仿射子空间里，也就是</p>
+<p>$$A\beta=b, \tag{2}$$</p>
+<p>其中 $A$ 是 $k\times p$ 的已知矩阵，$b$ 是 $k\times 1$ 的已知向量。矩阵 $A$ 的秩假定为 $k$，这个条件后面要用到，它保证约束之间彼此独立，没有一个约束是其余约束的推论。$k$ 一般小于 $p$，约束的个数比参数少，剩下的 $p-k$ 个自由度仍然留给数据。</p>
+<p>教材把 (2) 式按行摊开。记 $A$ 的第 $i$ 行转置为 $a_i'$，$b$ 的第 $i$ 个分量为 $b_i$，则 (2) 式等价于</p>
+<p>$$a_i'\beta=b_i,\qquad i=1,\dots,k. \tag{3}$$</p>
+<p>于是问题变成，在 (3) 式这 $k$ 个等式的限制之下，求 $\beta$ 使 $Q(\beta)$ 达到最小值。要留意的是一般情形与中心化之后记号的差别，中心化模型里的设计阵是 $X_c$，约束矩阵也要跟着写成 $A_c$，两者必须配套，不能一个用中心化之后的形式、另一个用中心化之前的形式，否则行数虽然都是 $n$，列数却对不上。</p>
+<h2 id="sec-2">用 Lagrange 乘子法求驻点</h2>
+<p>构造辅助函数</p>
+<p>$$F(\beta,\lambda)=\|y-X\beta\|^2+2\lambda'(A\beta-b)=(y-X\beta)'(y-X\beta)+2\lambda'(A\beta-b), \tag{4}$$</p>
+<p>其中 $\lambda=(\lambda_1,\dots,\lambda_k)'$ 是 Lagrange 乘子。把约束项写成 $2\sum_{i=1}^k\lambda_i(a_i'\beta-b_i)$、再合并成 $2\lambda'(A\beta-b)$ 是同一个东西，多乘的那个因子 $2$ 是为了求导之后把系数收干净，取 $1$ 也可以，只是后面每个式子都要多带一个 $1/2$。</p>
+<p>把 $F$ 对 $\beta$ 求偏导。第 $2$ 项 $\|y-X\beta\|^2=y'y-2y'X\beta+\beta'X'X\beta$ 关于 $\beta$ 的梯度是 $-2X'y+2X'X\beta$，第 $2$ 项后半段 $2\lambda'(A\beta-b)=2\lambda'A\beta-2\lambda'b$ 里只有 $2\lambda'A\beta$ 含 $\beta$，它的梯度是 $2A'\lambda$。合起来</p>
+<p>$$\frac{\partial F}{\partial\beta}=-2X'y+2X'X\beta+2A'\lambda. \tag{5}$$</p>
+<p>令 (5) 式为零，两边约去公因子 $2$ 得</p>
+<p>$$-X'y+X'X\beta+A'\lambda=0. \tag{6}$$</p>
+<p>教材在 (3.3.4) 式里把同一个条件写成了</p>
+<p>$$X'y+X'X\beta+A'\lambda=0, \tag{7}$$</p>
+<p>也就是左侧三项全部相加等于零。这两式的差别只在 $X'y$ 一项的正负，原因是教材把"应当等于零的梯度"整理成了一个便于直接移项的形状，而不是原样抄下求导结果。读者若按 (7) 式去验算会觉得不对，因为求导得到的确实是 (6) 式的 $-X'y$，正确的读法是先写 (6) 式，再把 $-X'y$ 移到等号右边，得到</p>
+<p>$$X'X\beta+A'\lambda=X'y. \tag{8}$$</p>
+<p>教材 (3.3.4) 式右端的零来自它把 (8) 式的 $X'y$ 挪到了左端。我们下面一律按 (6) 式的方向写，凡是需要移项的地方都注明，免得中间某一步的符号对不上。这一句多花的笔墨是值得的，因为 (3.3.4) 式后面被用了三次，符号一旦含糊，后面每次代入都要重新猜一遍。</p>
+<h2 id="sec-3">解出乘子与估计</h2>
+<p>把 (6) 式与约束 (2) 式联立，解记为 $\hat\beta_c$ 与 $\hat\lambda_c$。用 $(X'X)^{-1}$ 左乘 (6) 式，右边那个零仍然是零，</p>
+<p>$$\beta-(X'X)^{-1}X'y+(X'X)^{-1}A'\lambda=0. \tag{9}$$</p>
+<p>第一项是 $\beta$，第二项的 $(X'X)^{-1}X'y$ 恰好是无约束的最小二乘估计 $\hat\beta$，于是</p>
+<p>$$\hat\beta_c=\hat\beta-(X'X)^{-1}A'\hat\lambda_c. \tag{10}$$</p>
+<p>(10) 式把约束的作用看得很清楚，约束估计等于无约束估计减去一个修正量，修正量的方向由 $(X'X)^{-1}A'$ 的方向决定，大小由待定的乘子 $\hat\lambda_c$ 吸收，这一步不涉及 (7) 式还是 (8) 式的符号问题，因为 (6) 式的右端是零，左右两边的写法都一样。</p>
+<p>下面用约束本身把 $\hat\lambda_c$ 定出来。把 (10) 式左乘 $A$，</p>
+<p>$$A\hat\beta_c=A\hat\beta-A(X'X)^{-1}A'\hat\lambda_c. \tag{11}$$</p>
+<p>约束 (2) 式要求左端等于 $b$，把它代进去并移项，</p>
+<p>$$A(X'X)^{-1}A'\hat\lambda_c=A\hat\beta-b. \tag{12}$$</p>
+<p>这是一个关于 $\hat\lambda_c$ 的线性方程组。要它能唯一解出 $\hat\lambda_c$，需要左边那个 $k\times k$ 的矩阵可逆。</p>
+<p>这一步是整段推导里唯一用到 $A$ 行满秩的地方，值得单独说清楚。设 $A(X'X)^{-1}A'v=0$，用 $v'$ 左乘得 $v'A(X'X)^{-1}A'v=0$。记 $w=A'v$，左端成为 $w'(X'X)^{-1}w$。$X'X$ 正定，于是 $(X'X)^{-1}$ 也正定，二次型 $w'(X'X)^{-1}w\ge0$ 且等号成立当且仅当 $w=0$，也就是 $A'v=0$。$A'$ 是 $p\times k$ 的，$A$ 行满秩意味着 $A$ 的 $k$ 个行向量线性无关，转置过来就是 $A'$ 的 $k$ 个列向量线性无关，所以 $A'v=0$ 只有 $v=0$ 这一个解。合起来 $A(X'X)^{-1}A'v=0$ 蕴含 $v=0$，这正是矩阵可逆的定义。于是 $(A(X'X)^{-1}A')^{-1}$ 存在，从 (12) 式解出</p>
+<p>$$\hat\lambda_c=\left(A(X'X)^{-1}A'\right)^{-1}\left(A\hat\beta-b\right). \tag{13}$$</p>
+<p>把 (13) 式代回 (10) 式，得到定理 3.3.1 的结论</p>
+<p>$$\hat\beta_c=\hat\beta-(X'X)^{-1}A'\left(A(X'X)^{-1}A'\right)^{-1}\left(A\hat\beta-b\right), \tag{14}$$</p>
+<p>其中 $\hat\beta=(X'X)^{-1}X'y$ 是无约束的最小二乘估计。</p>
+<p>顺带交代件事，(12) 式右端的 $A\hat\beta-b$ 是可以用数据算出来的量，$\hat\beta$ 已经知道，$A$ 与 $b$ 是给定的，所以计算 $\hat\beta_c$ 只需要一个 $k$ 阶矩阵的逆，不需要在约束下重新做一次回归。$k$ 一般远小于 $p$，这个矩阵的阶数不高，代价比重新解一次正则方程还小。</p>
+<h2 id="sec-4">验证 $\hat\beta_c$ 确实是最小值点</h2>
+<p>到 (14) 式为止只说明 $\hat\beta_c$ 是驻点。$F(\beta,\lambda)$ 的驻点只是一个代数上的临界点，它未必是 $Q(\beta)$ 在约束面上的最小值点，下面补上这一步。按教材的思路，只需验证两件事，第一件是 $\hat\beta_c$ 满足约束，第二件是在约束面上 $Q(\beta)$ 处处不小于 $Q(\hat\beta_c)$。</p>
+<p>先验证件一。把 (14) 式左乘 $A$，</p>
+<p>$$A\hat\beta_c=A\hat\beta-A(X'X)^{-1}A'\left(A(X'X)^{-1}A'\right)^{-1}\left(A\hat\beta-b\right)=A\hat\beta-\left(A\hat\beta-b\right)=b, \tag{15}$$</p>
+<p>中间那一步是同一个矩阵与它的逆相乘得单位阵。所以 $\hat\beta_c$ 确实落在约束面 (2) 式上，这个解是允许的。</p>
+<p>再验证件二。对任意满足 $A\beta=b$ 的 $\beta$，把平方和作分解。这一段的起点是 3.1 节的恒等式</p>
+<p>$$\|y-X\beta\|^2=\|y-X\hat\beta\|^2+(\hat\beta-\beta)'X'X(\hat\beta-\beta), \tag{16}$$</p>
+<p>它的来处是把 $y-X\beta$ 写成 $(y-X\hat\beta)+X(\hat\beta-\beta)$，展开之后交叉项为 $(\hat\beta-\beta)'X'(y-X\hat\beta)$，而 $X'(y-X\hat\beta)=X'y-X'X\hat\beta=0$ 正是正则方程，所以交叉项归零。下面把 (16) 式里的 $(\hat\beta-\beta)$ 拆成两段，写成 $(\hat\beta-\hat\beta_c)+(\hat\beta_c-\beta)$，代进去展开，</p>
+<p>$$
+\begin{aligned}
+(\hat\beta-\beta)'X'X(\hat\beta-\beta)&amp;=\left[(\hat\beta-\hat\beta_c)+(\hat\beta_c-\beta)\right]'X'X\left[(\hat\beta-\hat\beta_c)+(\hat\beta_c-\beta)\right]\\
+&amp;=(\hat\beta-\hat\beta_c)'X'X(\hat\beta-\hat\beta_c)+(\hat\beta_c-\beta)'X'X(\hat\beta_c-\beta)\\
+&amp;\quad+2(\hat\beta-\hat\beta_c)'X'X(\hat\beta_c-\beta).
+\end{aligned} \tag{17}
+$$</p>
+<p>三个交叉项被合并成一处，因为 $(\hat\beta-\hat\beta_c)'X'X(\hat\beta_c-\beta)$ 与 $(\hat\beta_c-\beta)'X'X(\hat\beta-\hat\beta_c)$ 是彼此的转置，两者都是数，转置不变，所以相等。</p>
+<p>现在算那个交叉项。(10) 式给出 $\hat\beta-\hat\beta_c=(X'X)^{-1}A'\hat\lambda_c$，代入并用 $X'X(X'X)^{-1}=I_p$ 化掉一头，</p>
+<p>$$(\hat\beta-\hat\beta_c)'X'X=\hat\lambda_c'A(X'X)^{-1}X'X=\hat\lambda_c'A. \tag{18}$$</p>
+<p>再把约束条件用上。$\beta$ 与 $\hat\beta_c$ 都满足 (2) 式，所以 $A\beta=b=A\hat\beta_c$，于是</p>
+<p>$$(\hat\beta-\hat\beta_c)'X'X(\hat\beta_c-\beta)=\hat\lambda_c'A(\hat\beta_c-\beta)=\hat\lambda_c'(A\hat\beta_c-A\beta)=\hat\lambda_c'(b-b)=0. \tag{19}$$</p>
+<p>交叉项为零，靠的正是两个点同时落在约束面上。这一步是整个验证的关键，它把 (17) 式里唯一可能取负值的项消掉了，剩下的两项都是二次型。</p>
+<p>把 (19) 式代回 (17) 式，再代回 (16) 式，对一切满足 $A\beta=b$ 的 $\beta$ 有</p>
+<p>$$\|y-X\beta\|^2=\|y-X\hat\beta\|^2+\|X(\hat\beta-\hat\beta_c)\|^2+\|X(\hat\beta_c-\beta)\|^2, \tag{20}$$</p>
+<p>这里把两个二次型写成了长度平方，$(\hat\beta-\hat\beta_c)'X'X(\hat\beta-\hat\beta_c)=\|X(\hat\beta-\hat\beta_c)\|^2$，另一项同理。右端后两项都是非负的，所以</p>
+<p>$$\|y-X\beta\|^2\ge\|y-X\hat\beta\|^2+\|X(\hat\beta-\hat\beta_c)\|^2. \tag{21}$$</p>
+<p>(21) 式右端的第二项与 $\beta$ 无关，它是约束估计相对无约束估计的代价，也就是把 $\beta$ 逼回约束面上要多付的那一块平方和。既然 $Q(\beta)$ 在约束面上处处不小于 $\|y-X\hat\beta\|^2+\|X(\hat\beta-\hat\beta_c)\|^2$，那么只要说明这个下界能够取到，最小值就定了。取 $\beta=\hat\beta_c$，由 (15) 式它落在约束面上，此时 (20) 式的第三项为零，等式成立，即</p>
+<p>$$\|y-X\hat\beta_c\|^2=\|y-X\hat\beta\|^2+\|X(\hat\beta-\hat\beta_c)\|^2. \tag{22}$$</p>
+<p>于是 $Q(\hat\beta_c)$ 恰好等于那个下界。把 (21) 式与 (22) 式合起来读，对一切满足约束的 $\beta$ 都有 $\|y-X\beta\|^2\ge\|y-X\hat\beta_c\|^2$，$\hat\beta_c$ 是约束面上的最小值点。</p>
+<p>最后补一句等号情形的讨论，它顺带说明最小值点唯一。由 (20) 式，等号成立等价于第三项 $\|X(\hat\beta_c-\beta)\|^2=0$，即 $X(\hat\beta_c-\beta)=0$。$\beta-\hat\beta_c$ 落在 $X$ 的零空间里，而这个零空间只含零向量，因为 $X$ 的秩为 $p$，$p$ 列的矩阵列满秩时节空间维数是 $p-p=0$。所以 $\beta=\hat\beta_c$，约束面上取到最小值的点只有一个。若 $X$ 不满秩，这个结论不再成立，那时零空间非平凡，任何形如 $\hat\beta_c+u$ 的点只要满足 $Xu=0$，就能给出同样的拟合值，这正与 1.3 节里可估函数的提法相接。</p>
+<h2 id="sec-5">三点说明</h2>
+<p>第一点是符号约定带来的后果。教材 (3.3.4) 式右侧写成三项相加，与我们 (6) 式的写法差一个符号，但 (14) 式这个最终结果不受影响。原因在于 (14) 式的推导只用到 (10)、(12)、(13) 三个式子，它们要么是从 (6) 式直接左乘 $(X'X)^{-1}$ 得来，要么是由约束条件单独解出，符号约定在哪一步都不产生分歧。读者如果按教材的写法自己推一遍，得到的 $\hat\lambda_c$ 与 (13) 式相同，$\hat\beta_c$ 也与 (14) 式相同。</p>
+<p>第二点是 $A$ 行满秩这条条件的地位。它只用在 (12) 式之后那一段，用来保证 $A(X'X)^{-1}A'$ 可逆。如果 $A$ 的秩小于 $k$，约束之间就有冗余，$A(X'X)^{-1}A'$ 降秩，(12) 式的解不唯一，$\hat\lambda_c$ 定不下来。这时 $\hat\beta_c$ 仍然可以确定，做法是把多余的约束删去，只留下线性无关的那一组，用删减后的 $A$ 与 $b$ 重做一遍。这与 1.3 节里处理列降秩设计阵、只讨论可估函数的做法是同一个思路，遇到冗余就先把它消掉，不要在冗余的表示上强行求解。</p>
+<p>第三点关于 (2) 式的相容性。教材在给出约束时就写上"相容线性方程组"一句，意思是有解。若 $A\beta=b$ 本身无解，约束面是空集，最小化问题无从谈起；若它相容，前一段的验证就说明 $\hat\beta_c$ 是这个空集之外的最小值点。(15) 式其实已经把相容性验了一遍，它给出的 $b$ 就是一个具体的解。</p>
+<p>$A$ 取特殊形状时答案会简化，这条线索留到例题里去走。取 $X=I_n$、$A$ 为一个行向量时，(14) 式里的修正量会落在 $A$ 张成的方向上，而方向上的分摊是否均匀，取决于 $A$ 与 $X'X$ 的配合，也就是说取决于各次观测在模型里的地位是否相同。这件事在 <a class="wikilink" href="eg.3.3.1-%E4%B8%89%E8%A7%92%E5%BD%A2%E5%86%85%E8%A7%92%E7%9A%84%E7%BA%A6%E6%9D%9F%E4%BC%B0%E8%AE%A1.html">eg.3.3.1 三角形内角的约束估计</a> 里用三个内角的测量值算了一遍。</p><nav class="pager"><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.2.2-%E6%AE%8B%E5%B7%AE%E5%B9%B3%E6%96%B9%E5%92%8C%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%B8%8E%E5%88%86%E5%B8%83.html" title="证明过程 3.2.2 残差平方和的期望与分布">← 证明过程 3.2.2 残差平方和的期望与分布</a><a class="pager-home" href="./">目录</a><a href="%E8%AF%81%E6%98%8E%E8%BF%87%E7%A8%8B-3.4.1-%E6%AE%8B%E5%B7%AE%E7%9A%84%E6%80%A7%E8%B4%A8%E4%B8%8E%E5%B8%BD%E5%AD%90%E7%9F%A9%E9%98%B5.html" title="证明过程 3.4.1 残差的性质与帽子矩阵">证明过程 3.4.1 残差的性质与帽子矩阵 →</a></nav>
+    </article>
+    <section class="backlinks">
+      <h2>被引用</h2>
+      <ul>
+        <li><a href="%E7%AC%AC-3-%E7%AB%A0-%E5%9B%9E%E5%BD%92%E5%8F%82%E6%95%B0%E7%9A%84%E4%BC%B0%E8%AE%A1.html">第 3 章 回归参数的估计</a></li>
+      </ul>
+    </section>
+  </div>
+<script src="../../../script.js?v=5"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.querySelector(".note-content"), {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });'></script>
+</body>
+</html>
