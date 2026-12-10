@@ -859,8 +859,24 @@ body.page.page-entered .page-head h1 {
 }
 
 .editorial-col ul {
-  padding-left: 18px;
+  list-style: none;
+  padding-left: 0;
   margin-bottom: 10px;
+}
+
+.editorial-col ul li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.editorial-col ul li::before {
+  content: "◇";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 9px;
+  color: rgba(214, 230, 255, 0.52);
+  line-height: 2.8;
 }
 
 .editorial-col a {
