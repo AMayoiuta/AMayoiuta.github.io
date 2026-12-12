@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="夜话 · Nocturnes — 给不愿入睡的夜晚。">
+  <title>夜话 · Nocturnes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../styles.css?v=6">
+</head>
+<body class="page">
+  <canvas id="starfield"></canvas>
+
+  <header class="site-header">
+    <a href="../../../" class="brand">
+      <svg class="brand-star" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0 L9.4 6.2 L16 8 L9.4 9.8 L8 16 L6.6 9.8 L0 8 L6.6 6.2 Z"/>
+      </svg>
+      <span>Lantern</span>
+    </a>
+    <nav class="top-nav" aria-label="主导航">
+      <a href="../../../lantern/">关于</a>
+      <a href="../../">文字</a>
+      <a href="../../../portfolio/">造物</a>
+      <a href="../" class="active">群星漫记</a>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <div class="page-head">
+      <div class="page-title-mask">
+        <span class="page-kicker">IV · Nocturnes</span>
+        <h1>夜话</h1>
+      </div>
+      <a class="back-link" href="../">← 返回群星漫记</a>
+    </div>
+
+    <div class="poetic-lead reveal">
+      <p>给不愿入睡的夜晚。</p>
+      <p>这里收纳一些关于梦、成长与漫长夜晚的互动短章。</p>
+    </div>
+
+    <section class="chapter-list" aria-label="夜话目录">
+      <a href="the-day-without-dreams/" class="chapter-row reveal">
+        <span class="chapter-idx">01 · Interactive</span>
+        <div class="chapter-body">
+          <h3>无法入梦的那一天</h3>
+          <p>7月14日，晴。写给大人们的童话。</p>
+        </div>
+        <span class="chapter-arrow">翻开 →</span>
+      </a>
+    </section>
+  </main>
+
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 96 Q340 52 700 86 T1440 72 L1440 120 L0 120 Z" fill="#090f22" opacity="0.72"/>
+      <path d="M0 108 Q480 82 980 102 T1440 92 L1440 120 L0 120 Z" fill="#050814"/>
+    </svg>
+  </div>
+
+  <script src="../../../script.js?v=6"></script>
+</body>
+</html>
